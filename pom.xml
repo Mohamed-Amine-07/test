@@ -573,7 +573,12 @@
                             </platforms>
                         </from>
                         <to>
-                            <image>legalreferential:latest</image>
+                            <image>docker.io/my-docker-id/legalreferential:latest</image>
+                            <!--<image>legalreferential:latest</image>-->
+                            <auth>
+                                <username>chassagne</username>
+                                <password>CH4SS4GN3!</password>
+                            </auth>
                         </to>
                         <container>
                             <entrypoint>
