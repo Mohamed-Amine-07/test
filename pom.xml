@@ -558,7 +558,7 @@
                         </execution>
                     </executions>
                 </plugin>
-                <plugin>
+                <!--<plugin>
                     <groupId>com.google.cloud.tools</groupId>
                     <artifactId>jib-maven-plugin</artifactId>
                     <version>${jib-maven-plugin.version}</version>
@@ -574,7 +574,7 @@
                         </from>
                         <to>
                             <image>generix/legal-referential:latest</image>
-                            <!--<image>legalreferential:latest</image>-->
+                            &lt;!&ndash;<image>legalreferential:latest</image>&ndash;&gt;
                             <auth>
                                 <username>chassagne</username>
                                 <password>CH4SS4GN3!</password>
@@ -605,6 +605,16 @@
                                 </permission>
                             </permissions>
                         </extraDirectories>
+                    </configuration>
+                </plugin>-->
+                <plugin>
+                    <groupId>com.spotify</groupId>
+                    <artifactId>docker-maven-plugin</artifactId>
+                    <version>${docker-spotify.version}</version>
+                    <configuration>
+                        <imageName>generix/legal-referential:latest</imageName>
+                        <dockerDirectory>src/main/docker/jib</dockerDirectory>
+                        <serverId>docker-hub</serverId>
                     </configuration>
                 </plugin>
                 <plugin>
