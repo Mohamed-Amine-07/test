@@ -25,6 +25,7 @@ eureka:
   client:
     service-url:
       defaultZone: http://admin:${jhipster.registry.password}@localhost:8761/eureka/
+    enabled: false
 
 management:
   metrics:
@@ -83,7 +84,7 @@ spring:
     enabled: false
     locator:
       discovery:
-        enabled: true
+        enabled: false
 
 # ===================================================================
 # To enable TLS in production, generate a certificate using:
