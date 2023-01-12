@@ -245,7 +245,6 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
 }
 
 .widget-title {
-  margin-bottom: 20px;
   padding-bottom: 12px;
   border-bottom: 1px solid #e1e7ec;
   color: #e1e7ec;
@@ -272,11 +271,9 @@ angular-cli removes postcss-rtl processed inline css, processed rules must be ad
 }
 
 .footer__img {
+  margin: 6px auto;
   display: block;
-  width: 140.13px;
-  height: 36.49px;
-  text-align: right;
-  margin: 10px 32px;
+  height: 45px;
 }
 footer > div > div > div > section > ul {
   list-style-type: none;
@@ -298,4 +295,14 @@ footer > div > div > div > section > ul {
 }
 .widget-title > span {
   margin-left: 8px;
+}
+.widget-light-skin.widget-categories ul > li > a,
+.widget-light-skin.widget-links ul > li > a {
+  font-weight: 400;
+  text-decoration: none;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 16px;
+  color: #e1e1e1;
+  margin-right: 7px;
 }
