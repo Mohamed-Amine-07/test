@@ -16,6 +16,8 @@ public class ReferencesDTO implements Serializable {
     @Size(max = 73)
     private String codeLigneAdressage;
 
+    @Min(value = 0L)
+    @Max(value = 999999999L)
     private Long numSIREN;
 
     @Size(max = 100)
@@ -24,6 +26,8 @@ public class ReferencesDTO implements Serializable {
     @Size(max = 20)
     private String typeEntit;
 
+    @Min(value = 0L)
+    @Max(value = 999999999L)
     private Long numSIRET;
 
     @Size(max = 50)
@@ -41,6 +45,8 @@ public class ReferencesDTO implements Serializable {
     @Size(max = 3)
     private String flagPlateformeReception;
 
+    @Min(value = 0L)
+    @Max(value = 999999999L)
     private Long matriculePlateformeReception;
 
     @Size(max = 100)
@@ -51,7 +57,7 @@ public class ReferencesDTO implements Serializable {
 
     private Instant dateDebutValidite;
 
-    private Instant datefinValidite;
+    private Instant dateFinValidite;
 
     @Size(max = 7)
     private String statutPlateformeReception;
@@ -194,12 +200,12 @@ public class ReferencesDTO implements Serializable {
         this.dateDebutValidite = dateDebutValidite;
     }
 
-    public Instant getDatefinValidite() {
-        return datefinValidite;
+    public Instant getDateFinValidite() {
+        return dateFinValidite;
     }
 
-    public void setDatefinValidite(Instant datefinValidite) {
-        this.datefinValidite = datefinValidite;
+    public void setDateFinValidite(Instant dateFinValidite) {
+        this.dateFinValidite = dateFinValidite;
     }
 
     public String getStatutPlateformeReception() {
@@ -314,7 +320,7 @@ public class ReferencesDTO implements Serializable {
             ", libellePlateformeReception='" + getLibellePlateformeReception() + "'" +
             ", donneeContactPlateformeReception='" + getDonneeContactPlateformeReception() + "'" +
             ", dateDebutValidite='" + getDateDebutValidite() + "'" +
-            ", datefinValidite='" + getDatefinValidite() + "'" +
+            ", dateFinValidite='" + getDateFinValidite() + "'" +
             ", statutPlateformeReception='" + getStatutPlateformeReception() + "'" +
             ", gestionEngagementJuridique='" + getGestionEngagementJuridique() + "'" +
             ", gestionService='" + getGestionService() + "'" +

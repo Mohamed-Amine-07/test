@@ -49,6 +49,31 @@
         <div class="row mb-3">
           <label class="form-label" jhiTranslate="legalReferentialApp.references.numSIREN" for="field_numSIREN">Num SIREN</label>
           <input type="number" class="form-control" name="numSIREN" id="field_numSIREN" data-cy="numSIREN" formControlName="numSIREN" />
+          <div *ngIf="editForm.get('numSIREN')!.invalid && (editForm.get('numSIREN')!.dirty || editForm.get('numSIREN')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('numSIREN')?.errors?.min"
+              jhiTranslate="entity.validation.min"
+              [translateValues]="{ min: 0 }"
+            >
+              Ce champ doit être supérieur à 0.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('numSIREN')?.errors?.max"
+              jhiTranslate="entity.validation.max"
+              [translateValues]="{ max: 999999999 }"
+            >
+              Ce champ doit être inférieur à 999999999.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('numSIREN')?.errors?.number"
+              jhiTranslate="entity.validation.number"
+            >
+              Ce champ doit être un nombre.
+            </small>
+          </div>
         </div>
 
         <div class="row mb-3">
@@ -97,6 +122,31 @@
         <div class="row mb-3">
           <label class="form-label" jhiTranslate="legalReferentialApp.references.numSIRET" for="field_numSIRET">Num SIRET</label>
           <input type="number" class="form-control" name="numSIRET" id="field_numSIRET" data-cy="numSIRET" formControlName="numSIRET" />
+          <div *ngIf="editForm.get('numSIRET')!.invalid && (editForm.get('numSIRET')!.dirty || editForm.get('numSIRET')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('numSIRET')?.errors?.min"
+              jhiTranslate="entity.validation.min"
+              [translateValues]="{ min: 0 }"
+            >
+              Ce champ doit être supérieur à 0.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('numSIRET')?.errors?.max"
+              jhiTranslate="entity.validation.max"
+              [translateValues]="{ max: 999999999 }"
+            >
+              Ce champ doit être inférieur à 999999999.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('numSIRET')?.errors?.number"
+              jhiTranslate="entity.validation.number"
+            >
+              Ce champ doit être un nombre.
+            </small>
+          </div>
         </div>
 
         <div class="row mb-3">
@@ -258,6 +308,36 @@
             data-cy="matriculePlateformeReception"
             formControlName="matriculePlateformeReception"
           />
+          <div
+            *ngIf="
+              editForm.get('matriculePlateformeReception')!.invalid &&
+              (editForm.get('matriculePlateformeReception')!.dirty || editForm.get('matriculePlateformeReception')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('matriculePlateformeReception')?.errors?.min"
+              jhiTranslate="entity.validation.min"
+              [translateValues]="{ min: 0 }"
+            >
+              Ce champ doit être supérieur à 0.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('matriculePlateformeReception')?.errors?.max"
+              jhiTranslate="entity.validation.max"
+              [translateValues]="{ max: 999999999 }"
+            >
+              Ce champ doit être inférieur à 999999999.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('matriculePlateformeReception')?.errors?.number"
+              jhiTranslate="entity.validation.number"
+            >
+              Ce champ doit être un nombre.
+            </small>
+          </div>
         </div>
 
         <div class="row mb-3">
@@ -342,17 +422,17 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApp.references.datefinValidite" for="field_datefinValidite"
-            >Datefin Validite</label
+          <label class="form-label" jhiTranslate="legalReferentialApp.references.dateFinValidite" for="field_dateFinValidite"
+            >Date Fin Validite</label
           >
           <div class="d-flex">
             <input
-              id="field_datefinValidite"
-              data-cy="datefinValidite"
+              id="field_dateFinValidite"
+              data-cy="dateFinValidite"
               type="datetime-local"
               class="form-control"
-              name="datefinValidite"
-              formControlName="datefinValidite"
+              name="dateFinValidite"
+              formControlName="dateFinValidite"
               placeholder="YYYY-MM-DD HH:mm"
             />
           </div>

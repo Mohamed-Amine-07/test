@@ -19,9 +19,9 @@ type ReferencesFormGroupInput = IReferences | PartialWithRequiredKeyOf<NewRefere
 /**
  * Type that converts some properties for forms.
  */
-type FormValueOf<T extends IReferences | NewReferences> = Omit<T, 'dateDebutValidite' | 'datefinValidite'> & {
+type FormValueOf<T extends IReferences | NewReferences> = Omit<T, 'dateDebutValidite' | 'dateFinValidite'> & {
   dateDebutValidite?: string | null;
-  datefinValidite?: string | null;
+  dateFinValidite?: string | null;
 };
 
 type ReferencesFormRawValue = FormValueOf<IReferences>;
@@ -32,7 +32,7 @@ type ReferencesFormDefaults = Pick<
   NewReferences,
   | 'id'
   | 'dateDebutValidite'
-  | 'datefinValidite'
+  | 'dateFinValidite'
   | 'gestionEngagementJuridique'
   | 'gestionService'
   | 'gestionEngagementJuridiqueOuService'
@@ -57,7 +57,7 @@ type ReferencesFormGroupContent = {
   libellePlateformeReception: FormControl<ReferencesFormRawValue['libellePlateformeReception']>;
   donneeContactPlateformeReception: FormControl<ReferencesFormRawValue['donneeContactPlateformeReception']>;
   dateDebutValidite: FormControl<ReferencesFormRawValue['dateDebutValidite']>;
-  datefinValidite: FormControl<ReferencesFormRawValue['datefinValidite']>;
+  dateFinValidite: FormControl<ReferencesFormRawValue['dateFinValidite']>;
   statutPlateformeReception: FormControl<ReferencesFormRawValue['statutPlateformeReception']>;
   gestionEngagementJuridique: FormControl<ReferencesFormRawValue['gestionEngagementJuridique']>;
   gestionService: FormControl<ReferencesFormRawValue['gestionService']>;
@@ -89,14 +89,18 @@ export class ReferencesFormService {
       codeLigneAdressage: new FormControl(referencesRawValue.codeLigneAdressage, {
         validators: [Validators.maxLength(73)],
       }),
-      numSIREN: new FormControl(referencesRawValue.numSIREN),
+      numSIREN: new FormControl(referencesRawValue.numSIREN, {
+        validators: [Validators.min(0), Validators.max(999999999)],
+      }),
       raisonSociale: new FormControl(referencesRawValue.raisonSociale, {
         validators: [Validators.maxLength(100)],
       }),
       typeEntit: new FormControl(referencesRawValue.typeEntit, {
         validators: [Validators.maxLength(20)],
       }),
-      numSIRET: new FormControl(referencesRawValue.numSIRET),
+      numSIRET: new FormControl(referencesRawValue.numSIRET, {
+        validators: [Validators.min(0), Validators.max(999999999)],
+      }),
       codeRoutage: new FormControl(referencesRawValue.codeRoutage, {
         validators: [Validators.maxLength(50)],
       }),
@@ -112,7 +116,9 @@ export class ReferencesFormService {
       flagPlateformeReception: new FormControl(referencesRawValue.flagPlateformeReception, {
         validators: [Validators.maxLength(3)],
       }),
-      matriculePlateformeReception: new FormControl(referencesRawValue.matriculePlateformeReception),
+      matriculePlateformeReception: new FormControl(referencesRawValue.matriculePlateformeReception, {
+        validators: [Validators.min(0), Validators.max(999999999)],
+      }),
       libellePlateformeReception: new FormControl(referencesRawValue.libellePlateformeReception, {
         validators: [Validators.maxLength(100)],
       }),
@@ -120,7 +126,7 @@ export class ReferencesFormService {
         validators: [Validators.maxLength(100)],
       }),
       dateDebutValidite: new FormControl(referencesRawValue.dateDebutValidite),
-      datefinValidite: new FormControl(referencesRawValue.datefinValidite),
+      dateFinValidite: new FormControl(referencesRawValue.dateFinValidite),
       statutPlateformeReception: new FormControl(referencesRawValue.statutPlateformeReception, {
         validators: [Validators.maxLength(7)],
       }),
@@ -159,7 +165,7 @@ export class ReferencesFormService {
     return {
       id: null,
       dateDebutValidite: currentTime,
-      datefinValidite: currentTime,
+      dateFinValidite: currentTime,
       gestionEngagementJuridique: false,
       gestionService: false,
       gestionEngagementJuridiqueOuService: false,
@@ -175,7 +181,7 @@ export class ReferencesFormService {
     return {
       ...rawReferences,
       dateDebutValidite: dayjs(rawReferences.dateDebutValidite, DATE_TIME_FORMAT),
-      datefinValidite: dayjs(rawReferences.datefinValidite, DATE_TIME_FORMAT),
+      dateFinValidite: dayjs(rawReferences.dateFinValidite, DATE_TIME_FORMAT),
     };
   }
 
@@ -185,7 +191,7 @@ export class ReferencesFormService {
     return {
       ...references,
       dateDebutValidite: references.dateDebutValidite ? references.dateDebutValidite.format(DATE_TIME_FORMAT) : undefined,
-      datefinValidite: references.datefinValidite ? references.datefinValidite.format(DATE_TIME_FORMAT) : undefined,
+      dateFinValidite: references.dateFinValidite ? references.dateFinValidite.format(DATE_TIME_FORMAT) : undefined,
     };
   }
 }

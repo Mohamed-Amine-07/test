@@ -9,7 +9,7 @@ import { ReferencesService, RestReferences } from './references.service';
 const requireRestSample: RestReferences = {
   ...sampleWithRequiredData,
   dateDebutValidite: sampleWithRequiredData.dateDebutValidite?.toJSON(),
-  datefinValidite: sampleWithRequiredData.datefinValidite?.toJSON(),
+  dateFinValidite: sampleWithRequiredData.dateFinValidite?.toJSON(),
 };
 
 describe('References Service', () => {

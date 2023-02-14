@@ -29,7 +29,7 @@
     "jhipsterVersion": "7.9.3",
     "jwtSecretKey": "ZTgwNDY4YTk3ODhkNDQwN2QzYWVlYjY1YjNhZGUwNjEwMDU5OWIzZGVkNzIxNjU0MmY2ZWJhZjQzMDAzYTk5ZTQwY2U0YjkzOWQwMzJkYWFiMmYxNTRkN2U5ODI1ZmZiMzYwY2UwMzBkOWMzMThmNjhmMGQ5NjZlNWIxNTI1ZDc=",
     "languages": ["fr"],
-    "lastLiquibaseTimestamp": 1672051674000,
+    "lastLiquibaseTimestamp": 1676305622000,
     "messageBroker": false,
     "microfrontend": false,
     "microfrontends": [],

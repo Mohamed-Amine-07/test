@@ -1,7 +1,9 @@
 package com.generix.web.rest;
 
 import com.generix.repository.ReferencesRepository;
+import com.generix.service.ReferencesQueryService;
 import com.generix.service.ReferencesService;
+import com.generix.service.criteria.ReferencesCriteria;
 import com.generix.service.dto.ReferencesDTO;
 import com.generix.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
@@ -17,7 +19,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -43,9 +44,16 @@ public class ReferencesResource {
 
     private final ReferencesRepository referencesRepository;
 
-    public ReferencesResource(ReferencesService referencesService, ReferencesRepository referencesRepository) {
+    private final ReferencesQueryService referencesQueryService;
+
+    public ReferencesResource(
+        ReferencesService referencesService,
+        ReferencesRepository referencesRepository,
+        ReferencesQueryService referencesQueryService
+    ) {
         this.referencesService = referencesService;
         this.referencesRepository = referencesRepository;
+        this.referencesQueryService = referencesQueryService;
     }
 
     /**
@@ -142,14 +150,31 @@ public class ReferencesResource {
      * {@code GET  /references} : get all the references.
      *
      * @param pageable the pagination information.
+     * @param criteria the criteria which the requested entities should match.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of references in body.
      */
     @GetMapping("/references")
-    public ResponseEntity<List<ReferencesDTO>> getAllReferences(@org.springdoc.api.annotations.ParameterObject Pageable pageable) {
-        log.debug("REST request to get a page of References");
-        Page<ReferencesDTO> page = referencesService.findAll(pageable);
+    public ResponseEntity<List<ReferencesDTO>> getAllReferences(
+        ReferencesCriteria criteria,
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable
+    ) {
+        log.debug("REST request to get References by criteria: {}", criteria);
+        Page<ReferencesDTO> page = referencesQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        System.out.println(page.getContent());
         return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
+     * {@code GET  /references/count} : count all the references.
+     *
+     * @param criteria the criteria which the requested entities should match.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
+     */
+    @GetMapping("/references/count")
+    public ResponseEntity<Long> countReferences(ReferencesCriteria criteria) {
+        log.debug("REST request to count References by criteria: {}", criteria);
+        return ResponseEntity.ok().body(referencesQueryService.countByCriteria(criteria));
     }
 
     /**

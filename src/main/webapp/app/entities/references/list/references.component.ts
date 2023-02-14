@@ -35,7 +35,13 @@ export class ReferencesComponent implements OnInit {
     public router: Router,
     protected parseLinks: ParseLinks,
     protected modalService: NgbModal
-  ) {}
+  ) {
+    activatedRoute.queryParams.subscribe(p => {
+      console.log('---------------------------');
+      console.log(p.myQueryParam);
+      this.load();
+    });
+  }
 
   reset(): void {
     this.page = 1;
@@ -106,7 +112,7 @@ export class ReferencesComponent implements OnInit {
   }
 
   protected fillComponentAttributesFromResponseBody(data: IReferences[] | null): IReferences[] {
-    const referencesNew = this.references ?? [];
+    const referencesNew = [];
     if (data) {
       for (const d of data) {
         if (referencesNew.map(op => op.id).indexOf(d.id) === -1) {

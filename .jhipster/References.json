@@ -1,6 +1,6 @@
 {
   "applications": "*",
-  "changelogDate": "20221226104754",
+  "changelogDate": "20230213162702",
   "dto": "mapstruct",
   "embedded": false,
   "entityTableName": "jhi_references",
@@ -13,7 +13,10 @@
     },
     {
       "fieldName": "numSIREN",
-      "fieldType": "Long"
+      "fieldType": "Long",
+      "fieldValidateRules": ["min", "max"],
+      "fieldValidateRulesMax": "999999999",
+      "fieldValidateRulesMin": "0"
     },
     {
       "fieldName": "raisonSociale",
@@ -29,7 +32,10 @@
     },
     {
       "fieldName": "numSIRET",
-      "fieldType": "Long"
+      "fieldType": "Long",
+      "fieldValidateRules": ["min", "max"],
+      "fieldValidateRulesMax": "999999999",
+      "fieldValidateRulesMin": "0"
     },
     {
       "fieldName": "codeRoutage",
@@ -63,7 +69,10 @@
     },
     {
       "fieldName": "matriculePlateformeReception",
-      "fieldType": "Long"
+      "fieldType": "Long",
+      "fieldValidateRules": ["min", "max"],
+      "fieldValidateRulesMax": "999999999",
+      "fieldValidateRulesMin": "0"
     },
     {
       "fieldName": "libellePlateformeReception",
@@ -82,7 +91,7 @@
       "fieldType": "Instant"
     },
     {
-      "fieldName": "datefinValidite",
+      "fieldName": "dateFinValidite",
       "fieldType": "Instant"
     },
     {
@@ -129,7 +138,7 @@
     }
   ],
   "fluentMethods": true,
-  "jpaMetamodelFiltering": false,
+  "jpaMetamodelFiltering": true,
   "name": "References",
   "pagination": "infinite-scroll",
   "readOnly": false,

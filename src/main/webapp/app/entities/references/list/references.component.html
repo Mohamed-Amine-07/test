@@ -37,6 +37,7 @@
               <span jhiTranslate="global.field.id">ID</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
+            <input type="text" [(ngModel)]="idFilter" (ngModelChange)="applyFilter()" />
           </th>
           <th scope="col" jhiSortBy="codeLigneAdressage">
             <div class="d-flex">
@@ -124,9 +125,9 @@
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
-          <th scope="col" jhiSortBy="datefinValidite">
+          <th scope="col" jhiSortBy="dateFinValidite">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApp.references.datefinValidite">Datefin Validite</span>
+              <span jhiTranslate="legalReferentialApp.references.dateFinValidite">Date Fin Validite</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
@@ -213,7 +214,7 @@
           <td>{{ references.libellePlateformeReception }}</td>
           <td>{{ references.donneeContactPlateformeReception }}</td>
           <td>{{ references.dateDebutValidite | formatMediumDatetime }}</td>
-          <td>{{ references.datefinValidite | formatMediumDatetime }}</td>
+          <td>{{ references.dateFinValidite | formatMediumDatetime }}</td>
           <td>{{ references.statutPlateformeReception }}</td>
           <td>{{ references.gestionEngagementJuridique }}</td>
           <td>{{ references.gestionService }}</td>

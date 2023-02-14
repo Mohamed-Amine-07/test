@@ -11,9 +11,9 @@ import { IReferences, NewReferences } from '../references.model';
 
 export type PartialUpdateReferences = Partial<IReferences> & Pick<IReferences, 'id'>;
 
-type RestOf<T extends IReferences | NewReferences> = Omit<T, 'dateDebutValidite' | 'datefinValidite'> & {
+type RestOf<T extends IReferences | NewReferences> = Omit<T, 'dateDebutValidite' | 'dateFinValidite'> & {
   dateDebutValidite?: string | null;
-  datefinValidite?: string | null;
+  dateFinValidite?: string | null;
 };
 
 export type RestReferences = RestOf<IReferences>;
@@ -101,7 +101,7 @@ export class ReferencesService {
     return {
       ...references,
       dateDebutValidite: references.dateDebutValidite?.toJSON() ?? null,
-      datefinValidite: references.datefinValidite?.toJSON() ?? null,
+      dateFinValidite: references.dateFinValidite?.toJSON() ?? null,
     };
   }
 
@@ -109,7 +109,7 @@ export class ReferencesService {
     return {
       ...restReferences,
       dateDebutValidite: restReferences.dateDebutValidite ? dayjs(restReferences.dateDebutValidite) : undefined,
-      datefinValidite: restReferences.datefinValidite ? dayjs(restReferences.datefinValidite) : undefined,
+      dateFinValidite: restReferences.dateFinValidite ? dayjs(restReferences.dateFinValidite) : undefined,
     };
   }
 

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity References.
+    -->
+    <changeSet id="20230213162702-1" author="jhipster">
+        <createTable tableName="jhi_references">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="code_ligne_adressage" type="varchar(73)">
+                <constraints nullable="true" />
+            </column>
+            <column name="num_siren" type="bigint">
+                <constraints nullable="true" />
+            </column>
+            <column name="raison_sociale" type="varchar(100)">
+                <constraints nullable="true" />
+            </column>
+            <column name="type_entit" type="varchar(20)">
+                <constraints nullable="true" />
+            </column>
+            <column name="num_siret" type="bigint">
+                <constraints nullable="true" />
+            </column>
+            <column name="code_routage" type="varchar(50)">
+                <constraints nullable="true" />
+            </column>
+            <column name="libelle_code_routage" type="varchar(100)">
+                <constraints nullable="true" />
+            </column>
+            <column name="type_code_routage" type="varchar(10)">
+                <constraints nullable="true" />
+            </column>
+            <column name="statut_ligne_de_facturation" type="varchar(7)">
+                <constraints nullable="true" />
+            </column>
+            <column name="flag_plateforme_reception" type="varchar(3)">
+                <constraints nullable="true" />
+            </column>
+            <column name="matricule_plateforme_reception" type="bigint">
+                <constraints nullable="true" />
+            </column>
+            <column name="libelle_plateforme_reception" type="varchar(100)">
+                <constraints nullable="true" />
+            </column>
+            <column name="donnee_contact_plateforme_reception" type="varchar(100)">
+                <constraints nullable="true" />
+            </column>
+            <column name="date_debut_validite" type="${datetimeType}">
+                <constraints nullable="true" />
+            </column>
+            <column name="date_fin_validite" type="${datetimeType}">
+                <constraints nullable="true" />
+            </column>
+            <column name="statut_plateforme_reception" type="varchar(7)">
+                <constraints nullable="true" />
+            </column>
+            <column name="gestion_engagement_juridique" type="boolean">
+                <constraints nullable="true" />
+            </column>
+            <column name="gestion_service" type="boolean">
+                <constraints nullable="true" />
+            </column>
+            <column name="gestion_engagement_juridique_ou_service" type="boolean">
+                <constraints nullable="true" />
+            </column>
+            <column name="m_oa" type="boolean">
+                <constraints nullable="true" />
+            </column>
+            <column name="m_oa_uniquement" type="boolean">
+                <constraints nullable="true" />
+            </column>
+            <column name="gestion_statut_mise_en_paiement" type="boolean">
+                <constraints nullable="true" />
+            </column>
+            <column name="num_tva" type="varchar(30)">
+                <constraints nullable="true" />
+            </column>
+            <column name="code_gcn" type="varchar(100)">
+                <constraints nullable="true" />
+            </column>
+            <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
+        </createTable>
+        <dropDefaultValue tableName="jhi_references" columnName="date_debut_validite" columnDataType="${datetimeType}"/>
+        <dropDefaultValue tableName="jhi_references" columnName="date_fin_validite" columnDataType="${datetimeType}"/>
+    </changeSet>
+
+    <!-- jhipster-needle-liquibase-add-changeset - JHipster will add changesets here -->
+
+    <!--
+        Load sample data generated with Faker.js
+        - This data can be easily edited using a CSV editor (or even MS Excel) and
+          is located in the 'src/main/resources/config/liquibase/fake-data' directory
+        - By default this data is applied when running with the JHipster 'dev' profile.
+          This can be customized by adding or removing 'faker' in the 'spring.liquibase.contexts'
+          Spring Boot configuration key.
+    -->
+    <changeSet id="20230213162702-1-data" author="jhipster" context="faker">
+        <loadData
+                  file="config/liquibase/fake-data/jhi_references.csv"
+                  separator=";"
+                  tableName="jhi_references"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="code_ligne_adressage" type="string"/>
+            <column name="num_siren" type="numeric"/>
+            <column name="raison_sociale" type="string"/>
+            <column name="type_entit" type="string"/>
+            <column name="num_siret" type="numeric"/>
+            <column name="code_routage" type="string"/>
+            <column name="libelle_code_routage" type="string"/>
+            <column name="type_code_routage" type="string"/>
+            <column name="statut_ligne_de_facturation" type="string"/>
+            <column name="flag_plateforme_reception" type="string"/>
+            <column name="matricule_plateforme_reception" type="numeric"/>
+            <column name="libelle_plateforme_reception" type="string"/>
+            <column name="donnee_contact_plateforme_reception" type="string"/>
+            <column name="date_debut_validite" type="date"/>
+            <column name="date_fin_validite" type="date"/>
+            <column name="statut_plateforme_reception" type="string"/>
+            <column name="gestion_engagement_juridique" type="boolean"/>
+            <column name="gestion_service" type="boolean"/>
+            <column name="gestion_engagement_juridique_ou_service" type="boolean"/>
+            <column name="m_oa" type="boolean"/>
+            <column name="m_oa_uniquement" type="boolean"/>
+            <column name="gestion_statut_mise_en_paiement" type="boolean"/>
+            <column name="num_tva" type="string"/>
+            <column name="code_gcn" type="string"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+</databaseChangeLog>

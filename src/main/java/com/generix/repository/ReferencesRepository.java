@@ -9,4 +9,4 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface ReferencesRepository extends JpaRepository<References, Long> {}
+public interface ReferencesRepository extends JpaRepository<References, Long>, JpaSpecificationExecutor<References> {}

@@ -16,7 +16,7 @@ export interface IReferences {
   libellePlateformeReception?: string | null;
   donneeContactPlateformeReception?: string | null;
   dateDebutValidite?: dayjs.Dayjs | null;
-  datefinValidite?: dayjs.Dayjs | null;
+  dateFinValidite?: dayjs.Dayjs | null;
   statutPlateformeReception?: string | null;
   gestionEngagementJuridique?: boolean | null;
   gestionService?: boolean | null;

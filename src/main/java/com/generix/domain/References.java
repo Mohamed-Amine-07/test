@@ -25,6 +25,8 @@ public class References implements Serializable {
     @Column(name = "code_ligne_adressage", length = 73)
     private String codeLigneAdressage;
 
+    @Min(value = 0L)
+    @Max(value = 999999999L)
     @Column(name = "num_siren")
     private Long numSIREN;
 
@@ -36,6 +38,8 @@ public class References implements Serializable {
     @Column(name = "type_entit", length = 20)
     private String typeEntit;
 
+    @Min(value = 0L)
+    @Max(value = 999999999L)
     @Column(name = "num_siret")
     private Long numSIRET;
 
@@ -59,6 +63,8 @@ public class References implements Serializable {
     @Column(name = "flag_plateforme_reception", length = 3)
     private String flagPlateformeReception;
 
+    @Min(value = 0L)
+    @Max(value = 999999999L)
     @Column(name = "matricule_plateforme_reception")
     private Long matriculePlateformeReception;
 
@@ -73,8 +79,8 @@ public class References implements Serializable {
     @Column(name = "date_debut_validite")
     private Instant dateDebutValidite;
 
-    @Column(name = "datefin_validite")
-    private Instant datefinValidite;
+    @Column(name = "date_fin_validite")
+    private Instant dateFinValidite;
 
     @Size(max = 7)
     @Column(name = "statut_plateforme_reception", length = 7)
@@ -303,17 +309,17 @@ public class References implements Serializable {
         this.dateDebutValidite = dateDebutValidite;
     }
 
-    public Instant getDatefinValidite() {
-        return this.datefinValidite;
+    public Instant getDateFinValidite() {
+        return this.dateFinValidite;
     }
 
-    public References datefinValidite(Instant datefinValidite) {
-        this.setDatefinValidite(datefinValidite);
+    public References dateFinValidite(Instant dateFinValidite) {
+        this.setDateFinValidite(dateFinValidite);
         return this;
     }
 
-    public void setDatefinValidite(Instant datefinValidite) {
-        this.datefinValidite = datefinValidite;
+    public void setDateFinValidite(Instant dateFinValidite) {
+        this.dateFinValidite = dateFinValidite;
     }
 
     public String getStatutPlateformeReception() {
@@ -471,7 +477,7 @@ public class References implements Serializable {
             ", libellePlateformeReception='" + getLibellePlateformeReception() + "'" +
             ", donneeContactPlateformeReception='" + getDonneeContactPlateformeReception() + "'" +
             ", dateDebutValidite='" + getDateDebutValidite() + "'" +
-            ", datefinValidite='" + getDatefinValidite() + "'" +
+            ", dateFinValidite='" + getDateFinValidite() + "'" +
             ", statutPlateformeReception='" + getStatutPlateformeReception() + "'" +
             ", gestionEngagementJuridique='" + getGestionEngagementJuridique() + "'" +
             ", gestionService='" + getGestionService() + "'" +
