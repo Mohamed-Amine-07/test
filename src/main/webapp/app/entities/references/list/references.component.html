@@ -28,6 +28,16 @@
     <span jhiTranslate="legalReferentialApp.references.home.notFound">Aucun References trouvé</span>
   </div>
 
+  <div class="container">
+    <div>
+      <input
+        type="text"
+        placeholder="Search by CodeLigneAdressage"
+        style="width: 450px; padding: 2px 20px; margin: 10px 0px; height: 30px"
+        [(ngModel)]="filtredText"
+      />
+    </div>
+  </div>
   <div class="table-responsive table-entities" id="entities" *ngIf="references && references.length > 0">
     <table class="table table-striped" aria-describedby="page-heading">
       <thead>
@@ -38,6 +48,7 @@
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
+
           <th scope="col" jhiSortBy="codeLigneAdressage">
             <div class="d-flex">
               <span jhiTranslate="legalReferentialApp.references.codeLigneAdressage">Code Ligne Adressage</span>

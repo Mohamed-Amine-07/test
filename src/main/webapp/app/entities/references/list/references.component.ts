@@ -28,7 +28,16 @@ export class ReferencesComponent implements OnInit {
     last: 0,
   };
   page = 1;
+  _filtredText: string = '';
 
+  get filtredText() {
+    return this._filtredText;
+  }
+
+  set filtredText(value: string) {
+    this._filtredText = value;
+    this.references = this.filterReferencesById(value);
+  }
   constructor(
     protected referencesService: ReferencesService,
     protected activatedRoute: ActivatedRoute,
@@ -58,6 +67,7 @@ export class ReferencesComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    //this.filtredReferences=this.references;
   }
 
   delete(references: IReferences): void {
@@ -164,6 +174,26 @@ export class ReferencesComponent implements OnInit {
       return [];
     } else {
       return [predicate + ',' + ascendingQueryParam];
+    }
+  }
+
+  filterReferencesById(filterTerm: string) {
+    console.log('in filterReferencesById ++++++++++++');
+    if (this.references?.length === 0 || this.filtredText === '') {
+      console.log('1111');
+      return this.references;
+    } else {
+      console.log(
+        '2222',
+        this.references?.filter(reference => {
+          return reference.codeLigneAdressage === filterTerm;
+        })
+      );
+      return this.references?.filter(reference => {
+        console.log('33333');
+        // @ts-ignore
+        return reference.codeLigneAdressage.includes(filterTerm);
+      });
     }
   }
 }
