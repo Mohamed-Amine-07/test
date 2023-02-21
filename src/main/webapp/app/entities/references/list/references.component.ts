@@ -11,12 +11,31 @@ import { ASC, DESC, SORT, ITEM_DELETED_EVENT, DEFAULT_SORT_DATA } from 'app/conf
 import { EntityArrayResponseType, ReferencesService } from '../service/references.service';
 import { ReferencesDeleteDialogComponent } from '../delete/references-delete-dialog.component';
 import { ParseLinks } from 'app/core/util/parse-links.service';
+class filterObject {
+  label: string | undefined;
+  key: string;
+  operation: string;
+  value: any;
 
+  type: string;
+
+  constructor(label: string, key: string, operation: string, value: string, type: string) {
+    {
+      this.label = label;
+      this.key = key;
+      this.operation = operation;
+      this.value = value;
+      this.type = type;
+    }
+  }
+}
 @Component({
   selector: 'jhi-references',
   templateUrl: './references.component.html',
 })
 export class ReferencesComponent implements OnInit {
+  textType = 'text';
+  dateType = 'date';
   references?: IReferences[];
   isLoading = false;
 
@@ -29,6 +48,71 @@ export class ReferencesComponent implements OnInit {
   };
   page = 1;
   _filtredText: string = '';
+  filterArray: filterObject[] = [
+    {
+      label: 'Code ligne d’adressage',
+      key: 'codeLigneAdressage',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: 'Numéro SIREN',
+      key: 'numSIREN',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: "Dénomination de l'entreprise",
+      key: 'raisonSociale',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: "Type d'entité",
+      key: 'typeEntit',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: 'Numéro SIRET',
+      key: 'numSIRET',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: 'Code routage',
+      key: 'codeRoutage',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: 'Type code routage',
+      key: 'typeCodeRoutage',
+      value: '',
+      operation: 'contains',
+      type: this.textType,
+    },
+    {
+      label: 'Date de début validité',
+      key: 'dateDebutValidite',
+      value: null,
+      operation: 'greaterThanOrEqual',
+      type: this.dateType,
+    },
+    {
+      label: 'Date de fin validité',
+      key: 'dateFinValidite',
+      value: null,
+      operation: 'lessThanOrEqual',
+      type: this.dateType,
+    },
+  ];
 
   get filtredText() {
     return this._filtredText;
@@ -64,6 +148,8 @@ export class ReferencesComponent implements OnInit {
   }
 
   trackId = (_index: number, item: IReferences): number => this.referencesService.getReferencesIdentifier(item);
+  date = new Date();
+  model = new Date();
 
   ngOnInit(): void {
     this.load();
@@ -103,9 +189,10 @@ export class ReferencesComponent implements OnInit {
   }
 
   protected loadFromBackendWithRouteInformations(): Observable<EntityArrayResponseType> {
+    console.log(this.predicate);
     return combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
       tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
-      switchMap(() => this.queryBackend(this.page, this.predicate, this.ascending))
+      switchMap(() => this.queryBackend(this.page, this.predicate, this.filterArray, this.ascending))
     );
   }
 
@@ -144,14 +231,23 @@ export class ReferencesComponent implements OnInit {
     }
   }
 
-  protected queryBackend(page?: number, predicate?: string, ascending?: boolean): Observable<EntityArrayResponseType> {
+  protected queryBackend(
+    page?: number,
+    predicate?: string,
+    filteredArray?: filterObject[],
+    ascending?: boolean
+  ): Observable<EntityArrayResponseType> {
     this.isLoading = true;
     const pageToLoad: number = page ?? 1;
-    const queryObject = {
+    const queryObject: { [k: string]: any } = {
       page: pageToLoad - 1,
       size: this.itemsPerPage,
       sort: this.getSortQueryParam(predicate, ascending),
     };
+    for (let filter of this.filterArray) {
+      queryObject[filter.key + '.' + filter.operation] = filter.value;
+    }
+    console.log(queryObject);
     return this.referencesService.query(queryObject).pipe(tap(() => (this.isLoading = false)));
   }
 
@@ -179,6 +275,7 @@ export class ReferencesComponent implements OnInit {
 
   filterReferencesById(filterTerm: string) {
     console.log('in filterReferencesById ++++++++++++');
+    this.load();
     if (this.references?.length === 0 || this.filtredText === '') {
       console.log('1111');
       return this.references;
@@ -195,5 +292,20 @@ export class ReferencesComponent implements OnInit {
         return reference.codeLigneAdressage.includes(filterTerm);
       });
     }
+  }
+
+  filter() {
+    for (let filter of this.filterArray) {
+      if (filter.type === this.dateType && filter.value !== null) {
+        if (filter.operation === 'lessThanOrEqual') {
+          filter.value = filter.value.add(1, 'day');
+        }
+        if (filter.operation === 'greaterThanOrEqual') {
+          filter.value = filter.value.add(1, 'day').set(23, 'hour');
+        }
+      }
+    }
+    console.log(this.filterArray);
+    this.load();
   }
 }

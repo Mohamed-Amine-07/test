@@ -60,6 +60,7 @@ export class ReferencesService {
 
   query(req?: any): Observable<EntityArrayResponseType> {
     const options = createRequestOption(req);
+    console.log(options);
     return this.http
       .get<RestReferences[]>(this.resourceUrl, { params: options, observe: 'response' })
       .pipe(map(res => this.convertResponseArrayFromServer(res)));
