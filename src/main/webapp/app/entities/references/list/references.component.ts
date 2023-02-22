@@ -11,6 +11,7 @@ import { ASC, DESC, SORT, ITEM_DELETED_EVENT, DEFAULT_SORT_DATA } from 'app/conf
 import { EntityArrayResponseType, ReferencesService } from '../service/references.service';
 import { ReferencesDeleteDialogComponent } from '../delete/references-delete-dialog.component';
 import { ParseLinks } from 'app/core/util/parse-links.service';
+import dayjs from 'dayjs';
 class filterObject {
   label: string | undefined;
   key: string;
@@ -189,7 +190,6 @@ export class ReferencesComponent implements OnInit {
   }
 
   protected loadFromBackendWithRouteInformations(): Observable<EntityArrayResponseType> {
-    console.log(this.predicate);
     return combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
       tap(([params, data]) => this.fillComponentAttributeFromRoute(params, data)),
       switchMap(() => this.queryBackend(this.page, this.predicate, this.filterArray, this.ascending))
@@ -245,9 +245,19 @@ export class ReferencesComponent implements OnInit {
       sort: this.getSortQueryParam(predicate, ascending),
     };
     for (let filter of this.filterArray) {
-      queryObject[filter.key + '.' + filter.operation] = filter.value;
+      let value: any = undefined;
+      if (filter.type === this.dateType && filter.value !== null) {
+        if (filter.operation === 'lessThanOrEqual') {
+          value = filter.value.add(1, 'day');
+        }
+        if (filter.operation === 'greaterThanOrEqual') {
+          value = filter.value.add(1, 'hour');
+        }
+      } else {
+        value = filter.value;
+      }
+      queryObject[filter.key + '.' + filter.operation] = value;
     }
-    console.log(queryObject);
     return this.referencesService.query(queryObject).pipe(tap(() => (this.isLoading = false)));
   }
 
@@ -295,17 +305,6 @@ export class ReferencesComponent implements OnInit {
   }
 
   filter() {
-    for (let filter of this.filterArray) {
-      if (filter.type === this.dateType && filter.value !== null) {
-        if (filter.operation === 'lessThanOrEqual') {
-          filter.value = filter.value.add(1, 'day');
-        }
-        if (filter.operation === 'greaterThanOrEqual') {
-          filter.value = filter.value.add(1, 'day').set(23, 'hour');
-        }
-      }
-    }
-    console.log(this.filterArray);
     this.load();
   }
 }

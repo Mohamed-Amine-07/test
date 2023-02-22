@@ -50,9 +50,9 @@ spring:
         enabled: false
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5432/gnx_postgres_legal_referential
+    url: jdbc:postgresql://localhost:5436/postgres
     username: postgres
-    password: tiriszemmour@123
+    password: admin
     hikari:
       poolName: Hikari
       auto-commit: false
@@ -92,7 +92,7 @@ spring:
         enabled: false
 
 server:
-  port: 8089
+  port: 8080
 
 # ===================================================================
 # JHipster specific properties

@@ -62,8 +62,6 @@
                     ngbDatepicker
                     #startDate="ngbDatepicker"
                   />
-                  <pre *ngIf="filter.value">Month: {{ filter.value.month }}.{{ filter.value.year }}</pre>
-                  <pre>Model: {{ filter.value | json }}</pre>
                   <button class="btn btn-outline-secondary" (click)="startDate.toggle()" type="button">
                     <i class="fa fa-calendar"></i>
                   </button>
