@@ -29,13 +29,83 @@
   </div>
 
   <div class="container">
-    <div>
-      <input
-        type="text"
-        placeholder="Search by CodeLigneAdressage"
-        style="width: 450px; padding: 2px 20px; margin: 10px 0px; height: 30px"
-        [(ngModel)]="filtredText"
-      />
+    <div id="accordion">
+      <div class="card">
+        <div class="card-header" id="headingOne">
+          <h5 class="mb-0">
+            <button class="btn btn-link" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+              <h4>Filters</h4>
+            </button>
+          </h5>
+        </div>
+
+        <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+          <div class="card-body">
+            <form class="row">
+              <div *ngFor="let filter of filterArray" class="form-group col-3">
+                <label>{{ filter.label }}</label>
+                <input
+                  *ngIf="filter.type === textType"
+                  type="text"
+                  placeholder="Search"
+                  class="form-control"
+                  [value]="filter.value"
+                  [(ngModel)]="filter.value"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+                <div class="input-group" *ngIf="filter.type === dateType">
+                  <input
+                    class="form-control"
+                    placeholder="yyyy-mm-dd"
+                    name="dp"
+                    [(ngModel)]="filter.value"
+                    ngbDatepicker
+                    #startDate="ngbDatepicker"
+                  />
+                  <button class="btn btn-outline-secondary" (click)="startDate.toggle()" type="button">
+                    <i class="fa fa-calendar"></i>
+                  </button>
+                </div>
+              </div>
+              <!--<div class="col-6">
+                <label>Date de début validité</label>
+                <div class="input-group">
+                  <input
+                    class="form-control"
+                    placeholder="yyyy-mm-dd"
+                    name="dp"
+                    [(ngModel)]="model"
+                    ngbDatepicker
+                    #startDate="ngbDatepicker"
+                  />
+                  <button class="btn btn-outline-secondary" (click)="startDate.toggle()" type="button">
+                    <i class="fa fa-calendar"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-6">
+                <label>Date de fin validité</label>
+                <div class="input-group">
+                  <input
+                    class="form-control"
+                    placeholder="yyyy-mm-dd"
+                    name="dp"
+                    [(ngModel)]="model"
+                    ngbDatepicker
+                    #endDate="ngbDatepicker"
+                  />
+                  <button class="btn btn-outline-secondary fa fa-calendar" (click)="endDate.toggle()" type="button">
+                    <i class="fa fa-calendar"></i>
+                  </button>
+                </div>
+              </div>-->
+              <div class="row" style="margin-top: 20px">
+                <button type="submit" class="btn btn-primary" (click)="filter()">Search</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <div class="table-responsive table-entities" id="entities" *ngIf="references && references.length > 0">

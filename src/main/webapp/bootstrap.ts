@@ -6,7 +6,7 @@ import { AppModule } from './app/app.module';
 
 // disable debug data on prod profile to improve performance
 if (!DEBUG_INFO_ENABLED) {
-  enableProdMode();
+  //enableProdMode();
 }
 
 platformBrowserDynamic()
