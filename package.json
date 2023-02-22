@@ -92,7 +92,6 @@
     "@popperjs/core": "2.11.6",
     "bootstrap": "5.2.0",
     "dayjs": "1.11.5",
-    "generator-jhipster-angular-material-integration": "^1.0.17",
     "ng2-datepicker": "^12.0.0",
     "ngx-infinite-scroll": "14.0.0",
     "ngx-webstorage": "10.0.1",
