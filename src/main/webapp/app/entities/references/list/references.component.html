@@ -53,6 +53,15 @@
                   [(ngModel)]="filter.value"
                   [ngModelOptions]="{ standalone: true }"
                 />
+                <input
+                  *ngIf="filter.type === numberType"
+                  type="number"
+                  placeholder="Search"
+                  class="form-control"
+                  [value]="filter.value"
+                  [(ngModel)]="filter.value"
+                  [ngModelOptions]="{ standalone: true }"
+                />
                 <div class="input-group" *ngIf="filter.type === dateType">
                   <input
                     class="form-control"

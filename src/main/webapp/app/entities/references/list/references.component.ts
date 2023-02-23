@@ -36,6 +36,7 @@ class filterObject {
 })
 export class ReferencesComponent implements OnInit {
   textType = 'text';
+  numberType = 'number';
   dateType = 'date';
   references?: IReferences[];
   isLoading = false;
@@ -60,9 +61,9 @@ export class ReferencesComponent implements OnInit {
     {
       label: 'Numéro SIREN',
       key: 'numSIREN',
-      value: '',
-      operation: 'contains',
-      type: this.textType,
+      value: null,
+      operation: 'equals',
+      type: this.numberType,
     },
     {
       label: "Dénomination de l'entreprise",
@@ -82,8 +83,8 @@ export class ReferencesComponent implements OnInit {
       label: 'Numéro SIRET',
       key: 'numSIRET',
       value: '',
-      operation: 'contains',
-      type: this.textType,
+      operation: 'equals',
+      type: this.numberType,
     },
     {
       label: 'Code routage',
