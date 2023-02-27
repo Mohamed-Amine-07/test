@@ -116,14 +116,6 @@ export class ReferencesComponent implements OnInit {
     },
   ];
 
-  get filtredText() {
-    return this._filtredText;
-  }
-
-  set filtredText(value: string) {
-    this._filtredText = value;
-    this.references = this.filterReferencesById(value);
-  }
   constructor(
     protected referencesService: ReferencesService,
     protected activatedRoute: ActivatedRoute,
@@ -132,8 +124,6 @@ export class ReferencesComponent implements OnInit {
     protected modalService: NgbModal
   ) {
     activatedRoute.queryParams.subscribe(p => {
-      console.log('---------------------------');
-      console.log(p.myQueryParam);
       this.load();
     });
   }
@@ -175,6 +165,7 @@ export class ReferencesComponent implements OnInit {
   }
 
   load(): void {
+    this.resetFilter();
     this.loadFromBackendWithRouteInformations().subscribe({
       next: (res: EntityArrayResponseType) => {
         this.onResponseSuccess(res);
@@ -284,28 +275,9 @@ export class ReferencesComponent implements OnInit {
     }
   }
 
-  filterReferencesById(filterTerm: string) {
-    console.log('in filterReferencesById ++++++++++++');
-    this.load();
-    if (this.references?.length === 0 || this.filtredText === '') {
-      console.log('1111');
-      return this.references;
-    } else {
-      console.log(
-        '2222',
-        this.references?.filter(reference => {
-          return reference.codeLigneAdressage === filterTerm;
-        })
-      );
-      return this.references?.filter(reference => {
-        console.log('33333');
-        // @ts-ignore
-        return reference.codeLigneAdressage.includes(filterTerm);
-      });
-    }
-  }
-
   filter() {
     this.load();
   }
+
+  private resetFilter() {}
 }

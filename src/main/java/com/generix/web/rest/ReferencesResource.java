@@ -6,6 +6,7 @@ import com.generix.service.ReferencesService;
 import com.generix.service.criteria.ReferencesCriteria;
 import com.generix.service.dto.ReferencesDTO;
 import com.generix.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -154,6 +155,7 @@ public class ReferencesResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of references in body.
      */
     @GetMapping("/references")
+    @Operation(summary = "Recherche dans l'annuaire", description = "Effectuer des recherches sur les critères")
     public ResponseEntity<List<ReferencesDTO>> getAllReferences(
         ReferencesCriteria criteria,
         @org.springdoc.api.annotations.ParameterObject Pageable pageable

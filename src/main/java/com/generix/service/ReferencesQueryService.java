@@ -87,9 +87,6 @@ public class ReferencesQueryService extends QueryService<References> {
             if (criteria.getDistinct() != null) {
                 specification = specification.and(distinct(criteria.getDistinct()));
             }
-            if (criteria.getId() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getId(), References_.id));
-            }
             if (criteria.getCodeLigneAdressage() != null) {
                 specification =
                     specification.and(buildStringSpecification(criteria.getCodeLigneAdressage(), References_.codeLigneAdressage));
@@ -109,89 +106,14 @@ public class ReferencesQueryService extends QueryService<References> {
             if (criteria.getCodeRoutage() != null) {
                 specification = specification.and(buildStringSpecification(criteria.getCodeRoutage(), References_.codeRoutage));
             }
-            if (criteria.getLibelleCodeRoutage() != null) {
-                specification =
-                    specification.and(buildStringSpecification(criteria.getLibelleCodeRoutage(), References_.libelleCodeRoutage));
-            }
             if (criteria.getTypeCodeRoutage() != null) {
                 specification = specification.and(buildStringSpecification(criteria.getTypeCodeRoutage(), References_.typeCodeRoutage));
-            }
-            if (criteria.getStatutLigneDeFacturation() != null) {
-                specification =
-                    specification.and(
-                        buildStringSpecification(criteria.getStatutLigneDeFacturation(), References_.statutLigneDeFacturation)
-                    );
-            }
-            if (criteria.getFlagPlateformeReception() != null) {
-                specification =
-                    specification.and(buildStringSpecification(criteria.getFlagPlateformeReception(), References_.flagPlateformeReception));
-            }
-            if (criteria.getMatriculePlateformeReception() != null) {
-                specification =
-                    specification.and(
-                        buildRangeSpecification(criteria.getMatriculePlateformeReception(), References_.matriculePlateformeReception)
-                    );
-            }
-            if (criteria.getLibellePlateformeReception() != null) {
-                specification =
-                    specification.and(
-                        buildStringSpecification(criteria.getLibellePlateformeReception(), References_.libellePlateformeReception)
-                    );
-            }
-            if (criteria.getDonneeContactPlateformeReception() != null) {
-                specification =
-                    specification.and(
-                        buildStringSpecification(
-                            criteria.getDonneeContactPlateformeReception(),
-                            References_.donneeContactPlateformeReception
-                        )
-                    );
             }
             if (criteria.getDateDebutValidite() != null) {
                 specification = specification.and(buildRangeSpecification(criteria.getDateDebutValidite(), References_.dateDebutValidite));
             }
             if (criteria.getDateFinValidite() != null) {
                 specification = specification.and(buildRangeSpecification(criteria.getDateFinValidite(), References_.dateFinValidite));
-            }
-            if (criteria.getStatutPlateformeReception() != null) {
-                specification =
-                    specification.and(
-                        buildStringSpecification(criteria.getStatutPlateformeReception(), References_.statutPlateformeReception)
-                    );
-            }
-            if (criteria.getGestionEngagementJuridique() != null) {
-                specification =
-                    specification.and(buildSpecification(criteria.getGestionEngagementJuridique(), References_.gestionEngagementJuridique));
-            }
-            if (criteria.getGestionService() != null) {
-                specification = specification.and(buildSpecification(criteria.getGestionService(), References_.gestionService));
-            }
-            if (criteria.getGestionEngagementJuridiqueOuService() != null) {
-                specification =
-                    specification.and(
-                        buildSpecification(
-                            criteria.getGestionEngagementJuridiqueOuService(),
-                            References_.gestionEngagementJuridiqueOuService
-                        )
-                    );
-            }
-            if (criteria.getmOA() != null) {
-                specification = specification.and(buildSpecification(criteria.getmOA(), References_.mOA));
-            }
-            if (criteria.getmOAUniquement() != null) {
-                specification = specification.and(buildSpecification(criteria.getmOAUniquement(), References_.mOAUniquement));
-            }
-            if (criteria.getGestionStatutMiseEnPaiement() != null) {
-                specification =
-                    specification.and(
-                        buildSpecification(criteria.getGestionStatutMiseEnPaiement(), References_.gestionStatutMiseEnPaiement)
-                    );
-            }
-            if (criteria.getNumTVA() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getNumTVA(), References_.numTVA));
-            }
-            if (criteria.getCodeGCN() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getCodeGCN(), References_.codeGCN));
             }
         }
         return specification;
