@@ -155,7 +155,32 @@ public class ReferencesResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of references in body.
      */
     @GetMapping("/references")
-    @Operation(summary = "Recherche dans l'annuaire", description = "Effectuer des recherches sur les critères")
+    /* @Operation(
+        summary = "Recherche dans l'annuaire",
+        description = "Effectuer des recherches sur les critères."
+    )*/
+    @Operation(
+        summary = "Recherche dans l'annuaire",
+        description = "This overview provides information on the filter options available" +
+        " for querying data related to a References entity. The following filters can be used:" +
+        " \n\n- codeLigneAdressage: A string filter that searches for entities with a specific code for address lines." +
+        " \n- numSIREN: A long filter that searches for entities with a specific SIREN number." +
+        " \n- raisonSociale: A string filter that searches for entities with a specific company name." +
+        " \n- typeEntit: A string filter that searches for entities with a specific type." +
+        " \n- numSIRET: A long filter that searches for entities with a specific SIRET number." +
+        " \n- codeRoutage: A string filter that searches for entities with a specific routing code." +
+        " \n- typeCodeRoutage: A string filter that searches for entities with a specific type of routing code." +
+        " \n- dateDebutValidite: An instant filter that searches for entities with a specific start date for validity." +
+        " \n- dateFinValidite: An instant filter that searches for entities with a specific end date for validity." +
+        " \n\nFilter options: \n- equals: Finds entities where the field is equal to the specified value." +
+        " This filter is case sensitive. \n- notEquals: Finds entities where the field is not equal to the specified value." +
+        " This filter is case sensitive. \n- contains: Finds entities where the field contains the specified value." +
+        " Regular expressions can be used to replace characters with '%' to replace some characters and '_' to replace one character." +
+        " \n- doesNotContain: Finds entities where the field does not contain the specified value." +
+        " Regular expressions can be used to replace characters with '%' to replace some characters and '_' to replace one character." +
+        " \n- in: Finds entities where the field exists in the specified values." +
+        " \n- notIn: Finds entities where the field does not exist in the specified values."
+    )
     public ResponseEntity<List<ReferencesDTO>> getAllReferences(
         ReferencesCriteria criteria,
         @org.springdoc.api.annotations.ParameterObject Pageable pageable
