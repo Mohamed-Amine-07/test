@@ -29,6 +29,10 @@ eureka:
       defaultZone: http://admin:${jhipster.registry.password}@localhost:8761/eureka/
 
 spring:
+  data:
+    web:
+      pageable:
+        max-page-size: 20000
   devtools:
     restart:
       enabled: true
