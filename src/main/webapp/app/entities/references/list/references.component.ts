@@ -145,7 +145,6 @@ export class ReferencesComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    //this.filtredReferences=this.references;
   }
 
   delete(references: IReferences): void {
