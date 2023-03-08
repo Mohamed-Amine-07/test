@@ -7,10 +7,6 @@
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
         "main": "Entities",
-        "recipientSiren": "Recipient Siren",
-        "recipientSiret": "Recipient Siret",
-        "recipientRoutingCode": "Recipient Routing Code",
-        "referenceDetails": "Reference Details",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)"
       },
       "account": {

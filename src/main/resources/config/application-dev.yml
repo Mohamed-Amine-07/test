@@ -18,7 +18,7 @@ logging:
     ROOT: DEBUG
     tech.jhipster: DEBUG
     org.hibernate.SQL: DEBUG
-    com.byzaneo.generix: DEBUG
+    com.generix: DEBUG
 
 eureka:
   instance:
@@ -111,7 +111,7 @@ jhipster:
     authentication:
       jwt:
         # This token must be encoded using Base64 and be at least 256 bits long (you can type `openssl rand -base64 64` on your command line to generate a 512 bits one)
-        base64-secret: OTMxMThkMDUyY2Y4ZjQ1YjIxYjNhNDUwN2NkOWZlNTUyOTc5M2YzZTIwMjZhZGYyOGNjNzYzZTM0ZTE2OGQ1M2ViZGNkOWRjZmNiMzBiNWNmY2ViOGVkZjUyODk2NTY2MDFkZjVmNDViNGM1ZWE0MGI2MmE5YzljNTc2MTEyNjc=
+        base64-secret: MGVlMjMyZmMyMmZjMjczMDI1ZTcxM2IxMzE2YjFiZmZiOWM0NzI2ZTIwMTJmYmViZmU0ZTI2NGJiYTI2MWZiYWUzYzY2YzY1ZjRlYmI1OTJiYzIwYWU5NDExMWI2ZmQ0YzAyMGYwODY5ZWRlOTBkNzFlODEwYTgxYTRhNjQ3NTY=
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
