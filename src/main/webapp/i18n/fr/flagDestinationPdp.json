@@ -1,0 +1,10 @@
+{
+  "legalReferentialApp": {
+    "FlagDestinationPdp": {
+      "null": "",
+      "PFP": "PFP",
+      "PDP": "PDP",
+      "EMPTY": "EMPTY"
+    }
+  }
+}

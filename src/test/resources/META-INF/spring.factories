@@ -1,1 +1,1 @@
-org.springframework.test.context.ContextCustomizerFactory = com.generix.config.TestContainersSpringContextCustomizerFactory
+org.springframework.test.context.ContextCustomizerFactory = com.byzaneo.generix.config.TestContainersSpringContextCustomizerFactory

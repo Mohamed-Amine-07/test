@@ -130,9 +130,6 @@ spring:
   jmx:
     enabled: false
   data:
-    web:
-      pageable:
-        max-page-size: 20000
     jpa:
       repositories:
         bootstrap-mode: deferred

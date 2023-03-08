@@ -1,0 +1,101 @@
+{
+  "applications": "*",
+  "changelogDate": "20230307184404",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "reference_details",
+  "fields": [
+    {
+      "fieldName": "statutLigneFacturation",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "7"
+    },
+    {
+      "fieldName": "flagDestinationPdp",
+      "fieldType": "FlagDestinationPdp",
+      "fieldValues": "PFP,PDP,EMPTY"
+    },
+    {
+      "fieldName": "identifiantDestinatairePdp",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "30"
+    },
+    {
+      "fieldName": "designationLibellePdp",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "contactDestinatairePdp",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "dateDebutUtilisation",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "dateFinUtilisation",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "statutPdp",
+      "fieldType": "Statut",
+      "fieldValues": "ACTIF,INACTIF"
+    },
+    {
+      "fieldName": "statutEngagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "statutService",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "gestionEngagementService",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "statutMoa",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "statutMoaUnique",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "getsionStatutMisePaiement",
+      "fieldType": "Boolean"
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": false,
+  "name": "ReferenceDetails",
+  "pagination": "no",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "recipientSiren",
+      "ownerSide": true,
+      "relationshipName": "recipientSiren",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "recipientSiret",
+      "ownerSide": true,
+      "relationshipName": "recipientSiret",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "recipientRoutingCode",
+      "ownerSide": true,
+      "relationshipName": "recipientRoutingCode",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

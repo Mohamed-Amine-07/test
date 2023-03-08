@@ -25,7 +25,6 @@ import { FooterComponent } from './layouts/footer/footer.component';
 import { PageRibbonComponent } from './layouts/profiles/page-ribbon.component';
 import { ActiveMenuDirective } from './layouts/navbar/active-menu.directive';
 import { ErrorComponent } from './layouts/error/error.component';
-import { DatepickerModule } from 'ng2-datepicker';
 
 @NgModule({
   imports: [
@@ -39,7 +38,6 @@ import { DatepickerModule } from 'ng2-datepicker';
     HttpClientModule,
     NgxWebstorageModule.forRoot({ prefix: 'jhi', separator: '-', caseSensitive: true }),
     TranslationModule,
-    DatepickerModule,
   ],
   providers: [
     Title,

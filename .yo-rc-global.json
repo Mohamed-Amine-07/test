@@ -1,7 +1,7 @@
 {
   "generator-jhipster:7.9.3": {
     "promptValues": {
-      "packageName": "com.generix",
+      "packageName": "com.byzaneo.generix",
       "nativeLanguage": "fr"
     }
   }

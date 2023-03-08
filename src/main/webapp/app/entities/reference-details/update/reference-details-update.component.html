@@ -1,0 +1,370 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-reference-details-heading"
+        data-cy="ReferenceDetailsCreateUpdateHeading"
+        jhiTranslate="legalReferentialApp.referenceDetails.home.createOrEditLabel"
+      >
+        Créer ou éditer un Reference Details
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        <div class="row mb-3" *ngIf="editForm.controls.id.value !== null">
+          <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+          <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.statutLigneFacturation"
+            for="field_statutLigneFacturation"
+            >Statut Ligne Facturation</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="statutLigneFacturation"
+            id="field_statutLigneFacturation"
+            data-cy="statutLigneFacturation"
+            formControlName="statutLigneFacturation"
+          />
+          <div
+            *ngIf="
+              editForm.get('statutLigneFacturation')!.invalid &&
+              (editForm.get('statutLigneFacturation')!.dirty || editForm.get('statutLigneFacturation')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('statutLigneFacturation')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 7 }"
+            >
+              Ce champ doit faire moins de 7 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.flagDestinationPdp" for="field_flagDestinationPdp"
+            >Flag Destination Pdp</label
+          >
+          <select
+            class="form-control"
+            name="flagDestinationPdp"
+            formControlName="flagDestinationPdp"
+            id="field_flagDestinationPdp"
+            data-cy="flagDestinationPdp"
+          >
+            <option [ngValue]="null">{{ 'legalReferentialApp.FlagDestinationPdp.null' | translate }}</option>
+            <option *ngFor="let flagDestinationPdp of flagDestinationPdpValues" [value]="flagDestinationPdp">
+              {{ 'legalReferentialApp.FlagDestinationPdp.' + flagDestinationPdp | translate }}
+            </option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.identifiantDestinatairePdp"
+            for="field_identifiantDestinatairePdp"
+            >Identifiant Destinataire Pdp</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="identifiantDestinatairePdp"
+            id="field_identifiantDestinatairePdp"
+            data-cy="identifiantDestinatairePdp"
+            formControlName="identifiantDestinatairePdp"
+          />
+          <div
+            *ngIf="
+              editForm.get('identifiantDestinatairePdp')!.invalid &&
+              (editForm.get('identifiantDestinatairePdp')!.dirty || editForm.get('identifiantDestinatairePdp')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('identifiantDestinatairePdp')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 30 }"
+            >
+              Ce champ doit faire moins de 30 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.designationLibellePdp"
+            for="field_designationLibellePdp"
+            >Designation Libelle Pdp</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="designationLibellePdp"
+            id="field_designationLibellePdp"
+            data-cy="designationLibellePdp"
+            formControlName="designationLibellePdp"
+          />
+          <div
+            *ngIf="
+              editForm.get('designationLibellePdp')!.invalid &&
+              (editForm.get('designationLibellePdp')!.dirty || editForm.get('designationLibellePdp')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('designationLibellePdp')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.contactDestinatairePdp"
+            for="field_contactDestinatairePdp"
+            >Contact Destinataire Pdp</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="contactDestinatairePdp"
+            id="field_contactDestinatairePdp"
+            data-cy="contactDestinatairePdp"
+            formControlName="contactDestinatairePdp"
+          />
+          <div
+            *ngIf="
+              editForm.get('contactDestinatairePdp')!.invalid &&
+              (editForm.get('contactDestinatairePdp')!.dirty || editForm.get('contactDestinatairePdp')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('contactDestinatairePdp')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.dateDebutUtilisation"
+            for="field_dateDebutUtilisation"
+            >Date Debut Utilisation</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_dateDebutUtilisation"
+              data-cy="dateDebutUtilisation"
+              type="datetime-local"
+              class="form-control"
+              name="dateDebutUtilisation"
+              formControlName="dateDebutUtilisation"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.dateFinUtilisation" for="field_dateFinUtilisation"
+            >Date Fin Utilisation</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_dateFinUtilisation"
+              data-cy="dateFinUtilisation"
+              type="datetime-local"
+              class="form-control"
+              name="dateFinUtilisation"
+              formControlName="dateFinUtilisation"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.statutPdp" for="field_statutPdp">Statut Pdp</label>
+          <select class="form-control" name="statutPdp" formControlName="statutPdp" id="field_statutPdp" data-cy="statutPdp">
+            <option [ngValue]="null">{{ 'legalReferentialApp.Statut.null' | translate }}</option>
+            <option *ngFor="let statut of statutValues" [value]="statut">{{ 'legalReferentialApp.Statut.' + statut | translate }}</option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.statutEngagement" for="field_statutEngagement"
+            >Statut Engagement</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="statutEngagement"
+            id="field_statutEngagement"
+            data-cy="statutEngagement"
+            formControlName="statutEngagement"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.statutService" for="field_statutService"
+            >Statut Service</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="statutService"
+            id="field_statutService"
+            data-cy="statutService"
+            formControlName="statutService"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.gestionEngagementService"
+            for="field_gestionEngagementService"
+            >Gestion Engagement Service</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="gestionEngagementService"
+            id="field_gestionEngagementService"
+            data-cy="gestionEngagementService"
+            formControlName="gestionEngagementService"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.statutMoa" for="field_statutMoa">Statut Moa</label>
+          <input type="checkbox" class="form-check" name="statutMoa" id="field_statutMoa" data-cy="statutMoa" formControlName="statutMoa" />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.statutMoaUnique" for="field_statutMoaUnique"
+            >Statut Moa Unique</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="statutMoaUnique"
+            id="field_statutMoaUnique"
+            data-cy="statutMoaUnique"
+            formControlName="statutMoaUnique"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.getsionStatutMisePaiement"
+            for="field_getsionStatutMisePaiement"
+            >Getsion Statut Mise Paiement</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="getsionStatutMisePaiement"
+            id="field_getsionStatutMisePaiement"
+            data-cy="getsionStatutMisePaiement"
+            formControlName="getsionStatutMisePaiement"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.recipientSiren" for="field_recipientSiren"
+            >Recipient Siren</label
+          >
+          <select
+            class="form-control"
+            id="field_recipientSiren"
+            data-cy="recipientSiren"
+            name="recipientSiren"
+            formControlName="recipientSiren"
+            [compareWith]="compareRecipientSiren"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="recipientSirenOption" *ngFor="let recipientSirenOption of recipientSirensSharedCollection">
+              {{ recipientSirenOption.id }}
+            </option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.referenceDetails.recipientSiret" for="field_recipientSiret"
+            >Recipient Siret</label
+          >
+          <select
+            class="form-control"
+            id="field_recipientSiret"
+            data-cy="recipientSiret"
+            name="recipientSiret"
+            formControlName="recipientSiret"
+            [compareWith]="compareRecipientSiret"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="recipientSiretOption" *ngFor="let recipientSiretOption of recipientSiretsSharedCollection">
+              {{ recipientSiretOption.id }}
+            </option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.recipientRoutingCode"
+            for="field_recipientRoutingCode"
+            >Recipient Routing Code</label
+          >
+          <select
+            class="form-control"
+            id="field_recipientRoutingCode"
+            data-cy="recipientRoutingCode"
+            name="recipientRoutingCode"
+            formControlName="recipientRoutingCode"
+            [compareWith]="compareRecipientRoutingCode"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="recipientRoutingCodeOption" *ngFor="let recipientRoutingCodeOption of recipientRoutingCodesSharedCollection">
+              {{ recipientRoutingCodeOption.id }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
