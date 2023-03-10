@@ -1,0 +1,28 @@
+{
+  "legalReferentialApp": {
+    "recipientRoutingCode": {
+      "home": {
+        "title": "Recipient Routing Codes",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Recipient Routing Code",
+        "createOrEditLabel": "Create or edit a Recipient Routing Code",
+        "notFound": "No Recipient Routing Codes found"
+      },
+      "created": "A new Recipient Routing Code is created with identifier {{ param }}",
+      "updated": "A Recipient Routing Code is updated with identifier {{ param }}",
+      "deleted": "A Recipient Routing Code is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Recipient Routing Code {{ id }}?"
+      },
+      "detail": {
+        "title": "Recipient Routing Code"
+      },
+      "id": "ID",
+      "codeRoutageDestinataire": "Code Routage Destinataire",
+      "libelleCodeRoutageDestinataire": "Libelle Code Routage Destinataire",
+      "typeCodeRoutageDestinataire": "Type Code Routage Destinataire",
+      "referenceDetails": "Reference Details",
+      "recipientSiret": "Recipient Siret"
+    }
+  }
+}

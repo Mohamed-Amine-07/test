@@ -1,0 +1,48 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="recipientSiren">
+      <h2 data-cy="recipientSirenDetailsHeading">
+        <span jhiTranslate="legalReferentialApp.recipientSiren.detail.title">Recipient Siren</span>
+      </h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ recipientSiren.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApp.recipientSiren.identifiantLigneAdressage">Identifiant Ligne Adressage</span></dt>
+        <dd>
+          <span>{{ recipientSiren.identifiantLigneAdressage }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApp.recipientSiren.sirenDestinataire">Siren Destinataire</span></dt>
+        <dd>
+          <span>{{ recipientSiren.sirenDestinataire }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApp.recipientSiren.raisonSocialeDestinataire">Raison Sociale Destinataire</span></dt>
+        <dd>
+          <span>{{ recipientSiren.raisonSocialeDestinataire }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApp.recipientSiren.typeEntiteDestinataire">Type Entite Destinataire</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'legalReferentialApp.TypeEntiteDestinataire.' + recipientSiren.typeEntiteDestinataire }}">{{
+            recipientSiren.typeEntiteDestinataire
+          }}</span>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+      </button>
+
+      <button type="button" [routerLink]="['/recipient-siren', recipientSiren.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+      </button>
+    </div>
+  </div>
+</div>

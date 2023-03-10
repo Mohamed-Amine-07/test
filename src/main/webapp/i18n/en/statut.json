@@ -1,0 +1,9 @@
+{
+  "legalReferentialApp": {
+    "Statut": {
+      "null": "",
+      "ACTIF": "ACTIF",
+      "INACTIF": "INACTIF"
+    }
+  }
+}

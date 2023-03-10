@@ -1,0 +1,193 @@
+package com.generix.service;
+
+import com.generix.domain.*; // for static metamodels
+import com.generix.domain.ReferenceDetails;
+import com.generix.repository.ReferenceDetailsRepository;
+import com.generix.service.criteria.ReferenceDetailsCriteria;
+import com.generix.service.dto.ReferenceDetailsDTO;
+import com.generix.service.mapper.ReferenceDetailsMapper;
+import java.util.List;
+import javax.persistence.criteria.JoinType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tech.jhipster.service.QueryService;
+
+/**
+ * Service for executing complex queries for {@link ReferenceDetails} entities in the database.
+ * The main input is a {@link ReferenceDetailsCriteria} which gets converted to {@link Specification},
+ * in a way that all the filters must apply.
+ * It returns a {@link List} of {@link ReferenceDetailsDTO} or a {@link Page} of {@link ReferenceDetailsDTO} which fulfills the criteria.
+ */
+@Service
+@Transactional(readOnly = true)
+public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails> {
+
+    private final Logger log = LoggerFactory.getLogger(ReferenceDetailsQueryService.class);
+
+    private final ReferenceDetailsRepository referenceDetailsRepository;
+
+    private final ReferenceDetailsMapper referenceDetailsMapper;
+
+    public ReferenceDetailsQueryService(
+        ReferenceDetailsRepository referenceDetailsRepository,
+        ReferenceDetailsMapper referenceDetailsMapper
+    ) {
+        this.referenceDetailsRepository = referenceDetailsRepository;
+        this.referenceDetailsMapper = referenceDetailsMapper;
+    }
+
+    /**
+     * Return a {@link List} of {@link ReferenceDetailsDTO} which matches the criteria from the database.
+     * @param criteria The object which holds all the filters, which the entities should match.
+     * @return the matching entities.
+     */
+    @Transactional(readOnly = true)
+    public List<ReferenceDetailsDTO> findByCriteria(ReferenceDetailsCriteria criteria) {
+        log.debug("find by criteria : {}", criteria);
+        final Specification<ReferenceDetails> specification = createSpecification(criteria);
+        return referenceDetailsMapper.toDto(referenceDetailsRepository.findAll(specification));
+    }
+
+    /**
+     * Return a {@link Page} of {@link ReferenceDetailsDTO} which matches the criteria from the database.
+     * @param criteria The object which holds all the filters, which the entities should match.
+     * @param page The page, which should be returned.
+     * @return the matching entities.
+     */
+    @Transactional(readOnly = true)
+    public Page<ReferenceDetailsDTO> findByCriteria(ReferenceDetailsCriteria criteria, Pageable page) {
+        log.debug("find by criteria : {}, page: {}", criteria, page);
+        final Specification<ReferenceDetails> specification = createSpecification(criteria);
+        return referenceDetailsRepository.findAll(specification, page).map(referenceDetailsMapper::toDto);
+    }
+
+    /**
+     * Return the number of matching entities in the database.
+     * @param criteria The object which holds all the filters, which the entities should match.
+     * @return the number of matching entities.
+     */
+    @Transactional(readOnly = true)
+    public long countByCriteria(ReferenceDetailsCriteria criteria) {
+        log.debug("count by criteria : {}", criteria);
+        final Specification<ReferenceDetails> specification = createSpecification(criteria);
+        return referenceDetailsRepository.count(specification);
+    }
+
+    /**
+     * Function to convert {@link ReferenceDetailsCriteria} to a {@link Specification}
+     * @param criteria The object which holds all the filters, which the entities should match.
+     * @return the matching {@link Specification} of the entity.
+     */
+    protected Specification<ReferenceDetails> createSpecification(ReferenceDetailsCriteria criteria) {
+        Specification<ReferenceDetails> specification = Specification.where(null);
+        if (criteria != null) {
+            // This has to be called first, because the distinct method returns null
+            if (criteria.getDistinct() != null) {
+                specification = specification.and(distinct(criteria.getDistinct()));
+            }
+            if (criteria.getId() != null) {
+                specification = specification.and(buildRangeSpecification(criteria.getId(), ReferenceDetails_.id));
+            }
+            if (criteria.getStatutLigneFacturation() != null) {
+                specification =
+                    specification.and(
+                        buildStringSpecification(criteria.getStatutLigneFacturation(), ReferenceDetails_.statutLigneFacturation)
+                    );
+            }
+            if (criteria.getFlagDestinationPdp() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getFlagDestinationPdp(), ReferenceDetails_.flagDestinationPdp));
+            }
+            if (criteria.getIdentifiantDestinatairePdp() != null) {
+                specification =
+                    specification.and(
+                        buildStringSpecification(criteria.getIdentifiantDestinatairePdp(), ReferenceDetails_.identifiantDestinatairePdp)
+                    );
+            }
+            if (criteria.getDesignationLibellePdp() != null) {
+                specification =
+                    specification.and(
+                        buildStringSpecification(criteria.getDesignationLibellePdp(), ReferenceDetails_.designationLibellePdp)
+                    );
+            }
+            if (criteria.getContactDestinatairePdp() != null) {
+                specification =
+                    specification.and(
+                        buildStringSpecification(criteria.getContactDestinatairePdp(), ReferenceDetails_.contactDestinatairePdp)
+                    );
+            }
+            if (criteria.getDateDebutUtilisation() != null) {
+                specification =
+                    specification.and(buildRangeSpecification(criteria.getDateDebutUtilisation(), ReferenceDetails_.dateDebutUtilisation));
+            }
+            if (criteria.getDateFinUtilisation() != null) {
+                specification =
+                    specification.and(buildRangeSpecification(criteria.getDateFinUtilisation(), ReferenceDetails_.dateFinUtilisation));
+            }
+            if (criteria.getStatutPdp() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatutPdp(), ReferenceDetails_.statutPdp));
+            }
+            if (criteria.getStatutEngagement() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatutEngagement(), ReferenceDetails_.statutEngagement));
+            }
+            if (criteria.getStatutService() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatutService(), ReferenceDetails_.statutService));
+            }
+            if (criteria.getGestionEngagementService() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(criteria.getGestionEngagementService(), ReferenceDetails_.gestionEngagementService)
+                    );
+            }
+            if (criteria.getStatutMoa() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatutMoa(), ReferenceDetails_.statutMoa));
+            }
+            if (criteria.getStatutMoaUnique() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatutMoaUnique(), ReferenceDetails_.statutMoaUnique));
+            }
+            if (criteria.getGetsionStatutMisePaiement() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(criteria.getGetsionStatutMisePaiement(), ReferenceDetails_.getsionStatutMisePaiement)
+                    );
+            }
+            if (criteria.getModificationDate() != null) {
+                specification =
+                    specification.and(buildRangeSpecification(criteria.getModificationDate(), ReferenceDetails_.modificationDate));
+            }
+            if (criteria.getRecipientRoutingCodeId() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getRecipientRoutingCodeId(),
+                            root -> root.join(ReferenceDetails_.recipientRoutingCode, JoinType.LEFT).get(RecipientRoutingCode_.id)
+                        )
+                    );
+            }
+            if (criteria.getRecipientSirenDetailsId() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getRecipientSirenDetailsId(),
+                            root -> root.join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT).get(RecipientSiren_.id)
+                        )
+                    );
+            }
+            if (criteria.getRecipientSiretDetailsId() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getRecipientSiretDetailsId(),
+                            root -> root.join(ReferenceDetails_.recipientSiretDetails, JoinType.LEFT).get(RecipientSiret_.id)
+                        )
+                    );
+            }
+        }
+        return specification;
+    }
+}
