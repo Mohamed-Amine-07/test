@@ -3,10 +3,12 @@ package com.generix.service;
 import com.generix.domain.*; // for static metamodels
 import com.generix.domain.ReferenceDetails;
 import com.generix.repository.ReferenceDetailsRepository;
+import com.generix.service.criteria.FullReferenceDetailsCriteria;
 import com.generix.service.criteria.ReferenceDetailsCriteria;
 import com.generix.service.dto.ReferenceDetailsDTO;
 import com.generix.service.mapper.ReferenceDetailsMapper;
 import java.util.List;
+import javax.persistence.criteria.Join;
 import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +45,7 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
 
     /**
      * Return a {@link List} of {@link ReferenceDetailsDTO} which matches the criteria from the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
@@ -55,8 +58,9 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
 
     /**
      * Return a {@link Page} of {@link ReferenceDetailsDTO} which matches the criteria from the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page The page, which should be returned.
+     * @param page     The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
@@ -66,8 +70,16 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
         return referenceDetailsRepository.findAll(specification, page).map(referenceDetailsMapper::toDto);
     }
 
+    @Transactional(readOnly = true)
+    public Page<ReferenceDetailsDTO> findByCriteriaFull(FullReferenceDetailsCriteria criteria, Pageable page) {
+        log.debug("find by criteria : {}, page: {}", criteria, page);
+        final Specification<ReferenceDetails> specification = createSpecificationFullDetails(criteria);
+        return referenceDetailsRepository.findAll(specification, page).map(referenceDetailsMapper::toDto);
+    }
+
     /**
      * Return the number of matching entities in the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
@@ -80,6 +92,7 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
 
     /**
      * Function to convert {@link ReferenceDetailsCriteria} to a {@link Specification}
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching {@link Specification} of the entity.
      */
@@ -187,6 +200,20 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                         )
                     );
             }
+        }
+        return specification;
+    }
+
+    protected Specification<ReferenceDetails> createSpecificationFullDetails(FullReferenceDetailsCriteria criteria) {
+        Specification<ReferenceDetails> specification = Specification.where(null);
+        if (criteria != null) {
+            if (criteria.getSiretDestinataire() != null) return (root, query, cb) -> {
+                Join<ReferenceDetails, RecipientSiret> joinRecipientSiret = root.join(
+                    ReferenceDetails_.recipientSiretDetails,
+                    JoinType.LEFT
+                );
+                return cb.equal(joinRecipientSiret.get(RecipientSiret_.SIRET_DESTINATAIRE), criteria.getSiretDestinataire().getEquals());
+            };
         }
         return specification;
     }

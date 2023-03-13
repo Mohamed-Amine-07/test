@@ -3,6 +3,7 @@ package com.generix.web.rest;
 import com.generix.repository.ReferenceDetailsRepository;
 import com.generix.service.ReferenceDetailsQueryService;
 import com.generix.service.ReferenceDetailsService;
+import com.generix.service.criteria.FullReferenceDetailsCriteria;
 import com.generix.service.criteria.ReferenceDetailsCriteria;
 import com.generix.service.dto.ReferenceDetailsDTO;
 import com.generix.web.rest.errors.BadRequestAlertException;
@@ -204,5 +205,23 @@ public class ReferenceDetailsResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code GET  /reference-details} : search for a referenceDetails.
+     *
+     * @param pageable the pagination information.
+     * @param criteria the criteria which the requested entities should match.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of referenceDetails in body.
+     */
+    @GetMapping("/full-reference-details")
+    public ResponseEntity<List<ReferenceDetailsDTO>> searchReferenceDetails(
+        FullReferenceDetailsCriteria criteria,
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable
+    ) {
+        log.debug("REST request to get ReferenceDetails by criteria: {}", criteria);
+        Page<ReferenceDetailsDTO> page = referenceDetailsQueryService.findByCriteriaFull(criteria, pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 }
