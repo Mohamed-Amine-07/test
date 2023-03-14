@@ -1,9 +1,8 @@
 package com.generix.service.mapper;
 
-import com.generix.domain.RecipientRoutingCode;
-import com.generix.domain.RecipientSiret;
-import com.generix.service.dto.RecipientRoutingCodeDTO;
-import com.generix.service.dto.RecipientSiretDTO;
+import com.generix.domain.*;
+import com.generix.service.dto.*;
+import java.util.*;
 import org.mapstruct.*;
 
 /**
@@ -12,10 +11,25 @@ import org.mapstruct.*;
 @Mapper(componentModel = "spring")
 public interface RecipientRoutingCodeMapper extends EntityMapper<RecipientRoutingCodeDTO, RecipientRoutingCode> {
     @Mapping(target = "recipientSiret", source = "recipientSiret", qualifiedByName = "recipientSiretId")
+    @Mapping(target = "referenceDetails", source = "referenceDetails", qualifiedByName = "ReferenceDetailsId")
     RecipientRoutingCodeDTO toDto(RecipientRoutingCode s);
 
     @Named("recipientSiretId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
     RecipientSiretDTO toDtoRecipientSiretId(RecipientSiret recipientSiret);
+
+    @Named("ReferenceDetailsId")
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "id", source = "id")
+    public static ReferenceDetailsDTO toDtoReferenceDetailsId(ReferenceDetails referenceDetails) {
+        ReferenceDetailsDTO referenceDetailDTO = new ReferenceDetailsDTO();
+        if (referenceDetails != null) {
+            referenceDetailDTO.setDateDebutUtilisation(referenceDetails.getDateDebutUtilisation());
+            referenceDetailDTO.setIdentifiantDestinatairePdp(referenceDetails.getIdentifiantDestinatairePdp());
+            referenceDetailDTO.setIdentifiantDestinatairePdp(referenceDetails.getIdentifiantDestinatairePdp());
+            referenceDetailDTO.setStatutLigneFacturation(referenceDetails.getStatutLigneFacturation());
+        }
+        return referenceDetailDTO;
+    }
 }
