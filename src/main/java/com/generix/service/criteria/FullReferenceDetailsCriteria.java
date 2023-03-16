@@ -23,10 +23,90 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
 
     private StringFilter siretDestinataire;
 
+    private StringFilter sirenDestinataire;
+
+    private StringFilter raisonSocialeDestinataire;
+
+    private StringFilter identifiantLigneAdressage;
+
+    private StringFilter codeRoutageDestinataire;
+
+    private InstantFilter dateDebutUtilisation;
+
+    private InstantFilter dateFinUtilisation;
+
+    private StringFilter typeCodeRoutageDestinataire;
+
+    private StringFilter typeEntiteDestinataire;
+
     public FullReferenceDetailsCriteria() {}
 
     public FullReferenceDetailsCriteria(FullReferenceDetailsCriteria other) {
+        this.sirenDestinataire = other.sirenDestinataire == null ? null : other.sirenDestinataire.copy();
         this.siretDestinataire = other.siretDestinataire == null ? null : other.siretDestinataire.copy();
+        this.typeEntiteDestinataire = other.typeEntiteDestinataire == null ? null : other.typeEntiteDestinataire.copy();
+        this.typeCodeRoutageDestinataire = other.typeCodeRoutageDestinataire == null ? null : other.typeCodeRoutageDestinataire.copy();
+        this.raisonSocialeDestinataire = other.raisonSocialeDestinataire == null ? null : other.raisonSocialeDestinataire.copy();
+        this.identifiantLigneAdressage = other.identifiantLigneAdressage == null ? null : other.identifiantLigneAdressage.copy();
+        this.codeRoutageDestinataire = other.codeRoutageDestinataire == null ? null : other.codeRoutageDestinataire.copy();
+        this.dateDebutUtilisation = other.dateDebutUtilisation == null ? null : other.dateDebutUtilisation.copy();
+        this.dateFinUtilisation = other.dateFinUtilisation == null ? null : other.dateFinUtilisation.copy();
+    }
+
+    public StringFilter getTypeEntiteDestinataire() {
+        return typeEntiteDestinataire;
+    }
+
+    public void setTypeEntiteDestinataire(StringFilter typeEntiteDestinataire) {
+        this.typeEntiteDestinataire = typeEntiteDestinataire;
+    }
+
+    public StringFilter getTypeCodeRoutageDestinataire() {
+        return typeCodeRoutageDestinataire;
+    }
+
+    public void setTypeCodeRoutageDestinataire(StringFilter typeCodeRoutageDestinataire) {
+        this.typeCodeRoutageDestinataire = typeCodeRoutageDestinataire;
+    }
+
+    public StringFilter getRaisonSocialeDestinataire() {
+        return raisonSocialeDestinataire;
+    }
+
+    public void setRaisonSocialeDestinataire(StringFilter raisonSocialeDestinataire) {
+        this.raisonSocialeDestinataire = raisonSocialeDestinataire;
+    }
+
+    public InstantFilter getDateFinUtilisation() {
+        return dateFinUtilisation;
+    }
+
+    public void setDateFinUtilisation(InstantFilter dateFinUtilisation) {
+        this.dateFinUtilisation = dateFinUtilisation;
+    }
+
+    public InstantFilter getDateDebutUtilisation() {
+        return dateDebutUtilisation;
+    }
+
+    public void setDateDebutUtilisation(InstantFilter dateDebutUtilisation) {
+        this.dateDebutUtilisation = dateDebutUtilisation;
+    }
+
+    public StringFilter getCodeRoutageDestinataire() {
+        return codeRoutageDestinataire;
+    }
+
+    public void setCodeRoutageDestinataire(StringFilter codeRoutageDestinataire) {
+        this.codeRoutageDestinataire = codeRoutageDestinataire;
+    }
+
+    public StringFilter getSirenDestinataire() {
+        return sirenDestinataire;
+    }
+
+    public void setSirenDestinataire(StringFilter sirenDestinataire) {
+        this.sirenDestinataire = sirenDestinataire;
     }
 
     @Override
@@ -38,6 +118,13 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
         return siretDestinataire;
     }
 
+    public StringFilter sirenDestinataire() {
+        if (sirenDestinataire == null) {
+            sirenDestinataire = new StringFilter();
+        }
+        return sirenDestinataire;
+    }
+
     public StringFilter siretDestinataire() {
         if (siretDestinataire == null) {
             siretDestinataire = new StringFilter();
@@ -45,32 +132,64 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
         return siretDestinataire;
     }
 
+    public StringFilter identifiantLigneAdressage() {
+        if (identifiantLigneAdressage == null) {
+            identifiantLigneAdressage = new StringFilter();
+        }
+        return identifiantLigneAdressage;
+    }
+
+    public StringFilter typeCodeRoutageDestinataire() {
+        if (typeCodeRoutageDestinataire == null) {
+            typeCodeRoutageDestinataire = new StringFilter();
+        }
+        return typeCodeRoutageDestinataire;
+    }
+
+    public StringFilter codeRoutageDestinataire() {
+        if (codeRoutageDestinataire == null) {
+            codeRoutageDestinataire = new StringFilter();
+        }
+        return codeRoutageDestinataire;
+    }
+
+    public StringFilter raisonSocialeDestinataire() {
+        if (raisonSocialeDestinataire == null) {
+            raisonSocialeDestinataire = new StringFilter();
+        }
+        return raisonSocialeDestinataire;
+    }
+
+    public StringFilter typeEntiteDestinataire() {
+        if (typeEntiteDestinataire == null) {
+            typeEntiteDestinataire = new StringFilter();
+        }
+        return typeEntiteDestinataire;
+    }
+
+    public InstantFilter dateDebutUtilisation() {
+        if (dateDebutUtilisation == null) {
+            dateDebutUtilisation = new InstantFilter();
+        }
+        return dateDebutUtilisation;
+    }
+
+    public InstantFilter dateFinUtilisation() {
+        if (dateFinUtilisation == null) {
+            dateFinUtilisation = new InstantFilter();
+        }
+        return dateFinUtilisation;
+    }
+
     public void setSiretDestinataire(StringFilter siretDestinataire) {
         this.siretDestinataire = siretDestinataire;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        final FullReferenceDetailsCriteria that = (FullReferenceDetailsCriteria) o;
-        return (Objects.equals(siretDestinataire, that.siretDestinataire));
+    public StringFilter getIdentifiantLigneAdressage() {
+        return identifiantLigneAdressage;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(siretDestinataire);
-    }
-
-    // prettier-ignore
-    @Override
-    public String toString() {
-        return "FullReferenceDetailsCriteria{" +
-            (siretDestinataire != null ? "siretDestinataire=" + siretDestinataire + ", " : "")+
-            "}";
+    public void setIdentifiantLigneAdressage(StringFilter identifiantLigneAdressage) {
+        this.identifiantLigneAdressage = identifiantLigneAdressage;
     }
 }

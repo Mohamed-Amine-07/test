@@ -2,13 +2,13 @@ package com.generix.service;
 
 import com.generix.domain.*; // for static metamodels
 import com.generix.domain.ReferenceDetails;
-import com.generix.repository.ReferenceDetailsRepository;
+import com.generix.repository.*;
 import com.generix.service.criteria.FullReferenceDetailsCriteria;
 import com.generix.service.criteria.ReferenceDetailsCriteria;
 import com.generix.service.dto.ReferenceDetailsDTO;
 import com.generix.service.mapper.ReferenceDetailsMapper;
 import java.util.List;
-import javax.persistence.criteria.Join;
+import java.util.stream.Collectors;
 import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,13 +33,25 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
 
     private final ReferenceDetailsRepository referenceDetailsRepository;
 
+    private final RecipientSiretRepository recipientSiretRepository;
+
+    private final RecipientSirenRepository recipientSirenRepository;
+
+    private final RecipientRoutingCodeRepository recipientRoutingCodeRepository;
+
     private final ReferenceDetailsMapper referenceDetailsMapper;
 
     public ReferenceDetailsQueryService(
         ReferenceDetailsRepository referenceDetailsRepository,
+        RecipientSiretRepository recipientSiretRepository,
+        RecipientSirenRepository recipientSirenRepository,
+        RecipientRoutingCodeRepository recipientRoutingCodeRepository,
         ReferenceDetailsMapper referenceDetailsMapper
     ) {
         this.referenceDetailsRepository = referenceDetailsRepository;
+        this.recipientSiretRepository = recipientSiretRepository;
+        this.recipientSirenRepository = recipientSirenRepository;
+        this.recipientRoutingCodeRepository = recipientRoutingCodeRepository;
         this.referenceDetailsMapper = referenceDetailsMapper;
     }
 
@@ -72,9 +84,38 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
 
     @Transactional(readOnly = true)
     public Page<ReferenceDetailsDTO> findByCriteriaFull(FullReferenceDetailsCriteria criteria, Pageable page) {
-        log.debug("find by criteria : {}, page: {}", criteria, page);
         final Specification<ReferenceDetails> specification = createSpecificationFullDetails(criteria);
-        return referenceDetailsRepository.findAll(specification, page).map(referenceDetailsMapper::toDto);
+        Page<ReferenceDetails> referenceDetailsPage = referenceDetailsRepository
+            .findAll(specification, page)
+            .map(refDetail -> loadChildren(refDetail));
+        Page<ReferenceDetailsDTO> referenceDetailsDTOPage = referenceDetailsPage.map(referenceDetailsMapper::toDto);
+        return referenceDetailsPage.map(referenceDetailsMapper::toDto);
+    }
+
+    private ReferenceDetails loadChildren(ReferenceDetails refDetail) {
+        if (refDetail == null) return null;
+        RecipientRoutingCode recipientRoutingCode = refDetail.getRecipientRoutingCode() != null &&
+            refDetail.getRecipientRoutingCode().getId() != null
+            ? recipientRoutingCodeRepository.findById(refDetail.getRecipientRoutingCode().getId()).orElse(null)
+            : null;
+        RecipientSiren recipientSirenDetails = refDetail.getRecipientSirenDetails() != null &&
+            refDetail.getRecipientSirenDetails().getId() != null
+            ? recipientSirenRepository.findById(refDetail.getRecipientSirenDetails().getId()).orElse(null)
+            : null;
+        RecipientSiret recipientSiretDetails = refDetail.getRecipientSiretDetails() != null &&
+            refDetail.getRecipientSiretDetails().getId() != null
+            ? recipientSiretRepository.findById(refDetail.getRecipientSiretDetails().getId()).orElse(null)
+            : null;
+        if (recipientSiretDetails != null) {
+            refDetail.setRecipientSiretDetails(recipientSiretDetails);
+        }
+        if (recipientSirenDetails != null) {
+            refDetail.setRecipientSirenDetails(recipientSirenDetails);
+        }
+        if (recipientRoutingCode != null) {
+            refDetail.setRecipientRoutingCode(recipientRoutingCode);
+        }
+        return refDetail;
     }
 
     /**
@@ -207,14 +248,101 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
     protected Specification<ReferenceDetails> createSpecificationFullDetails(FullReferenceDetailsCriteria criteria) {
         Specification<ReferenceDetails> specification = Specification.where(null);
         if (criteria != null) {
-            if (criteria.getSiretDestinataire() != null) return (root, query, cb) -> {
-                Join<ReferenceDetails, RecipientSiret> joinRecipientSiret = root.join(
-                    ReferenceDetails_.recipientSiretDetails,
-                    JoinType.LEFT
-                );
-                return cb.equal(joinRecipientSiret.get(RecipientSiret_.SIRET_DESTINATAIRE), criteria.getSiretDestinataire().getEquals());
-            };
+            if (criteria.getSiretDestinataire() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getSiretDestinataire(),
+                            root -> root.join(ReferenceDetails_.recipientSiretDetails, JoinType.LEFT).get(RecipientSiret_.siretDestinataire)
+                        )
+                    );
+            }
+            if (criteria.getSirenDestinataire() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getSirenDestinataire(),
+                            root -> root.join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT).get(RecipientSiren_.sirenDestinataire)
+                        )
+                    );
+            }
+
+            if (criteria.getRaisonSocialeDestinataire() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getRaisonSocialeDestinataire(),
+                            root ->
+                                root
+                                    .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                                    .get(RecipientSiren_.raisonSocialeDestinataire)
+                        )
+                    );
+            }
+
+            if (criteria.getIdentifiantLigneAdressage() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getIdentifiantLigneAdressage(),
+                            root ->
+                                root
+                                    .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                                    .get(RecipientSiren_.identifiantLigneAdressage)
+                        )
+                    );
+            }
+
+            if (criteria.getCodeRoutageDestinataire() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getCodeRoutageDestinataire(),
+                            root ->
+                                root
+                                    .join(ReferenceDetails_.recipientRoutingCode, JoinType.LEFT)
+                                    .get(RecipientRoutingCode_.codeRoutageDestinataire)
+                        )
+                    );
+            }
+
+            if (criteria.getTypeCodeRoutageDestinataire() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getTypeCodeRoutageDestinataire(),
+                            root ->
+                                root
+                                    .join(ReferenceDetails_.recipientRoutingCode, JoinType.LEFT)
+                                    .get(RecipientRoutingCode_.typeCodeRoutageDestinataire)
+                        )
+                    );
+            }
+
+            if (criteria.getTypeEntiteDestinataire() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getTypeEntiteDestinataire(),
+                            root ->
+                                root
+                                    .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                                    .get(String.valueOf(RecipientSiren_.typeEntiteDestinataire))
+                        )
+                    );
+            }
+
+            if (criteria.getDateDebutUtilisation() != null) {
+                specification =
+                    specification.and(buildRangeSpecification(criteria.getDateDebutUtilisation(), ReferenceDetails_.dateDebutUtilisation));
+            }
+
+            if (criteria.getDateFinUtilisation() != null) {
+                specification =
+                    specification.and(buildRangeSpecification(criteria.getDateFinUtilisation(), ReferenceDetails_.dateFinUtilisation));
+            }
         }
+
         return specification;
     }
 }
