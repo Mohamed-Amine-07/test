@@ -22,49 +22,50 @@ import org.springframework.objenesis.strategy.PlatformDescription;
 public interface ReferenceDetailsCustomMapper extends EntityMapper<CustomReferenceDetailsDTO, ReferenceDetails> {
     public default CustomReferenceDetailsDTO toDto(ReferenceDetails referenceDetails) {
         CustomReferenceDetailsDTO customReferenceDetailsDTO = new CustomReferenceDetailsDTO();
-        EntiteDestinataire entiteDestinataire = new EntiteDestinataire();
-        entiteDestinataire.setCodeLigneAdressage(referenceDetails.getRecipientSirenDetails().getIdentifiantLigneAdressage());
-        NumeroSiren numeroSiren = new NumeroSiren();
-        numeroSiren.setIdentifiant(referenceDetails.getRecipientSirenDetails().getSirenDestinataire());
-        entiteDestinataire.setNumeroSiren(numeroSiren);
-        entiteDestinataire.setDenomination(referenceDetails.getRecipientSirenDetails().getRaisonSocialeDestinataire());
-        entiteDestinataire.setTypeEntite(referenceDetails.getRecipientSirenDetails().getTypeEntiteDestinataire());
-        NumeroSiret numeroSiret = new NumeroSiret();
-        numeroSiret.setIdentifiant(referenceDetails.getRecipientSiretDetails().getSiretDestinataire());
-        /*TODO find a way to know S or P (principale or Secondaire*/
-        //numeroSiret.setType(referenceDetails.getRecipientSiretDetails().getSiretDestinataire());
-        numeroSiret.setType("P");
-        entiteDestinataire.setNumeroSiret(numeroSiret);
-        CodeRoutage codeRoutage = new CodeRoutage();
-        codeRoutage.setIdentifiant(referenceDetails.getRecipientRoutingCode().getCodeRoutageDestinataire());
-        codeRoutage.setType(referenceDetails.getRecipientRoutingCode().getTypeCodeRoutageDestinataire());
-        codeRoutage.setLibelle(referenceDetails.getRecipientRoutingCode().getLibelleCodeRoutageDestinataire());
-        entiteDestinataire.setCodeRoutage(codeRoutage);
-        entiteDestinataire.setStatutLigneFacturation(referenceDetails.getStatutLigneFacturation());
+        if (referenceDetails != null) {
+            EntiteDestinataire entiteDestinataire = new EntiteDestinataire();
+            entiteDestinataire.setCodeLigneAdressage(referenceDetails.getRecipientSirenDetails().getIdentifiantLigneAdressage());
+            NumeroSiren numeroSiren = new NumeroSiren();
+            numeroSiren.setIdentifiant(referenceDetails.getRecipientSirenDetails().getSirenDestinataire());
+            entiteDestinataire.setNumeroSiren(numeroSiren);
+            entiteDestinataire.setDenomination(referenceDetails.getRecipientSirenDetails().getRaisonSocialeDestinataire());
+            entiteDestinataire.setTypeEntite(referenceDetails.getRecipientSirenDetails().getTypeEntiteDestinataire());
+            NumeroSiret numeroSiret = new NumeroSiret();
+            numeroSiret.setIdentifiant(referenceDetails.getRecipientSiretDetails().getSiretDestinataire());
+            /*TODO find a way to know S or P (principale or Secondaire*/
+            //numeroSiret.setType(referenceDetails.getRecipientSiretDetails().getSiretDestinataire());
+            numeroSiret.setType("P");
+            entiteDestinataire.setNumeroSiret(numeroSiret);
+            CodeRoutage codeRoutage = new CodeRoutage();
+            codeRoutage.setIdentifiant(referenceDetails.getRecipientRoutingCode().getCodeRoutageDestinataire());
+            codeRoutage.setType(referenceDetails.getRecipientRoutingCode().getTypeCodeRoutageDestinataire());
+            codeRoutage.setLibelle(referenceDetails.getRecipientRoutingCode().getLibelleCodeRoutageDestinataire());
+            entiteDestinataire.setCodeRoutage(codeRoutage);
+            entiteDestinataire.setStatutLigneFacturation(referenceDetails.getStatutLigneFacturation());
 
-        PlateformeReception plateformeReception = new PlateformeReception();
-        plateformeReception.setFlagPlateformeReception(referenceDetails.getFlagDestinationPdp());
-        plateformeReception.setMatriculePlateformeReception(referenceDetails.getIdentifiantDestinatairePdp());
-        plateformeReception.setLibellePlateformeReception(referenceDetails.getDesignationLibellePdp());
-        plateformeReception.setDonneeContactPlateformeReception(referenceDetails.getContactDestinatairePdp());
-        Periode periode = new Periode();
-        periode.setDateDebutValidite(referenceDetails.getDateDebutUtilisation());
-        periode.setDateFinValidite(referenceDetails.getDateFinUtilisation());
-        plateformeReception.setPeriode(periode);
-        plateformeReception.setStatutPlateformeReception(referenceDetails.getStatutPdp());
+            PlateformeReception plateformeReception = new PlateformeReception();
+            plateformeReception.setFlagPlateformeReception(referenceDetails.getFlagDestinationPdp());
+            plateformeReception.setMatriculePlateformeReception(referenceDetails.getIdentifiantDestinatairePdp());
+            plateformeReception.setLibellePlateformeReception(referenceDetails.getDesignationLibellePdp());
+            plateformeReception.setDonneeContactPlateformeReception(referenceDetails.getContactDestinatairePdp());
+            Periode periode = new Periode();
+            periode.setDateDebutValidite(referenceDetails.getDateDebutUtilisation());
+            periode.setDateFinValidite(referenceDetails.getDateFinUtilisation());
+            plateformeReception.setPeriode(periode);
+            plateformeReception.setStatutPlateformeReception(referenceDetails.getStatutPdp());
 
-        DonneesGestionOptionnellesB2G donneesGestionOptionnellesB2G = new DonneesGestionOptionnellesB2G();
-        donneesGestionOptionnellesB2G.setGestionEngagementJuridique(referenceDetails.getStatutEngagement());
-        donneesGestionOptionnellesB2G.setGestionService(referenceDetails.getStatutService());
-        donneesGestionOptionnellesB2G.setGestionEngagementJuridiqueOuService(referenceDetails.getGestionEngagementService());
-        donneesGestionOptionnellesB2G.setMoa(referenceDetails.getStatutMoa());
-        donneesGestionOptionnellesB2G.setMoaUniquement(referenceDetails.getStatutMoaUnique());
-        donneesGestionOptionnellesB2G.setGestionStatutMiseEnPaiement(referenceDetails.getGetsionStatutMisePaiement());
+            DonneesGestionOptionnellesB2G donneesGestionOptionnellesB2G = new DonneesGestionOptionnellesB2G();
+            donneesGestionOptionnellesB2G.setGestionEngagementJuridique(referenceDetails.getStatutEngagement());
+            donneesGestionOptionnellesB2G.setGestionService(referenceDetails.getStatutService());
+            donneesGestionOptionnellesB2G.setGestionEngagementJuridiqueOuService(referenceDetails.getGestionEngagementService());
+            donneesGestionOptionnellesB2G.setMoa(referenceDetails.getStatutMoa());
+            donneesGestionOptionnellesB2G.setMoaUniquement(referenceDetails.getStatutMoaUnique());
+            donneesGestionOptionnellesB2G.setGestionStatutMiseEnPaiement(referenceDetails.getGetsionStatutMisePaiement());
 
-        customReferenceDetailsDTO.setEntiteDestinataire(entiteDestinataire);
-        customReferenceDetailsDTO.setPlateformeReception(plateformeReception);
-        customReferenceDetailsDTO.setDonneesGestionOptionnellesB2G(donneesGestionOptionnellesB2G);
-
+            customReferenceDetailsDTO.setEntiteDestinataire(entiteDestinataire);
+            customReferenceDetailsDTO.setPlateformeReception(plateformeReception);
+            customReferenceDetailsDTO.setDonneesGestionOptionnellesB2G(donneesGestionOptionnellesB2G);
+        }
         return customReferenceDetailsDTO;
     }
 
