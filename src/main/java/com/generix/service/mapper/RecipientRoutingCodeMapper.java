@@ -17,7 +17,13 @@ public interface RecipientRoutingCodeMapper extends EntityMapper<RecipientRoutin
     @Named("recipientSiretId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
-    RecipientSiretDTO toDtoRecipientSiretId(RecipientSiret recipientSiret);
+    public static RecipientSiretDTO toDtoRecipientSiretId(RecipientSiret recipientSiret) {
+        RecipientSiretDTO recipientSiretDTO = new RecipientSiretDTO();
+        if (recipientSiret != null) {
+            recipientSiretDTO.setId(recipientSiret.getId());
+        }
+        return recipientSiretDTO;
+    }
 
     @Named("ReferenceDetailsId")
     @BeanMapping(ignoreByDefault = true)

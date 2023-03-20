@@ -6,9 +6,10 @@ import com.generix.repository.*;
 import com.generix.service.criteria.FullReferenceDetailsCriteria;
 import com.generix.service.criteria.ReferenceDetailsCriteria;
 import com.generix.service.dto.ReferenceDetailsDTO;
+import com.generix.service.dto.custom.CustomReferenceDetailsDTO;
+import com.generix.service.mapper.ReferenceDetailsCustomMapper;
 import com.generix.service.mapper.ReferenceDetailsMapper;
 import java.util.List;
-import java.util.stream.Collectors;
 import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,19 +41,22 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
     private final RecipientRoutingCodeRepository recipientRoutingCodeRepository;
 
     private final ReferenceDetailsMapper referenceDetailsMapper;
+    private final ReferenceDetailsCustomMapper referenceDetailsCustomMapper;
 
     public ReferenceDetailsQueryService(
         ReferenceDetailsRepository referenceDetailsRepository,
         RecipientSiretRepository recipientSiretRepository,
         RecipientSirenRepository recipientSirenRepository,
         RecipientRoutingCodeRepository recipientRoutingCodeRepository,
-        ReferenceDetailsMapper referenceDetailsMapper
+        ReferenceDetailsMapper referenceDetailsMapper,
+        ReferenceDetailsCustomMapper referenceDetailsCustomMapper
     ) {
         this.referenceDetailsRepository = referenceDetailsRepository;
         this.recipientSiretRepository = recipientSiretRepository;
         this.recipientSirenRepository = recipientSirenRepository;
         this.recipientRoutingCodeRepository = recipientRoutingCodeRepository;
         this.referenceDetailsMapper = referenceDetailsMapper;
+        this.referenceDetailsCustomMapper = referenceDetailsCustomMapper;
     }
 
     /**
@@ -90,6 +94,16 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
             .map(refDetail -> loadChildren(refDetail));
         Page<ReferenceDetailsDTO> referenceDetailsDTOPage = referenceDetailsPage.map(referenceDetailsMapper::toDto);
         return referenceDetailsPage.map(referenceDetailsMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CustomReferenceDetailsDTO> findByCriteriaCustom(FullReferenceDetailsCriteria criteria, Pageable page) {
+        final Specification<ReferenceDetails> specification = createSpecificationFullDetails(criteria);
+        Page<ReferenceDetails> referenceDetailsPage = referenceDetailsRepository
+            .findAll(specification, page)
+            .map(refDetail -> loadChildren(refDetail));
+        Page<CustomReferenceDetailsDTO> referenceDetailsDTOPage = referenceDetailsPage.map(referenceDetailsCustomMapper::toDto);
+        return referenceDetailsDTOPage;
     }
 
     private ReferenceDetails loadChildren(ReferenceDetails refDetail) {

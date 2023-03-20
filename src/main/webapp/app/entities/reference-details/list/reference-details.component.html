@@ -130,12 +130,6 @@
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
-          <th scope="col" jhiSortBy="recipientRoutingCode.id">
-            <div class="d-flex">
-              <span jhiTranslate="legalReferentialApp.referenceDetails.recipientRoutingCode">Recipient Routing Code</span>
-              <fa-icon class="p-1" icon="sort"></fa-icon>
-            </div>
-          </th>
           <th scope="col" jhiSortBy="recipientSirenDetails.id">
             <div class="d-flex">
               <span jhiTranslate="legalReferentialApp.referenceDetails.recipientSirenDetails">Recipient Siren Details</span>
@@ -145,6 +139,12 @@
           <th scope="col" jhiSortBy="recipientSiretDetails.id">
             <div class="d-flex">
               <span jhiTranslate="legalReferentialApp.referenceDetails.recipientSiretDetails">Recipient Siret Details</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="recipientRoutingCode.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.recipientRoutingCode">Recipient Routing Code</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
@@ -174,13 +174,6 @@
           <td>{{ referenceDetails.getsionStatutMisePaiement }}</td>
           <td>{{ referenceDetails.modificationDate | formatMediumDatetime }}</td>
           <td>
-            <div *ngIf="referenceDetails.recipientRoutingCode">
-              <a [routerLink]="['/recipient-routing-code', referenceDetails.recipientRoutingCode.id, 'view']">{{
-                referenceDetails.recipientRoutingCode.id
-              }}</a>
-            </div>
-          </td>
-          <td>
             <div *ngIf="referenceDetails.recipientSirenDetails">
               <a [routerLink]="['/recipient-siren', referenceDetails.recipientSirenDetails.id, 'view']">{{
                 referenceDetails.recipientSirenDetails.id
@@ -191,6 +184,13 @@
             <div *ngIf="referenceDetails.recipientSiretDetails">
               <a [routerLink]="['/recipient-siret', referenceDetails.recipientSiretDetails.id, 'view']">{{
                 referenceDetails.recipientSiretDetails.id
+              }}</a>
+            </div>
+          </td>
+          <td>
+            <div *ngIf="referenceDetails.recipientRoutingCode">
+              <a [routerLink]="['/recipient-routing-code', referenceDetails.recipientRoutingCode.id, 'view']">{{
+                referenceDetails.recipientRoutingCode.id
               }}</a>
             </div>
           </td>
