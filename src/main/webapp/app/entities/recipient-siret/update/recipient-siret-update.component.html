@@ -54,6 +54,14 @@
         </div>
 
         <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.recipientSiret.type" for="field_type">Type</label>
+          <select class="form-control" name="type" formControlName="type" id="field_type" data-cy="type">
+            <option [ngValue]="null">{{ 'legalReferentialApp.Type.null' | translate }}</option>
+            <option *ngFor="let type of typeValues" [value]="type">{{ 'legalReferentialApp.Type.' + type | translate }}</option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
           <label class="form-label" jhiTranslate="legalReferentialApp.recipientSiret.recipientSiren" for="field_recipientSiren"
             >Recipient Siren</label
           >

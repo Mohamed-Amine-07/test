@@ -94,6 +94,9 @@ public class RecipientSiretQueryService extends QueryService<RecipientSiret> {
                 specification =
                     specification.and(buildStringSpecification(criteria.getSiretDestinataire(), RecipientSiret_.siretDestinataire));
             }
+            if (criteria.getType() != null) {
+                specification = specification.and(buildSpecification(criteria.getType(), RecipientSiret_.type));
+            }
             if (criteria.getRecipientRoutingCodeId() != null) {
                 specification =
                     specification.and(

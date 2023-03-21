@@ -9,6 +9,7 @@ import { IRecipientSiret } from '../recipient-siret.model';
 import { RecipientSiretService } from '../service/recipient-siret.service';
 import { IRecipientSiren } from 'app/entities/recipient-siren/recipient-siren.model';
 import { RecipientSirenService } from 'app/entities/recipient-siren/service/recipient-siren.service';
+import { Type } from 'app/entities/enumerations/type.model';
 
 @Component({
   selector: 'jhi-recipient-siret-update',
@@ -17,6 +18,7 @@ import { RecipientSirenService } from 'app/entities/recipient-siren/service/reci
 export class RecipientSiretUpdateComponent implements OnInit {
   isSaving = false;
   recipientSiret: IRecipientSiret | null = null;
+  typeValues = Object.keys(Type);
 
   recipientSirensSharedCollection: IRecipientSiren[] = [];
 

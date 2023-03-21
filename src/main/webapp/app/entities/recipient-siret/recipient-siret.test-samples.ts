@@ -1,3 +1,5 @@
+import { Type } from 'app/entities/enumerations/type.model';
+
 import { IRecipientSiret, NewRecipientSiret } from './recipient-siret.model';
 
 export const sampleWithRequiredData: IRecipientSiret = {
@@ -6,17 +8,19 @@ export const sampleWithRequiredData: IRecipientSiret = {
 };
 
 export const sampleWithPartialData: IRecipientSiret = {
-  id: 80205,
-  siretDestinataire: 'open-source dr',
+  id: 80652,
+  siretDestinataire: 'asynchronous H',
+  type: Type['P'],
 };
 
 export const sampleWithFullData: IRecipientSiret = {
   id: 4254,
   siretDestinataire: 'synergies grey',
+  type: Type['S'],
 };
 
 export const sampleWithNewData: NewRecipientSiret = {
-  siretDestinataire: 'Awesome Intell',
+  siretDestinataire: 'Haute-Normandi',
   id: null,
 };
 

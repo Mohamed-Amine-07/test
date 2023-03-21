@@ -19,6 +19,7 @@
       },
       "id": "ID",
       "siretDestinataire": "Siret Destinataire",
+      "type": "Type",
       "recipientRoutingCode": "Recipient Routing Code",
       "referenceDetails": "Reference Details",
       "recipientSiren": "Recipient Siren"

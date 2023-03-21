@@ -23,41 +23,15 @@ public interface ReferenceDetailsMapper extends EntityMapper<ReferenceDetailsDTO
     @Named("recipientRoutingCodeId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
-    public static RecipientRoutingCodeDTO toDtoRecipientRoutingCodeId(RecipientRoutingCode recipientRoutingCode) {
-        RecipientRoutingCodeDTO recipientRoutingCodeDTO = new RecipientRoutingCodeDTO();
-        if (recipientRoutingCode != null) {
-            recipientRoutingCodeDTO.setId(recipientRoutingCode.getId());
-            recipientRoutingCodeDTO.setCodeRoutageDestinataire(recipientRoutingCode.getCodeRoutageDestinataire());
-            recipientRoutingCodeDTO.setTypeCodeRoutageDestinataire(recipientRoutingCode.getTypeCodeRoutageDestinataire());
-            recipientRoutingCodeDTO.setLibelleCodeRoutageDestinataire(recipientRoutingCode.getLibelleCodeRoutageDestinataire());
-        }
-        return recipientRoutingCodeDTO;
-    }
+    RecipientRoutingCodeDTO toDtoRecipientRoutingCodeId(RecipientRoutingCode recipientRoutingCode);
 
     @Named("recipientSirenId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
-    public static RecipientSirenDTO toDtoRecipientSirenId(RecipientSiren recipientSiren) {
-        RecipientSirenDTO recipientSirenDTO = new RecipientSirenDTO();
-        if (recipientSiren != null) {
-            recipientSirenDTO.setId(recipientSiren.getId());
-            recipientSirenDTO.setRaisonSocialeDestinataire(recipientSiren.getRaisonSocialeDestinataire());
-            recipientSirenDTO.setSirenDestinataire(recipientSiren.getSirenDestinataire());
-            recipientSirenDTO.setIdentifiantLigneAdressage(recipientSiren.getIdentifiantLigneAdressage());
-            recipientSirenDTO.setTypeEntiteDestinataire(recipientSiren.getTypeEntiteDestinataire());
-        }
-        return recipientSirenDTO;
-    }
+    RecipientSirenDTO toDtoRecipientSirenId(RecipientSiren recipientSiren);
 
     @Named("recipientSiretId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "id", source = "id")
-    public static RecipientSiretDTO toDtoRecipientSiretId(RecipientSiret recipientSiret) {
-        RecipientSiretDTO recipientSiretDTO = new RecipientSiretDTO();
-        if (recipientSiret != null) {
-            recipientSiretDTO.setId(recipientSiret.getId());
-            recipientSiretDTO.setSiretDestinataire(recipientSiret.getSiretDestinataire());
-        }
-        return recipientSiretDTO;
-    }
+    RecipientSiretDTO toDtoRecipientSiretId(RecipientSiret recipientSiret);
 }

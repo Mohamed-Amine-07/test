@@ -316,6 +316,28 @@
         <div class="row mb-3">
           <label
             class="form-label"
+            jhiTranslate="legalReferentialApp.referenceDetails.recipientRoutingCode"
+            for="field_recipientRoutingCode"
+            >Recipient Routing Code</label
+          >
+          <select
+            class="form-control"
+            id="field_recipientRoutingCode"
+            data-cy="recipientRoutingCode"
+            name="recipientRoutingCode"
+            formControlName="recipientRoutingCode"
+            [compareWith]="compareRecipientRoutingCode"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="recipientRoutingCodeOption" *ngFor="let recipientRoutingCodeOption of recipientRoutingCodesCollection">
+              {{ recipientRoutingCodeOption.id }}
+            </option>
+          </select>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
             jhiTranslate="legalReferentialApp.referenceDetails.recipientSirenDetails"
             for="field_recipientSirenDetails"
             >Recipient Siren Details</label
@@ -353,28 +375,6 @@
             <option [ngValue]="null"></option>
             <option [ngValue]="recipientSiretOption" *ngFor="let recipientSiretOption of recipientSiretsSharedCollection">
               {{ recipientSiretOption.id }}
-            </option>
-          </select>
-        </div>
-
-        <div class="row mb-3">
-          <label
-            class="form-label"
-            jhiTranslate="legalReferentialApp.referenceDetails.recipientRoutingCode"
-            for="field_recipientRoutingCode"
-            >Recipient Routing Code</label
-          >
-          <select
-            class="form-control"
-            id="field_recipientRoutingCode"
-            data-cy="recipientRoutingCode"
-            name="recipientRoutingCode"
-            formControlName="recipientRoutingCode"
-            [compareWith]="compareRecipientRoutingCode"
-          >
-            <option [ngValue]="null"></option>
-            <option [ngValue]="recipientRoutingCodeOption" *ngFor="let recipientRoutingCodeOption of recipientRoutingCodesCollection">
-              {{ recipientRoutingCodeOption.id }}
             </option>
           </select>
         </div>

@@ -10,6 +10,7 @@ import com.generix.domain.RecipientRoutingCode;
 import com.generix.domain.RecipientSiren;
 import com.generix.domain.RecipientSiret;
 import com.generix.domain.ReferenceDetails;
+import com.generix.domain.enumeration.Type;
 import com.generix.repository.RecipientSiretRepository;
 import com.generix.service.criteria.RecipientSiretCriteria;
 import com.generix.service.dto.RecipientSiretDTO;
@@ -38,6 +39,9 @@ class RecipientSiretResourceIT {
     private static final String DEFAULT_SIRET_DESTINATAIRE = "AAAAAAAAAA";
     private static final String UPDATED_SIRET_DESTINATAIRE = "BBBBBBBBBB";
 
+    private static final Type DEFAULT_TYPE = Type.P;
+    private static final Type UPDATED_TYPE = Type.S;
+
     private static final String ENTITY_API_URL = "/api/recipient-sirets";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -65,7 +69,7 @@ class RecipientSiretResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static RecipientSiret createEntity(EntityManager em) {
-        RecipientSiret recipientSiret = new RecipientSiret().siretDestinataire(DEFAULT_SIRET_DESTINATAIRE);
+        RecipientSiret recipientSiret = new RecipientSiret().siretDestinataire(DEFAULT_SIRET_DESTINATAIRE).type(DEFAULT_TYPE);
         return recipientSiret;
     }
 
@@ -76,7 +80,7 @@ class RecipientSiretResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static RecipientSiret createUpdatedEntity(EntityManager em) {
-        RecipientSiret recipientSiret = new RecipientSiret().siretDestinataire(UPDATED_SIRET_DESTINATAIRE);
+        RecipientSiret recipientSiret = new RecipientSiret().siretDestinataire(UPDATED_SIRET_DESTINATAIRE).type(UPDATED_TYPE);
         return recipientSiret;
     }
 
@@ -102,6 +106,7 @@ class RecipientSiretResourceIT {
         assertThat(recipientSiretList).hasSize(databaseSizeBeforeCreate + 1);
         RecipientSiret testRecipientSiret = recipientSiretList.get(recipientSiretList.size() - 1);
         assertThat(testRecipientSiret.getSiretDestinataire()).isEqualTo(DEFAULT_SIRET_DESTINATAIRE);
+        assertThat(testRecipientSiret.getType()).isEqualTo(DEFAULT_TYPE);
     }
 
     @Test
@@ -157,7 +162,8 @@ class RecipientSiretResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(recipientSiret.getId().intValue())))
-            .andExpect(jsonPath("$.[*].siretDestinataire").value(hasItem(DEFAULT_SIRET_DESTINATAIRE)));
+            .andExpect(jsonPath("$.[*].siretDestinataire").value(hasItem(DEFAULT_SIRET_DESTINATAIRE)))
+            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())));
     }
 
     @Test
@@ -172,7 +178,8 @@ class RecipientSiretResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(recipientSiret.getId().intValue()))
-            .andExpect(jsonPath("$.siretDestinataire").value(DEFAULT_SIRET_DESTINATAIRE));
+            .andExpect(jsonPath("$.siretDestinataire").value(DEFAULT_SIRET_DESTINATAIRE))
+            .andExpect(jsonPath("$.type").value(DEFAULT_TYPE.toString()));
     }
 
     @Test
@@ -260,6 +267,45 @@ class RecipientSiretResourceIT {
 
     @Test
     @Transactional
+    void getAllRecipientSiretsByTypeIsEqualToSomething() throws Exception {
+        // Initialize the database
+        recipientSiretRepository.saveAndFlush(recipientSiret);
+
+        // Get all the recipientSiretList where type equals to DEFAULT_TYPE
+        defaultRecipientSiretShouldBeFound("type.equals=" + DEFAULT_TYPE);
+
+        // Get all the recipientSiretList where type equals to UPDATED_TYPE
+        defaultRecipientSiretShouldNotBeFound("type.equals=" + UPDATED_TYPE);
+    }
+
+    @Test
+    @Transactional
+    void getAllRecipientSiretsByTypeIsInShouldWork() throws Exception {
+        // Initialize the database
+        recipientSiretRepository.saveAndFlush(recipientSiret);
+
+        // Get all the recipientSiretList where type in DEFAULT_TYPE or UPDATED_TYPE
+        defaultRecipientSiretShouldBeFound("type.in=" + DEFAULT_TYPE + "," + UPDATED_TYPE);
+
+        // Get all the recipientSiretList where type equals to UPDATED_TYPE
+        defaultRecipientSiretShouldNotBeFound("type.in=" + UPDATED_TYPE);
+    }
+
+    @Test
+    @Transactional
+    void getAllRecipientSiretsByTypeIsNullOrNotNull() throws Exception {
+        // Initialize the database
+        recipientSiretRepository.saveAndFlush(recipientSiret);
+
+        // Get all the recipientSiretList where type is not null
+        defaultRecipientSiretShouldBeFound("type.specified=true");
+
+        // Get all the recipientSiretList where type is null
+        defaultRecipientSiretShouldNotBeFound("type.specified=false");
+    }
+
+    @Test
+    @Transactional
     void getAllRecipientSiretsByRecipientRoutingCodeIsEqualToSomething() throws Exception {
         RecipientRoutingCode recipientRoutingCode;
         if (TestUtil.findAll(em, RecipientRoutingCode.class).isEmpty()) {
@@ -336,7 +382,8 @@ class RecipientSiretResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(recipientSiret.getId().intValue())))
-            .andExpect(jsonPath("$.[*].siretDestinataire").value(hasItem(DEFAULT_SIRET_DESTINATAIRE)));
+            .andExpect(jsonPath("$.[*].siretDestinataire").value(hasItem(DEFAULT_SIRET_DESTINATAIRE)))
+            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())));
 
         // Check, that the count call also returns 1
         restRecipientSiretMockMvc
@@ -384,7 +431,7 @@ class RecipientSiretResourceIT {
         RecipientSiret updatedRecipientSiret = recipientSiretRepository.findById(recipientSiret.getId()).get();
         // Disconnect from session so that the updates on updatedRecipientSiret are not directly saved in db
         em.detach(updatedRecipientSiret);
-        updatedRecipientSiret.siretDestinataire(UPDATED_SIRET_DESTINATAIRE);
+        updatedRecipientSiret.siretDestinataire(UPDATED_SIRET_DESTINATAIRE).type(UPDATED_TYPE);
         RecipientSiretDTO recipientSiretDTO = recipientSiretMapper.toDto(updatedRecipientSiret);
 
         restRecipientSiretMockMvc
@@ -400,6 +447,7 @@ class RecipientSiretResourceIT {
         assertThat(recipientSiretList).hasSize(databaseSizeBeforeUpdate);
         RecipientSiret testRecipientSiret = recipientSiretList.get(recipientSiretList.size() - 1);
         assertThat(testRecipientSiret.getSiretDestinataire()).isEqualTo(UPDATED_SIRET_DESTINATAIRE);
+        assertThat(testRecipientSiret.getType()).isEqualTo(UPDATED_TYPE);
     }
 
     @Test
@@ -481,7 +529,7 @@ class RecipientSiretResourceIT {
         RecipientSiret partialUpdatedRecipientSiret = new RecipientSiret();
         partialUpdatedRecipientSiret.setId(recipientSiret.getId());
 
-        partialUpdatedRecipientSiret.siretDestinataire(UPDATED_SIRET_DESTINATAIRE);
+        partialUpdatedRecipientSiret.siretDestinataire(UPDATED_SIRET_DESTINATAIRE).type(UPDATED_TYPE);
 
         restRecipientSiretMockMvc
             .perform(
@@ -496,6 +544,7 @@ class RecipientSiretResourceIT {
         assertThat(recipientSiretList).hasSize(databaseSizeBeforeUpdate);
         RecipientSiret testRecipientSiret = recipientSiretList.get(recipientSiretList.size() - 1);
         assertThat(testRecipientSiret.getSiretDestinataire()).isEqualTo(UPDATED_SIRET_DESTINATAIRE);
+        assertThat(testRecipientSiret.getType()).isEqualTo(UPDATED_TYPE);
     }
 
     @Test
@@ -510,7 +559,7 @@ class RecipientSiretResourceIT {
         RecipientSiret partialUpdatedRecipientSiret = new RecipientSiret();
         partialUpdatedRecipientSiret.setId(recipientSiret.getId());
 
-        partialUpdatedRecipientSiret.siretDestinataire(UPDATED_SIRET_DESTINATAIRE);
+        partialUpdatedRecipientSiret.siretDestinataire(UPDATED_SIRET_DESTINATAIRE).type(UPDATED_TYPE);
 
         restRecipientSiretMockMvc
             .perform(
@@ -525,6 +574,7 @@ class RecipientSiretResourceIT {
         assertThat(recipientSiretList).hasSize(databaseSizeBeforeUpdate);
         RecipientSiret testRecipientSiret = recipientSiretList.get(recipientSiretList.size() - 1);
         assertThat(testRecipientSiret.getSiretDestinataire()).isEqualTo(UPDATED_SIRET_DESTINATAIRE);
+        assertThat(testRecipientSiret.getType()).isEqualTo(UPDATED_TYPE);
     }
 
     @Test

@@ -20,6 +20,10 @@
         <dd>
           <span>{{ recipientSiret.siretDestinataire }}</span>
         </dd>
+        <dt><span jhiTranslate="legalReferentialApp.recipientSiret.type">Type</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'legalReferentialApp.Type.' + recipientSiret.type }}">{{ recipientSiret.type }}</span>
+        </dd>
         <dt><span jhiTranslate="legalReferentialApp.recipientSiret.recipientSiren">Recipient Siren</span></dt>
         <dd>
           <div *ngIf="recipientSiret.recipientSiren">

@@ -1,11 +1,11 @@
-id;siret_destinataire
-1;help-desk
-2;bandwidth
-3;Clothing Picar
-4;monetize Direc
-5;Rubber Avon ho
-6;transmit Rusti
-7;orchid c
-8;Berkshire Slee
-9;connect
-10;Unbranded
+id;siret_destinataire;type
+1;help-desk;P
+2;Licensed Cloth;P
+3;concept soluti;P
+4;infrastructure;S
+5;transmit Rusti;P
+6;invoice;S
+7;XML Account;S
+8;Fresh bypass;P
+9;Centralized Vi;P
+10;Aquitaine prot;P

@@ -1,8 +1,8 @@
 package com.generix.service.dto;
 
-import com.generix.domain.RecipientRoutingCode;
+import com.generix.domain.enumeration.Type;
 import java.io.Serializable;
-import java.util.*;
+import java.util.Objects;
 import javax.validation.constraints.*;
 
 /**
@@ -17,25 +17,7 @@ public class RecipientSiretDTO implements Serializable {
     @Size(max = 14)
     private String siretDestinataire;
 
-    private Set<ReferenceDetailsDTO> referenceDetails;
-
-    private Set<RecipientRoutingCode> recipientRoutingCodes;
-
-    public Set<RecipientRoutingCode> getRecipientRoutingCodes() {
-        return recipientRoutingCodes;
-    }
-
-    public void setRecipientRoutingCodes(Set<RecipientRoutingCode> recipientRoutingCodes) {
-        this.recipientRoutingCodes = recipientRoutingCodes;
-    }
-
-    public Set<ReferenceDetailsDTO> getReferenceDetails() {
-        return referenceDetails;
-    }
-
-    public void setReferenceDetails(Set<ReferenceDetailsDTO> referenceDetails) {
-        this.referenceDetails = referenceDetails;
-    }
+    private Type type;
 
     private RecipientSirenDTO recipientSiren;
 
@@ -53,6 +35,14 @@ public class RecipientSiretDTO implements Serializable {
 
     public void setSiretDestinataire(String siretDestinataire) {
         this.siretDestinataire = siretDestinataire;
+    }
+
+    public Type getType() {
+        return type;
+    }
+
+    public void setType(Type type) {
+        this.type = type;
     }
 
     public RecipientSirenDTO getRecipientSiren() {
@@ -90,6 +80,7 @@ public class RecipientSiretDTO implements Serializable {
         return "RecipientSiretDTO{" +
             "id=" + getId() +
             ", siretDestinataire='" + getSiretDestinataire() + "'" +
+            ", type='" + getType() + "'" +
             ", recipientSiren=" + getRecipientSiren() +
             "}";
     }

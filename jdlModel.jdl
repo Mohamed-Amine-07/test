@@ -9,8 +9,12 @@ entity RecipientSiren {
 entity RecipientSiret {
     //idRecipientSiren Long,
     siretDestinataire String maxlength(14) required,
+    type Type
 }
-
+enum Type {
+    P,
+    S
+}
 entity RecipientRoutingCode {
     //idSiretDestinataire Long
     codeRoutageDestinataire String maxlength(50),

@@ -21,6 +21,7 @@ describe('RecipientSiret Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             siretDestinataire: expect.any(Object),
+            type: expect.any(Object),
             recipientSiren: expect.any(Object),
           })
         );
@@ -33,6 +34,7 @@ describe('RecipientSiret Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             siretDestinataire: expect.any(Object),
+            type: expect.any(Object),
             recipientSiren: expect.any(Object),
           })
         );

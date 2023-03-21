@@ -23,16 +23,6 @@ public class RecipientRoutingCodeDTO implements Serializable {
 
     private RecipientSiretDTO recipientSiret;
 
-    private ReferenceDetailsDTO referenceDetails;
-
-    public ReferenceDetailsDTO getReferenceDetails() {
-        return referenceDetails;
-    }
-
-    public void setReferenceDetails(ReferenceDetailsDTO referenceDetails) {
-        this.referenceDetails = referenceDetails;
-    }
-
     public Long getId() {
         return id;
     }

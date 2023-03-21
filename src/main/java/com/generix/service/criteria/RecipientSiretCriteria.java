@@ -1,5 +1,6 @@
 package com.generix.service.criteria;
 
+import com.generix.domain.enumeration.Type;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
@@ -19,11 +20,30 @@ import tech.jhipster.service.filter.*;
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class RecipientSiretCriteria implements Serializable, Criteria {
 
+    /**
+     * Class for filtering Type
+     */
+    public static class TypeFilter extends Filter<Type> {
+
+        public TypeFilter() {}
+
+        public TypeFilter(TypeFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public TypeFilter copy() {
+            return new TypeFilter(this);
+        }
+    }
+
     private static final long serialVersionUID = 1L;
 
     private LongFilter id;
 
     private StringFilter siretDestinataire;
+
+    private TypeFilter type;
 
     private LongFilter recipientRoutingCodeId;
 
@@ -38,6 +58,7 @@ public class RecipientSiretCriteria implements Serializable, Criteria {
     public RecipientSiretCriteria(RecipientSiretCriteria other) {
         this.id = other.id == null ? null : other.id.copy();
         this.siretDestinataire = other.siretDestinataire == null ? null : other.siretDestinataire.copy();
+        this.type = other.type == null ? null : other.type.copy();
         this.recipientRoutingCodeId = other.recipientRoutingCodeId == null ? null : other.recipientRoutingCodeId.copy();
         this.referenceDetailsId = other.referenceDetailsId == null ? null : other.referenceDetailsId.copy();
         this.recipientSirenId = other.recipientSirenId == null ? null : other.recipientSirenId.copy();
@@ -77,6 +98,21 @@ public class RecipientSiretCriteria implements Serializable, Criteria {
 
     public void setSiretDestinataire(StringFilter siretDestinataire) {
         this.siretDestinataire = siretDestinataire;
+    }
+
+    public TypeFilter getType() {
+        return type;
+    }
+
+    public TypeFilter type() {
+        if (type == null) {
+            type = new TypeFilter();
+        }
+        return type;
+    }
+
+    public void setType(TypeFilter type) {
+        this.type = type;
     }
 
     public LongFilter getRecipientRoutingCodeId() {
@@ -144,6 +180,7 @@ public class RecipientSiretCriteria implements Serializable, Criteria {
         return (
             Objects.equals(id, that.id) &&
             Objects.equals(siretDestinataire, that.siretDestinataire) &&
+            Objects.equals(type, that.type) &&
             Objects.equals(recipientRoutingCodeId, that.recipientRoutingCodeId) &&
             Objects.equals(referenceDetailsId, that.referenceDetailsId) &&
             Objects.equals(recipientSirenId, that.recipientSirenId) &&
@@ -153,7 +190,7 @@ public class RecipientSiretCriteria implements Serializable, Criteria {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, siretDestinataire, recipientRoutingCodeId, referenceDetailsId, recipientSirenId, distinct);
+        return Objects.hash(id, siretDestinataire, type, recipientRoutingCodeId, referenceDetailsId, recipientSirenId, distinct);
     }
 
     // prettier-ignore
@@ -162,6 +199,7 @@ public class RecipientSiretCriteria implements Serializable, Criteria {
         return "RecipientSiretCriteria{" +
             (id != null ? "id=" + id + ", " : "") +
             (siretDestinataire != null ? "siretDestinataire=" + siretDestinataire + ", " : "") +
+            (type != null ? "type=" + type + ", " : "") +
             (recipientRoutingCodeId != null ? "recipientRoutingCodeId=" + recipientRoutingCodeId + ", " : "") +
             (referenceDetailsId != null ? "referenceDetailsId=" + referenceDetailsId + ", " : "") +
             (recipientSirenId != null ? "recipientSirenId=" + recipientSirenId + ", " : "") +

@@ -1,6 +1,7 @@
 package com.generix.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.generix.domain.enumeration.Type;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
@@ -27,6 +28,10 @@ public class RecipientSiret implements Serializable {
     @Size(max = 14)
     @Column(name = "siret_destinataire", length = 14, nullable = false)
     private String siretDestinataire;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type")
+    private Type type;
 
     @OneToMany(mappedBy = "recipientSiret")
     @JsonIgnoreProperties(value = { "referenceDetails", "recipientSiret" }, allowSetters = true)
@@ -66,6 +71,19 @@ public class RecipientSiret implements Serializable {
 
     public void setSiretDestinataire(String siretDestinataire) {
         this.siretDestinataire = siretDestinataire;
+    }
+
+    public Type getType() {
+        return this.type;
+    }
+
+    public RecipientSiret type(Type type) {
+        this.setType(type);
+        return this;
+    }
+
+    public void setType(Type type) {
+        this.type = type;
     }
 
     public Set<RecipientRoutingCode> getRecipientRoutingCodes() {
@@ -168,6 +186,7 @@ public class RecipientSiret implements Serializable {
         return "RecipientSiret{" +
             "id=" + getId() +
             ", siretDestinataire='" + getSiretDestinataire() + "'" +
+            ", type='" + getType() + "'" +
             "}";
     }
 }

@@ -19,6 +19,7 @@ type RecipientSiretFormDefaults = Pick<NewRecipientSiret, 'id'>;
 type RecipientSiretFormGroupContent = {
   id: FormControl<IRecipientSiret['id'] | NewRecipientSiret['id']>;
   siretDestinataire: FormControl<IRecipientSiret['siretDestinataire']>;
+  type: FormControl<IRecipientSiret['type']>;
   recipientSiren: FormControl<IRecipientSiret['recipientSiren']>;
 };
 
@@ -42,6 +43,7 @@ export class RecipientSiretFormService {
       siretDestinataire: new FormControl(recipientSiretRawValue.siretDestinataire, {
         validators: [Validators.required, Validators.maxLength(14)],
       }),
+      type: new FormControl(recipientSiretRawValue.type),
       recipientSiren: new FormControl(recipientSiretRawValue.recipientSiren),
     });
   }
