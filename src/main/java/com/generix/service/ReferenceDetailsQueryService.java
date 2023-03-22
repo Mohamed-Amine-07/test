@@ -262,30 +262,30 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
     protected Specification<ReferenceDetails> createSpecificationFullDetails(FullReferenceDetailsCriteria criteria) {
         Specification<ReferenceDetails> specification = Specification.where(null);
         if (criteria != null) {
-            if (criteria.getSiretDestinataire() != null) {
+            if (criteria.getSiret() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getSiretDestinataire(),
+                            criteria.getSiret(),
                             root -> root.join(ReferenceDetails_.recipientSiretDetails, JoinType.LEFT).get(RecipientSiret_.siretDestinataire)
                         )
                     );
             }
-            if (criteria.getSirenDestinataire() != null) {
+            if (criteria.getSiren() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getSirenDestinataire(),
+                            criteria.getSiren(),
                             root -> root.join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT).get(RecipientSiren_.sirenDestinataire)
                         )
                     );
             }
 
-            if (criteria.getRaisonSocialeDestinataire() != null) {
+            if (criteria.getDenominationEntreprise() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getRaisonSocialeDestinataire(),
+                            criteria.getDenominationEntreprise(),
                             root ->
                                 root
                                     .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
@@ -294,11 +294,11 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                     );
             }
 
-            if (criteria.getIdentifiantLigneAdressage() != null) {
+            if (criteria.getCodeLigneAdressage() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getIdentifiantLigneAdressage(),
+                            criteria.getCodeLigneAdressage(),
                             root ->
                                 root
                                     .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
@@ -307,11 +307,11 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                     );
             }
 
-            if (criteria.getCodeRoutageDestinataire() != null) {
+            if (criteria.getCodeRoutage() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getCodeRoutageDestinataire(),
+                            criteria.getCodeRoutage(),
                             root ->
                                 root
                                     .join(ReferenceDetails_.recipientRoutingCode, JoinType.LEFT)
@@ -320,11 +320,11 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                     );
             }
 
-            if (criteria.getTypeCodeRoutageDestinataire() != null) {
+            if (criteria.getTypeCodeRoutage() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getTypeCodeRoutageDestinataire(),
+                            criteria.getTypeCodeRoutage(),
                             root ->
                                 root
                                     .join(ReferenceDetails_.recipientRoutingCode, JoinType.LEFT)
@@ -333,11 +333,11 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                     );
             }
 
-            if (criteria.getTypeEntiteDestinataire() != null) {
+            if (criteria.getTypeEntite() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getTypeEntiteDestinataire(),
+                            criteria.getTypeEntite(),
                             root ->
                                 root
                                     .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
@@ -346,14 +346,14 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                     );
             }
 
-            if (criteria.getDateDebutUtilisation() != null) {
+            if (criteria.getDateDebutValidite() != null) {
                 specification =
-                    specification.and(buildRangeSpecification(criteria.getDateDebutUtilisation(), ReferenceDetails_.dateDebutUtilisation));
+                    specification.and(buildRangeSpecification(criteria.getDateDebutValidite(), ReferenceDetails_.dateDebutUtilisation));
             }
 
-            if (criteria.getDateFinUtilisation() != null) {
+            if (criteria.getDateFinValidite() != null) {
                 specification =
-                    specification.and(buildRangeSpecification(criteria.getDateFinUtilisation(), ReferenceDetails_.dateFinUtilisation));
+                    specification.and(buildRangeSpecification(criteria.getDateFinValidite(), ReferenceDetails_.dateFinUtilisation));
             }
         }
 

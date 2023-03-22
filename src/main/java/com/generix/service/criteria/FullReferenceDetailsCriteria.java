@@ -1,7 +1,6 @@
 package com.generix.service.criteria;
 
 import java.io.Serializable;
-import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
 import tech.jhipster.service.filter.*;
@@ -21,92 +20,92 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
 
     private static final long serialVersionUID = 1L;
 
-    private StringFilter siretDestinataire;
+    private StringFilter codeLigneAdressage;
 
-    private StringFilter sirenDestinataire;
+    private StringFilter Siren;
 
-    private StringFilter raisonSocialeDestinataire;
+    private StringFilter DenominationEntreprise;
 
-    private StringFilter identifiantLigneAdressage;
+    private StringFilter typeEntite;
 
-    private StringFilter codeRoutageDestinataire;
+    private StringFilter siret;
 
-    private InstantFilter dateDebutUtilisation;
+    private StringFilter codeRoutage;
 
-    private InstantFilter dateFinUtilisation;
+    private StringFilter typeCodeRoutage;
 
-    private StringFilter typeCodeRoutageDestinataire;
+    private InstantFilter dateDebutValidite;
 
-    private StringFilter typeEntiteDestinataire;
+    private InstantFilter dateFinValidite;
 
     public FullReferenceDetailsCriteria() {}
 
     public FullReferenceDetailsCriteria(FullReferenceDetailsCriteria other) {
-        this.sirenDestinataire = other.sirenDestinataire == null ? null : other.sirenDestinataire.copy();
-        this.siretDestinataire = other.siretDestinataire == null ? null : other.siretDestinataire.copy();
-        this.typeEntiteDestinataire = other.typeEntiteDestinataire == null ? null : other.typeEntiteDestinataire.copy();
-        this.typeCodeRoutageDestinataire = other.typeCodeRoutageDestinataire == null ? null : other.typeCodeRoutageDestinataire.copy();
-        this.raisonSocialeDestinataire = other.raisonSocialeDestinataire == null ? null : other.raisonSocialeDestinataire.copy();
-        this.identifiantLigneAdressage = other.identifiantLigneAdressage == null ? null : other.identifiantLigneAdressage.copy();
-        this.codeRoutageDestinataire = other.codeRoutageDestinataire == null ? null : other.codeRoutageDestinataire.copy();
-        this.dateDebutUtilisation = other.dateDebutUtilisation == null ? null : other.dateDebutUtilisation.copy();
-        this.dateFinUtilisation = other.dateFinUtilisation == null ? null : other.dateFinUtilisation.copy();
+        this.Siren = other.Siren == null ? null : other.Siren.copy();
+        this.siret = other.siret == null ? null : other.siret.copy();
+        this.typeEntite = other.typeEntite == null ? null : other.typeEntite.copy();
+        this.typeCodeRoutage = other.typeCodeRoutage == null ? null : other.typeCodeRoutage.copy();
+        this.DenominationEntreprise = other.DenominationEntreprise == null ? null : other.DenominationEntreprise.copy();
+        this.codeLigneAdressage = other.codeLigneAdressage == null ? null : other.codeLigneAdressage.copy();
+        this.codeRoutage = other.codeRoutage == null ? null : other.codeRoutage.copy();
+        this.dateDebutValidite = other.dateDebutValidite == null ? null : other.dateDebutValidite.copy();
+        this.dateFinValidite = other.dateFinValidite == null ? null : other.dateFinValidite.copy();
     }
 
-    public StringFilter getTypeEntiteDestinataire() {
-        return typeEntiteDestinataire;
+    public StringFilter getTypeEntite() {
+        return typeEntite;
     }
 
-    public void setTypeEntiteDestinataire(StringFilter typeEntiteDestinataire) {
-        this.typeEntiteDestinataire = typeEntiteDestinataire;
+    public void setTypeEntite(StringFilter typeEntite) {
+        this.typeEntite = typeEntite;
     }
 
-    public StringFilter getTypeCodeRoutageDestinataire() {
-        return typeCodeRoutageDestinataire;
+    public StringFilter getTypeCodeRoutage() {
+        return typeCodeRoutage;
     }
 
-    public void setTypeCodeRoutageDestinataire(StringFilter typeCodeRoutageDestinataire) {
-        this.typeCodeRoutageDestinataire = typeCodeRoutageDestinataire;
+    public void setTypeCodeRoutage(StringFilter typeCodeRoutage) {
+        this.typeCodeRoutage = typeCodeRoutage;
     }
 
-    public StringFilter getRaisonSocialeDestinataire() {
-        return raisonSocialeDestinataire;
+    public StringFilter getDenominationEntreprise() {
+        return DenominationEntreprise;
     }
 
-    public void setRaisonSocialeDestinataire(StringFilter raisonSocialeDestinataire) {
-        this.raisonSocialeDestinataire = raisonSocialeDestinataire;
+    public void setDenominationEntreprise(StringFilter denominationEntreprise) {
+        this.DenominationEntreprise = denominationEntreprise;
     }
 
-    public InstantFilter getDateFinUtilisation() {
-        return dateFinUtilisation;
+    public InstantFilter getDateFinValidite() {
+        return dateFinValidite;
     }
 
-    public void setDateFinUtilisation(InstantFilter dateFinUtilisation) {
-        this.dateFinUtilisation = dateFinUtilisation;
+    public void setDateFinValidite(InstantFilter dateFinValidite) {
+        this.dateFinValidite = dateFinValidite;
     }
 
-    public InstantFilter getDateDebutUtilisation() {
-        return dateDebutUtilisation;
+    public InstantFilter getDateDebutValidite() {
+        return dateDebutValidite;
     }
 
-    public void setDateDebutUtilisation(InstantFilter dateDebutUtilisation) {
-        this.dateDebutUtilisation = dateDebutUtilisation;
+    public void setDateDebutValidite(InstantFilter dateDebutValidite) {
+        this.dateDebutValidite = dateDebutValidite;
     }
 
-    public StringFilter getCodeRoutageDestinataire() {
-        return codeRoutageDestinataire;
+    public StringFilter getCodeRoutage() {
+        return codeRoutage;
     }
 
-    public void setCodeRoutageDestinataire(StringFilter codeRoutageDestinataire) {
-        this.codeRoutageDestinataire = codeRoutageDestinataire;
+    public void setCodeRoutage(StringFilter codeRoutage) {
+        this.codeRoutage = codeRoutage;
     }
 
-    public StringFilter getSirenDestinataire() {
-        return sirenDestinataire;
+    public StringFilter getSiren() {
+        return Siren;
     }
 
-    public void setSirenDestinataire(StringFilter sirenDestinataire) {
-        this.sirenDestinataire = sirenDestinataire;
+    public void setSiren(StringFilter siren) {
+        this.Siren = siren;
     }
 
     @Override
@@ -114,82 +113,82 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
         return new FullReferenceDetailsCriteria(this);
     }
 
-    public StringFilter getSiretDestinataire() {
-        return siretDestinataire;
+    public StringFilter getSiret() {
+        return siret;
     }
 
     public StringFilter sirenDestinataire() {
-        if (sirenDestinataire == null) {
-            sirenDestinataire = new StringFilter();
+        if (Siren == null) {
+            Siren = new StringFilter();
         }
-        return sirenDestinataire;
+        return Siren;
     }
 
     public StringFilter siretDestinataire() {
-        if (siretDestinataire == null) {
-            siretDestinataire = new StringFilter();
+        if (siret == null) {
+            siret = new StringFilter();
         }
-        return siretDestinataire;
+        return siret;
     }
 
     public StringFilter identifiantLigneAdressage() {
-        if (identifiantLigneAdressage == null) {
-            identifiantLigneAdressage = new StringFilter();
+        if (codeLigneAdressage == null) {
+            codeLigneAdressage = new StringFilter();
         }
-        return identifiantLigneAdressage;
+        return codeLigneAdressage;
     }
 
     public StringFilter typeCodeRoutageDestinataire() {
-        if (typeCodeRoutageDestinataire == null) {
-            typeCodeRoutageDestinataire = new StringFilter();
+        if (typeCodeRoutage == null) {
+            typeCodeRoutage = new StringFilter();
         }
-        return typeCodeRoutageDestinataire;
+        return typeCodeRoutage;
     }
 
     public StringFilter codeRoutageDestinataire() {
-        if (codeRoutageDestinataire == null) {
-            codeRoutageDestinataire = new StringFilter();
+        if (codeRoutage == null) {
+            codeRoutage = new StringFilter();
         }
-        return codeRoutageDestinataire;
+        return codeRoutage;
     }
 
     public StringFilter raisonSocialeDestinataire() {
-        if (raisonSocialeDestinataire == null) {
-            raisonSocialeDestinataire = new StringFilter();
+        if (DenominationEntreprise == null) {
+            DenominationEntreprise = new StringFilter();
         }
-        return raisonSocialeDestinataire;
+        return DenominationEntreprise;
     }
 
     public StringFilter typeEntiteDestinataire() {
-        if (typeEntiteDestinataire == null) {
-            typeEntiteDestinataire = new StringFilter();
+        if (typeEntite == null) {
+            typeEntite = new StringFilter();
         }
-        return typeEntiteDestinataire;
+        return typeEntite;
     }
 
     public InstantFilter dateDebutUtilisation() {
-        if (dateDebutUtilisation == null) {
-            dateDebutUtilisation = new InstantFilter();
+        if (dateDebutValidite == null) {
+            dateDebutValidite = new InstantFilter();
         }
-        return dateDebutUtilisation;
+        return dateDebutValidite;
     }
 
     public InstantFilter dateFinUtilisation() {
-        if (dateFinUtilisation == null) {
-            dateFinUtilisation = new InstantFilter();
+        if (dateFinValidite == null) {
+            dateFinValidite = new InstantFilter();
         }
-        return dateFinUtilisation;
+        return dateFinValidite;
     }
 
-    public void setSiretDestinataire(StringFilter siretDestinataire) {
-        this.siretDestinataire = siretDestinataire;
+    public void setSiret(StringFilter siret) {
+        this.siret = siret;
     }
 
-    public StringFilter getIdentifiantLigneAdressage() {
-        return identifiantLigneAdressage;
+    public StringFilter getCodeLigneAdressage() {
+        return codeLigneAdressage;
     }
 
-    public void setIdentifiantLigneAdressage(StringFilter identifiantLigneAdressage) {
-        this.identifiantLigneAdressage = identifiantLigneAdressage;
+    public void setCodeLigneAdressage(StringFilter codeLigneAdressage) {
+        this.codeLigneAdressage = codeLigneAdressage;
     }
 }
