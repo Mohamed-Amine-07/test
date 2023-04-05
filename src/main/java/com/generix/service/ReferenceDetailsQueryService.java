@@ -2,6 +2,7 @@ package com.generix.service;
 
 import com.generix.domain.*; // for static metamodels
 import com.generix.domain.ReferenceDetails;
+import com.generix.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.repository.*;
 import com.generix.service.criteria.FullReferenceDetailsCriteria;
 import com.generix.service.criteria.ReferenceDetailsCriteria;
@@ -333,17 +334,51 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
                     );
             }
 
+            /* if (criteria.getTypeEntite() != null) {
+                TypeEntiteDestinataire typeEntite = TypeEntiteDestinataire.valueOf(criteria.getTypeEntite().getContains());
+
+                specification = specification.and((root, query, builder) ->
+                    builder.equal(
+                        root.join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                            .get(RecipientSiren_.typeEntiteDestinataire),
+                        typeEntite
+                    )
+                );
+            }*/
+
             if (criteria.getTypeEntite() != null) {
-                specification =
-                    specification.and(
-                        buildSpecification(
-                            criteria.getTypeEntite(),
-                            root ->
-                                root
-                                    .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
-                                    .get(String.valueOf(RecipientSiren_.typeEntiteDestinataire))
-                        )
-                    );
+                if (criteria.getTypeEntite().getDoesNotContain() != null) {
+                    final String notContainsValue = criteria.getTypeEntite().getDoesNotContain();
+                    specification =
+                        specification.and((root, query, builder) ->
+                            builder.not(
+                                builder.like(
+                                    root
+                                        .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                                        .get(RecipientSiren_.typeEntiteDestinataire)
+                                        .as(String.class),
+                                    "%" + notContainsValue + "%"
+                                )
+                            )
+                        );
+                } else {
+                    final String typeEntiteValue = criteria.getTypeEntite().getContains();
+                    try {
+                        TypeEntiteDestinataire typeEntite = TypeEntiteDestinataire.valueOf(typeEntiteValue);
+                        specification =
+                            specification.and((root, query, builder) ->
+                                builder.equal(
+                                    root
+                                        .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                                        .get(RecipientSiren_.typeEntiteDestinataire),
+                                    typeEntite
+                                )
+                            );
+                    } catch (IllegalArgumentException ex) {
+                        // handle invalid enum value here
+                        throw new IllegalArgumentException("Invalid value for typeEntite: " + typeEntiteValue);
+                    }
+                }
             }
 
             if (criteria.getDateDebutValidite() != null) {

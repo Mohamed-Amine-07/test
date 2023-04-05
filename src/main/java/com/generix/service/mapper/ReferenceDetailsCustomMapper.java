@@ -24,12 +24,18 @@ public interface ReferenceDetailsCustomMapper extends EntityMapper<CustomReferen
         CustomReferenceDetailsDTO customReferenceDetailsDTO = new CustomReferenceDetailsDTO();
         if (referenceDetails != null) {
             EntiteDestinataire entiteDestinataire = new EntiteDestinataire();
-            entiteDestinataire.setCodeLigneAdressage(referenceDetails.getRecipientSirenDetails().getIdentifiantLigneAdressage());
-            NumeroSiren numeroSiren = new NumeroSiren();
-            numeroSiren.setIdentifiant(referenceDetails.getRecipientSirenDetails().getSirenDestinataire());
-            entiteDestinataire.setNumeroSiren(numeroSiren);
-            entiteDestinataire.setDenomination(referenceDetails.getRecipientSirenDetails().getRaisonSocialeDestinataire());
-            entiteDestinataire.setTypeEntite(referenceDetails.getRecipientSirenDetails().getTypeEntiteDestinataire());
+            if (
+                referenceDetails != null &&
+                referenceDetails.getRecipientSirenDetails() != null &&
+                referenceDetails.getRecipientSirenDetails().getIdentifiantLigneAdressage() != null
+            ) {
+                entiteDestinataire.setCodeLigneAdressage(referenceDetails.getRecipientSirenDetails().getIdentifiantLigneAdressage());
+                NumeroSiren numeroSiren = new NumeroSiren();
+                numeroSiren.setIdentifiant(referenceDetails.getRecipientSirenDetails().getSirenDestinataire());
+                entiteDestinataire.setNumeroSiren(numeroSiren);
+                entiteDestinataire.setDenomination(referenceDetails.getRecipientSirenDetails().getRaisonSocialeDestinataire());
+                entiteDestinataire.setTypeEntite(referenceDetails.getRecipientSirenDetails().getTypeEntiteDestinataire());
+            }
             NumeroSiret numeroSiret = new NumeroSiret();
             numeroSiret.setIdentifiant(referenceDetails.getRecipientSiretDetails().getSiretDestinataire());
             /*TODO find a way to know S or P (principale or Secondaire*/
