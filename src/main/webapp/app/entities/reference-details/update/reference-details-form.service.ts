@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormGroup, FormControl, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 
 import dayjs from 'dayjs/esm';
 import { DATE_TIME_FORMAT } from 'app/config/input.constants';
@@ -77,41 +77,57 @@ export class ReferenceDetailsFormService {
       ...this.getFormDefaults(),
       ...referenceDetails,
     });
-    return new FormGroup<ReferenceDetailsFormGroupContent>({
-      id: new FormControl(
-        { value: referenceDetailsRawValue.id, disabled: true },
-        {
-          nonNullable: true,
-          validators: [Validators.required],
-        }
-      ),
-      statutLigneFacturation: new FormControl(referenceDetailsRawValue.statutLigneFacturation, {
-        validators: [Validators.required, Validators.maxLength(7)],
-      }),
-      flagDestinationPdp: new FormControl(referenceDetailsRawValue.flagDestinationPdp),
-      identifiantDestinatairePdp: new FormControl(referenceDetailsRawValue.identifiantDestinatairePdp, {
-        validators: [Validators.maxLength(30)],
-      }),
-      designationLibellePdp: new FormControl(referenceDetailsRawValue.designationLibellePdp, {
-        validators: [Validators.maxLength(100)],
-      }),
-      contactDestinatairePdp: new FormControl(referenceDetailsRawValue.contactDestinatairePdp, {
-        validators: [Validators.maxLength(100)],
-      }),
-      dateDebutUtilisation: new FormControl(referenceDetailsRawValue.dateDebutUtilisation),
-      dateFinUtilisation: new FormControl(referenceDetailsRawValue.dateFinUtilisation),
-      statutPdp: new FormControl(referenceDetailsRawValue.statutPdp),
-      statutEngagement: new FormControl(referenceDetailsRawValue.statutEngagement),
-      statutService: new FormControl(referenceDetailsRawValue.statutService),
-      gestionEngagementService: new FormControl(referenceDetailsRawValue.gestionEngagementService),
-      statutMoa: new FormControl(referenceDetailsRawValue.statutMoa),
-      statutMoaUnique: new FormControl(referenceDetailsRawValue.statutMoaUnique),
-      getsionStatutMisePaiement: new FormControl(referenceDetailsRawValue.getsionStatutMisePaiement),
-      modificationDate: new FormControl(referenceDetailsRawValue.modificationDate),
-      recipientRoutingCode: new FormControl(referenceDetailsRawValue.recipientRoutingCode),
-      recipientSirenDetails: new FormControl(referenceDetailsRawValue.recipientSirenDetails),
-      recipientSiretDetails: new FormControl(referenceDetailsRawValue.recipientSiretDetails),
-    });
+    const atLeastOneFieldIsRequired = (control: AbstractControl): ValidationErrors | null => {
+      const recipientRoutingCode = control.get('recipientRoutingCode')?.value;
+
+      const recipientSirenDetails = control.get('recipientSirenDetails')?.value;
+      const recipientSiretDetails = control.get('recipientSiretDetails')?.value;
+
+      if (!recipientRoutingCode && !recipientSirenDetails && !recipientSiretDetails) {
+        return { atLeastOneFieldIsRequired: true };
+      }
+
+      return null;
+    };
+
+    return new FormGroup<ReferenceDetailsFormGroupContent>(
+      {
+        id: new FormControl(
+          { value: referenceDetailsRawValue.id, disabled: true },
+          {
+            nonNullable: true,
+            validators: [Validators.required],
+          }
+        ),
+        statutLigneFacturation: new FormControl(referenceDetailsRawValue.statutLigneFacturation, {
+          validators: [Validators.required, Validators.maxLength(7)],
+        }),
+        flagDestinationPdp: new FormControl(referenceDetailsRawValue.flagDestinationPdp),
+        identifiantDestinatairePdp: new FormControl(referenceDetailsRawValue.identifiantDestinatairePdp, {
+          validators: [Validators.maxLength(30)],
+        }),
+        designationLibellePdp: new FormControl(referenceDetailsRawValue.designationLibellePdp, {
+          validators: [Validators.maxLength(100)],
+        }),
+        contactDestinatairePdp: new FormControl(referenceDetailsRawValue.contactDestinatairePdp, {
+          validators: [Validators.maxLength(100)],
+        }),
+        dateDebutUtilisation: new FormControl(referenceDetailsRawValue.dateDebutUtilisation),
+        dateFinUtilisation: new FormControl(referenceDetailsRawValue.dateFinUtilisation),
+        statutPdp: new FormControl(referenceDetailsRawValue.statutPdp),
+        statutEngagement: new FormControl(referenceDetailsRawValue.statutEngagement),
+        statutService: new FormControl(referenceDetailsRawValue.statutService),
+        gestionEngagementService: new FormControl(referenceDetailsRawValue.gestionEngagementService),
+        statutMoa: new FormControl(referenceDetailsRawValue.statutMoa),
+        statutMoaUnique: new FormControl(referenceDetailsRawValue.statutMoaUnique),
+        getsionStatutMisePaiement: new FormControl(referenceDetailsRawValue.getsionStatutMisePaiement),
+        modificationDate: new FormControl(referenceDetailsRawValue.modificationDate),
+        recipientRoutingCode: new FormControl(referenceDetailsRawValue.recipientRoutingCode),
+        recipientSirenDetails: new FormControl(referenceDetailsRawValue.recipientSirenDetails),
+        recipientSiretDetails: new FormControl(referenceDetailsRawValue.recipientSiretDetails),
+      },
+      { validators: atLeastOneFieldIsRequired }
+    );
   }
 
   getReferenceDetails(form: ReferenceDetailsFormGroup): IReferenceDetails | NewReferenceDetails {
