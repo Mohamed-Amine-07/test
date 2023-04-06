@@ -1,5 +1,6 @@
 package com.generix.service.criteria;
 
+import com.generix.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import org.springdoc.api.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
@@ -26,7 +27,7 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
 
     private StringFilter DenominationEntreprise;
 
-    private StringFilter typeEntite;
+    private TypeEntiteDestinataire typeEntite;
 
     private StringFilter siret;
 
@@ -43,7 +44,7 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
     public FullReferenceDetailsCriteria(FullReferenceDetailsCriteria other) {
         this.Siren = other.Siren == null ? null : other.Siren.copy();
         this.siret = other.siret == null ? null : other.siret.copy();
-        this.typeEntite = other.typeEntite == null ? null : other.typeEntite.copy();
+        this.typeEntite = other.typeEntite;
         this.typeCodeRoutage = other.typeCodeRoutage == null ? null : other.typeCodeRoutage.copy();
         this.DenominationEntreprise = other.DenominationEntreprise == null ? null : other.DenominationEntreprise.copy();
         this.codeLigneAdressage = other.codeLigneAdressage == null ? null : other.codeLigneAdressage.copy();
@@ -52,11 +53,11 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
         this.dateFinValidite = other.dateFinValidite == null ? null : other.dateFinValidite.copy();
     }
 
-    public StringFilter getTypeEntite() {
+    public TypeEntiteDestinataire getTypeEntite() {
         return typeEntite;
     }
 
-    public void setTypeEntite(StringFilter typeEntite) {
+    public void setTypeEntite(TypeEntiteDestinataire typeEntite) {
         this.typeEntite = typeEntite;
     }
 
@@ -159,9 +160,9 @@ public class FullReferenceDetailsCriteria implements Serializable, Criteria {
         return DenominationEntreprise;
     }
 
-    public StringFilter typeEntiteDestinataire() {
+    public TypeEntiteDestinataire typeEntiteDestinataire() {
         if (typeEntite == null) {
-            typeEntite = new StringFilter();
+            typeEntite = TypeEntiteDestinataire.ALL;
         }
         return typeEntite;
     }

@@ -10,7 +10,7 @@ import com.generix.service.dto.ReferenceDetailsDTO;
 import com.generix.service.dto.custom.CustomReferenceDetailsDTO;
 import com.generix.service.mapper.ReferenceDetailsCustomMapper;
 import com.generix.service.mapper.ReferenceDetailsMapper;
-import java.util.List;
+import java.util.*;
 import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +20,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
+import tech.jhipster.service.filter.RangeFilter;
 
 /**
  * Service for executing complex queries for {@link ReferenceDetails} entities in the database.
@@ -347,38 +348,34 @@ public class ReferenceDetailsQueryService extends QueryService<ReferenceDetails>
             }*/
 
             if (criteria.getTypeEntite() != null) {
-                if (criteria.getTypeEntite().getDoesNotContain() != null) {
-                    final String notContainsValue = criteria.getTypeEntite().getDoesNotContain();
-                    specification =
-                        specification.and((root, query, builder) ->
-                            builder.not(
-                                builder.like(
-                                    root
-                                        .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
-                                        .get(RecipientSiren_.typeEntiteDestinataire)
-                                        .as(String.class),
-                                    "%" + notContainsValue + "%"
-                                )
-                            )
-                        );
-                } else {
-                    final String typeEntiteValue = criteria.getTypeEntite().getContains();
-                    try {
-                        TypeEntiteDestinataire typeEntite = TypeEntiteDestinataire.valueOf(typeEntiteValue);
-                        specification =
-                            specification.and((root, query, builder) ->
-                                builder.equal(
-                                    root
-                                        .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
-                                        .get(RecipientSiren_.typeEntiteDestinataire),
-                                    typeEntite
-                                )
-                            );
-                    } catch (IllegalArgumentException ex) {
-                        // handle invalid enum value here
-                        throw new IllegalArgumentException("Invalid value for typeEntite: " + typeEntiteValue);
-                    }
+                RangeFilter<TypeEntiteDestinataire> globalStringFilter = new RangeFilter<TypeEntiteDestinataire>();
+                List<TypeEntiteDestinataire> typeEntiteDestinataires = new ArrayList<>();
+                switch (criteria.getTypeEntite()) {
+                    case ALL:
+                        {
+                            for (String type : TypeEntiteDestinataire.ALL.getName().split(",")) {
+                                typeEntiteDestinataires.add(TypeEntiteDestinataire.valueOf(type));
+                            }
+                            break;
+                        }
+                    default:
+                        {
+                            typeEntiteDestinataires.add(criteria.getTypeEntite());
+                            break;
+                        }
                 }
+                typeEntiteDestinataires.add(criteria.getTypeEntite());
+                globalStringFilter.setIn(typeEntiteDestinataires);
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            globalStringFilter,
+                            root ->
+                                root
+                                    .join(ReferenceDetails_.recipientSirenDetails, JoinType.LEFT)
+                                    .get(RecipientSiren_.typeEntiteDestinataire)
+                        )
+                    );
             }
 
             if (criteria.getDateDebutValidite() != null) {
