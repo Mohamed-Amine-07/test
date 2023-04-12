@@ -3,10 +3,8 @@ package com.generix.web.rest;
 import com.generix.repository.ReferenceDetailsRepository;
 import com.generix.service.ReferenceDetailsQueryService;
 import com.generix.service.ReferenceDetailsService;
-import com.generix.service.criteria.FullReferenceDetailsCriteria;
 import com.generix.service.criteria.ReferenceDetailsCriteria;
 import com.generix.service.dto.ReferenceDetailsDTO;
-import com.generix.service.dto.custom.CustomReferenceDetailsDTO;
 import com.generix.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -206,16 +204,5 @@ public class ReferenceDetailsResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
-    }
-
-    @GetMapping("/search-reference-details")
-    public ResponseEntity<List<CustomReferenceDetailsDTO>> searchReferenceDetails(
-        FullReferenceDetailsCriteria criteria,
-        @org.springdoc.api.annotations.ParameterObject Pageable pageable
-    ) {
-        log.debug("REST request to get ReferenceDetails by criteria: {}", criteria);
-        Page<CustomReferenceDetailsDTO> page = referenceDetailsQueryService.findByCriteriaCustom(criteria, pageable);
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
-        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 }

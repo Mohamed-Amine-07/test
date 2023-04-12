@@ -1,5 +1,7 @@
 package com.generix.domain.enumeration;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * The TypeEntiteDestinataire enumeration.
  */
