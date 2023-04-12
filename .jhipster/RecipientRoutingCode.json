@@ -1,0 +1,48 @@
+{
+  "applications": "*",
+  "changelogDate": "20230310120520",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "recipient_routing_code",
+  "fields": [
+    {
+      "fieldName": "codeRoutageDestinataire",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "libelleCodeRoutageDestinataire",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "typeCodeRoutageDestinataire",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "10"
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "RecipientRoutingCode",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "referenceDetails",
+      "otherEntityRelationshipName": "recipientRoutingCode",
+      "ownerSide": false,
+      "relationshipName": "referenceDetails",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "recipientSiret",
+      "otherEntityRelationshipName": "recipientRoutingCode",
+      "relationshipName": "recipientSiret",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

@@ -82,7 +82,7 @@ jhipster:
     authentication:
       jwt:
         # This token must be encoded using Base64 (you can type `echo 'secret-key'|base64` on your command line)
-        base64-secret: ZTgwNDY4YTk3ODhkNDQwN2QzYWVlYjY1YjNhZGUwNjEwMDU5OWIzZGVkNzIxNjU0MmY2ZWJhZjQzMDAzYTk5ZTQwY2U0YjkzOWQwMzJkYWFiMmYxNTRkN2U5ODI1ZmZiMzYwY2UwMzBkOWMzMThmNjhmMGQ5NjZlNWIxNTI1ZDc=
+        base64-secret: MGVlMjMyZmMyMmZjMjczMDI1ZTcxM2IxMzE2YjFiZmZiOWM0NzI2ZTIwMTJmYmViZmU0ZTI2NGJiYTI2MWZiYWUzYzY2YzY1ZjRlYmI1OTJiYzIwYWU5NDExMWI2ZmQ0YzAyMGYwODY5ZWRlOTBkNzFlODEwYTgxYTRhNjQ3NTY=
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
 

@@ -1,0 +1,247 @@
+<div>
+  <h2 id="page-heading" data-cy="ReferenceDetailsHeading">
+    <span jhiTranslate="legalReferentialApp.referenceDetails.home.title">ReferenceDetails</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
+        <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
+        <span jhiTranslate="legalReferentialApp.referenceDetails.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-reference-details"
+        [routerLink]="['/reference-details/new']"
+      >
+        <fa-icon icon="plus"></fa-icon>
+        <span jhiTranslate="legalReferentialApp.referenceDetails.home.createLabel"> Créer un nouveau Reference Details </span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error></jhi-alert-error>
+
+  <jhi-alert></jhi-alert>
+
+  <jhi-filter [filters]="filters"></jhi-filter>
+
+  <div class="alert alert-warning" id="no-result" *ngIf="referenceDetails?.length === 0">
+    <span jhiTranslate="legalReferentialApp.referenceDetails.home.notFound">Aucun Reference Details trouvé</span>
+  </div>
+
+  <div class="table-responsive table-entities" id="entities" *ngIf="referenceDetails && referenceDetails.length > 0">
+    <table class="table table-striped" aria-describedby="page-heading">
+      <thead>
+        <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending" (sortChange)="navigateToWithComponentValues()">
+          <th scope="col" jhiSortBy="id">
+            <div class="d-flex">
+              <span jhiTranslate="global.field.id">ID</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="statutLigneFacturation">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.statutLigneFacturation">Statut Ligne Facturation</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="flagDestinationPdp">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.flagDestinationPdp">Flag Destination Pdp</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="identifiantDestinatairePdp">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.identifiantDestinatairePdp">Identifiant Destinataire Pdp</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="designationLibellePdp">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.designationLibellePdp">Designation Libelle Pdp</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="contactDestinatairePdp">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.contactDestinatairePdp">Contact Destinataire Pdp</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="dateDebutUtilisation">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.dateDebutUtilisation">Date Debut Utilisation</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="dateFinUtilisation">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.dateFinUtilisation">Date Fin Utilisation</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="statutPdp">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.statutPdp">Statut Pdp</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="statutEngagement">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.statutEngagement">Statut Engagement</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="statutService">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.statutService">Statut Service</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="gestionEngagementService">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.gestionEngagementService">Gestion Engagement Service</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="statutMoa">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.statutMoa">Statut Moa</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="statutMoaUnique">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.statutMoaUnique">Statut Moa Unique</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="getsionStatutMisePaiement">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.getsionStatutMisePaiement">Getsion Statut Mise Paiement</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="modificationDate">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.modificationDate">Modification Date</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="recipientRoutingCode.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.recipientRoutingCode">Recipient Routing Code</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="recipientSirenDetails.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.recipientSirenDetails">Recipient Siren Details</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="recipientSiretDetails.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApp.referenceDetails.recipientSiretDetails">Recipient Siret Details</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let referenceDetails of referenceDetails; trackBy: trackId" data-cy="entityTable">
+          <td>
+            <a [routerLink]="['/reference-details', referenceDetails.id, 'view']">{{ referenceDetails.id }}</a>
+          </td>
+          <td>{{ referenceDetails.statutLigneFacturation }}</td>
+          <td jhiTranslate="{{ 'legalReferentialApp.FlagDestinationPdp.' + referenceDetails.flagDestinationPdp }}">
+            {{ referenceDetails.flagDestinationPdp }}
+          </td>
+          <td>{{ referenceDetails.identifiantDestinatairePdp }}</td>
+          <td>{{ referenceDetails.designationLibellePdp }}</td>
+          <td>{{ referenceDetails.contactDestinatairePdp }}</td>
+          <td>{{ referenceDetails.dateDebutUtilisation | formatMediumDatetime }}</td>
+          <td>{{ referenceDetails.dateFinUtilisation | formatMediumDatetime }}</td>
+          <td jhiTranslate="{{ 'legalReferentialApp.Statut.' + referenceDetails.statutPdp }}">{{ referenceDetails.statutPdp }}</td>
+          <td>{{ referenceDetails.statutEngagement }}</td>
+          <td>{{ referenceDetails.statutService }}</td>
+          <td>{{ referenceDetails.gestionEngagementService }}</td>
+          <td>{{ referenceDetails.statutMoa }}</td>
+          <td>{{ referenceDetails.statutMoaUnique }}</td>
+          <td>{{ referenceDetails.getsionStatutMisePaiement }}</td>
+          <td>{{ referenceDetails.modificationDate | formatMediumDatetime }}</td>
+          <td>
+            <div *ngIf="referenceDetails.recipientRoutingCode">
+              <a [routerLink]="['/recipient-routing-code', referenceDetails.recipientRoutingCode.id, 'view']">{{
+                referenceDetails.recipientRoutingCode.id
+              }}</a>
+            </div>
+          </td>
+          <td>
+            <div *ngIf="referenceDetails.recipientSirenDetails">
+              <a [routerLink]="['/recipient-siren', referenceDetails.recipientSirenDetails.id, 'view']">{{
+                referenceDetails.recipientSirenDetails.id
+              }}</a>
+            </div>
+          </td>
+          <td>
+            <div *ngIf="referenceDetails.recipientSiretDetails">
+              <a [routerLink]="['/recipient-siret', referenceDetails.recipientSiretDetails.id, 'view']">{{
+                referenceDetails.recipientSiretDetails.id
+              }}</a>
+            </div>
+          </td>
+          <td class="text-end">
+            <div class="btn-group">
+              <button
+                type="submit"
+                [routerLink]="['/reference-details', referenceDetails.id, 'view']"
+                class="btn btn-info btn-sm"
+                data-cy="entityDetailsButton"
+              >
+                <fa-icon icon="eye"></fa-icon>
+                <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
+              </button>
+
+              <button
+                type="submit"
+                [routerLink]="['/reference-details', referenceDetails.id, 'edit']"
+                class="btn btn-primary btn-sm"
+                data-cy="entityEditButton"
+              >
+                <fa-icon icon="pencil-alt"></fa-icon>
+                <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+              </button>
+
+              <button type="submit" (click)="delete(referenceDetails)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                <fa-icon icon="times"></fa-icon>
+                <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="referenceDetails && referenceDetails.length > 0">
+    <div class="d-flex justify-content-center">
+      <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
+    </div>
+
+    <div class="d-flex justify-content-center">
+      <ngb-pagination
+        [collectionSize]="totalItems"
+        [page]="page"
+        [pageSize]="itemsPerPage"
+        [maxSize]="5"
+        [rotate]="true"
+        [boundaryLinks]="true"
+        (pageChange)="navigateToPage($event)"
+      ></ngb-pagination>
+    </div>
+  </div>
+</div>

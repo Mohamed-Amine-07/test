@@ -1,0 +1,85 @@
+entity RecipientSiren {
+    identifiantLigneAdressage String maxlength(73) required,
+    SirenDestinataire String maxlength(9) required,
+    raisonSocialeDestinataire String maxlength(100) required,
+    typeEntiteDestinataire TypeEntiteDestinataire required,
+
+}
+
+entity RecipientSiret {
+    //idRecipientSiren Long,
+    siretDestinataire String maxlength(14) required,
+    type Type
+}
+enum Type {
+    P,
+    S
+}
+entity RecipientRoutingCode {
+    //idSiretDestinataire Long
+    codeRoutageDestinataire String maxlength(50),
+    libelleCodeRoutageDestinataire String maxlength(100),
+    typeCodeRoutageDestinataire String maxlength(10),
+}
+
+entity ReferenceDetails {
+    statutLigneFacturation String maxlength(7) required,
+    flagDestinationPdp FlagDestinationPdp,
+    identifiantDestinatairePdp String maxlength(30),
+    designationLibellePdp String maxlength(100),
+    contactDestinatairePdp String maxlength(100),
+    dateDebutUtilisation Instant,
+    dateFinUtilisation Instant,
+    statutPdp Statut,
+    statutEngagement Boolean,
+    statutService Boolean,
+    gestionEngagementService Boolean,
+    statutMoa Boolean,
+    statutMoaUnique Boolean,
+    getsionStatutMisePaiement Boolean,
+    modificationDate Instant,
+}
+
+enum Statut {
+    ACTIF,
+    INACTIF
+}
+enum FlagDestinationPdp {
+    PFP,
+    PDP,
+    EMPTY
+}
+enum TypeEntiteDestinataire {
+    PUBLIQUE,
+    ASSUJETTI
+}
+// defining multiple OneToMany relationships with comments
+relationship OneToMany {
+    RecipientSiren {recipientSiret} to RecipientSiret {recipientSiren},
+    RecipientSiret {recipientRoutingCode} to RecipientRoutingCode {recipientSiret},
+}
+
+relationship OneToMany {
+    RecipientSiren {referenceDetails} to ReferenceDetails{recipientSirenDetails},
+    RecipientSiret {referenceDetails} to ReferenceDetails{recipientSiretDetails}
+}
+relationship OneToOne {
+    ReferenceDetails{recipientRoutingCode} to RecipientRoutingCode {referenceDetails}
+}
+
+
+// Set pagination options
+paginate RecipientSiren, RecipientSiret, RecipientRoutingCode, ReferenceDetails with pagination
+
+// Use Data Transfer Objects (DTO)
+dto * with mapstruct
+
+// Set service options to all except few
+service all with serviceImpl
+
+// Set an angular suffix
+// angularSuffix * with mySuffix
+
+filter RecipientSiren, RecipientSiret, RecipientRoutingCode, ReferenceDetails
+
+

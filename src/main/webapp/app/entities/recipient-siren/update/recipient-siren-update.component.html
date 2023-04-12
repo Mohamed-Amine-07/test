@@ -1,0 +1,187 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-recipient-siren-heading"
+        data-cy="RecipientSirenCreateUpdateHeading"
+        jhiTranslate="legalReferentialApp.recipientSiren.home.createOrEditLabel"
+      >
+        Créer ou éditer un Recipient Siren
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        <div class="row mb-3" *ngIf="editForm.controls.id.value !== null">
+          <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+          <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.recipientSiren.identifiantLigneAdressage"
+            for="field_identifiantLigneAdressage"
+            >Identifiant Ligne Adressage</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="identifiantLigneAdressage"
+            id="field_identifiantLigneAdressage"
+            data-cy="identifiantLigneAdressage"
+            formControlName="identifiantLigneAdressage"
+          />
+          <div
+            *ngIf="
+              editForm.get('identifiantLigneAdressage')!.invalid &&
+              (editForm.get('identifiantLigneAdressage')!.dirty || editForm.get('identifiantLigneAdressage')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('identifiantLigneAdressage')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('identifiantLigneAdressage')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 73 }"
+            >
+              Ce champ doit faire moins de 73 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApp.recipientSiren.sirenDestinataire" for="field_sirenDestinataire"
+            >Siren Destinataire</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="sirenDestinataire"
+            id="field_sirenDestinataire"
+            data-cy="sirenDestinataire"
+            formControlName="sirenDestinataire"
+          />
+          <div
+            *ngIf="
+              editForm.get('sirenDestinataire')!.invalid &&
+              (editForm.get('sirenDestinataire')!.dirty || editForm.get('sirenDestinataire')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('sirenDestinataire')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('sirenDestinataire')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 9 }"
+            >
+              Ce champ doit faire moins de 9 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.recipientSiren.raisonSocialeDestinataire"
+            for="field_raisonSocialeDestinataire"
+            >Raison Sociale Destinataire</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="raisonSocialeDestinataire"
+            id="field_raisonSocialeDestinataire"
+            data-cy="raisonSocialeDestinataire"
+            formControlName="raisonSocialeDestinataire"
+          />
+          <div
+            *ngIf="
+              editForm.get('raisonSocialeDestinataire')!.invalid &&
+              (editForm.get('raisonSocialeDestinataire')!.dirty || editForm.get('raisonSocialeDestinataire')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('raisonSocialeDestinataire')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('raisonSocialeDestinataire')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApp.recipientSiren.typeEntiteDestinataire"
+            for="field_typeEntiteDestinataire"
+            >Type Entite Destinataire</label
+          >
+          <select
+            class="form-control"
+            name="typeEntiteDestinataire"
+            formControlName="typeEntiteDestinataire"
+            id="field_typeEntiteDestinataire"
+            data-cy="typeEntiteDestinataire"
+          >
+            <option [ngValue]="null">{{ 'legalReferentialApp.TypeEntiteDestinataire.null' | translate }}</option>
+            <option *ngFor="let typeEntiteDestinataire of typeEntiteDestinataireValues" [value]="typeEntiteDestinataire">
+              {{ 'legalReferentialApp.TypeEntiteDestinataire.' + typeEntiteDestinataire | translate }}
+            </option>
+          </select>
+          <div
+            *ngIf="
+              editForm.get('typeEntiteDestinataire')!.invalid &&
+              (editForm.get('typeEntiteDestinataire')!.dirty || editForm.get('typeEntiteDestinataire')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('typeEntiteDestinataire')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

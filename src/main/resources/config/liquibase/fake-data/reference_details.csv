@@ -1,0 +1,11 @@
+id;statut_ligne_facturation;flag_destination_pdp;identifiant_destinataire_pdp;designation_libelle_pdp;contact_destinataire_pdp;date_debut_utilisation;date_fin_utilisation;statut_pdp;statut_engagement;statut_service;gestion_engagement_service;statut_moa;statut_moa_unique;getsion_statut_mise_paiement;modification_date
+1;invoice;PFP;Du Botswana magnetic;Account Berkshire;high-level strategy Centre;2023-03-09T22:40:42;2023-03-09T22:12:58;INACTIF;true;true;false;true;true;false;2023-03-10T11:32:25
+2;deposit;PDP;copy c implementation;red;a Concrete;2023-03-10T01:53:57;2023-03-09T19:47:05;INACTIF;true;false;true;true;false;true;2023-03-09T13:21:29
+3;d'Abbev;EMPTY;array HDD;Peso;tertiary;2023-03-10T01:51:45;2023-03-10T11:48:42;ACTIF;true;true;true;true;true;true;2023-03-09T17:45:09
+4;calcula;PDP;Front-line Saint-Bernard proto;de;capacitor d'Assas;2023-03-10T05:58:57;2023-03-09T16:21:47;ACTIF;false;false;false;false;false;false;2023-03-10T11:31:56
+5;Ergonom;EMPTY;b Haute-Normandie Cheese;Account a;Car Swaziland c;2023-03-10T07:08:16;2023-03-09T15:07:05;ACTIF;true;true;true;false;true;true;2023-03-09T22:14:00
+6;reinter;PFP;Assistant Rubber high-level;Andorre;Directeur;2023-03-10T10:17:00;2023-03-10T02:45:17;ACTIF;false;true;false;true;false;true;2023-03-09T13:08:15
+7;synthes;EMPTY;revolutionize Champagne-Ardenn;generating;tertiary;2023-03-09T19:18:38;2023-03-10T05:21:41;INACTIF;true;true;true;true;false;false;2023-03-09T17:03:18
+8;heurist;PFP;e-commerce;Hat Ruble functionalities;Malaisie;2023-03-09T20:25:39;2023-03-10T11:37:41;INACTIF;true;true;false;true;false;false;2023-03-10T11:21:43
+9;b Assim;EMPTY;Charlemagne RSS b;c;c Jewelery cross-platform;2023-03-09T20:53:43;2023-03-09T19:21:48;ACTIF;true;false;false;true;true;false;2023-03-10T01:07:28
+10;Chips b;PFP;Saint-Denis;de back-end;streamline synergistic Berkshire;2023-03-10T06:43:26;2023-03-10T10:30:15;INACTIF;false;false;true;true;true;true;2023-03-10T08:25:58

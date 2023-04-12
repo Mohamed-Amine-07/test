@@ -1,0 +1,28 @@
+{
+  "legalReferentialApp": {
+    "recipientSiret": {
+      "home": {
+        "title": "RecipientSirets",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Recipient Siret",
+        "createOrEditLabel": "Créer ou éditer un Recipient Siret",
+        "notFound": "Aucun Recipient Siret trouvé"
+      },
+      "created": "Un nouveau Recipient Siret a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Recipient Siret avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Recipient Siret avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Recipient Siret {{ id }} ?"
+      },
+      "detail": {
+        "title": "Recipient Siret"
+      },
+      "id": "ID",
+      "siretDestinataire": "Siret Destinataire",
+      "type": "Type",
+      "recipientRoutingCode": "Recipient Routing Code",
+      "referenceDetails": "Reference Details",
+      "recipientSiren": "Recipient Siren"
+    }
+  }
+}
