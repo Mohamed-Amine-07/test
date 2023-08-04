@@ -18,7 +18,7 @@ logging:
     ROOT: DEBUG
     tech.jhipster: DEBUG
     org.hibernate.SQL: DEBUG
-    com.generix: DEBUG
+    com.generix.legalreferential: DEBUG
 
 eureka:
   instance:
@@ -42,31 +42,23 @@ spring:
     config:
       uri: http://admin:${jhipster.registry.password}@localhost:8761/config
       # name of the config server's property source (file.yml) that we want to use
-      name: legalReferential
+      name: Legal_Referential_API
       profile: dev
       label: main # toggle to switch to a different version of the configuration as stored in git
       # it can be set to any label, branch or commit of the configuration source Git repository
-      discovery:
-        enabled: false
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5436/postgres
+    url: jdbc:postgresql://localhost:5432/legalreferential
     username: postgres
-    password: admin
+    password: 123456789
     hikari:
       poolName: Hikari
       auto-commit: false
-      schema: legalReferential
   jpa:
     database-platform: tech.jhipster.domain.util.FixedPostgreSQL10Dialect
   liquibase:
     # Remove 'faker' if you do not want the sample data to be loaded automatically
     contexts: dev, faker
-  mail:
-    host: localhost
-    port: 25
-    username:
-    password:
   messages:
     cache-duration: PT1S # 1 second, see the ISO 8601 standard
   thymeleaf:
@@ -84,7 +76,7 @@ spring:
     enabled: false
     locator:
       discovery:
-        enabled: false
+        enabled: true
 
 server:
   port: 8080
@@ -96,6 +88,10 @@ server:
 # ===================================================================
 
 jhipster:
+  cache: # Cache configuration
+    ehcache: # Ehcache configuration
+      time-to-live-seconds: 3600 # By default objects stay 1 hour in the cache
+      max-entries: 100 # Number of objects in each cache entry
   registry:
     password: admin
   # CORS is only enabled by default with the "dev" profile
@@ -109,16 +105,6 @@ jhipster:
     exposed-headers: 'Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params'
     allow-credentials: true
     max-age: 1800
-  security:
-    authentication:
-      jwt:
-        # This token must be encoded using Base64 and be at least 256 bits long (you can type `openssl rand -base64 64` on your command line to generate a 512 bits one)
-        base64-secret: MGVlMjMyZmMyMmZjMjczMDI1ZTcxM2IxMzE2YjFiZmZiOWM0NzI2ZTIwMTJmYmViZmU0ZTI2NGJiYTI2MWZiYWUzYzY2YzY1ZjRlYmI1OTJiYzIwYWU5NDExMWI2ZmQ0YzAyMGYwODY5ZWRlOTBkNzFlODEwYTgxYTRhNjQ3NTY=
-        # Token is valid 24 hours
-        token-validity-in-seconds: 86400
-        token-validity-in-seconds-for-remember-me: 2592000
-  mail: # specific JHipster mail property, for standard properties see MailProperties
-    base-url: http://127.0.0.1:8080
   logging:
     use-json-format: false # By default, logs are not in Json format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration

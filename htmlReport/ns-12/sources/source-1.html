@@ -1,0 +1,145 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > BadRequestAlertException</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.web.rest.errors</a>
+</div>
+
+<h1>Coverage Summary for Class: BadRequestAlertException (com.generix.legalreferential.web.rest.errors)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">BadRequestAlertException</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.web.rest.errors;
+&nbsp;
+&nbsp;import java.net.URI;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;import org.zalando.problem.AbstractThrowableProblem;
+&nbsp;import org.zalando.problem.Status;
+&nbsp;
+&nbsp;@SuppressWarnings(&quot;java:S110&quot;) // Inheritance tree of classes should not be too deep
+&nbsp;public class BadRequestAlertException extends AbstractThrowableProblem {
+&nbsp;
+&nbsp;    private static final long serialVersionUID = 1L;
+&nbsp;
+&nbsp;    private final String entityName;
+&nbsp;
+&nbsp;    private final String errorKey;
+&nbsp;
+&nbsp;    public BadRequestAlertException(String defaultMessage, String entityName, String errorKey) {
+<b class="fc">&nbsp;        this(ErrorConstants.DEFAULT_TYPE, defaultMessage, entityName, errorKey);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BadRequestAlertException(URI type, String defaultMessage, String entityName, String errorKey) {
+<b class="fc">&nbsp;        super(type, defaultMessage, Status.BAD_REQUEST, null, null, null, getAlertParameters(entityName, errorKey));</b>
+<b class="fc">&nbsp;        this.entityName = entityName;</b>
+<b class="fc">&nbsp;        this.errorKey = errorKey;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getEntityName() {
+<b class="fc">&nbsp;        return entityName;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getErrorKey() {
+<b class="fc">&nbsp;        return errorKey;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private static Map&lt;String, Object&gt; getAlertParameters(String entityName, String errorKey) {
+<b class="fc">&nbsp;        Map&lt;String, Object&gt; parameters = new HashMap&lt;&gt;();</b>
+<b class="fc">&nbsp;        parameters.put(&quot;message&quot;, &quot;error.&quot; + errorKey);</b>
+<b class="fc">&nbsp;        parameters.put(&quot;params&quot;, entityName);</b>
+<b class="fc">&nbsp;        return parameters;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

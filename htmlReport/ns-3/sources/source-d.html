@@ -1,0 +1,156 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > OAuth2Configuration</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.config</a>
+</div>
+
+<h1>Coverage Summary for Class: OAuth2Configuration (com.generix.legalreferential.config)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">OAuth2Configuration</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">OAuth2Configuration$$EnhancerBySpringCGLIB$$a46d529a</td>
+  </tr>
+  <tr>
+    <td class="name">OAuth2Configuration$$EnhancerBySpringCGLIB$$a46d529a$$FastClassBySpringCGLIB$$6c1dcaa1</td>
+  </tr>
+  <tr>
+    <td class="name">OAuth2Configuration$$FastClassBySpringCGLIB$$d4f4359e</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.config;
+&nbsp;
+&nbsp;import java.time.Duration;
+&nbsp;import org.springframework.context.annotation.Bean;
+&nbsp;import org.springframework.context.annotation.Configuration;
+&nbsp;import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
+&nbsp;import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
+&nbsp;import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+&nbsp;import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizedClientManager;
+&nbsp;import org.springframework.security.oauth2.client.web.OAuth2AuthorizedClientRepository;
+&nbsp;
+&nbsp;@Configuration
+<b class="fc">&nbsp;public class OAuth2Configuration {</b>
+&nbsp;
+&nbsp;    @Bean
+&nbsp;    public OAuth2AuthorizedClientManager authorizedClientManager(
+&nbsp;        ClientRegistrationRepository clientRegistrationRepository,
+&nbsp;        OAuth2AuthorizedClientRepository authorizedClientRepository
+&nbsp;    ) {
+<b class="fc">&nbsp;        DefaultOAuth2AuthorizedClientManager authorizedClientManager = new DefaultOAuth2AuthorizedClientManager(</b>
+&nbsp;            clientRegistrationRepository,
+&nbsp;            authorizedClientRepository
+&nbsp;        );
+&nbsp;
+<b class="fc">&nbsp;        authorizedClientManager.setAuthorizedClientProvider(</b>
+&nbsp;            OAuth2AuthorizedClientProviderBuilder
+<b class="fc">&nbsp;                .builder()</b>
+<b class="fc">&nbsp;                .authorizationCode()</b>
+<b class="fc">&nbsp;                .refreshToken(builder -&gt; builder.clockSkew(Duration.ofMinutes(1)))</b>
+<b class="fc">&nbsp;                .clientCredentials()</b>
+<b class="fc">&nbsp;                .password()</b>
+<b class="fc">&nbsp;                .build()</b>
+&nbsp;        );
+&nbsp;
+<b class="fc">&nbsp;        return authorizedClientManager;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

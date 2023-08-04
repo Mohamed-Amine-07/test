@@ -1,0 +1,305 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > RoutingCodeMapperImpl</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: RoutingCodeMapperImpl (com.generix.legalreferential.service.mapper)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RoutingCodeMapperImpl</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    54,5%
+  </span>
+  <span class="absValue">
+    (6/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    40,4%
+  </span>
+  <span class="absValue">
+    (38/94)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.mapper;
+&nbsp;
+&nbsp;import com.generix.legalreferential.domain.RoutingCode;
+&nbsp;import com.generix.legalreferential.domain.Siren;
+&nbsp;import com.generix.legalreferential.domain.Siret;
+&nbsp;import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+&nbsp;import com.generix.legalreferential.service.dto.SirenDTO;
+&nbsp;import com.generix.legalreferential.service.dto.SiretDTO;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import javax.annotation.processing.Generated;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;@Generated(
+&nbsp;    value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
+&nbsp;    date = &quot;2023-08-02T13:27:34+0100&quot;,
+&nbsp;    comments = &quot;version: 1.5.2.Final, compiler: javac, environment: Java 11.0.11 (OpenLogic)&quot;
+&nbsp;)
+&nbsp;@Component
+<b class="fc">&nbsp;public class RoutingCodeMapperImpl implements RoutingCodeMapper {</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public RoutingCode toEntity(RoutingCodeDTO dto) {
+<b class="fc">&nbsp;        if ( dto == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        RoutingCode routingCode = new RoutingCode();</b>
+&nbsp;
+<b class="fc">&nbsp;        routingCode.setId( dto.getId() );</b>
+<b class="fc">&nbsp;        routingCode.setRoutingCode( dto.getRoutingCode() );</b>
+<b class="fc">&nbsp;        routingCode.setLabel( dto.getLabel() );</b>
+<b class="fc">&nbsp;        routingCode.setType( dto.getType() );</b>
+<b class="fc">&nbsp;        routingCode.setModificationDate( dto.getModificationDate() );</b>
+<b class="fc">&nbsp;        routingCode.fkRoutingCodeSiret( siretDTOToSiret( dto.getFkRoutingCodeSiret() ) );</b>
+&nbsp;
+<b class="fc">&nbsp;        return routingCode;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public List&lt;RoutingCode&gt; toEntity(List&lt;RoutingCodeDTO&gt; dtoList) {
+<b class="nc">&nbsp;        if ( dtoList == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;RoutingCode&gt; list = new ArrayList&lt;RoutingCode&gt;( dtoList.size() );</b>
+<b class="nc">&nbsp;        for ( RoutingCodeDTO routingCodeDTO : dtoList ) {</b>
+<b class="nc">&nbsp;            list.add( toEntity( routingCodeDTO ) );</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        return list;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public List&lt;RoutingCodeDTO&gt; toDto(List&lt;RoutingCode&gt; entityList) {
+<b class="nc">&nbsp;        if ( entityList == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;RoutingCodeDTO&gt; list = new ArrayList&lt;RoutingCodeDTO&gt;( entityList.size() );</b>
+<b class="nc">&nbsp;        for ( RoutingCode routingCode : entityList ) {</b>
+<b class="nc">&nbsp;            list.add( toDto( routingCode ) );</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        return list;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void partialUpdate(RoutingCode entity, RoutingCodeDTO dto) {
+<b class="fc">&nbsp;        if ( dto == null ) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if ( dto.getId() != null ) {</b>
+<b class="fc">&nbsp;            entity.setId( dto.getId() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getRoutingCode() != null ) {</b>
+<b class="fc">&nbsp;            entity.setRoutingCode( dto.getRoutingCode() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getLabel() != null ) {</b>
+<b class="fc">&nbsp;            entity.setLabel( dto.getLabel() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getType() != null ) {</b>
+<b class="fc">&nbsp;            entity.setType( dto.getType() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getModificationDate() != null ) {</b>
+<b class="fc">&nbsp;            entity.setModificationDate( dto.getModificationDate() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getFkRoutingCodeSiret() != null ) {</b>
+<b class="nc">&nbsp;            if ( entity.getFkRoutingCodeSiret() == null ) {</b>
+<b class="nc">&nbsp;                entity.fkRoutingCodeSiret( new Siret() );</b>
+&nbsp;            }
+<b class="nc">&nbsp;            siretDTOToSiret1( dto.getFkRoutingCodeSiret(), entity.getFkRoutingCodeSiret() );</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public RoutingCodeDTO toDto(RoutingCode s) {
+<b class="fc">&nbsp;        if ( s == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        RoutingCodeDTO routingCodeDTO = new RoutingCodeDTO();</b>
+&nbsp;
+<b class="fc">&nbsp;        routingCodeDTO.setFkRoutingCodeSiret( toDtoSiretId( s.getFkRoutingCodeSiret() ) );</b>
+<b class="fc">&nbsp;        routingCodeDTO.setId( s.getId() );</b>
+<b class="fc">&nbsp;        routingCodeDTO.setRoutingCode( s.getRoutingCode() );</b>
+<b class="fc">&nbsp;        routingCodeDTO.setLabel( s.getLabel() );</b>
+<b class="fc">&nbsp;        routingCodeDTO.setType( s.getType() );</b>
+<b class="fc">&nbsp;        routingCodeDTO.setModificationDate( s.getModificationDate() );</b>
+&nbsp;
+<b class="fc">&nbsp;        return routingCodeDTO;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public SiretDTO toDtoSiretId(Siret siret) {
+<b class="fc">&nbsp;        if ( siret == null ) {</b>
+<b class="fc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        SiretDTO siretDTO = new SiretDTO();</b>
+&nbsp;
+<b class="fc">&nbsp;        siretDTO.setId( siret.getId() );</b>
+&nbsp;
+<b class="fc">&nbsp;        return siretDTO;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    protected Siren sirenDTOToSiren(SirenDTO sirenDTO) {
+<b class="nc">&nbsp;        if ( sirenDTO == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Siren siren = new Siren();</b>
+&nbsp;
+<b class="nc">&nbsp;        siren.setId( sirenDTO.getId() );</b>
+<b class="nc">&nbsp;        siren.setSirenNum( sirenDTO.getSirenNum() );</b>
+<b class="nc">&nbsp;        siren.setCompanyName( sirenDTO.getCompanyName() );</b>
+<b class="nc">&nbsp;        siren.setEntityType( sirenDTO.getEntityType() );</b>
+<b class="nc">&nbsp;        siren.setModificationDate( sirenDTO.getModificationDate() );</b>
+&nbsp;
+<b class="nc">&nbsp;        return siren;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    protected Siret siretDTOToSiret(SiretDTO siretDTO) {
+<b class="fc">&nbsp;        if ( siretDTO == null ) {</b>
+<b class="fc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Siret siret = new Siret();</b>
+&nbsp;
+<b class="nc">&nbsp;        siret.setId( siretDTO.getId() );</b>
+<b class="nc">&nbsp;        siret.setSiretNum( siretDTO.getSiretNum() );</b>
+<b class="nc">&nbsp;        siret.setModificationDate( siretDTO.getModificationDate() );</b>
+<b class="nc">&nbsp;        siret.fkSiretSiren( sirenDTOToSiren( siretDTO.getFkSiretSiren() ) );</b>
+&nbsp;
+<b class="nc">&nbsp;        return siret;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    protected void sirenDTOToSiren1(SirenDTO sirenDTO, Siren mappingTarget) {
+<b class="nc">&nbsp;        if ( sirenDTO == null ) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if ( sirenDTO.getId() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setId( sirenDTO.getId() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( sirenDTO.getSirenNum() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setSirenNum( sirenDTO.getSirenNum() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( sirenDTO.getCompanyName() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setCompanyName( sirenDTO.getCompanyName() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( sirenDTO.getEntityType() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setEntityType( sirenDTO.getEntityType() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( sirenDTO.getModificationDate() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setModificationDate( sirenDTO.getModificationDate() );</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    protected void siretDTOToSiret1(SiretDTO siretDTO, Siret mappingTarget) {
+<b class="nc">&nbsp;        if ( siretDTO == null ) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if ( siretDTO.getId() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setId( siretDTO.getId() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( siretDTO.getSiretNum() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setSiretNum( siretDTO.getSiretNum() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( siretDTO.getModificationDate() != null ) {</b>
+<b class="nc">&nbsp;            mappingTarget.setModificationDate( siretDTO.getModificationDate() );</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if ( siretDTO.getFkSiretSiren() != null ) {</b>
+<b class="nc">&nbsp;            if ( mappingTarget.getFkSiretSiren() == null ) {</b>
+<b class="nc">&nbsp;                mappingTarget.fkSiretSiren( new Siren() );</b>
+&nbsp;            }
+<b class="nc">&nbsp;            sirenDTOToSiren1( siretDTO.getFkSiretSiren(), mappingTarget.getFkSiretSiren() );</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

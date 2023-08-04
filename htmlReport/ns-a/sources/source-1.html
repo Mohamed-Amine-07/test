@@ -1,0 +1,640 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > AddressLineCriteria</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.criteria</a>
+</div>
+
+<h1>Coverage Summary for Class: AddressLineCriteria (com.generix.legalreferential.service.criteria)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AddressLineCriteria</td>
+<td class="coverageStat">
+  <span class="percent">
+    61,8%
+  </span>
+  <span class="absValue">
+    (42/68)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    24%
+  </span>
+  <span class="absValue">
+    (42/175)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AddressLineCriteria$StatutFilter</td>
+<td class="coverageStat">
+  <span class="percent">
+    33,3%
+  </span>
+  <span class="absValue">
+    (1/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    33,3%
+  </span>
+  <span class="absValue">
+    (1/3)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    60,6%
+  </span>
+  <span class="absValue">
+    (43/71)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    24,2%
+  </span>
+  <span class="absValue">
+    (43/178)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.criteria;
+&nbsp;
+&nbsp;import com.generix.legalreferential.domain.enumeration.Statut;
+&nbsp;import java.io.Serializable;
+&nbsp;import java.util.Objects;
+&nbsp;import org.springdoc.api.annotations.ParameterObject;
+&nbsp;import tech.jhipster.service.Criteria;
+&nbsp;import tech.jhipster.service.filter.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * Criteria class for the {@link com.generix.legalreferential.domain.AddressLine} entity. This class is used
+&nbsp; * in {@link com.generix.legalreferential.web.rest.AddressLineResource} to receive all the possible filtering options from
+&nbsp; * the Http GET request parameters.
+&nbsp; * For example the following could be a valid request:
+&nbsp; * {@code /address-lines?id.greaterThan=5&amp;attr1.contains=something&amp;attr2.specified=false}
+&nbsp; * As Spring is unable to properly convert the types, unless specific {@link Filter} class are used, we need to use
+&nbsp; * fix type specific filters.
+&nbsp; */
+&nbsp;@ParameterObject
+&nbsp;@SuppressWarnings(&quot;common-java:DuplicatedBlocks&quot;)
+&nbsp;public class AddressLineCriteria implements Serializable, Criteria {
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Class for filtering Statut
+&nbsp;     */
+&nbsp;    public static class StatutFilter extends Filter&lt;Statut&gt; {
+&nbsp;
+<b class="fc">&nbsp;        public StatutFilter() {}</b>
+&nbsp;
+&nbsp;        public StatutFilter(StatutFilter filter) {
+<b class="nc">&nbsp;            super(filter);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        @Override
+&nbsp;        public StatutFilter copy() {
+<b class="nc">&nbsp;            return new StatutFilter(this);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private static final long serialVersionUID = 1L;
+&nbsp;
+&nbsp;    private LongFilter id;
+&nbsp;
+&nbsp;    private StringFilter addressLineId;
+&nbsp;
+&nbsp;    private StringFilter invoicingLineStatus;
+&nbsp;
+&nbsp;    private BooleanFilter pdpDestinationFlag;
+&nbsp;
+&nbsp;    private StringFilter pdpDestinationIdentifier;
+&nbsp;
+&nbsp;    private StringFilter pdpLabelDesignation;
+&nbsp;
+&nbsp;    private StringFilter pdpRecipientContact;
+&nbsp;
+&nbsp;    private InstantFilter dateOfUseStart;
+&nbsp;
+&nbsp;    private InstantFilter dateOfUseEnd;
+&nbsp;
+&nbsp;    private StringFilter pdpStatus;
+&nbsp;
+&nbsp;    private BooleanFilter engagementStatus;
+&nbsp;
+&nbsp;    private BooleanFilter serviceStatus;
+&nbsp;
+&nbsp;    private BooleanFilter engagementServiceManagement;
+&nbsp;
+&nbsp;    private StatutFilter moaStatus;
+&nbsp;
+&nbsp;    private BooleanFilter uniqueMoaStatus;
+&nbsp;
+&nbsp;    private BooleanFilter paymentStatusManagement;
+&nbsp;
+&nbsp;    private InstantFilter modificationDate;
+&nbsp;
+&nbsp;    private LongFilter pkRoutingCodeId;
+&nbsp;
+&nbsp;    private LongFilter fkAddressLineSirenId;
+&nbsp;
+&nbsp;    private LongFilter fkAddressLineSiretId;
+&nbsp;
+&nbsp;    private Boolean distinct;
+&nbsp;
+<b class="fc">&nbsp;    public AddressLineCriteria() {}</b>
+&nbsp;
+<b class="nc">&nbsp;    public AddressLineCriteria(AddressLineCriteria other) {</b>
+<b class="nc">&nbsp;        this.id = other.id == null ? null : other.id.copy();</b>
+<b class="nc">&nbsp;        this.addressLineId = other.addressLineId == null ? null : other.addressLineId.copy();</b>
+<b class="nc">&nbsp;        this.invoicingLineStatus = other.invoicingLineStatus == null ? null : other.invoicingLineStatus.copy();</b>
+<b class="nc">&nbsp;        this.pdpDestinationFlag = other.pdpDestinationFlag == null ? null : other.pdpDestinationFlag.copy();</b>
+<b class="nc">&nbsp;        this.pdpDestinationIdentifier = other.pdpDestinationIdentifier == null ? null : other.pdpDestinationIdentifier.copy();</b>
+<b class="nc">&nbsp;        this.pdpLabelDesignation = other.pdpLabelDesignation == null ? null : other.pdpLabelDesignation.copy();</b>
+<b class="nc">&nbsp;        this.pdpRecipientContact = other.pdpRecipientContact == null ? null : other.pdpRecipientContact.copy();</b>
+<b class="nc">&nbsp;        this.dateOfUseStart = other.dateOfUseStart == null ? null : other.dateOfUseStart.copy();</b>
+<b class="nc">&nbsp;        this.dateOfUseEnd = other.dateOfUseEnd == null ? null : other.dateOfUseEnd.copy();</b>
+<b class="nc">&nbsp;        this.pdpStatus = other.pdpStatus == null ? null : other.pdpStatus.copy();</b>
+<b class="nc">&nbsp;        this.engagementStatus = other.engagementStatus == null ? null : other.engagementStatus.copy();</b>
+<b class="nc">&nbsp;        this.serviceStatus = other.serviceStatus == null ? null : other.serviceStatus.copy();</b>
+<b class="nc">&nbsp;        this.engagementServiceManagement = other.engagementServiceManagement == null ? null : other.engagementServiceManagement.copy();</b>
+<b class="nc">&nbsp;        this.moaStatus = other.moaStatus == null ? null : other.moaStatus.copy();</b>
+<b class="nc">&nbsp;        this.uniqueMoaStatus = other.uniqueMoaStatus == null ? null : other.uniqueMoaStatus.copy();</b>
+<b class="nc">&nbsp;        this.paymentStatusManagement = other.paymentStatusManagement == null ? null : other.paymentStatusManagement.copy();</b>
+<b class="nc">&nbsp;        this.modificationDate = other.modificationDate == null ? null : other.modificationDate.copy();</b>
+<b class="nc">&nbsp;        this.pkRoutingCodeId = other.pkRoutingCodeId == null ? null : other.pkRoutingCodeId.copy();</b>
+<b class="nc">&nbsp;        this.fkAddressLineSirenId = other.fkAddressLineSirenId == null ? null : other.fkAddressLineSirenId.copy();</b>
+<b class="nc">&nbsp;        this.fkAddressLineSiretId = other.fkAddressLineSiretId == null ? null : other.fkAddressLineSiretId.copy();</b>
+<b class="nc">&nbsp;        this.distinct = other.distinct;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public AddressLineCriteria copy() {
+<b class="nc">&nbsp;        return new AddressLineCriteria(this);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter id() {
+<b class="nc">&nbsp;        if (id == null) {</b>
+<b class="nc">&nbsp;            id = new LongFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(LongFilter id) {
+<b class="fc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter getAddressLineId() {
+<b class="fc">&nbsp;        return addressLineId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter addressLineId() {
+<b class="nc">&nbsp;        if (addressLineId == null) {</b>
+<b class="nc">&nbsp;            addressLineId = new StringFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return addressLineId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setAddressLineId(StringFilter addressLineId) {
+<b class="fc">&nbsp;        this.addressLineId = addressLineId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter getInvoicingLineStatus() {
+<b class="fc">&nbsp;        return invoicingLineStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter invoicingLineStatus() {
+<b class="nc">&nbsp;        if (invoicingLineStatus == null) {</b>
+<b class="nc">&nbsp;            invoicingLineStatus = new StringFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return invoicingLineStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setInvoicingLineStatus(StringFilter invoicingLineStatus) {
+<b class="fc">&nbsp;        this.invoicingLineStatus = invoicingLineStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter getPdpDestinationFlag() {
+<b class="fc">&nbsp;        return pdpDestinationFlag;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter pdpDestinationFlag() {
+<b class="nc">&nbsp;        if (pdpDestinationFlag == null) {</b>
+<b class="nc">&nbsp;            pdpDestinationFlag = new BooleanFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return pdpDestinationFlag;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPdpDestinationFlag(BooleanFilter pdpDestinationFlag) {
+<b class="fc">&nbsp;        this.pdpDestinationFlag = pdpDestinationFlag;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter getPdpDestinationIdentifier() {
+<b class="fc">&nbsp;        return pdpDestinationIdentifier;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter pdpDestinationIdentifier() {
+<b class="nc">&nbsp;        if (pdpDestinationIdentifier == null) {</b>
+<b class="nc">&nbsp;            pdpDestinationIdentifier = new StringFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return pdpDestinationIdentifier;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPdpDestinationIdentifier(StringFilter pdpDestinationIdentifier) {
+<b class="fc">&nbsp;        this.pdpDestinationIdentifier = pdpDestinationIdentifier;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter getPdpLabelDesignation() {
+<b class="fc">&nbsp;        return pdpLabelDesignation;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter pdpLabelDesignation() {
+<b class="nc">&nbsp;        if (pdpLabelDesignation == null) {</b>
+<b class="nc">&nbsp;            pdpLabelDesignation = new StringFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return pdpLabelDesignation;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPdpLabelDesignation(StringFilter pdpLabelDesignation) {
+<b class="fc">&nbsp;        this.pdpLabelDesignation = pdpLabelDesignation;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter getPdpRecipientContact() {
+<b class="fc">&nbsp;        return pdpRecipientContact;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter pdpRecipientContact() {
+<b class="nc">&nbsp;        if (pdpRecipientContact == null) {</b>
+<b class="nc">&nbsp;            pdpRecipientContact = new StringFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return pdpRecipientContact;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPdpRecipientContact(StringFilter pdpRecipientContact) {
+<b class="fc">&nbsp;        this.pdpRecipientContact = pdpRecipientContact;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public InstantFilter getDateOfUseStart() {
+<b class="fc">&nbsp;        return dateOfUseStart;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public InstantFilter dateOfUseStart() {
+<b class="nc">&nbsp;        if (dateOfUseStart == null) {</b>
+<b class="nc">&nbsp;            dateOfUseStart = new InstantFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return dateOfUseStart;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDateOfUseStart(InstantFilter dateOfUseStart) {
+<b class="fc">&nbsp;        this.dateOfUseStart = dateOfUseStart;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public InstantFilter getDateOfUseEnd() {
+<b class="fc">&nbsp;        return dateOfUseEnd;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public InstantFilter dateOfUseEnd() {
+<b class="nc">&nbsp;        if (dateOfUseEnd == null) {</b>
+<b class="nc">&nbsp;            dateOfUseEnd = new InstantFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return dateOfUseEnd;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDateOfUseEnd(InstantFilter dateOfUseEnd) {
+<b class="fc">&nbsp;        this.dateOfUseEnd = dateOfUseEnd;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter getPdpStatus() {
+<b class="fc">&nbsp;        return pdpStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StringFilter pdpStatus() {
+<b class="nc">&nbsp;        if (pdpStatus == null) {</b>
+<b class="nc">&nbsp;            pdpStatus = new StringFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return pdpStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPdpStatus(StringFilter pdpStatus) {
+<b class="fc">&nbsp;        this.pdpStatus = pdpStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter getEngagementStatus() {
+<b class="fc">&nbsp;        return engagementStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter engagementStatus() {
+<b class="nc">&nbsp;        if (engagementStatus == null) {</b>
+<b class="nc">&nbsp;            engagementStatus = new BooleanFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return engagementStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setEngagementStatus(BooleanFilter engagementStatus) {
+<b class="fc">&nbsp;        this.engagementStatus = engagementStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter getServiceStatus() {
+<b class="fc">&nbsp;        return serviceStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter serviceStatus() {
+<b class="nc">&nbsp;        if (serviceStatus == null) {</b>
+<b class="nc">&nbsp;            serviceStatus = new BooleanFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return serviceStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setServiceStatus(BooleanFilter serviceStatus) {
+<b class="fc">&nbsp;        this.serviceStatus = serviceStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter getEngagementServiceManagement() {
+<b class="fc">&nbsp;        return engagementServiceManagement;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter engagementServiceManagement() {
+<b class="nc">&nbsp;        if (engagementServiceManagement == null) {</b>
+<b class="nc">&nbsp;            engagementServiceManagement = new BooleanFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return engagementServiceManagement;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setEngagementServiceManagement(BooleanFilter engagementServiceManagement) {
+<b class="fc">&nbsp;        this.engagementServiceManagement = engagementServiceManagement;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StatutFilter getMoaStatus() {
+<b class="fc">&nbsp;        return moaStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public StatutFilter moaStatus() {
+<b class="nc">&nbsp;        if (moaStatus == null) {</b>
+<b class="nc">&nbsp;            moaStatus = new StatutFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return moaStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setMoaStatus(StatutFilter moaStatus) {
+<b class="fc">&nbsp;        this.moaStatus = moaStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter getUniqueMoaStatus() {
+<b class="fc">&nbsp;        return uniqueMoaStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter uniqueMoaStatus() {
+<b class="nc">&nbsp;        if (uniqueMoaStatus == null) {</b>
+<b class="nc">&nbsp;            uniqueMoaStatus = new BooleanFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return uniqueMoaStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUniqueMoaStatus(BooleanFilter uniqueMoaStatus) {
+<b class="fc">&nbsp;        this.uniqueMoaStatus = uniqueMoaStatus;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter getPaymentStatusManagement() {
+<b class="fc">&nbsp;        return paymentStatusManagement;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public BooleanFilter paymentStatusManagement() {
+<b class="nc">&nbsp;        if (paymentStatusManagement == null) {</b>
+<b class="nc">&nbsp;            paymentStatusManagement = new BooleanFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return paymentStatusManagement;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPaymentStatusManagement(BooleanFilter paymentStatusManagement) {
+<b class="fc">&nbsp;        this.paymentStatusManagement = paymentStatusManagement;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public InstantFilter getModificationDate() {
+<b class="fc">&nbsp;        return modificationDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public InstantFilter modificationDate() {
+<b class="nc">&nbsp;        if (modificationDate == null) {</b>
+<b class="nc">&nbsp;            modificationDate = new InstantFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return modificationDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setModificationDate(InstantFilter modificationDate) {
+<b class="fc">&nbsp;        this.modificationDate = modificationDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter getPkRoutingCodeId() {
+<b class="fc">&nbsp;        return pkRoutingCodeId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter pkRoutingCodeId() {
+<b class="nc">&nbsp;        if (pkRoutingCodeId == null) {</b>
+<b class="nc">&nbsp;            pkRoutingCodeId = new LongFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return pkRoutingCodeId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPkRoutingCodeId(LongFilter pkRoutingCodeId) {
+<b class="fc">&nbsp;        this.pkRoutingCodeId = pkRoutingCodeId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter getFkAddressLineSirenId() {
+<b class="fc">&nbsp;        return fkAddressLineSirenId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter fkAddressLineSirenId() {
+<b class="nc">&nbsp;        if (fkAddressLineSirenId == null) {</b>
+<b class="nc">&nbsp;            fkAddressLineSirenId = new LongFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return fkAddressLineSirenId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFkAddressLineSirenId(LongFilter fkAddressLineSirenId) {
+<b class="fc">&nbsp;        this.fkAddressLineSirenId = fkAddressLineSirenId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter getFkAddressLineSiretId() {
+<b class="fc">&nbsp;        return fkAddressLineSiretId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LongFilter fkAddressLineSiretId() {
+<b class="nc">&nbsp;        if (fkAddressLineSiretId == null) {</b>
+<b class="nc">&nbsp;            fkAddressLineSiretId = new LongFilter();</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return fkAddressLineSiretId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFkAddressLineSiretId(LongFilter fkAddressLineSiretId) {
+<b class="fc">&nbsp;        this.fkAddressLineSiretId = fkAddressLineSiretId;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Boolean getDistinct() {
+<b class="fc">&nbsp;        return distinct;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDistinct(Boolean distinct) {
+<b class="nc">&nbsp;        this.distinct = distinct;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public boolean equals(Object o) {
+<b class="nc">&nbsp;        if (this == o) {</b>
+<b class="nc">&nbsp;            return true;</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (o == null || getClass() != o.getClass()) {</b>
+<b class="nc">&nbsp;            return false;</b>
+&nbsp;        }
+<b class="nc">&nbsp;        final AddressLineCriteria that = (AddressLineCriteria) o;</b>
+<b class="nc">&nbsp;        return (</b>
+<b class="nc">&nbsp;            Objects.equals(id, that.id) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(addressLineId, that.addressLineId) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(invoicingLineStatus, that.invoicingLineStatus) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(pdpDestinationFlag, that.pdpDestinationFlag) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(pdpDestinationIdentifier, that.pdpDestinationIdentifier) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(pdpLabelDesignation, that.pdpLabelDesignation) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(pdpRecipientContact, that.pdpRecipientContact) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(dateOfUseStart, that.dateOfUseStart) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(dateOfUseEnd, that.dateOfUseEnd) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(pdpStatus, that.pdpStatus) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(engagementStatus, that.engagementStatus) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(serviceStatus, that.serviceStatus) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(engagementServiceManagement, that.engagementServiceManagement) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(moaStatus, that.moaStatus) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(uniqueMoaStatus, that.uniqueMoaStatus) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(paymentStatusManagement, that.paymentStatusManagement) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(modificationDate, that.modificationDate) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(pkRoutingCodeId, that.pkRoutingCodeId) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(fkAddressLineSirenId, that.fkAddressLineSirenId) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(fkAddressLineSiretId, that.fkAddressLineSiretId) &amp;&amp;</b>
+<b class="nc">&nbsp;            Objects.equals(distinct, that.distinct)</b>
+&nbsp;        );
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public int hashCode() {
+<b class="nc">&nbsp;        return Objects.hash(</b>
+&nbsp;            id,
+&nbsp;            addressLineId,
+&nbsp;            invoicingLineStatus,
+&nbsp;            pdpDestinationFlag,
+&nbsp;            pdpDestinationIdentifier,
+&nbsp;            pdpLabelDesignation,
+&nbsp;            pdpRecipientContact,
+&nbsp;            dateOfUseStart,
+&nbsp;            dateOfUseEnd,
+&nbsp;            pdpStatus,
+&nbsp;            engagementStatus,
+&nbsp;            serviceStatus,
+&nbsp;            engagementServiceManagement,
+&nbsp;            moaStatus,
+&nbsp;            uniqueMoaStatus,
+&nbsp;            paymentStatusManagement,
+&nbsp;            modificationDate,
+&nbsp;            pkRoutingCodeId,
+&nbsp;            fkAddressLineSirenId,
+&nbsp;            fkAddressLineSiretId,
+&nbsp;            distinct
+&nbsp;        );
+&nbsp;    }
+&nbsp;
+&nbsp;    // prettier-ignore
+&nbsp;    @Override
+&nbsp;    public String toString() {
+&nbsp;        return &quot;AddressLineCriteria{&quot; +
+<b class="nc">&nbsp;            (id != null ? &quot;id=&quot; + id + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (addressLineId != null ? &quot;addressLineId=&quot; + addressLineId + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (invoicingLineStatus != null ? &quot;invoicingLineStatus=&quot; + invoicingLineStatus + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (pdpDestinationFlag != null ? &quot;pdpDestinationFlag=&quot; + pdpDestinationFlag + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (pdpDestinationIdentifier != null ? &quot;pdpDestinationIdentifier=&quot; + pdpDestinationIdentifier + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (pdpLabelDesignation != null ? &quot;pdpLabelDesignation=&quot; + pdpLabelDesignation + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (pdpRecipientContact != null ? &quot;pdpRecipientContact=&quot; + pdpRecipientContact + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (dateOfUseStart != null ? &quot;dateOfUseStart=&quot; + dateOfUseStart + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (dateOfUseEnd != null ? &quot;dateOfUseEnd=&quot; + dateOfUseEnd + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (pdpStatus != null ? &quot;pdpStatus=&quot; + pdpStatus + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (engagementStatus != null ? &quot;engagementStatus=&quot; + engagementStatus + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (serviceStatus != null ? &quot;serviceStatus=&quot; + serviceStatus + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (engagementServiceManagement != null ? &quot;engagementServiceManagement=&quot; + engagementServiceManagement + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (moaStatus != null ? &quot;moaStatus=&quot; + moaStatus + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (uniqueMoaStatus != null ? &quot;uniqueMoaStatus=&quot; + uniqueMoaStatus + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (paymentStatusManagement != null ? &quot;paymentStatusManagement=&quot; + paymentStatusManagement + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (modificationDate != null ? &quot;modificationDate=&quot; + modificationDate + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (pkRoutingCodeId != null ? &quot;pkRoutingCodeId=&quot; + pkRoutingCodeId + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (fkAddressLineSirenId != null ? &quot;fkAddressLineSirenId=&quot; + fkAddressLineSirenId + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (fkAddressLineSiretId != null ? &quot;fkAddressLineSiretId=&quot; + fkAddressLineSiretId + &quot;, &quot; : &quot;&quot;) +</b>
+<b class="nc">&nbsp;            (distinct != null ? &quot;distinct=&quot; + distinct + &quot;, &quot; : &quot;&quot;) +</b>
+&nbsp;            &quot;}&quot;;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

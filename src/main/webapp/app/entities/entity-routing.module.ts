@@ -5,24 +5,24 @@ import { RouterModule } from '@angular/router';
   imports: [
     RouterModule.forChild([
       {
-        path: 'recipient-siren',
-        data: { pageTitle: 'legalReferentialApp.recipientSiren.home.title' },
-        loadChildren: () => import('./recipient-siren/recipient-siren.module').then(m => m.RecipientSirenModule),
+        path: 'siren',
+        data: { pageTitle: 'legalReferentialApiApp.siren.home.title' },
+        loadChildren: () => import('./siren/siren.module').then(m => m.SirenModule),
       },
       {
-        path: 'recipient-siret',
-        data: { pageTitle: 'legalReferentialApp.recipientSiret.home.title' },
-        loadChildren: () => import('./recipient-siret/recipient-siret.module').then(m => m.RecipientSiretModule),
+        path: 'siret',
+        data: { pageTitle: 'legalReferentialApiApp.siret.home.title' },
+        loadChildren: () => import('./siret/siret.module').then(m => m.SiretModule),
       },
       {
-        path: 'recipient-routing-code',
-        data: { pageTitle: 'legalReferentialApp.recipientRoutingCode.home.title' },
-        loadChildren: () => import('./recipient-routing-code/recipient-routing-code.module').then(m => m.RecipientRoutingCodeModule),
+        path: 'routing-code',
+        data: { pageTitle: 'legalReferentialApiApp.routingCode.home.title' },
+        loadChildren: () => import('./routing-code/routing-code.module').then(m => m.RoutingCodeModule),
       },
       {
-        path: 'reference-details',
-        data: { pageTitle: 'legalReferentialApp.referenceDetails.home.title' },
-        loadChildren: () => import('./reference-details/reference-details.module').then(m => m.ReferenceDetailsModule),
+        path: 'address-line',
+        data: { pageTitle: 'legalReferentialApiApp.addressLine.home.title' },
+        loadChildren: () => import('./address-line/address-line.module').then(m => m.AddressLineModule),
       },
       /* jhipster-needle-add-entity-route - JHipster will add entity modules routes here */
     ]),

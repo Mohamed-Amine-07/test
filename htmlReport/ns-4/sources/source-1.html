@@ -1,0 +1,178 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > AbstractAuditingEntity</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.domain</a>
+</div>
+
+<h1>Coverage Summary for Class: AbstractAuditingEntity (com.generix.legalreferential.domain)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AbstractAuditingEntity</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (13/13)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.domain;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+&nbsp;import java.io.Serializable;
+&nbsp;import java.time.Instant;
+&nbsp;import javax.persistence.Column;
+&nbsp;import javax.persistence.EntityListeners;
+&nbsp;import javax.persistence.MappedSuperclass;
+&nbsp;import org.springframework.data.annotation.CreatedBy;
+&nbsp;import org.springframework.data.annotation.CreatedDate;
+&nbsp;import org.springframework.data.annotation.LastModifiedBy;
+&nbsp;import org.springframework.data.annotation.LastModifiedDate;
+&nbsp;import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+&nbsp;
+&nbsp;/**
+&nbsp; * Base abstract class for entities which will hold definitions for created, last modified, created by,
+&nbsp; * last modified by attributes.
+&nbsp; */
+&nbsp;@MappedSuperclass
+&nbsp;@EntityListeners(AuditingEntityListener.class)
+&nbsp;@JsonIgnoreProperties(value = { &quot;createdBy&quot;, &quot;createdDate&quot;, &quot;lastModifiedBy&quot;, &quot;lastModifiedDate&quot; }, allowGetters = true)
+<b class="fc">&nbsp;public abstract class AbstractAuditingEntity&lt;T&gt; implements Serializable {</b>
+&nbsp;
+&nbsp;    private static final long serialVersionUID = 1L;
+&nbsp;
+&nbsp;    public abstract T getId();
+&nbsp;
+&nbsp;    @CreatedBy
+&nbsp;    @Column(name = &quot;created_by&quot;, nullable = false, length = 50, updatable = false)
+&nbsp;    private String createdBy;
+&nbsp;
+<b class="fc">&nbsp;    @CreatedDate</b>
+&nbsp;    @Column(name = &quot;created_date&quot;, updatable = false)
+<b class="fc">&nbsp;    private Instant createdDate = Instant.now();</b>
+&nbsp;
+&nbsp;    @LastModifiedBy
+&nbsp;    @Column(name = &quot;last_modified_by&quot;, length = 50)
+&nbsp;    private String lastModifiedBy;
+&nbsp;
+<b class="fc">&nbsp;    @LastModifiedDate</b>
+&nbsp;    @Column(name = &quot;last_modified_date&quot;)
+<b class="fc">&nbsp;    private Instant lastModifiedDate = Instant.now();</b>
+&nbsp;
+&nbsp;    public String getCreatedBy() {
+<b class="fc">&nbsp;        return createdBy;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCreatedBy(String createdBy) {
+<b class="fc">&nbsp;        this.createdBy = createdBy;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Instant getCreatedDate() {
+<b class="fc">&nbsp;        return createdDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCreatedDate(Instant createdDate) {
+<b class="fc">&nbsp;        this.createdDate = createdDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getLastModifiedBy() {
+<b class="fc">&nbsp;        return lastModifiedBy;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setLastModifiedBy(String lastModifiedBy) {
+<b class="fc">&nbsp;        this.lastModifiedBy = lastModifiedBy;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Instant getLastModifiedDate() {
+<b class="fc">&nbsp;        return lastModifiedDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setLastModifiedDate(Instant lastModifiedDate) {
+<b class="fc">&nbsp;        this.lastModifiedDate = lastModifiedDate;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > RoutingCodeMapper</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: RoutingCodeMapper (com.generix.legalreferential.service.mapper)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">RoutingCodeMapper</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.mapper;
+&nbsp;
+&nbsp;import com.generix.legalreferential.domain.RoutingCode;
+&nbsp;import com.generix.legalreferential.domain.Siret;
+&nbsp;import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+&nbsp;import com.generix.legalreferential.service.dto.SiretDTO;
+&nbsp;import org.mapstruct.*;
+&nbsp;
+&nbsp;/**
+&nbsp; * Mapper for the entity {@link RoutingCode} and its DTO {@link RoutingCodeDTO}.
+&nbsp; */
+&nbsp;@Mapper(componentModel = &quot;spring&quot;)
+&nbsp;public interface RoutingCodeMapper extends EntityMapper&lt;RoutingCodeDTO, RoutingCode&gt; {
+&nbsp;    @Mapping(target = &quot;fkRoutingCodeSiret&quot;, source = &quot;fkRoutingCodeSiret&quot;, qualifiedByName = &quot;siretId&quot;)
+&nbsp;    RoutingCodeDTO toDto(RoutingCode s);
+&nbsp;
+&nbsp;    @Named(&quot;siretId&quot;)
+&nbsp;    @BeanMapping(ignoreByDefault = true)
+&nbsp;    @Mapping(target = &quot;id&quot;, source = &quot;id&quot;)
+&nbsp;    SiretDTO toDtoSiretId(Siret siret);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

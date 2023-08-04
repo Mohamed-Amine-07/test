@@ -1,0 +1,42 @@
+{
+  "legalReferentialApiApp": {
+    "addressLine": {
+      "home": {
+        "title": "AddressLines",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Address Line",
+        "createOrEditLabel": "Créer ou éditer un Address Line",
+        "notFound": "Aucun Address Line trouvé"
+      },
+      "created": "Un nouveau Address Line a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Address Line avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Address Line avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Address Line {{ id }} ?"
+      },
+      "detail": {
+        "title": "Address Line"
+      },
+      "id": "ID",
+      "addressLineId": "Address Line Id",
+      "invoicingLineStatus": "Invoicing Line Status",
+      "pdpDestinationFlag": "Pdp Destination Flag",
+      "pdpDestinationIdentifier": "Pdp Destination Identifier",
+      "pdpLabelDesignation": "Pdp Label Designation",
+      "pdpRecipientContact": "Pdp Recipient Contact",
+      "dateOfUseStart": "Date Of Use Start",
+      "dateOfUseEnd": "Date Of Use End",
+      "pdpStatus": "Pdp Status",
+      "engagementStatus": "Engagement Status",
+      "serviceStatus": "Service Status",
+      "engagementServiceManagement": "Engagement Service Management",
+      "moaStatus": "Moa Status",
+      "uniqueMoaStatus": "Unique Moa Status",
+      "paymentStatusManagement": "Payment Status Management",
+      "modificationDate": "Modification Date",
+      "pkRoutingCode": "Pk Routing Code",
+      "fkAddressLineSiren": "Fk Address Line Siren",
+      "fkAddressLineSiret": "Fk Address Line Siret"
+    }
+  }
+}

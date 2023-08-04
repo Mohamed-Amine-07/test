@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Added the constraints for entity AddressLine.
+    -->
+    <changeSet id="20230721131957-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="pk_routing_code_id"
+                                 baseTableName="address_line"
+                                 constraintName="fk_address_line__pk_routing_code_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="routing_code"/>
+
+        <addForeignKeyConstraint baseColumnNames="fk_address_line_siren_id"
+                                 baseTableName="address_line"
+                                 constraintName="fk_address_line__fk_address_line_siren_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="siren"/>
+
+        <addForeignKeyConstraint baseColumnNames="fk_address_line_siret_id"
+                                 baseTableName="address_line"
+                                 constraintName="fk_address_line__fk_address_line_siret_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="siret"/>
+    </changeSet>
+</databaseChangeLog>

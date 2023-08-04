@@ -1,0 +1,95 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > EntityMapper</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: EntityMapper (com.generix.legalreferential.service.mapper)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">EntityMapper</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.mapper;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import org.mapstruct.BeanMapping;
+&nbsp;import org.mapstruct.MappingTarget;
+&nbsp;import org.mapstruct.Named;
+&nbsp;import org.mapstruct.NullValuePropertyMappingStrategy;
+&nbsp;
+&nbsp;/**
+&nbsp; * Contract for a generic dto to entity mapper.
+&nbsp; *
+&nbsp; * @param &lt;D&gt; - DTO type parameter.
+&nbsp; * @param &lt;E&gt; - Entity type parameter.
+&nbsp; */
+&nbsp;
+&nbsp;public interface EntityMapper&lt;D, E&gt; {
+&nbsp;    E toEntity(D dto);
+&nbsp;
+&nbsp;    D toDto(E entity);
+&nbsp;
+&nbsp;    List&lt;E&gt; toEntity(List&lt;D&gt; dtoList);
+&nbsp;
+&nbsp;    List&lt;D&gt; toDto(List&lt;E&gt; entityList);
+&nbsp;
+&nbsp;    @Named(&quot;partialUpdate&quot;)
+&nbsp;    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+&nbsp;    void partialUpdate(@MappingTarget E entity, D dto);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

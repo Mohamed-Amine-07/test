@@ -1,0 +1,28 @@
+{
+  "legalReferentialApiApp": {
+    "siret": {
+      "home": {
+        "title": "Sirets",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Siret",
+        "createOrEditLabel": "Créer ou éditer un Siret",
+        "notFound": "Aucun Siret trouvé"
+      },
+      "created": "Un nouveau Siret a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Siret avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Siret avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Siret {{ id }} ?"
+      },
+      "detail": {
+        "title": "Siret"
+      },
+      "id": "ID",
+      "siretNum": "Siret Num",
+      "modificationDate": "Modification Date",
+      "pkRoutingCode": "Pk Routing Code",
+      "pkAddressLine": "Pk Address Line",
+      "fkSiretSiren": "Fk Siret Siren"
+    }
+  }
+}

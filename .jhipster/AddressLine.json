@@ -1,0 +1,113 @@
+{
+  "applications": "*",
+  "changelogDate": "20230721131957",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "address_line",
+  "fields": [
+    {
+      "fieldName": "addressLineId",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "invoicingLineStatus",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "pdpDestinationFlag",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "pdpDestinationIdentifier",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "pdpLabelDesignation",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "pdpRecipientContact",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "dateOfUseStart",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "dateOfUseEnd",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "pdpStatus",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "engagementStatus",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "serviceStatus",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "engagementServiceManagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "moaStatus",
+      "fieldType": "Statut",
+      "fieldValues": "ACTIF,INACTIF"
+    },
+    {
+      "fieldName": "uniqueMoaStatus",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "paymentStatusManagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "modificationDate",
+      "fieldType": "Instant"
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "AddressLine",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "routingCode",
+      "otherEntityRelationshipName": "fkRoutingCodeAddressLine",
+      "ownerSide": true,
+      "relationshipName": "pkRoutingCode",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "siren",
+      "otherEntityRelationshipName": "pkAddressLine",
+      "relationshipName": "fkAddressLineSiren",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "siret",
+      "otherEntityRelationshipName": "pkAddressLine",
+      "relationshipName": "fkAddressLineSiret",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

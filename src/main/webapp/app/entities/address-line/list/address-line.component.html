@@ -1,0 +1,246 @@
+<div>
+  <h2 id="page-heading" data-cy="AddressLineHeading">
+    <span jhiTranslate="legalReferentialApiApp.addressLine.home.title">AddressLines</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
+        <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
+        <span jhiTranslate="legalReferentialApiApp.addressLine.home.refreshListLabel">Actualiser la liste</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-address-line"
+        [routerLink]="['/address-line/new']"
+      >
+        <fa-icon icon="plus"></fa-icon>
+        <span jhiTranslate="legalReferentialApiApp.addressLine.home.createLabel"> Créer un nouveau Address Line </span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error></jhi-alert-error>
+
+  <jhi-alert></jhi-alert>
+
+  <jhi-filter [filters]="filters"></jhi-filter>
+
+  <div class="alert alert-warning" id="no-result" *ngIf="addressLines?.length === 0">
+    <span jhiTranslate="legalReferentialApiApp.addressLine.home.notFound">Aucun Address Line trouvé</span>
+  </div>
+
+  <div class="table-responsive table-entities" id="entities" *ngIf="addressLines && addressLines.length > 0">
+    <table class="table table-striped" aria-describedby="page-heading">
+      <thead>
+        <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending" (sortChange)="navigateToWithComponentValues()">
+          <th scope="col" jhiSortBy="id">
+            <div class="d-flex">
+              <span jhiTranslate="global.field.id">ID</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="addressLineId">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.addressLineId">Address Line Id</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="invoicingLineStatus">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus">Invoicing Line Status</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="pdpDestinationFlag">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationFlag">Pdp Destination Flag</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="pdpDestinationIdentifier">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationIdentifier">Pdp Destination Identifier</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="pdpLabelDesignation">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpLabelDesignation">Pdp Label Designation</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="pdpRecipientContact">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpRecipientContact">Pdp Recipient Contact</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="dateOfUseStart">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseStart">Date Of Use Start</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="dateOfUseEnd">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseEnd">Date Of Use End</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="pdpStatus">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpStatus">Pdp Status</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="engagementStatus">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.engagementStatus">Engagement Status</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="serviceStatus">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.serviceStatus">Service Status</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="engagementServiceManagement">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.engagementServiceManagement">Engagement Service Management</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="moaStatus">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.moaStatus">Moa Status</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="uniqueMoaStatus">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.uniqueMoaStatus">Unique Moa Status</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="paymentStatusManagement">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.paymentStatusManagement">Payment Status Management</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="modificationDate">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.modificationDate">Modification Date</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="pkRoutingCode.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.pkRoutingCode">Pk Routing Code</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="fkAddressLineSiren.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiren">Fk Address Line Siren</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="fkAddressLineSiret.id">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiret">Fk Address Line Siret</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let addressLine of addressLines; trackBy: trackId" data-cy="entityTable">
+          <td>
+            <a [routerLink]="['/address-line', addressLine.id, 'view']">{{ addressLine.id }}</a>
+          </td>
+          <td>{{ addressLine.addressLineId }}</td>
+          <td>{{ addressLine.invoicingLineStatus }}</td>
+          <td>{{ addressLine.pdpDestinationFlag }}</td>
+          <td>{{ addressLine.pdpDestinationIdentifier }}</td>
+          <td>{{ addressLine.pdpLabelDesignation }}</td>
+          <td>{{ addressLine.pdpRecipientContact }}</td>
+          <td>{{ addressLine.dateOfUseStart | formatMediumDatetime }}</td>
+          <td>{{ addressLine.dateOfUseEnd | formatMediumDatetime }}</td>
+          <td>{{ addressLine.pdpStatus }}</td>
+          <td>{{ addressLine.engagementStatus }}</td>
+          <td>{{ addressLine.serviceStatus }}</td>
+          <td>{{ addressLine.engagementServiceManagement }}</td>
+          <td jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.moaStatus }}">{{ addressLine.moaStatus }}</td>
+          <td>{{ addressLine.uniqueMoaStatus }}</td>
+          <td>{{ addressLine.paymentStatusManagement }}</td>
+          <td>{{ addressLine.modificationDate | formatMediumDatetime }}</td>
+          <td>
+            <div *ngIf="addressLine.pkRoutingCode">
+              <a [routerLink]="['/routing-code', addressLine.pkRoutingCode.id, 'view']">{{ addressLine.pkRoutingCode.id }}</a>
+            </div>
+          </td>
+          <td>
+            <div *ngIf="addressLine.fkAddressLineSiren">
+              <a [routerLink]="['/siren', addressLine.fkAddressLineSiren.id, 'view']">{{ addressLine.fkAddressLineSiren.id }}</a>
+            </div>
+          </td>
+          <td>
+            <div *ngIf="addressLine.fkAddressLineSiret">
+              <a [routerLink]="['/siret', addressLine.fkAddressLineSiret.id, 'view']">{{ addressLine.fkAddressLineSiret.id }}</a>
+            </div>
+          </td>
+          <td class="text-end">
+            <div class="btn-group">
+              <button
+                type="submit"
+                [routerLink]="['/address-line', addressLine.id, 'view']"
+                class="btn btn-info btn-sm"
+                data-cy="entityDetailsButton"
+              >
+                <fa-icon icon="eye"></fa-icon>
+                <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Voir</span>
+              </button>
+
+              <button
+                type="submit"
+                [routerLink]="['/address-line', addressLine.id, 'edit']"
+                class="btn btn-primary btn-sm"
+                data-cy="entityEditButton"
+              >
+                <fa-icon icon="pencil-alt"></fa-icon>
+                <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editer</span>
+              </button>
+
+              <button type="submit" (click)="delete(addressLine)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                <fa-icon icon="times"></fa-icon>
+                <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Supprimer</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="addressLines && addressLines.length > 0">
+    <div class="d-flex justify-content-center">
+      <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
+    </div>
+
+    <div class="d-flex justify-content-center">
+      <ngb-pagination
+        [collectionSize]="totalItems"
+        [page]="page"
+        [pageSize]="itemsPerPage"
+        [maxSize]="5"
+        [rotate]="true"
+        [boundaryLinks]="true"
+        (pageChange)="navigateToPage($event)"
+      ></ngb-pagination>
+    </div>
+  </div>
+</div>

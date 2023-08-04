@@ -1,0 +1,45 @@
+{
+  "applications": "*",
+  "changelogDate": "20230721131955",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "siret",
+  "fields": [
+    {
+      "fieldName": "siretNum",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "modificationDate",
+      "fieldType": "Instant"
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "Siret",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "routingCode",
+      "otherEntityRelationshipName": "fkRoutingCodeSiret",
+      "relationshipName": "pkRoutingCode",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "addressLine",
+      "otherEntityRelationshipName": "fkAddressLineSiret",
+      "relationshipName": "pkAddressLine",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "siren",
+      "otherEntityRelationshipName": "pkSiret",
+      "relationshipName": "fkSiretSiren",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

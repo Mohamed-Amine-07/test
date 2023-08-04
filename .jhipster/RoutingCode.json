@@ -1,0 +1,51 @@
+{
+  "applications": "*",
+  "changelogDate": "20230721131956",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "routing_code",
+  "fields": [
+    {
+      "fieldName": "routingCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "label",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "50"
+    },
+    {
+      "fieldName": "type",
+      "fieldType": "Type",
+      "fieldValues": "P,S"
+    },
+    {
+      "fieldName": "modificationDate",
+      "fieldType": "Instant"
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "RoutingCode",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "addressLine",
+      "otherEntityRelationshipName": "pkRoutingCode",
+      "ownerSide": false,
+      "relationshipName": "fkRoutingCodeAddressLine",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "siret",
+      "otherEntityRelationshipName": "pkRoutingCode",
+      "relationshipName": "fkRoutingCodeSiret",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

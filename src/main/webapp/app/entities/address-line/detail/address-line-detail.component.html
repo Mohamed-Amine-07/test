@@ -1,0 +1,110 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="addressLine">
+      <h2 data-cy="addressLineDetailsHeading"><span jhiTranslate="legalReferentialApiApp.addressLine.detail.title">Address Line</span></h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ addressLine.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.addressLineId">Address Line Id</span></dt>
+        <dd>
+          <span>{{ addressLine.addressLineId }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus">Invoicing Line Status</span></dt>
+        <dd>
+          <span>{{ addressLine.invoicingLineStatus }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationFlag">Pdp Destination Flag</span></dt>
+        <dd>
+          <span>{{ addressLine.pdpDestinationFlag }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationIdentifier">Pdp Destination Identifier</span></dt>
+        <dd>
+          <span>{{ addressLine.pdpDestinationIdentifier }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpLabelDesignation">Pdp Label Designation</span></dt>
+        <dd>
+          <span>{{ addressLine.pdpLabelDesignation }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpRecipientContact">Pdp Recipient Contact</span></dt>
+        <dd>
+          <span>{{ addressLine.pdpRecipientContact }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseStart">Date Of Use Start</span></dt>
+        <dd>
+          <span>{{ addressLine.dateOfUseStart | formatMediumDatetime }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseEnd">Date Of Use End</span></dt>
+        <dd>
+          <span>{{ addressLine.dateOfUseEnd | formatMediumDatetime }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpStatus">Pdp Status</span></dt>
+        <dd>
+          <span>{{ addressLine.pdpStatus }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.engagementStatus">Engagement Status</span></dt>
+        <dd>
+          <span>{{ addressLine.engagementStatus }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.serviceStatus">Service Status</span></dt>
+        <dd>
+          <span>{{ addressLine.serviceStatus }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.engagementServiceManagement">Engagement Service Management</span></dt>
+        <dd>
+          <span>{{ addressLine.engagementServiceManagement }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.moaStatus">Moa Status</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.moaStatus }}">{{ addressLine.moaStatus }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.uniqueMoaStatus">Unique Moa Status</span></dt>
+        <dd>
+          <span>{{ addressLine.uniqueMoaStatus }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.paymentStatusManagement">Payment Status Management</span></dt>
+        <dd>
+          <span>{{ addressLine.paymentStatusManagement }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.modificationDate">Modification Date</span></dt>
+        <dd>
+          <span>{{ addressLine.modificationDate | formatMediumDatetime }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pkRoutingCode">Pk Routing Code</span></dt>
+        <dd>
+          <div *ngIf="addressLine.pkRoutingCode">
+            <a [routerLink]="['/routing-code', addressLine.pkRoutingCode.id, 'view']">{{ addressLine.pkRoutingCode.id }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiren">Fk Address Line Siren</span></dt>
+        <dd>
+          <div *ngIf="addressLine.fkAddressLineSiren">
+            <a [routerLink]="['/siren', addressLine.fkAddressLineSiren.id, 'view']">{{ addressLine.fkAddressLineSiren.id }}</a>
+          </div>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiret">Fk Address Line Siret</span></dt>
+        <dd>
+          <div *ngIf="addressLine.fkAddressLineSiret">
+            <a [routerLink]="['/siret', addressLine.fkAddressLineSiret.id, 'view']">{{ addressLine.fkAddressLineSiret.id }}</a>
+          </div>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+      </button>
+
+      <button type="button" [routerLink]="['/address-line', addressLine.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+      </button>
+    </div>
+  </div>
+</div>

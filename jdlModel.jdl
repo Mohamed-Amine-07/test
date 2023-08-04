@@ -1,75 +1,74 @@
-entity RecipientSiren {
-    identifiantLigneAdressage String maxlength(73) required,
-    SirenDestinataire String maxlength(9) required,
-    raisonSocialeDestinataire String maxlength(100) required,
-    typeEntiteDestinataire TypeEntiteDestinataire required,
-
+entity Siren {
+    sirenNum String maxlength(50) required,
+    companyName String maxlength(50) required,
+    entityType TypeEntiteDestinataire required,
+    modificationDate Instant,
 }
 
-entity RecipientSiret {
-    //idRecipientSiren Long,
-    siretDestinataire String maxlength(14) required,
-    type Type
+entity Siret {
+    siretNum String maxlength(50) required,
+    modificationDate Instant,
 }
+
+entity RoutingCode {
+    routingCode String maxlength(50) required,
+    label String maxlength(50) required,
+    type Type,
+    modificationDate Instant,
+}
+
+entity AddressLine {
+    addressLineId String maxlength(50) required,
+    invoicingLineStatus String maxlength(50),
+    pdpDestinationFlag Boolean,
+    pdpDestinationIdentifier String maxlength(50),
+    pdpLabelDesignation String maxlength(50),
+    pdpRecipientContact String maxlength(50),
+    dateOfUseStart Instant,
+    dateOfUseEnd Instant,
+    pdpStatus String maxlength(50),
+    engagementStatus Boolean,
+    serviceStatus Boolean,
+    engagementServiceManagement Boolean,
+    moaStatus Statut,
+    uniqueMoaStatus Boolean,
+    paymentStatusManagement Boolean,
+    modificationDate Instant,
+}
+
 enum Type {
     P,
     S
-}
-entity RecipientRoutingCode {
-    //idSiretDestinataire Long
-    codeRoutageDestinataire String maxlength(50),
-    libelleCodeRoutageDestinataire String maxlength(100),
-    typeCodeRoutageDestinataire String maxlength(10),
-}
-
-entity ReferenceDetails {
-    statutLigneFacturation String maxlength(7) required,
-    flagDestinationPdp FlagDestinationPdp,
-    identifiantDestinatairePdp String maxlength(30),
-    designationLibellePdp String maxlength(100),
-    contactDestinatairePdp String maxlength(100),
-    dateDebutUtilisation Instant,
-    dateFinUtilisation Instant,
-    statutPdp Statut,
-    statutEngagement Boolean,
-    statutService Boolean,
-    gestionEngagementService Boolean,
-    statutMoa Boolean,
-    statutMoaUnique Boolean,
-    getsionStatutMisePaiement Boolean,
-    modificationDate Instant,
 }
 
 enum Statut {
     ACTIF,
     INACTIF
 }
-enum FlagDestinationPdp {
-    PFP,
-    PDP,
-    EMPTY
-}
+
 enum TypeEntiteDestinataire {
     PUBLIQUE,
     ASSUJETTI
 }
+
 // defining multiple OneToMany relationships with comments
 relationship OneToMany {
-    RecipientSiren {recipientSiret} to RecipientSiret {recipientSiren},
-    RecipientSiret {recipientRoutingCode} to RecipientRoutingCode {recipientSiret},
+    Siren{pkSiret} to Siret {fkSiretSiren},
+    Siret {pkRoutingCode} to RoutingCode {fkRoutingCodeSiret},
 }
 
 relationship OneToMany {
-    RecipientSiren {referenceDetails} to ReferenceDetails{recipientSirenDetails},
-    RecipientSiret {referenceDetails} to ReferenceDetails{recipientSiretDetails}
+    Siren {pkAddressLine} to AddressLine{fkAddressLineSiren},
+    Siret {pkAddressLine} to AddressLine{fkAddressLineSiret}
 }
+
 relationship OneToOne {
-    ReferenceDetails{recipientRoutingCode} to RecipientRoutingCode {referenceDetails}
+    AddressLine{pkRoutingCode} to RoutingCode{fkRoutingCodeAddressLine}
 }
 
 
 // Set pagination options
-paginate RecipientSiren, RecipientSiret, RecipientRoutingCode, ReferenceDetails with pagination
+paginate Siren, Siret, RoutingCode, AddressLine with pagination
 
 // Use Data Transfer Objects (DTO)
 dto * with mapstruct
@@ -80,6 +79,6 @@ service all with serviceImpl
 // Set an angular suffix
 // angularSuffix * with mySuffix
 
-filter RecipientSiren, RecipientSiret, RecipientRoutingCode, ReferenceDetails
+filter Siren, Siret, RoutingCode, AddressLine
 
 
