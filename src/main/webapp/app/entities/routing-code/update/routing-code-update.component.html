@@ -41,9 +41,9 @@
               class="form-text text-danger"
               *ngIf="editForm.get('routingCode')?.errors?.maxlength"
               jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              [translateValues]="{ max: 100 }"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ doit faire moins de 100 caractères.
             </small>
           </div>
         </div>
@@ -59,9 +59,9 @@
               class="form-text text-danger"
               *ngIf="editForm.get('label')?.errors?.maxlength"
               jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              [translateValues]="{ max: 100 }"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ doit faire moins de 100 caractères.
             </small>
           </div>
         </div>
@@ -72,6 +72,11 @@
             <option [ngValue]="null">{{ 'legalReferentialApiApp.Type.null' | translate }}</option>
             <option *ngFor="let type of typeValues" [value]="type">{{ 'legalReferentialApiApp.Type.' + type | translate }}</option>
           </select>
+          <div *ngIf="editForm.get('type')!.invalid && (editForm.get('type')!.dirty || editForm.get('type')!.touched)">
+            <small class="form-text text-danger" *ngIf="editForm.get('type')?.errors?.required" jhiTranslate="entity.validation.required">
+              Ce champ est obligatoire.
+            </small>
+          </div>
         </div>
 
         <div class="row mb-3">
@@ -88,6 +93,27 @@
               formControlName="modificationDate"
               placeholder="YYYY-MM-DD HH:mm"
             />
+          </div>
+          <div
+            *ngIf="
+              editForm.get('modificationDate')!.invalid &&
+              (editForm.get('modificationDate')!.dirty || editForm.get('modificationDate')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('modificationDate')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('modificationDate')?.errors?.datetimelocal"
+              jhiTranslate="entity.validation.datetimelocal"
+            >
+              Ce champ doit être une date et une heure.
+            </small>
           </div>
         </div>
 

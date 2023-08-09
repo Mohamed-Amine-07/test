@@ -13,7 +13,10 @@ import { ISiren } from 'app/entities/siren/siren.model';
 import { SirenService } from 'app/entities/siren/service/siren.service';
 import { ISiret } from 'app/entities/siret/siret.model';
 import { SiretService } from 'app/entities/siret/service/siret.service';
+import { TypeModificationCode } from 'app/entities/enumerations/type-modification-code.model';
+import { TypeEntiteDestinataire } from 'app/entities/enumerations/type-entite-destinataire.model';
 import { Statut } from 'app/entities/enumerations/statut.model';
+import { PlatformType } from 'app/entities/enumerations/platform-type.model';
 
 @Component({
   selector: 'jhi-address-line-update',
@@ -22,7 +25,10 @@ import { Statut } from 'app/entities/enumerations/statut.model';
 export class AddressLineUpdateComponent implements OnInit {
   isSaving = false;
   addressLine: IAddressLine | null = null;
+  typeModificationCodeValues = Object.keys(TypeModificationCode);
+  typeEntiteDestinataireValues = Object.keys(TypeEntiteDestinataire);
   statutValues = Object.keys(Statut);
+  platformTypeValues = Object.keys(PlatformType);
 
   pkRoutingCodesCollection: IRoutingCode[] = [];
   sirensSharedCollection: ISiren[] = [];

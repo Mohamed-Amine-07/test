@@ -1,6 +1,10 @@
 package com.generix.legalreferential.service.criteria;
 
+import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
+import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
@@ -21,6 +25,40 @@ import tech.jhipster.service.filter.*;
 public class AddressLineCriteria implements Serializable, Criteria {
 
     /**
+     * Class for filtering TypeModificationCode
+     */
+    public static class TypeModificationCodeFilter extends Filter<TypeModificationCode> {
+
+        public TypeModificationCodeFilter() {}
+
+        public TypeModificationCodeFilter(TypeModificationCodeFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public TypeModificationCodeFilter copy() {
+            return new TypeModificationCodeFilter(this);
+        }
+    }
+
+    /**
+     * Class for filtering TypeEntiteDestinataire
+     */
+    public static class TypeEntiteDestinataireFilter extends Filter<TypeEntiteDestinataire> {
+
+        public TypeEntiteDestinataireFilter() {}
+
+        public TypeEntiteDestinataireFilter(TypeEntiteDestinataireFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public TypeEntiteDestinataireFilter copy() {
+            return new TypeEntiteDestinataireFilter(this);
+        }
+    }
+
+    /**
      * Class for filtering Statut
      */
     public static class StatutFilter extends Filter<Statut> {
@@ -37,39 +75,66 @@ public class AddressLineCriteria implements Serializable, Criteria {
         }
     }
 
+    /**
+     * Class for filtering PlatformType
+     */
+    public static class PlatformTypeFilter extends Filter<PlatformType> {
+
+        public PlatformTypeFilter() {}
+
+        public PlatformTypeFilter(PlatformTypeFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public PlatformTypeFilter copy() {
+            return new PlatformTypeFilter(this);
+        }
+    }
+
     private static final long serialVersionUID = 1L;
 
     private LongFilter id;
 
-    private StringFilter addressLineId;
+    private StringFilter addressLineCode;
 
-    private StringFilter invoicingLineStatus;
+    private InstantFilter applicationDate;
 
-    private BooleanFilter pdpDestinationFlag;
+    private TypeModificationCodeFilter codeTypeModification;
 
-    private StringFilter pdpDestinationIdentifier;
+    private StringFilter modificationId;
 
-    private StringFilter pdpLabelDesignation;
+    private TypeEntiteDestinataireFilter entityType;
 
-    private StringFilter pdpRecipientContact;
+    private StatutFilter invoicingLineStatus;
 
-    private InstantFilter dateOfUseStart;
+    private PlatformTypeFilter platformType;
 
-    private InstantFilter dateOfUseEnd;
+    private IntegerFilter platformReceptionRegNumber;
 
-    private StringFilter pdpStatus;
+    private StringFilter pdpSocialRaison;
 
-    private BooleanFilter engagementStatus;
+    private StringFilter pdpCommercialName;
 
-    private BooleanFilter serviceStatus;
+    private StringFilter platformReceptionDataContact;
 
-    private BooleanFilter engagementServiceManagement;
+    private InstantFilter platformPeriodStart;
 
-    private StatutFilter moaStatus;
+    private InstantFilter platformPeriodEnd;
 
-    private BooleanFilter uniqueMoaStatus;
+    private StatutFilter platformReceptionState;
 
-    private BooleanFilter paymentStatusManagement;
+    private BooleanFilter managementLegalEngagement;
+
+    private BooleanFilter managementService;
+
+    private BooleanFilter managementServiceOrLegal;
+
+    private BooleanFilter moa;
+
+    private BooleanFilter moaOnly;
+
+    private BooleanFilter managementStatePayment;
 
     private InstantFilter modificationDate;
 
@@ -85,21 +150,26 @@ public class AddressLineCriteria implements Serializable, Criteria {
 
     public AddressLineCriteria(AddressLineCriteria other) {
         this.id = other.id == null ? null : other.id.copy();
-        this.addressLineId = other.addressLineId == null ? null : other.addressLineId.copy();
+        this.addressLineCode = other.addressLineCode == null ? null : other.addressLineCode.copy();
+        this.applicationDate = other.applicationDate == null ? null : other.applicationDate.copy();
+        this.codeTypeModification = other.codeTypeModification == null ? null : other.codeTypeModification.copy();
+        this.modificationId = other.modificationId == null ? null : other.modificationId.copy();
+        this.entityType = other.entityType == null ? null : other.entityType.copy();
         this.invoicingLineStatus = other.invoicingLineStatus == null ? null : other.invoicingLineStatus.copy();
-        this.pdpDestinationFlag = other.pdpDestinationFlag == null ? null : other.pdpDestinationFlag.copy();
-        this.pdpDestinationIdentifier = other.pdpDestinationIdentifier == null ? null : other.pdpDestinationIdentifier.copy();
-        this.pdpLabelDesignation = other.pdpLabelDesignation == null ? null : other.pdpLabelDesignation.copy();
-        this.pdpRecipientContact = other.pdpRecipientContact == null ? null : other.pdpRecipientContact.copy();
-        this.dateOfUseStart = other.dateOfUseStart == null ? null : other.dateOfUseStart.copy();
-        this.dateOfUseEnd = other.dateOfUseEnd == null ? null : other.dateOfUseEnd.copy();
-        this.pdpStatus = other.pdpStatus == null ? null : other.pdpStatus.copy();
-        this.engagementStatus = other.engagementStatus == null ? null : other.engagementStatus.copy();
-        this.serviceStatus = other.serviceStatus == null ? null : other.serviceStatus.copy();
-        this.engagementServiceManagement = other.engagementServiceManagement == null ? null : other.engagementServiceManagement.copy();
-        this.moaStatus = other.moaStatus == null ? null : other.moaStatus.copy();
-        this.uniqueMoaStatus = other.uniqueMoaStatus == null ? null : other.uniqueMoaStatus.copy();
-        this.paymentStatusManagement = other.paymentStatusManagement == null ? null : other.paymentStatusManagement.copy();
+        this.platformType = other.platformType == null ? null : other.platformType.copy();
+        this.platformReceptionRegNumber = other.platformReceptionRegNumber == null ? null : other.platformReceptionRegNumber.copy();
+        this.pdpSocialRaison = other.pdpSocialRaison == null ? null : other.pdpSocialRaison.copy();
+        this.pdpCommercialName = other.pdpCommercialName == null ? null : other.pdpCommercialName.copy();
+        this.platformReceptionDataContact = other.platformReceptionDataContact == null ? null : other.platformReceptionDataContact.copy();
+        this.platformPeriodStart = other.platformPeriodStart == null ? null : other.platformPeriodStart.copy();
+        this.platformPeriodEnd = other.platformPeriodEnd == null ? null : other.platformPeriodEnd.copy();
+        this.platformReceptionState = other.platformReceptionState == null ? null : other.platformReceptionState.copy();
+        this.managementLegalEngagement = other.managementLegalEngagement == null ? null : other.managementLegalEngagement.copy();
+        this.managementService = other.managementService == null ? null : other.managementService.copy();
+        this.managementServiceOrLegal = other.managementServiceOrLegal == null ? null : other.managementServiceOrLegal.copy();
+        this.moa = other.moa == null ? null : other.moa.copy();
+        this.moaOnly = other.moaOnly == null ? null : other.moaOnly.copy();
+        this.managementStatePayment = other.managementStatePayment == null ? null : other.managementStatePayment.copy();
         this.modificationDate = other.modificationDate == null ? null : other.modificationDate.copy();
         this.pkRoutingCodeId = other.pkRoutingCodeId == null ? null : other.pkRoutingCodeId.copy();
         this.fkAddressLineSirenId = other.fkAddressLineSirenId == null ? null : other.fkAddressLineSirenId.copy();
@@ -127,229 +197,304 @@ public class AddressLineCriteria implements Serializable, Criteria {
         this.id = id;
     }
 
-    public StringFilter getAddressLineId() {
-        return addressLineId;
+    public StringFilter getAddressLineCode() {
+        return addressLineCode;
     }
 
-    public StringFilter addressLineId() {
-        if (addressLineId == null) {
-            addressLineId = new StringFilter();
+    public StringFilter addressLineCode() {
+        if (addressLineCode == null) {
+            addressLineCode = new StringFilter();
         }
-        return addressLineId;
+        return addressLineCode;
     }
 
-    public void setAddressLineId(StringFilter addressLineId) {
-        this.addressLineId = addressLineId;
+    public void setAddressLineCode(StringFilter addressLineCode) {
+        this.addressLineCode = addressLineCode;
     }
 
-    public StringFilter getInvoicingLineStatus() {
+    public InstantFilter getApplicationDate() {
+        return applicationDate;
+    }
+
+    public InstantFilter applicationDate() {
+        if (applicationDate == null) {
+            applicationDate = new InstantFilter();
+        }
+        return applicationDate;
+    }
+
+    public void setApplicationDate(InstantFilter applicationDate) {
+        this.applicationDate = applicationDate;
+    }
+
+    public TypeModificationCodeFilter getCodeTypeModification() {
+        return codeTypeModification;
+    }
+
+    public TypeModificationCodeFilter codeTypeModification() {
+        if (codeTypeModification == null) {
+            codeTypeModification = new TypeModificationCodeFilter();
+        }
+        return codeTypeModification;
+    }
+
+    public void setCodeTypeModification(TypeModificationCodeFilter codeTypeModification) {
+        this.codeTypeModification = codeTypeModification;
+    }
+
+    public StringFilter getModificationId() {
+        return modificationId;
+    }
+
+    public StringFilter modificationId() {
+        if (modificationId == null) {
+            modificationId = new StringFilter();
+        }
+        return modificationId;
+    }
+
+    public void setModificationId(StringFilter modificationId) {
+        this.modificationId = modificationId;
+    }
+
+    public TypeEntiteDestinataireFilter getEntityType() {
+        return entityType;
+    }
+
+    public TypeEntiteDestinataireFilter entityType() {
+        if (entityType == null) {
+            entityType = new TypeEntiteDestinataireFilter();
+        }
+        return entityType;
+    }
+
+    public void setEntityType(TypeEntiteDestinataireFilter entityType) {
+        this.entityType = entityType;
+    }
+
+    public StatutFilter getInvoicingLineStatus() {
         return invoicingLineStatus;
     }
 
-    public StringFilter invoicingLineStatus() {
+    public StatutFilter invoicingLineStatus() {
         if (invoicingLineStatus == null) {
-            invoicingLineStatus = new StringFilter();
+            invoicingLineStatus = new StatutFilter();
         }
         return invoicingLineStatus;
     }
 
-    public void setInvoicingLineStatus(StringFilter invoicingLineStatus) {
+    public void setInvoicingLineStatus(StatutFilter invoicingLineStatus) {
         this.invoicingLineStatus = invoicingLineStatus;
     }
 
-    public BooleanFilter getPdpDestinationFlag() {
-        return pdpDestinationFlag;
+    public PlatformTypeFilter getPlatformType() {
+        return platformType;
     }
 
-    public BooleanFilter pdpDestinationFlag() {
-        if (pdpDestinationFlag == null) {
-            pdpDestinationFlag = new BooleanFilter();
+    public PlatformTypeFilter platformType() {
+        if (platformType == null) {
+            platformType = new PlatformTypeFilter();
         }
-        return pdpDestinationFlag;
+        return platformType;
     }
 
-    public void setPdpDestinationFlag(BooleanFilter pdpDestinationFlag) {
-        this.pdpDestinationFlag = pdpDestinationFlag;
+    public void setPlatformType(PlatformTypeFilter platformType) {
+        this.platformType = platformType;
     }
 
-    public StringFilter getPdpDestinationIdentifier() {
-        return pdpDestinationIdentifier;
+    public IntegerFilter getPlatformReceptionRegNumber() {
+        return platformReceptionRegNumber;
     }
 
-    public StringFilter pdpDestinationIdentifier() {
-        if (pdpDestinationIdentifier == null) {
-            pdpDestinationIdentifier = new StringFilter();
+    public IntegerFilter platformReceptionRegNumber() {
+        if (platformReceptionRegNumber == null) {
+            platformReceptionRegNumber = new IntegerFilter();
         }
-        return pdpDestinationIdentifier;
+        return platformReceptionRegNumber;
     }
 
-    public void setPdpDestinationIdentifier(StringFilter pdpDestinationIdentifier) {
-        this.pdpDestinationIdentifier = pdpDestinationIdentifier;
+    public void setPlatformReceptionRegNumber(IntegerFilter platformReceptionRegNumber) {
+        this.platformReceptionRegNumber = platformReceptionRegNumber;
     }
 
-    public StringFilter getPdpLabelDesignation() {
-        return pdpLabelDesignation;
+    public StringFilter getPdpSocialRaison() {
+        return pdpSocialRaison;
     }
 
-    public StringFilter pdpLabelDesignation() {
-        if (pdpLabelDesignation == null) {
-            pdpLabelDesignation = new StringFilter();
+    public StringFilter pdpSocialRaison() {
+        if (pdpSocialRaison == null) {
+            pdpSocialRaison = new StringFilter();
         }
-        return pdpLabelDesignation;
+        return pdpSocialRaison;
     }
 
-    public void setPdpLabelDesignation(StringFilter pdpLabelDesignation) {
-        this.pdpLabelDesignation = pdpLabelDesignation;
+    public void setPdpSocialRaison(StringFilter pdpSocialRaison) {
+        this.pdpSocialRaison = pdpSocialRaison;
     }
 
-    public StringFilter getPdpRecipientContact() {
-        return pdpRecipientContact;
+    public StringFilter getPdpCommercialName() {
+        return pdpCommercialName;
     }
 
-    public StringFilter pdpRecipientContact() {
-        if (pdpRecipientContact == null) {
-            pdpRecipientContact = new StringFilter();
+    public StringFilter pdpCommercialName() {
+        if (pdpCommercialName == null) {
+            pdpCommercialName = new StringFilter();
         }
-        return pdpRecipientContact;
+        return pdpCommercialName;
     }
 
-    public void setPdpRecipientContact(StringFilter pdpRecipientContact) {
-        this.pdpRecipientContact = pdpRecipientContact;
+    public void setPdpCommercialName(StringFilter pdpCommercialName) {
+        this.pdpCommercialName = pdpCommercialName;
     }
 
-    public InstantFilter getDateOfUseStart() {
-        return dateOfUseStart;
+    public StringFilter getPlatformReceptionDataContact() {
+        return platformReceptionDataContact;
     }
 
-    public InstantFilter dateOfUseStart() {
-        if (dateOfUseStart == null) {
-            dateOfUseStart = new InstantFilter();
+    public StringFilter platformReceptionDataContact() {
+        if (platformReceptionDataContact == null) {
+            platformReceptionDataContact = new StringFilter();
         }
-        return dateOfUseStart;
+        return platformReceptionDataContact;
     }
 
-    public void setDateOfUseStart(InstantFilter dateOfUseStart) {
-        this.dateOfUseStart = dateOfUseStart;
+    public void setPlatformReceptionDataContact(StringFilter platformReceptionDataContact) {
+        this.platformReceptionDataContact = platformReceptionDataContact;
     }
 
-    public InstantFilter getDateOfUseEnd() {
-        return dateOfUseEnd;
+    public InstantFilter getPlatformPeriodStart() {
+        return platformPeriodStart;
     }
 
-    public InstantFilter dateOfUseEnd() {
-        if (dateOfUseEnd == null) {
-            dateOfUseEnd = new InstantFilter();
+    public InstantFilter platformPeriodStart() {
+        if (platformPeriodStart == null) {
+            platformPeriodStart = new InstantFilter();
         }
-        return dateOfUseEnd;
+        return platformPeriodStart;
     }
 
-    public void setDateOfUseEnd(InstantFilter dateOfUseEnd) {
-        this.dateOfUseEnd = dateOfUseEnd;
+    public void setPlatformPeriodStart(InstantFilter platformPeriodStart) {
+        this.platformPeriodStart = platformPeriodStart;
     }
 
-    public StringFilter getPdpStatus() {
-        return pdpStatus;
+    public InstantFilter getPlatformPeriodEnd() {
+        return platformPeriodEnd;
     }
 
-    public StringFilter pdpStatus() {
-        if (pdpStatus == null) {
-            pdpStatus = new StringFilter();
+    public InstantFilter platformPeriodEnd() {
+        if (platformPeriodEnd == null) {
+            platformPeriodEnd = new InstantFilter();
         }
-        return pdpStatus;
+        return platformPeriodEnd;
     }
 
-    public void setPdpStatus(StringFilter pdpStatus) {
-        this.pdpStatus = pdpStatus;
+    public void setPlatformPeriodEnd(InstantFilter platformPeriodEnd) {
+        this.platformPeriodEnd = platformPeriodEnd;
     }
 
-    public BooleanFilter getEngagementStatus() {
-        return engagementStatus;
+    public StatutFilter getPlatformReceptionState() {
+        return platformReceptionState;
     }
 
-    public BooleanFilter engagementStatus() {
-        if (engagementStatus == null) {
-            engagementStatus = new BooleanFilter();
+    public StatutFilter platformReceptionState() {
+        if (platformReceptionState == null) {
+            platformReceptionState = new StatutFilter();
         }
-        return engagementStatus;
+        return platformReceptionState;
     }
 
-    public void setEngagementStatus(BooleanFilter engagementStatus) {
-        this.engagementStatus = engagementStatus;
+    public void setPlatformReceptionState(StatutFilter platformReceptionState) {
+        this.platformReceptionState = platformReceptionState;
     }
 
-    public BooleanFilter getServiceStatus() {
-        return serviceStatus;
+    public BooleanFilter getManagementLegalEngagement() {
+        return managementLegalEngagement;
     }
 
-    public BooleanFilter serviceStatus() {
-        if (serviceStatus == null) {
-            serviceStatus = new BooleanFilter();
+    public BooleanFilter managementLegalEngagement() {
+        if (managementLegalEngagement == null) {
+            managementLegalEngagement = new BooleanFilter();
         }
-        return serviceStatus;
+        return managementLegalEngagement;
     }
 
-    public void setServiceStatus(BooleanFilter serviceStatus) {
-        this.serviceStatus = serviceStatus;
+    public void setManagementLegalEngagement(BooleanFilter managementLegalEngagement) {
+        this.managementLegalEngagement = managementLegalEngagement;
     }
 
-    public BooleanFilter getEngagementServiceManagement() {
-        return engagementServiceManagement;
+    public BooleanFilter getManagementService() {
+        return managementService;
     }
 
-    public BooleanFilter engagementServiceManagement() {
-        if (engagementServiceManagement == null) {
-            engagementServiceManagement = new BooleanFilter();
+    public BooleanFilter managementService() {
+        if (managementService == null) {
+            managementService = new BooleanFilter();
         }
-        return engagementServiceManagement;
+        return managementService;
     }
 
-    public void setEngagementServiceManagement(BooleanFilter engagementServiceManagement) {
-        this.engagementServiceManagement = engagementServiceManagement;
+    public void setManagementService(BooleanFilter managementService) {
+        this.managementService = managementService;
     }
 
-    public StatutFilter getMoaStatus() {
-        return moaStatus;
+    public BooleanFilter getManagementServiceOrLegal() {
+        return managementServiceOrLegal;
     }
 
-    public StatutFilter moaStatus() {
-        if (moaStatus == null) {
-            moaStatus = new StatutFilter();
+    public BooleanFilter managementServiceOrLegal() {
+        if (managementServiceOrLegal == null) {
+            managementServiceOrLegal = new BooleanFilter();
         }
-        return moaStatus;
+        return managementServiceOrLegal;
     }
 
-    public void setMoaStatus(StatutFilter moaStatus) {
-        this.moaStatus = moaStatus;
+    public void setManagementServiceOrLegal(BooleanFilter managementServiceOrLegal) {
+        this.managementServiceOrLegal = managementServiceOrLegal;
     }
 
-    public BooleanFilter getUniqueMoaStatus() {
-        return uniqueMoaStatus;
+    public BooleanFilter getMoa() {
+        return moa;
     }
 
-    public BooleanFilter uniqueMoaStatus() {
-        if (uniqueMoaStatus == null) {
-            uniqueMoaStatus = new BooleanFilter();
+    public BooleanFilter moa() {
+        if (moa == null) {
+            moa = new BooleanFilter();
         }
-        return uniqueMoaStatus;
+        return moa;
     }
 
-    public void setUniqueMoaStatus(BooleanFilter uniqueMoaStatus) {
-        this.uniqueMoaStatus = uniqueMoaStatus;
+    public void setMoa(BooleanFilter moa) {
+        this.moa = moa;
     }
 
-    public BooleanFilter getPaymentStatusManagement() {
-        return paymentStatusManagement;
+    public BooleanFilter getMoaOnly() {
+        return moaOnly;
     }
 
-    public BooleanFilter paymentStatusManagement() {
-        if (paymentStatusManagement == null) {
-            paymentStatusManagement = new BooleanFilter();
+    public BooleanFilter moaOnly() {
+        if (moaOnly == null) {
+            moaOnly = new BooleanFilter();
         }
-        return paymentStatusManagement;
+        return moaOnly;
     }
 
-    public void setPaymentStatusManagement(BooleanFilter paymentStatusManagement) {
-        this.paymentStatusManagement = paymentStatusManagement;
+    public void setMoaOnly(BooleanFilter moaOnly) {
+        this.moaOnly = moaOnly;
+    }
+
+    public BooleanFilter getManagementStatePayment() {
+        return managementStatePayment;
+    }
+
+    public BooleanFilter managementStatePayment() {
+        if (managementStatePayment == null) {
+            managementStatePayment = new BooleanFilter();
+        }
+        return managementStatePayment;
+    }
+
+    public void setManagementStatePayment(BooleanFilter managementStatePayment) {
+        this.managementStatePayment = managementStatePayment;
     }
 
     public InstantFilter getModificationDate() {
@@ -431,21 +576,26 @@ public class AddressLineCriteria implements Serializable, Criteria {
         final AddressLineCriteria that = (AddressLineCriteria) o;
         return (
             Objects.equals(id, that.id) &&
-            Objects.equals(addressLineId, that.addressLineId) &&
+            Objects.equals(addressLineCode, that.addressLineCode) &&
+            Objects.equals(applicationDate, that.applicationDate) &&
+            Objects.equals(codeTypeModification, that.codeTypeModification) &&
+            Objects.equals(modificationId, that.modificationId) &&
+            Objects.equals(entityType, that.entityType) &&
             Objects.equals(invoicingLineStatus, that.invoicingLineStatus) &&
-            Objects.equals(pdpDestinationFlag, that.pdpDestinationFlag) &&
-            Objects.equals(pdpDestinationIdentifier, that.pdpDestinationIdentifier) &&
-            Objects.equals(pdpLabelDesignation, that.pdpLabelDesignation) &&
-            Objects.equals(pdpRecipientContact, that.pdpRecipientContact) &&
-            Objects.equals(dateOfUseStart, that.dateOfUseStart) &&
-            Objects.equals(dateOfUseEnd, that.dateOfUseEnd) &&
-            Objects.equals(pdpStatus, that.pdpStatus) &&
-            Objects.equals(engagementStatus, that.engagementStatus) &&
-            Objects.equals(serviceStatus, that.serviceStatus) &&
-            Objects.equals(engagementServiceManagement, that.engagementServiceManagement) &&
-            Objects.equals(moaStatus, that.moaStatus) &&
-            Objects.equals(uniqueMoaStatus, that.uniqueMoaStatus) &&
-            Objects.equals(paymentStatusManagement, that.paymentStatusManagement) &&
+            Objects.equals(platformType, that.platformType) &&
+            Objects.equals(platformReceptionRegNumber, that.platformReceptionRegNumber) &&
+            Objects.equals(pdpSocialRaison, that.pdpSocialRaison) &&
+            Objects.equals(pdpCommercialName, that.pdpCommercialName) &&
+            Objects.equals(platformReceptionDataContact, that.platformReceptionDataContact) &&
+            Objects.equals(platformPeriodStart, that.platformPeriodStart) &&
+            Objects.equals(platformPeriodEnd, that.platformPeriodEnd) &&
+            Objects.equals(platformReceptionState, that.platformReceptionState) &&
+            Objects.equals(managementLegalEngagement, that.managementLegalEngagement) &&
+            Objects.equals(managementService, that.managementService) &&
+            Objects.equals(managementServiceOrLegal, that.managementServiceOrLegal) &&
+            Objects.equals(moa, that.moa) &&
+            Objects.equals(moaOnly, that.moaOnly) &&
+            Objects.equals(managementStatePayment, that.managementStatePayment) &&
             Objects.equals(modificationDate, that.modificationDate) &&
             Objects.equals(pkRoutingCodeId, that.pkRoutingCodeId) &&
             Objects.equals(fkAddressLineSirenId, that.fkAddressLineSirenId) &&
@@ -458,21 +608,26 @@ public class AddressLineCriteria implements Serializable, Criteria {
     public int hashCode() {
         return Objects.hash(
             id,
-            addressLineId,
+            addressLineCode,
+            applicationDate,
+            codeTypeModification,
+            modificationId,
+            entityType,
             invoicingLineStatus,
-            pdpDestinationFlag,
-            pdpDestinationIdentifier,
-            pdpLabelDesignation,
-            pdpRecipientContact,
-            dateOfUseStart,
-            dateOfUseEnd,
-            pdpStatus,
-            engagementStatus,
-            serviceStatus,
-            engagementServiceManagement,
-            moaStatus,
-            uniqueMoaStatus,
-            paymentStatusManagement,
+            platformType,
+            platformReceptionRegNumber,
+            pdpSocialRaison,
+            pdpCommercialName,
+            platformReceptionDataContact,
+            platformPeriodStart,
+            platformPeriodEnd,
+            platformReceptionState,
+            managementLegalEngagement,
+            managementService,
+            managementServiceOrLegal,
+            moa,
+            moaOnly,
+            managementStatePayment,
             modificationDate,
             pkRoutingCodeId,
             fkAddressLineSirenId,
@@ -486,21 +641,26 @@ public class AddressLineCriteria implements Serializable, Criteria {
     public String toString() {
         return "AddressLineCriteria{" +
             (id != null ? "id=" + id + ", " : "") +
-            (addressLineId != null ? "addressLineId=" + addressLineId + ", " : "") +
+            (addressLineCode != null ? "addressLineCode=" + addressLineCode + ", " : "") +
+            (applicationDate != null ? "applicationDate=" + applicationDate + ", " : "") +
+            (codeTypeModification != null ? "codeTypeModification=" + codeTypeModification + ", " : "") +
+            (modificationId != null ? "modificationId=" + modificationId + ", " : "") +
+            (entityType != null ? "entityType=" + entityType + ", " : "") +
             (invoicingLineStatus != null ? "invoicingLineStatus=" + invoicingLineStatus + ", " : "") +
-            (pdpDestinationFlag != null ? "pdpDestinationFlag=" + pdpDestinationFlag + ", " : "") +
-            (pdpDestinationIdentifier != null ? "pdpDestinationIdentifier=" + pdpDestinationIdentifier + ", " : "") +
-            (pdpLabelDesignation != null ? "pdpLabelDesignation=" + pdpLabelDesignation + ", " : "") +
-            (pdpRecipientContact != null ? "pdpRecipientContact=" + pdpRecipientContact + ", " : "") +
-            (dateOfUseStart != null ? "dateOfUseStart=" + dateOfUseStart + ", " : "") +
-            (dateOfUseEnd != null ? "dateOfUseEnd=" + dateOfUseEnd + ", " : "") +
-            (pdpStatus != null ? "pdpStatus=" + pdpStatus + ", " : "") +
-            (engagementStatus != null ? "engagementStatus=" + engagementStatus + ", " : "") +
-            (serviceStatus != null ? "serviceStatus=" + serviceStatus + ", " : "") +
-            (engagementServiceManagement != null ? "engagementServiceManagement=" + engagementServiceManagement + ", " : "") +
-            (moaStatus != null ? "moaStatus=" + moaStatus + ", " : "") +
-            (uniqueMoaStatus != null ? "uniqueMoaStatus=" + uniqueMoaStatus + ", " : "") +
-            (paymentStatusManagement != null ? "paymentStatusManagement=" + paymentStatusManagement + ", " : "") +
+            (platformType != null ? "platformType=" + platformType + ", " : "") +
+            (platformReceptionRegNumber != null ? "platformReceptionRegNumber=" + platformReceptionRegNumber + ", " : "") +
+            (pdpSocialRaison != null ? "pdpSocialRaison=" + pdpSocialRaison + ", " : "") +
+            (pdpCommercialName != null ? "pdpCommercialName=" + pdpCommercialName + ", " : "") +
+            (platformReceptionDataContact != null ? "platformReceptionDataContact=" + platformReceptionDataContact + ", " : "") +
+            (platformPeriodStart != null ? "platformPeriodStart=" + platformPeriodStart + ", " : "") +
+            (platformPeriodEnd != null ? "platformPeriodEnd=" + platformPeriodEnd + ", " : "") +
+            (platformReceptionState != null ? "platformReceptionState=" + platformReceptionState + ", " : "") +
+            (managementLegalEngagement != null ? "managementLegalEngagement=" + managementLegalEngagement + ", " : "") +
+            (managementService != null ? "managementService=" + managementService + ", " : "") +
+            (managementServiceOrLegal != null ? "managementServiceOrLegal=" + managementServiceOrLegal + ", " : "") +
+            (moa != null ? "moa=" + moa + ", " : "") +
+            (moaOnly != null ? "moaOnly=" + moaOnly + ", " : "") +
+            (managementStatePayment != null ? "managementStatePayment=" + managementStatePayment + ", " : "") +
             (modificationDate != null ? "modificationDate=" + modificationDate + ", " : "") +
             (pkRoutingCodeId != null ? "pkRoutingCodeId=" + pkRoutingCodeId + ", " : "") +
             (fkAddressLineSirenId != null ? "fkAddressLineSirenId=" + fkAddressLineSirenId + ", " : "") +

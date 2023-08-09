@@ -56,13 +56,17 @@ export class RoutingCodeFormService {
         }
       ),
       routingCode: new FormControl(routingCodeRawValue.routingCode, {
-        validators: [Validators.required, Validators.maxLength(50)],
+        validators: [Validators.required, Validators.maxLength(100)],
       }),
       label: new FormControl(routingCodeRawValue.label, {
-        validators: [Validators.required, Validators.maxLength(50)],
+        validators: [Validators.required, Validators.maxLength(100)],
       }),
-      type: new FormControl(routingCodeRawValue.type),
-      modificationDate: new FormControl(routingCodeRawValue.modificationDate),
+      type: new FormControl(routingCodeRawValue.type, {
+        validators: [Validators.required],
+      }),
+      modificationDate: new FormControl(routingCodeRawValue.modificationDate, {
+        validators: [Validators.required],
+      }),
       fkRoutingCodeSiret: new FormControl(routingCodeRawValue.fkRoutingCodeSiret),
     });
   }

@@ -1,13 +1,8 @@
 package com.generix.legalreferential.service;
 
+import com.generix.legalreferential.domain.*; // for static metamodels
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.AddressLine_;
-import com.generix.legalreferential.domain.RoutingCode_;
-import com.generix.legalreferential.domain.Siren_;
-import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.security.AuthoritiesConstants;
-import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.criteria.AddressLineCriteria;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
@@ -21,13 +16,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
-import tech.jhipster.service.filter.StringFilter;
 
 /**
- * Service for executing complex queries for {@link AddressLine} entities in the database. The main
- * input is a {@link AddressLineCriteria} which gets converted to {@link Specification}, in a way
- * that all the filters must apply. It returns a {@link List} of {@link AddressLineDTO} or a
- * {@link Page} of {@link AddressLineDTO} which fulfills the criteria.
+ * Service for executing complex queries for {@link AddressLine} entities in the database.
+ * The main input is a {@link AddressLineCriteria} which gets converted to {@link Specification},
+ * in a way that all the filters must apply.
+ * It returns a {@link List} of {@link AddressLineDTO} or a {@link Page} of {@link AddressLineDTO} which fulfills the criteria.
  */
 @Service
 @Transactional(readOnly = true)
@@ -46,56 +40,43 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
 
     /**
      * Return a {@link List} of {@link AddressLineDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public List<AddressLineDTO> findByCriteria(AddressLineCriteria criteria) {
         log.debug("find by criteria : {}", criteria);
-        Specification<AddressLine> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<AddressLine> specification = createSpecification(criteria);
         return addressLineMapper.toDto(addressLineRepository.findAll(specification));
     }
 
     /**
      * Return a {@link Page} of {@link AddressLineDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page     The page, which should be returned.
+     * @param page The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public Page<AddressLineDTO> findByCriteria(AddressLineCriteria criteria, Pageable page) {
         log.debug("find by criteria : {}, page: {}", criteria, page);
-        Specification<AddressLine> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<AddressLine> specification = createSpecification(criteria);
         return addressLineRepository.findAll(specification, page).map(addressLineMapper::toDto);
     }
 
     /**
      * Return the number of matching entities in the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
     public long countByCriteria(AddressLineCriteria criteria) {
         log.debug("count by criteria : {}", criteria);
-        Specification<AddressLine> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<AddressLine> specification = createSpecification(criteria);
         return addressLineRepository.count(specification);
     }
 
     /**
      * Function to convert {@link AddressLineCriteria} to a {@link Specification}
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching {@link Specification} of the entity.
      */
@@ -109,60 +90,78 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
             if (criteria.getId() != null) {
                 specification = specification.and(buildRangeSpecification(criteria.getId(), AddressLine_.id));
             }
-            if (criteria.getAddressLineId() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getAddressLineId(), AddressLine_.addressLineId));
+            if (criteria.getAddressLineCode() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLineCode(), AddressLine_.addressLineCode));
+            }
+            if (criteria.getApplicationDate() != null) {
+                specification = specification.and(buildRangeSpecification(criteria.getApplicationDate(), AddressLine_.applicationDate));
+            }
+            if (criteria.getCodeTypeModification() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getCodeTypeModification(), AddressLine_.codeTypeModification));
+            }
+            if (criteria.getModificationId() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getModificationId(), AddressLine_.modificationId));
+            }
+            if (criteria.getEntityType() != null) {
+                specification = specification.and(buildSpecification(criteria.getEntityType(), AddressLine_.entityType));
             }
             if (criteria.getInvoicingLineStatus() != null) {
-                specification =
-                    specification.and(buildStringSpecification(criteria.getInvoicingLineStatus(), AddressLine_.invoicingLineStatus));
+                specification = specification.and(buildSpecification(criteria.getInvoicingLineStatus(), AddressLine_.invoicingLineStatus));
             }
-            if (criteria.getPdpDestinationFlag() != null) {
-                specification = specification.and(buildSpecification(criteria.getPdpDestinationFlag(), AddressLine_.pdpDestinationFlag));
+            if (criteria.getPlatformType() != null) {
+                specification = specification.and(buildSpecification(criteria.getPlatformType(), AddressLine_.platformType));
             }
-            if (criteria.getPdpDestinationIdentifier() != null) {
-                specification =
-                    specification.and(
-                        buildStringSpecification(criteria.getPdpDestinationIdentifier(), AddressLine_.pdpDestinationIdentifier)
-                    );
-            }
-            if (criteria.getPdpLabelDesignation() != null) {
-                specification =
-                    specification.and(buildStringSpecification(criteria.getPdpLabelDesignation(), AddressLine_.pdpLabelDesignation));
-            }
-            if (criteria.getPdpRecipientContact() != null) {
-                specification =
-                    specification.and(buildStringSpecification(criteria.getPdpRecipientContact(), AddressLine_.pdpRecipientContact));
-            }
-            if (criteria.getDateOfUseStart() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getDateOfUseStart(), AddressLine_.dateOfUseStart));
-            }
-            if (criteria.getDateOfUseEnd() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getDateOfUseEnd(), AddressLine_.dateOfUseEnd));
-            }
-            if (criteria.getPdpStatus() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getPdpStatus(), AddressLine_.pdpStatus));
-            }
-            if (criteria.getEngagementStatus() != null) {
-                specification = specification.and(buildSpecification(criteria.getEngagementStatus(), AddressLine_.engagementStatus));
-            }
-            if (criteria.getServiceStatus() != null) {
-                specification = specification.and(buildSpecification(criteria.getServiceStatus(), AddressLine_.serviceStatus));
-            }
-            if (criteria.getEngagementServiceManagement() != null) {
+            if (criteria.getPlatformReceptionRegNumber() != null) {
                 specification =
                     specification.and(
-                        buildSpecification(criteria.getEngagementServiceManagement(), AddressLine_.engagementServiceManagement)
+                        buildRangeSpecification(criteria.getPlatformReceptionRegNumber(), AddressLine_.platformReceptionRegNumber)
                     );
             }
-            if (criteria.getMoaStatus() != null) {
-                specification = specification.and(buildSpecification(criteria.getMoaStatus(), AddressLine_.moaStatus));
+            if (criteria.getPdpSocialRaison() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getPdpSocialRaison(), AddressLine_.pdpSocialRaison));
             }
-            if (criteria.getUniqueMoaStatus() != null) {
-                specification = specification.and(buildSpecification(criteria.getUniqueMoaStatus(), AddressLine_.uniqueMoaStatus));
-            }
-            if (criteria.getPaymentStatusManagement() != null) {
+            if (criteria.getPdpCommercialName() != null) {
                 specification =
-                    specification.and(buildSpecification(criteria.getPaymentStatusManagement(), AddressLine_.paymentStatusManagement));
+                    specification.and(buildStringSpecification(criteria.getPdpCommercialName(), AddressLine_.pdpCommercialName));
+            }
+            if (criteria.getPlatformReceptionDataContact() != null) {
+                specification =
+                    specification.and(
+                        buildStringSpecification(criteria.getPlatformReceptionDataContact(), AddressLine_.platformReceptionDataContact)
+                    );
+            }
+            if (criteria.getPlatformPeriodStart() != null) {
+                specification =
+                    specification.and(buildRangeSpecification(criteria.getPlatformPeriodStart(), AddressLine_.platformPeriodStart));
+            }
+            if (criteria.getPlatformPeriodEnd() != null) {
+                specification = specification.and(buildRangeSpecification(criteria.getPlatformPeriodEnd(), AddressLine_.platformPeriodEnd));
+            }
+            if (criteria.getPlatformReceptionState() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getPlatformReceptionState(), AddressLine_.platformReceptionState));
+            }
+            if (criteria.getManagementLegalEngagement() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getManagementLegalEngagement(), AddressLine_.managementLegalEngagement));
+            }
+            if (criteria.getManagementService() != null) {
+                specification = specification.and(buildSpecification(criteria.getManagementService(), AddressLine_.managementService));
+            }
+            if (criteria.getManagementServiceOrLegal() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getManagementServiceOrLegal(), AddressLine_.managementServiceOrLegal));
+            }
+            if (criteria.getMoa() != null) {
+                specification = specification.and(buildSpecification(criteria.getMoa(), AddressLine_.moa));
+            }
+            if (criteria.getMoaOnly() != null) {
+                specification = specification.and(buildSpecification(criteria.getMoaOnly(), AddressLine_.moaOnly));
+            }
+            if (criteria.getManagementStatePayment() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getManagementStatePayment(), AddressLine_.managementStatePayment));
             }
             if (criteria.getModificationDate() != null) {
                 specification = specification.and(buildRangeSpecification(criteria.getModificationDate(), AddressLine_.modificationDate));
@@ -196,48 +195,5 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
             }
         }
         return specification;
-    }
-
-    private Specification<AddressLine> addSecuritySpecification() {
-        Specification<AddressLine> specificationRoot = Specification.where(null);
-
-        StringFilter sirenFilter = new StringFilter();
-        sirenFilter.setIn(SecurityUtils.getListAuthorizedSirenForUserConnected());
-
-        Specification<AddressLine> specification1 = Specification.where(null);
-        specification1 =
-            specification1.and(
-                buildSpecification(sirenFilter, root -> root.join(AddressLine_.fkAddressLineSiren, JoinType.LEFT).get(Siren_.SIREN_NUM))
-            );
-
-        Specification<AddressLine> specification2 = Specification.where(null);
-        specification2 =
-            specification2.and(
-                buildSpecification(
-                    sirenFilter,
-                    root ->
-                        root
-                            .join(AddressLine_.fkAddressLineSiret, JoinType.LEFT)
-                            .join(Siret_.fkSiretSiren, JoinType.LEFT)
-                            .get(Siren_.SIREN_NUM)
-                )
-            );
-        Specification<AddressLine> specification3 = Specification.where(null);
-        specification3 =
-            specification3.and(
-                buildSpecification(
-                    sirenFilter,
-                    root ->
-                        root
-                            .join(AddressLine_.pkRoutingCode, JoinType.LEFT)
-                            .join(RoutingCode_.fkRoutingCodeSiret, JoinType.LEFT)
-                            .join(Siret_.fkSiretSiren, JoinType.LEFT)
-                            .get(Siren_.SIREN_NUM)
-                )
-            );
-
-        specificationRoot = specificationRoot.and(specification1.or(specification2).or(specification3));
-
-        return specificationRoot;
     }
 }

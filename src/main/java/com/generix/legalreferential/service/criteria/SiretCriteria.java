@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.criteria;
 
+import com.generix.legalreferential.domain.enumeration.TypeEntity;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
@@ -19,11 +20,44 @@ import tech.jhipster.service.filter.*;
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class SiretCriteria implements Serializable, Criteria {
 
+    /**
+     * Class for filtering TypeEntity
+     */
+    public static class TypeEntityFilter extends Filter<TypeEntity> {
+
+        public TypeEntityFilter() {}
+
+        public TypeEntityFilter(TypeEntityFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public TypeEntityFilter copy() {
+            return new TypeEntityFilter(this);
+        }
+    }
+
     private static final long serialVersionUID = 1L;
 
     private LongFilter id;
 
     private StringFilter siretNum;
+
+    private TypeEntityFilter principalEstablishment;
+
+    private StringFilter label;
+
+    private StringFilter addressLigne1;
+
+    private StringFilter addressLigne2;
+
+    private StringFilter addressLigne3;
+
+    private StringFilter town;
+
+    private IntegerFilter postalCode;
+
+    private StringFilter country;
 
     private InstantFilter modificationDate;
 
@@ -40,6 +74,14 @@ public class SiretCriteria implements Serializable, Criteria {
     public SiretCriteria(SiretCriteria other) {
         this.id = other.id == null ? null : other.id.copy();
         this.siretNum = other.siretNum == null ? null : other.siretNum.copy();
+        this.principalEstablishment = other.principalEstablishment == null ? null : other.principalEstablishment.copy();
+        this.label = other.label == null ? null : other.label.copy();
+        this.addressLigne1 = other.addressLigne1 == null ? null : other.addressLigne1.copy();
+        this.addressLigne2 = other.addressLigne2 == null ? null : other.addressLigne2.copy();
+        this.addressLigne3 = other.addressLigne3 == null ? null : other.addressLigne3.copy();
+        this.town = other.town == null ? null : other.town.copy();
+        this.postalCode = other.postalCode == null ? null : other.postalCode.copy();
+        this.country = other.country == null ? null : other.country.copy();
         this.modificationDate = other.modificationDate == null ? null : other.modificationDate.copy();
         this.pkRoutingCodeId = other.pkRoutingCodeId == null ? null : other.pkRoutingCodeId.copy();
         this.pkAddressLineId = other.pkAddressLineId == null ? null : other.pkAddressLineId.copy();
@@ -80,6 +122,126 @@ public class SiretCriteria implements Serializable, Criteria {
 
     public void setSiretNum(StringFilter siretNum) {
         this.siretNum = siretNum;
+    }
+
+    public TypeEntityFilter getPrincipalEstablishment() {
+        return principalEstablishment;
+    }
+
+    public TypeEntityFilter principalEstablishment() {
+        if (principalEstablishment == null) {
+            principalEstablishment = new TypeEntityFilter();
+        }
+        return principalEstablishment;
+    }
+
+    public void setPrincipalEstablishment(TypeEntityFilter principalEstablishment) {
+        this.principalEstablishment = principalEstablishment;
+    }
+
+    public StringFilter getLabel() {
+        return label;
+    }
+
+    public StringFilter label() {
+        if (label == null) {
+            label = new StringFilter();
+        }
+        return label;
+    }
+
+    public void setLabel(StringFilter label) {
+        this.label = label;
+    }
+
+    public StringFilter getAddressLigne1() {
+        return addressLigne1;
+    }
+
+    public StringFilter addressLigne1() {
+        if (addressLigne1 == null) {
+            addressLigne1 = new StringFilter();
+        }
+        return addressLigne1;
+    }
+
+    public void setAddressLigne1(StringFilter addressLigne1) {
+        this.addressLigne1 = addressLigne1;
+    }
+
+    public StringFilter getAddressLigne2() {
+        return addressLigne2;
+    }
+
+    public StringFilter addressLigne2() {
+        if (addressLigne2 == null) {
+            addressLigne2 = new StringFilter();
+        }
+        return addressLigne2;
+    }
+
+    public void setAddressLigne2(StringFilter addressLigne2) {
+        this.addressLigne2 = addressLigne2;
+    }
+
+    public StringFilter getAddressLigne3() {
+        return addressLigne3;
+    }
+
+    public StringFilter addressLigne3() {
+        if (addressLigne3 == null) {
+            addressLigne3 = new StringFilter();
+        }
+        return addressLigne3;
+    }
+
+    public void setAddressLigne3(StringFilter addressLigne3) {
+        this.addressLigne3 = addressLigne3;
+    }
+
+    public StringFilter getTown() {
+        return town;
+    }
+
+    public StringFilter town() {
+        if (town == null) {
+            town = new StringFilter();
+        }
+        return town;
+    }
+
+    public void setTown(StringFilter town) {
+        this.town = town;
+    }
+
+    public IntegerFilter getPostalCode() {
+        return postalCode;
+    }
+
+    public IntegerFilter postalCode() {
+        if (postalCode == null) {
+            postalCode = new IntegerFilter();
+        }
+        return postalCode;
+    }
+
+    public void setPostalCode(IntegerFilter postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public StringFilter getCountry() {
+        return country;
+    }
+
+    public StringFilter country() {
+        if (country == null) {
+            country = new StringFilter();
+        }
+        return country;
+    }
+
+    public void setCountry(StringFilter country) {
+        this.country = country;
     }
 
     public InstantFilter getModificationDate() {
@@ -162,6 +324,14 @@ public class SiretCriteria implements Serializable, Criteria {
         return (
             Objects.equals(id, that.id) &&
             Objects.equals(siretNum, that.siretNum) &&
+            Objects.equals(principalEstablishment, that.principalEstablishment) &&
+            Objects.equals(label, that.label) &&
+            Objects.equals(addressLigne1, that.addressLigne1) &&
+            Objects.equals(addressLigne2, that.addressLigne2) &&
+            Objects.equals(addressLigne3, that.addressLigne3) &&
+            Objects.equals(town, that.town) &&
+            Objects.equals(postalCode, that.postalCode) &&
+            Objects.equals(country, that.country) &&
             Objects.equals(modificationDate, that.modificationDate) &&
             Objects.equals(pkRoutingCodeId, that.pkRoutingCodeId) &&
             Objects.equals(pkAddressLineId, that.pkAddressLineId) &&
@@ -172,7 +342,23 @@ public class SiretCriteria implements Serializable, Criteria {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, siretNum, modificationDate, pkRoutingCodeId, pkAddressLineId, fkSiretSirenId, distinct);
+        return Objects.hash(
+            id,
+            siretNum,
+            principalEstablishment,
+            label,
+            addressLigne1,
+            addressLigne2,
+            addressLigne3,
+            town,
+            postalCode,
+            country,
+            modificationDate,
+            pkRoutingCodeId,
+            pkAddressLineId,
+            fkSiretSirenId,
+            distinct
+        );
     }
 
     // prettier-ignore
@@ -181,6 +367,14 @@ public class SiretCriteria implements Serializable, Criteria {
         return "SiretCriteria{" +
             (id != null ? "id=" + id + ", " : "") +
             (siretNum != null ? "siretNum=" + siretNum + ", " : "") +
+            (principalEstablishment != null ? "principalEstablishment=" + principalEstablishment + ", " : "") +
+            (label != null ? "label=" + label + ", " : "") +
+            (addressLigne1 != null ? "addressLigne1=" + addressLigne1 + ", " : "") +
+            (addressLigne2 != null ? "addressLigne2=" + addressLigne2 + ", " : "") +
+            (addressLigne3 != null ? "addressLigne3=" + addressLigne3 + ", " : "") +
+            (town != null ? "town=" + town + ", " : "") +
+            (postalCode != null ? "postalCode=" + postalCode + ", " : "") +
+            (country != null ? "country=" + country + ", " : "") +
             (modificationDate != null ? "modificationDate=" + modificationDate + ", " : "") +
             (pkRoutingCodeId != null ? "pkRoutingCodeId=" + pkRoutingCodeId + ", " : "") +
             (pkAddressLineId != null ? "pkAddressLineId=" + pkAddressLineId + ", " : "") +

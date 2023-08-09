@@ -142,8 +142,9 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
             if (criteria.getDistinct() != null) {
                 specificationRoot = specificationRoot.and(distinct(criteria.getDistinct()));
             }
-            if (criteria.addressLineId() != null) {
-                specificationRoot = specificationRoot.and(buildStringSpecification(criteria.addressLineId(), AddressLine_.addressLineId));
+            if (criteria.addressLineCode() != null) {
+                specificationRoot =
+                    specificationRoot.and(buildStringSpecification(criteria.addressLineCode(), AddressLine_.addressLineCode));
             }
 
             if (criteria.getSirenNum() != null) {

@@ -3,14 +3,8 @@ package com.generix.legalreferential.web.rest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
@@ -18,6 +12,7 @@ import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Type;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
+import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import java.time.Instant;
@@ -40,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser(authorities = { "ROLE_ADMIN" })
+@WithMockUser
 class RoutingCodeResourceIT {
 
     private static final String DEFAULT_ROUTING_CODE = "AAAAAAAAAA";
@@ -49,8 +44,8 @@ class RoutingCodeResourceIT {
     private static final String DEFAULT_LABEL = "AAAAAAAAAA";
     private static final String UPDATED_LABEL = "BBBBBBBBBB";
 
-    private static final Type DEFAULT_TYPE = Type.P;
-    private static final Type UPDATED_TYPE = Type.S;
+    private static final Type DEFAULT_TYPE = Type.DUNS;
+    private static final Type UPDATED_TYPE = Type.GLN;
 
     private static final Instant DEFAULT_MODIFICATION_DATE = Instant.ofEpochMilli(0L);
     private static final Instant UPDATED_MODIFICATION_DATE = Instant.now().truncatedTo(ChronoUnit.MILLIS);
@@ -77,9 +72,9 @@ class RoutingCodeResourceIT {
 
     /**
      * Create an entity for this test.
-     * <p>
-     * This is a static method, as tests for other entities might also need it, if they test an entity
-     * which requires the current entity.
+     *
+     * This is a static method, as tests for other entities might also need it,
+     * if they test an entity which requires the current entity.
      */
     public static RoutingCode createEntity(EntityManager em) {
         RoutingCode routingCode = new RoutingCode()
@@ -92,9 +87,9 @@ class RoutingCodeResourceIT {
 
     /**
      * Create an updated entity for this test.
-     * <p>
-     * This is a static method, as tests for other entities might also need it, if they test an entity
-     * which requires the current entity.
+     *
+     * This is a static method, as tests for other entities might also need it,
+     * if they test an entity which requires the current entity.
      */
     public static RoutingCode createUpdatedEntity(EntityManager em) {
         RoutingCode routingCode = new RoutingCode()
@@ -188,6 +183,52 @@ class RoutingCodeResourceIT {
         int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
         // set the field null
         routingCode.setLabel(null);
+
+        // Create the RoutingCode, which fails.
+        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+
+        restRoutingCodeMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
+            )
+            .andExpect(status().isBadRequest());
+
+        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
+    void checkTypeIsRequired() throws Exception {
+        int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
+        // set the field null
+        routingCode.setType(null);
+
+        // Create the RoutingCode, which fails.
+        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+
+        restRoutingCodeMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
+            )
+            .andExpect(status().isBadRequest());
+
+        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
+    void checkModificationDateIsRequired() throws Exception {
+        int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
+        // set the field null
+        routingCode.setModificationDate(null);
 
         // Create the RoutingCode, which fails.
         RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);

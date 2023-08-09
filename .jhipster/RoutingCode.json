@@ -9,22 +9,24 @@
       "fieldName": "routingCode",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "50"
+      "fieldValidateRulesMaxlength": "100"
     },
     {
       "fieldName": "label",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "50"
+      "fieldValidateRulesMaxlength": "100"
     },
     {
       "fieldName": "type",
       "fieldType": "Type",
-      "fieldValues": "P,S"
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DUNS (0060),GLN (0088),ODETTE (0177),CODESERVICE (0224)"
     },
     {
       "fieldName": "modificationDate",
-      "fieldType": "Instant"
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
     }
   ],
   "fluentMethods": true,

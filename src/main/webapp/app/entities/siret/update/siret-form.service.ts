@@ -32,6 +32,14 @@ type SiretFormDefaults = Pick<NewSiret, 'id' | 'modificationDate'>;
 type SiretFormGroupContent = {
   id: FormControl<SiretFormRawValue['id'] | NewSiret['id']>;
   siretNum: FormControl<SiretFormRawValue['siretNum']>;
+  principalEstablishment: FormControl<SiretFormRawValue['principalEstablishment']>;
+  label: FormControl<SiretFormRawValue['label']>;
+  addressLigne1: FormControl<SiretFormRawValue['addressLigne1']>;
+  addressLigne2: FormControl<SiretFormRawValue['addressLigne2']>;
+  addressLigne3: FormControl<SiretFormRawValue['addressLigne3']>;
+  town: FormControl<SiretFormRawValue['town']>;
+  postalCode: FormControl<SiretFormRawValue['postalCode']>;
+  country: FormControl<SiretFormRawValue['country']>;
   modificationDate: FormControl<SiretFormRawValue['modificationDate']>;
   fkSiretSiren: FormControl<SiretFormRawValue['fkSiretSiren']>;
 };
@@ -54,9 +62,35 @@ export class SiretFormService {
         }
       ),
       siretNum: new FormControl(siretRawValue.siretNum, {
-        validators: [Validators.required, Validators.maxLength(50)],
+        validators: [Validators.required, Validators.maxLength(14)],
       }),
-      modificationDate: new FormControl(siretRawValue.modificationDate),
+      principalEstablishment: new FormControl(siretRawValue.principalEstablishment, {
+        validators: [Validators.required],
+      }),
+      label: new FormControl(siretRawValue.label, {
+        validators: [Validators.required, Validators.maxLength(100)],
+      }),
+      addressLigne1: new FormControl(siretRawValue.addressLigne1, {
+        validators: [Validators.required, Validators.maxLength(109)],
+      }),
+      addressLigne2: new FormControl(siretRawValue.addressLigne2, {
+        validators: [Validators.required, Validators.maxLength(38)],
+      }),
+      addressLigne3: new FormControl(siretRawValue.addressLigne3, {
+        validators: [Validators.required, Validators.maxLength(26)],
+      }),
+      town: new FormControl(siretRawValue.town, {
+        validators: [Validators.required, Validators.maxLength(100)],
+      }),
+      postalCode: new FormControl(siretRawValue.postalCode, {
+        validators: [Validators.required],
+      }),
+      country: new FormControl(siretRawValue.country, {
+        validators: [Validators.required, Validators.maxLength(100)],
+      }),
+      modificationDate: new FormControl(siretRawValue.modificationDate, {
+        validators: [Validators.required],
+      }),
       fkSiretSiren: new FormControl(siretRawValue.fkSiretSiren),
     });
   }

@@ -30,7 +30,7 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
 
     private static final long serialVersionUID = 6793751235918668726L;
 
-    private StringFilter addressLineId;
+    private StringFilter addressLineCode;
 
     private StringFilter sirenNum;
 
@@ -42,7 +42,7 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
 
     public CustomAddressLineCriteria(CustomAddressLineCriteria other) {
         if (other != null) {
-            this.addressLineId = other.addressLineId == null ? null : other.addressLineId.copy();
+            this.addressLineCode = other.addressLineCode == null ? null : other.addressLineCode.copy();
             this.sirenNum = other.sirenNum == null ? null : other.sirenNum.copy();
             this.siretNum = other.siretNum == null ? null : other.siretNum.copy();
             this.companyName = other.companyName == null ? null : other.companyName.copy();
@@ -55,19 +55,19 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
         return new CustomAddressLineCriteria(this);
     }
 
-    public StringFilter getAddressLineId() {
-        return addressLineId;
+    public StringFilter getAddressLineCode() {
+        return addressLineCode;
     }
 
-    public StringFilter addressLineId() {
-        if (addressLineId == null) {
-            addressLineId = new StringFilter();
+    public StringFilter addressLineCode() {
+        if (addressLineCode == null) {
+            addressLineCode = new StringFilter();
         }
-        return addressLineId;
+        return addressLineCode;
     }
 
-    public void setAddressLineId(StringFilter addressLineId) {
-        this.addressLineId = addressLineId;
+    public void setAddressLineCode(StringFilter addressLineCode) {
+        this.addressLineCode = addressLineCode;
     }
 
     public StringFilter getSirenNum() {
@@ -124,7 +124,7 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
     }
 
     public boolean isEmpty() {
-        if (this.addressLineId == null && this.companyName == null && this.sirenNum == null && this.siretNum == null) {
+        if (this.addressLineCode == null && this.companyName == null && this.sirenNum == null && this.siretNum == null) {
             return true;
         } else {
             return false;
@@ -141,7 +141,7 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
         }
         CustomAddressLineCriteria that = (CustomAddressLineCriteria) o;
         return (
-            Objects.equals(addressLineId, that.addressLineId) &&
+            Objects.equals(addressLineCode, that.addressLineCode) &&
             Objects.equals(sirenNum, that.sirenNum) &&
             Objects.equals(siretNum, that.siretNum) &&
             Objects.equals(companyName, that.companyName) &&
@@ -151,6 +151,6 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
 
     @Override
     public int hashCode() {
-        return Objects.hash(addressLineId, sirenNum, siretNum, companyName, distinct);
+        return Objects.hash(addressLineCode, sirenNum, siretNum, companyName, distinct);
     }
 }

@@ -1,13 +1,8 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.domain.AddressLine_;
+import com.generix.legalreferential.domain.*; // for static metamodels
 import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.RoutingCode_;
-import com.generix.legalreferential.domain.Siren_;
-import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
-import com.generix.legalreferential.security.AuthoritiesConstants;
-import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
@@ -21,13 +16,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
-import tech.jhipster.service.filter.StringFilter;
 
 /**
- * Service for executing complex queries for {@link RoutingCode} entities in the database. The main
- * input is a {@link RoutingCodeCriteria} which gets converted to {@link Specification}, in a way
- * that all the filters must apply. It returns a {@link List} of {@link RoutingCodeDTO} or a
- * {@link Page} of {@link RoutingCodeDTO} which fulfills the criteria.
+ * Service for executing complex queries for {@link RoutingCode} entities in the database.
+ * The main input is a {@link RoutingCodeCriteria} which gets converted to {@link Specification},
+ * in a way that all the filters must apply.
+ * It returns a {@link List} of {@link RoutingCodeDTO} or a {@link Page} of {@link RoutingCodeDTO} which fulfills the criteria.
  */
 @Service
 @Transactional(readOnly = true)
@@ -46,56 +40,43 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
 
     /**
      * Return a {@link List} of {@link RoutingCodeDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public List<RoutingCodeDTO> findByCriteria(RoutingCodeCriteria criteria) {
         log.debug("find by criteria : {}", criteria);
-        Specification<RoutingCode> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<RoutingCode> specification = createSpecification(criteria);
         return routingCodeMapper.toDto(routingCodeRepository.findAll(specification));
     }
 
     /**
      * Return a {@link Page} of {@link RoutingCodeDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page     The page, which should be returned.
+     * @param page The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public Page<RoutingCodeDTO> findByCriteria(RoutingCodeCriteria criteria, Pageable page) {
         log.debug("find by criteria : {}, page: {}", criteria, page);
-        Specification<RoutingCode> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<RoutingCode> specification = createSpecification(criteria);
         return routingCodeRepository.findAll(specification, page).map(routingCodeMapper::toDto);
     }
 
     /**
      * Return the number of matching entities in the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
     public long countByCriteria(RoutingCodeCriteria criteria) {
         log.debug("count by criteria : {}", criteria);
-        Specification<RoutingCode> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<RoutingCode> specification = createSpecification(criteria);
         return routingCodeRepository.count(specification);
     }
 
     /**
      * Function to convert {@link RoutingCodeCriteria} to a {@link Specification}
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching {@link Specification} of the entity.
      */
@@ -141,26 +122,5 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
             }
         }
         return specification;
-    }
-
-    private Specification<RoutingCode> addSecuritySpecification() {
-        Specification<RoutingCode> specificationRoot = Specification.where(null);
-
-        StringFilter sirenFilter = new StringFilter();
-        sirenFilter.setIn(SecurityUtils.getListAuthorizedSirenForUserConnected());
-
-        specificationRoot =
-            specificationRoot.and(
-                buildSpecification(
-                    sirenFilter,
-                    root ->
-                        root
-                            .join(RoutingCode_.fkRoutingCodeSiret, JoinType.LEFT)
-                            .join(Siret_.fkSiretSiren, JoinType.LEFT)
-                            .get(Siren_.SIREN_NUM)
-                )
-            );
-
-        return specificationRoot;
     }
 }

@@ -8,8 +8,9 @@ import { AddressLineService, RestAddressLine } from './address-line.service';
 
 const requireRestSample: RestAddressLine = {
   ...sampleWithRequiredData,
-  dateOfUseStart: sampleWithRequiredData.dateOfUseStart?.toJSON(),
-  dateOfUseEnd: sampleWithRequiredData.dateOfUseEnd?.toJSON(),
+  applicationDate: sampleWithRequiredData.applicationDate?.toJSON(),
+  platformPeriodStart: sampleWithRequiredData.platformPeriodStart?.toJSON(),
+  platformPeriodEnd: sampleWithRequiredData.platformPeriodEnd?.toJSON(),
   modificationDate: sampleWithRequiredData.modificationDate?.toJSON(),
 };
 

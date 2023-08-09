@@ -1,6 +1,9 @@
 package com.generix.legalreferential.service.dto;
 
+import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
+import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.Objects;
@@ -15,42 +18,60 @@ public class AddressLineDTO implements Serializable {
     private Long id;
 
     @NotNull
+    @Size(max = 125)
+    private String addressLineCode;
+
+    private Instant applicationDate;
+
+    @NotNull
+    private TypeModificationCode codeTypeModification;
+
+    @NotNull
     @Size(max = 50)
-    private String addressLineId;
+    private String modificationId;
 
-    @Size(max = 50)
-    private String invoicingLineStatus;
+    @NotNull
+    private TypeEntiteDestinataire entityType;
 
-    private Boolean pdpDestinationFlag;
+    @NotNull
+    private Statut invoicingLineStatus;
 
-    @Size(max = 50)
-    private String pdpDestinationIdentifier;
+    @NotNull
+    private PlatformType platformType;
 
-    @Size(max = 50)
-    private String pdpLabelDesignation;
+    @NotNull
+    private Integer platformReceptionRegNumber;
 
-    @Size(max = 50)
-    private String pdpRecipientContact;
+    @NotNull
+    @Size(max = 100)
+    private String pdpSocialRaison;
 
-    private Instant dateOfUseStart;
+    @Size(max = 100)
+    private String pdpCommercialName;
 
-    private Instant dateOfUseEnd;
+    @Size(max = 100)
+    private String platformReceptionDataContact;
 
-    @Size(max = 50)
-    private String pdpStatus;
+    private Instant platformPeriodStart;
 
-    private Boolean engagementStatus;
+    private Instant platformPeriodEnd;
 
-    private Boolean serviceStatus;
+    @NotNull
+    private Statut platformReceptionState;
 
-    private Boolean engagementServiceManagement;
+    private Boolean managementLegalEngagement;
 
-    private Statut moaStatus;
+    private Boolean managementService;
 
-    private Boolean uniqueMoaStatus;
+    private Boolean managementServiceOrLegal;
 
-    private Boolean paymentStatusManagement;
+    private Boolean moa;
 
+    private Boolean moaOnly;
+
+    private Boolean managementStatePayment;
+
+    @NotNull
     private Instant modificationDate;
 
     private RoutingCodeDTO pkRoutingCode;
@@ -67,124 +88,164 @@ public class AddressLineDTO implements Serializable {
         this.id = id;
     }
 
-    public String getAddressLineId() {
-        return addressLineId;
+    public String getAddressLineCode() {
+        return addressLineCode;
     }
 
-    public void setAddressLineId(String addressLineId) {
-        this.addressLineId = addressLineId;
+    public void setAddressLineCode(String addressLineCode) {
+        this.addressLineCode = addressLineCode;
     }
 
-    public String getInvoicingLineStatus() {
+    public Instant getApplicationDate() {
+        return applicationDate;
+    }
+
+    public void setApplicationDate(Instant applicationDate) {
+        this.applicationDate = applicationDate;
+    }
+
+    public TypeModificationCode getCodeTypeModification() {
+        return codeTypeModification;
+    }
+
+    public void setCodeTypeModification(TypeModificationCode codeTypeModification) {
+        this.codeTypeModification = codeTypeModification;
+    }
+
+    public String getModificationId() {
+        return modificationId;
+    }
+
+    public void setModificationId(String modificationId) {
+        this.modificationId = modificationId;
+    }
+
+    public TypeEntiteDestinataire getEntityType() {
+        return entityType;
+    }
+
+    public void setEntityType(TypeEntiteDestinataire entityType) {
+        this.entityType = entityType;
+    }
+
+    public Statut getInvoicingLineStatus() {
         return invoicingLineStatus;
     }
 
-    public void setInvoicingLineStatus(String invoicingLineStatus) {
+    public void setInvoicingLineStatus(Statut invoicingLineStatus) {
         this.invoicingLineStatus = invoicingLineStatus;
     }
 
-    public Boolean getPdpDestinationFlag() {
-        return pdpDestinationFlag;
+    public PlatformType getPlatformType() {
+        return platformType;
     }
 
-    public void setPdpDestinationFlag(Boolean pdpDestinationFlag) {
-        this.pdpDestinationFlag = pdpDestinationFlag;
+    public void setPlatformType(PlatformType platformType) {
+        this.platformType = platformType;
     }
 
-    public String getPdpDestinationIdentifier() {
-        return pdpDestinationIdentifier;
+    public Integer getPlatformReceptionRegNumber() {
+        return platformReceptionRegNumber;
     }
 
-    public void setPdpDestinationIdentifier(String pdpDestinationIdentifier) {
-        this.pdpDestinationIdentifier = pdpDestinationIdentifier;
+    public void setPlatformReceptionRegNumber(Integer platformReceptionRegNumber) {
+        this.platformReceptionRegNumber = platformReceptionRegNumber;
     }
 
-    public String getPdpLabelDesignation() {
-        return pdpLabelDesignation;
+    public String getPdpSocialRaison() {
+        return pdpSocialRaison;
     }
 
-    public void setPdpLabelDesignation(String pdpLabelDesignation) {
-        this.pdpLabelDesignation = pdpLabelDesignation;
+    public void setPdpSocialRaison(String pdpSocialRaison) {
+        this.pdpSocialRaison = pdpSocialRaison;
     }
 
-    public String getPdpRecipientContact() {
-        return pdpRecipientContact;
+    public String getPdpCommercialName() {
+        return pdpCommercialName;
     }
 
-    public void setPdpRecipientContact(String pdpRecipientContact) {
-        this.pdpRecipientContact = pdpRecipientContact;
+    public void setPdpCommercialName(String pdpCommercialName) {
+        this.pdpCommercialName = pdpCommercialName;
     }
 
-    public Instant getDateOfUseStart() {
-        return dateOfUseStart;
+    public String getPlatformReceptionDataContact() {
+        return platformReceptionDataContact;
     }
 
-    public void setDateOfUseStart(Instant dateOfUseStart) {
-        this.dateOfUseStart = dateOfUseStart;
+    public void setPlatformReceptionDataContact(String platformReceptionDataContact) {
+        this.platformReceptionDataContact = platformReceptionDataContact;
     }
 
-    public Instant getDateOfUseEnd() {
-        return dateOfUseEnd;
+    public Instant getPlatformPeriodStart() {
+        return platformPeriodStart;
     }
 
-    public void setDateOfUseEnd(Instant dateOfUseEnd) {
-        this.dateOfUseEnd = dateOfUseEnd;
+    public void setPlatformPeriodStart(Instant platformPeriodStart) {
+        this.platformPeriodStart = platformPeriodStart;
     }
 
-    public String getPdpStatus() {
-        return pdpStatus;
+    public Instant getPlatformPeriodEnd() {
+        return platformPeriodEnd;
     }
 
-    public void setPdpStatus(String pdpStatus) {
-        this.pdpStatus = pdpStatus;
+    public void setPlatformPeriodEnd(Instant platformPeriodEnd) {
+        this.platformPeriodEnd = platformPeriodEnd;
     }
 
-    public Boolean getEngagementStatus() {
-        return engagementStatus;
+    public Statut getPlatformReceptionState() {
+        return platformReceptionState;
     }
 
-    public void setEngagementStatus(Boolean engagementStatus) {
-        this.engagementStatus = engagementStatus;
+    public void setPlatformReceptionState(Statut platformReceptionState) {
+        this.platformReceptionState = platformReceptionState;
     }
 
-    public Boolean getServiceStatus() {
-        return serviceStatus;
+    public Boolean getManagementLegalEngagement() {
+        return managementLegalEngagement;
     }
 
-    public void setServiceStatus(Boolean serviceStatus) {
-        this.serviceStatus = serviceStatus;
+    public void setManagementLegalEngagement(Boolean managementLegalEngagement) {
+        this.managementLegalEngagement = managementLegalEngagement;
     }
 
-    public Boolean getEngagementServiceManagement() {
-        return engagementServiceManagement;
+    public Boolean getManagementService() {
+        return managementService;
     }
 
-    public void setEngagementServiceManagement(Boolean engagementServiceManagement) {
-        this.engagementServiceManagement = engagementServiceManagement;
+    public void setManagementService(Boolean managementService) {
+        this.managementService = managementService;
     }
 
-    public Statut getMoaStatus() {
-        return moaStatus;
+    public Boolean getManagementServiceOrLegal() {
+        return managementServiceOrLegal;
     }
 
-    public void setMoaStatus(Statut moaStatus) {
-        this.moaStatus = moaStatus;
+    public void setManagementServiceOrLegal(Boolean managementServiceOrLegal) {
+        this.managementServiceOrLegal = managementServiceOrLegal;
     }
 
-    public Boolean getUniqueMoaStatus() {
-        return uniqueMoaStatus;
+    public Boolean getMoa() {
+        return moa;
     }
 
-    public void setUniqueMoaStatus(Boolean uniqueMoaStatus) {
-        this.uniqueMoaStatus = uniqueMoaStatus;
+    public void setMoa(Boolean moa) {
+        this.moa = moa;
     }
 
-    public Boolean getPaymentStatusManagement() {
-        return paymentStatusManagement;
+    public Boolean getMoaOnly() {
+        return moaOnly;
     }
 
-    public void setPaymentStatusManagement(Boolean paymentStatusManagement) {
-        this.paymentStatusManagement = paymentStatusManagement;
+    public void setMoaOnly(Boolean moaOnly) {
+        this.moaOnly = moaOnly;
+    }
+
+    public Boolean getManagementStatePayment() {
+        return managementStatePayment;
+    }
+
+    public void setManagementStatePayment(Boolean managementStatePayment) {
+        this.managementStatePayment = managementStatePayment;
     }
 
     public Instant getModificationDate() {
@@ -245,21 +306,26 @@ public class AddressLineDTO implements Serializable {
     public String toString() {
         return "AddressLineDTO{" +
             "id=" + getId() +
-            ", addressLineId='" + getAddressLineId() + "'" +
+            ", addressLineCode='" + getAddressLineCode() + "'" +
+            ", applicationDate='" + getApplicationDate() + "'" +
+            ", codeTypeModification='" + getCodeTypeModification() + "'" +
+            ", modificationId='" + getModificationId() + "'" +
+            ", entityType='" + getEntityType() + "'" +
             ", invoicingLineStatus='" + getInvoicingLineStatus() + "'" +
-            ", pdpDestinationFlag='" + getPdpDestinationFlag() + "'" +
-            ", pdpDestinationIdentifier='" + getPdpDestinationIdentifier() + "'" +
-            ", pdpLabelDesignation='" + getPdpLabelDesignation() + "'" +
-            ", pdpRecipientContact='" + getPdpRecipientContact() + "'" +
-            ", dateOfUseStart='" + getDateOfUseStart() + "'" +
-            ", dateOfUseEnd='" + getDateOfUseEnd() + "'" +
-            ", pdpStatus='" + getPdpStatus() + "'" +
-            ", engagementStatus='" + getEngagementStatus() + "'" +
-            ", serviceStatus='" + getServiceStatus() + "'" +
-            ", engagementServiceManagement='" + getEngagementServiceManagement() + "'" +
-            ", moaStatus='" + getMoaStatus() + "'" +
-            ", uniqueMoaStatus='" + getUniqueMoaStatus() + "'" +
-            ", paymentStatusManagement='" + getPaymentStatusManagement() + "'" +
+            ", platformType='" + getPlatformType() + "'" +
+            ", platformReceptionRegNumber=" + getPlatformReceptionRegNumber() +
+            ", pdpSocialRaison='" + getPdpSocialRaison() + "'" +
+            ", pdpCommercialName='" + getPdpCommercialName() + "'" +
+            ", platformReceptionDataContact='" + getPlatformReceptionDataContact() + "'" +
+            ", platformPeriodStart='" + getPlatformPeriodStart() + "'" +
+            ", platformPeriodEnd='" + getPlatformPeriodEnd() + "'" +
+            ", platformReceptionState='" + getPlatformReceptionState() + "'" +
+            ", managementLegalEngagement='" + getManagementLegalEngagement() + "'" +
+            ", managementService='" + getManagementService() + "'" +
+            ", managementServiceOrLegal='" + getManagementServiceOrLegal() + "'" +
+            ", moa='" + getMoa() + "'" +
+            ", moaOnly='" + getMoaOnly() + "'" +
+            ", managementStatePayment='" + getManagementStatePayment() + "'" +
             ", modificationDate='" + getModificationDate() + "'" +
             ", pkRoutingCode=" + getPkRoutingCode() +
             ", fkAddressLineSiren=" + getFkAddressLineSiren() +

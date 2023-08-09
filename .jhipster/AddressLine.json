@@ -6,81 +6,110 @@
   "entityTableName": "address_line",
   "fields": [
     {
-      "fieldName": "addressLineId",
+      "fieldName": "addressLineCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "125"
+    },
+    {
+      "fieldName": "applicationDate",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "codeTypeModification",
+      "fieldType": "TypeModificationCode",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "A,M,I"
+    },
+    {
+      "fieldName": "modificationId",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "50"
     },
     {
+      "fieldName": "entityType",
+      "fieldType": "TypeEntiteDestinataire",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PUBLIQUE,ASSUJETTI"
+    },
+    {
       "fieldName": "invoicingLineStatus",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "50"
-    },
-    {
-      "fieldName": "pdpDestinationFlag",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "pdpDestinationIdentifier",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "50"
-    },
-    {
-      "fieldName": "pdpLabelDesignation",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "50"
-    },
-    {
-      "fieldName": "pdpRecipientContact",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "50"
-    },
-    {
-      "fieldName": "dateOfUseStart",
-      "fieldType": "Instant"
-    },
-    {
-      "fieldName": "dateOfUseEnd",
-      "fieldType": "Instant"
-    },
-    {
-      "fieldName": "pdpStatus",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "50"
-    },
-    {
-      "fieldName": "engagementStatus",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "serviceStatus",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "engagementServiceManagement",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "moaStatus",
       "fieldType": "Statut",
+      "fieldValidateRules": ["required"],
       "fieldValues": "ACTIF,INACTIF"
     },
     {
-      "fieldName": "uniqueMoaStatus",
+      "fieldName": "platformType",
+      "fieldType": "PlatformType",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PPF,PDP"
+    },
+    {
+      "fieldName": "platformReceptionRegNumber",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "pdpSocialRaison",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "pdpCommercialName",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "platformReceptionDataContact",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "platformPeriodStart",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "platformPeriodEnd",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "platformReceptionState",
+      "fieldType": "Statut",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "ACTIF,INACTIF"
+    },
+    {
+      "fieldName": "managementLegalEngagement",
       "fieldType": "Boolean"
     },
     {
-      "fieldName": "paymentStatusManagement",
+      "fieldName": "managementService",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "managementServiceOrLegal",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "moa",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "moaOnly",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "managementStatePayment",
       "fieldType": "Boolean"
     },
     {
       "fieldName": "modificationDate",
-      "fieldType": "Instant"
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
     }
   ],
   "fluentMethods": true,

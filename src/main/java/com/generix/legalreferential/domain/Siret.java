@@ -1,6 +1,7 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.generix.legalreferential.domain.enumeration.TypeEntity;
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.HashSet;
@@ -28,11 +29,51 @@ public class Siret implements Serializable {
     private Long id;
 
     @NotNull
-    @Size(max = 50)
-    @Column(name = "siret_num", length = 50, nullable = false)
+    @Size(max = 14)
+    @Column(name = "siret_num", length = 14, nullable = false)
     private String siretNum;
 
-    @Column(name = "modification_date")
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "principal_establishment", nullable = false)
+    private TypeEntity principalEstablishment;
+
+    @NotNull
+    @Size(max = 100)
+    @Column(name = "label", length = 100, nullable = false)
+    private String label;
+
+    @NotNull
+    @Size(max = 109)
+    @Column(name = "address_ligne_1", length = 109, nullable = false)
+    private String addressLigne1;
+
+    @NotNull
+    @Size(max = 38)
+    @Column(name = "address_ligne_2", length = 38, nullable = false)
+    private String addressLigne2;
+
+    @NotNull
+    @Size(max = 26)
+    @Column(name = "address_ligne_3", length = 26, nullable = false)
+    private String addressLigne3;
+
+    @NotNull
+    @Size(max = 100)
+    @Column(name = "town", length = 100, nullable = false)
+    private String town;
+
+    @NotNull
+    @Column(name = "postal_code", nullable = false)
+    private Integer postalCode;
+
+    @NotNull
+    @Size(max = 100)
+    @Column(name = "country", length = 100, nullable = false)
+    private String country;
+
+    @NotNull
+    @Column(name = "modification_date", nullable = false)
     private Instant modificationDate;
 
     @OneToMany(mappedBy = "fkRoutingCodeSiret")
@@ -75,6 +116,110 @@ public class Siret implements Serializable {
 
     public void setSiretNum(String siretNum) {
         this.siretNum = siretNum;
+    }
+
+    public TypeEntity getPrincipalEstablishment() {
+        return this.principalEstablishment;
+    }
+
+    public Siret principalEstablishment(TypeEntity principalEstablishment) {
+        this.setPrincipalEstablishment(principalEstablishment);
+        return this;
+    }
+
+    public void setPrincipalEstablishment(TypeEntity principalEstablishment) {
+        this.principalEstablishment = principalEstablishment;
+    }
+
+    public String getLabel() {
+        return this.label;
+    }
+
+    public Siret label(String label) {
+        this.setLabel(label);
+        return this;
+    }
+
+    public void setLabel(String label) {
+        this.label = label;
+    }
+
+    public String getAddressLigne1() {
+        return this.addressLigne1;
+    }
+
+    public Siret addressLigne1(String addressLigne1) {
+        this.setAddressLigne1(addressLigne1);
+        return this;
+    }
+
+    public void setAddressLigne1(String addressLigne1) {
+        this.addressLigne1 = addressLigne1;
+    }
+
+    public String getAddressLigne2() {
+        return this.addressLigne2;
+    }
+
+    public Siret addressLigne2(String addressLigne2) {
+        this.setAddressLigne2(addressLigne2);
+        return this;
+    }
+
+    public void setAddressLigne2(String addressLigne2) {
+        this.addressLigne2 = addressLigne2;
+    }
+
+    public String getAddressLigne3() {
+        return this.addressLigne3;
+    }
+
+    public Siret addressLigne3(String addressLigne3) {
+        this.setAddressLigne3(addressLigne3);
+        return this;
+    }
+
+    public void setAddressLigne3(String addressLigne3) {
+        this.addressLigne3 = addressLigne3;
+    }
+
+    public String getTown() {
+        return this.town;
+    }
+
+    public Siret town(String town) {
+        this.setTown(town);
+        return this;
+    }
+
+    public void setTown(String town) {
+        this.town = town;
+    }
+
+    public Integer getPostalCode() {
+        return this.postalCode;
+    }
+
+    public Siret postalCode(Integer postalCode) {
+        this.setPostalCode(postalCode);
+        return this;
+    }
+
+    public void setPostalCode(Integer postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public String getCountry() {
+        return this.country;
+    }
+
+    public Siret country(String country) {
+        this.setCountry(country);
+        return this;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 
     public Instant getModificationDate() {
@@ -190,6 +335,14 @@ public class Siret implements Serializable {
         return "Siret{" +
             "id=" + getId() +
             ", siretNum='" + getSiretNum() + "'" +
+            ", principalEstablishment='" + getPrincipalEstablishment() + "'" +
+            ", label='" + getLabel() + "'" +
+            ", addressLigne1='" + getAddressLigne1() + "'" +
+            ", addressLigne2='" + getAddressLigne2() + "'" +
+            ", addressLigne3='" + getAddressLigne3() + "'" +
+            ", town='" + getTown() + "'" +
+            ", postalCode=" + getPostalCode() +
+            ", country='" + getCountry() + "'" +
             ", modificationDate='" + getModificationDate() + "'" +
             "}";
     }

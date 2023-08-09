@@ -42,7 +42,7 @@ public class DirectoryResource {
         summary = "API de recherche dans l'annuaire",
         description = "Recherche des adresses détaillées dans l'annuaire en fonction des critères de recherche fournis. " +
         "Les critères de recherche peuvent inclure les éléments suivants :\n" +
-        "- addressLineId : filtre de type chaîne de caractères pour le code ligne d'adressage de la référence détaillée.\n" +
+        "- addressLineCode : filtre de type chaîne de caractères pour le code ligne d'adressage de la référence détaillée.\n" +
         "- sirenNum : filtre de type chaîne de caractères pour le numéro SIREN de l'entreprise liée à la référence détaillée.\n" +
         "- siretNum : filtre de type chaîne de caractères pour la dénomination de l'entreprise liée à la référence détaillée.\n" +
         "- companyName: filter by type chaîne de caractères  pour le nom d'entreprise \n" +
