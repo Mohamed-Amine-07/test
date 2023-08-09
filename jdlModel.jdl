@@ -1,44 +1,75 @@
 entity Siren {
-    sirenNum String maxlength(50) required,
-    companyName String maxlength(50) required,
+    sirenNum String maxlength(9) required,
+    companyName String maxlength(100) required,
     entityType TypeEntiteDestinataire required,
-    modificationDate Instant,
+    modificationDate Instant required
 }
 
 entity Siret {
-    siretNum String maxlength(50) required,
-    modificationDate Instant,
+    siretNum String maxlength(14) required,
+    principalEstablishment TypeEntity required,
+    label String maxlength(100) required,
+    addressLigne1 String maxlength(109) required,
+    addressLigne2 String maxlength(38) required,
+    addressLigne3 String maxlength(26) required,
+    town String maxlength(100) required,
+    postalCode Integer required,
+    country String maxlength(100) required,
+    modificationDate Instant required
 }
 
 entity RoutingCode {
-    routingCode String maxlength(50) required,
-    label String maxlength(50) required,
-    type Type,
-    modificationDate Instant,
+    routingCode String maxlength(100) required,
+    label String maxlength(100) required,
+    type Type required,
+    modificationDate Instant required
 }
 
 entity AddressLine {
-    addressLineId String maxlength(50) required,
-    invoicingLineStatus String maxlength(50),
-    pdpDestinationFlag Boolean,
-    pdpDestinationIdentifier String maxlength(50),
-    pdpLabelDesignation String maxlength(50),
-    pdpRecipientContact String maxlength(50),
-    dateOfUseStart Instant,
-    dateOfUseEnd Instant,
-    pdpStatus String maxlength(50),
-    engagementStatus Boolean,
-    serviceStatus Boolean,
-    engagementServiceManagement Boolean,
-    moaStatus Statut,
-    uniqueMoaStatus Boolean,
-    paymentStatusManagement Boolean,
-    modificationDate Instant,
+    addressLineCode String maxlength(125) required,
+    applicationDate Instant,
+    codeTypeModification TypeModificationCode required,
+    modificationId String maxlength(50) required,
+    entityType TypeEntiteDestinataire required,
+    invoicingLineStatus Statut required,
+    platformType PlatformType required,
+    platformReceptionRegNumber Integer required,
+    pdpSocialRaison String maxlength(100) required,
+    pdpCommercialName String maxlength(100),
+    platformReceptionDataContact  String maxlength(100),
+    platformPeriodStart Instant,
+    platformPeriodEnd Instant,
+    platformReceptionState Statut required,
+    managementLegalEngagement Boolean,
+    managementService Boolean,
+    managementServiceOrLegal Boolean,
+    moa Boolean,
+    moaOnly Boolean,
+    managementStatePayment Boolean,
+	modificationDate Instant required
+}
+
+enum PlatformType {
+    PPF,
+    PDP
+}
+
+enum TypeModificationCode {
+    A,
+    M,
+    I
+}
+
+enum TypeEntity {
+    P,
+    S
 }
 
 enum Type {
-    P,
-    S
+    DUNS ("0060"),
+    GLN ("0088"),
+    ODETTE ("0177"),
+    CODESERVICE ("0224")
 }
 
 enum Statut {

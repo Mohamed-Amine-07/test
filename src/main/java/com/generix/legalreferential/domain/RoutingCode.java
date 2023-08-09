@@ -27,20 +27,22 @@ public class RoutingCode implements Serializable {
     private Long id;
 
     @NotNull
-    @Size(max = 50)
-    @Column(name = "routing_code", length = 50, nullable = false)
+    @Size(max = 100)
+    @Column(name = "routing_code", length = 100, nullable = false)
     private String routingCode;
 
     @NotNull
-    @Size(max = 50)
-    @Column(name = "label", length = 50, nullable = false)
+    @Size(max = 100)
+    @Column(name = "label", length = 100, nullable = false)
     private String label;
 
+    @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "type")
+    @Column(name = "type", nullable = false)
     private Type type;
 
-    @Column(name = "modification_date")
+    @NotNull
+    @Column(name = "modification_date", nullable = false)
     private Instant modificationDate;
 
     @JsonIgnoreProperties(value = { "pkRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret" }, allowSetters = true)

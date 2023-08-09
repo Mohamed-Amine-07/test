@@ -46,6 +46,54 @@
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
+          <th scope="col" jhiSortBy="principalEstablishment">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.principalEstablishment">Principal Establishment</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="label">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.label">Label</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="addressLigne1">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.addressLigne1">Address Ligne 1</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="addressLigne2">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.addressLigne2">Address Ligne 2</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="addressLigne3">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.addressLigne3">Address Ligne 3</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="town">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.town">Town</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="postalCode">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.postalCode">Postal Code</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
+          <th scope="col" jhiSortBy="country">
+            <div class="d-flex">
+              <span jhiTranslate="legalReferentialApiApp.siret.country">Country</span>
+              <fa-icon class="p-1" icon="sort"></fa-icon>
+            </div>
+          </th>
           <th scope="col" jhiSortBy="modificationDate">
             <div class="d-flex">
               <span jhiTranslate="legalReferentialApiApp.siret.modificationDate">Modification Date</span>
@@ -67,6 +115,16 @@
             <a [routerLink]="['/siret', siret.id, 'view']">{{ siret.id }}</a>
           </td>
           <td>{{ siret.siretNum }}</td>
+          <td jhiTranslate="{{ 'legalReferentialApiApp.TypeEntity.' + siret.principalEstablishment }}">
+            {{ siret.principalEstablishment }}
+          </td>
+          <td>{{ siret.label }}</td>
+          <td>{{ siret.addressLigne1 }}</td>
+          <td>{{ siret.addressLigne2 }}</td>
+          <td>{{ siret.addressLigne3 }}</td>
+          <td>{{ siret.town }}</td>
+          <td>{{ siret.postalCode }}</td>
+          <td>{{ siret.country }}</td>
           <td>{{ siret.modificationDate | formatMediumDatetime }}</td>
           <td>
             <div *ngIf="siret.fkSiretSiren">

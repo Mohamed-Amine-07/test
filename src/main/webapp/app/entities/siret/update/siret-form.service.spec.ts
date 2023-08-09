@@ -21,6 +21,14 @@ describe('Siret Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             siretNum: expect.any(Object),
+            principalEstablishment: expect.any(Object),
+            label: expect.any(Object),
+            addressLigne1: expect.any(Object),
+            addressLigne2: expect.any(Object),
+            addressLigne3: expect.any(Object),
+            town: expect.any(Object),
+            postalCode: expect.any(Object),
+            country: expect.any(Object),
             modificationDate: expect.any(Object),
             fkSiretSiren: expect.any(Object),
           })
@@ -34,6 +42,14 @@ describe('Siret Form Service', () => {
           expect.objectContaining({
             id: expect.any(Object),
             siretNum: expect.any(Object),
+            principalEstablishment: expect.any(Object),
+            label: expect.any(Object),
+            addressLigne1: expect.any(Object),
+            addressLigne2: expect.any(Object),
+            addressLigne3: expect.any(Object),
+            town: expect.any(Object),
+            postalCode: expect.any(Object),
+            country: expect.any(Object),
             modificationDate: expect.any(Object),
             fkSiretSiren: expect.any(Object),
           })

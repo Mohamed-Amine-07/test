@@ -9,7 +9,7 @@ public class CustomAddressLineDTO implements Serializable {
     private static final long serialVersionUID = -172731405642752288L;
 
     @Size(max = 50)
-    private String addressLineId;
+    private String addressLineCode;
 
     @Size(max = 50)
     private String sirenNum;
@@ -22,12 +22,12 @@ public class CustomAddressLineDTO implements Serializable {
 
     public CustomAddressLineDTO() {}
 
-    public String getAddressLineId() {
-        return addressLineId;
+    public String getAddressLineCode() {
+        return addressLineCode;
     }
 
-    public void setAddressLineId(String addressLineId) {
-        this.addressLineId = addressLineId;
+    public void setAddressLineCode(String addressLineCode) {
+        this.addressLineCode = addressLineCode;
     }
 
     public String getSirenNum() {
@@ -60,7 +60,7 @@ public class CustomAddressLineDTO implements Serializable {
         if (o == null || getClass() != o.getClass()) return false;
         CustomAddressLineDTO that = (CustomAddressLineDTO) o;
         return (
-            Objects.equals(addressLineId, that.addressLineId) &&
+            Objects.equals(addressLineCode, that.addressLineCode) &&
             Objects.equals(sirenNum, that.sirenNum) &&
             Objects.equals(siretNum, that.siretNum) &&
             Objects.equals(companyName, that.companyName)
@@ -69,15 +69,15 @@ public class CustomAddressLineDTO implements Serializable {
 
     @Override
     public int hashCode() {
-        return Objects.hash(addressLineId, sirenNum, siretNum, companyName);
+        return Objects.hash(addressLineCode, sirenNum, siretNum, companyName);
     }
 
     @Override
     public String toString() {
         return (
             "CustomAddressLineDTO{" +
-            "addressLineId='" +
-            addressLineId +
+            "addressLineCode='" +
+            addressLineCode +
             '\'' +
             ", sirenNum='" +
             sirenNum +

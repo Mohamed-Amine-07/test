@@ -15,16 +15,17 @@ public class SirenDTO implements Serializable {
     private Long id;
 
     @NotNull
-    @Size(max = 50)
+    @Size(max = 9)
     private String sirenNum;
 
     @NotNull
-    @Size(max = 50)
+    @Size(max = 100)
     private String companyName;
 
     @NotNull
     private TypeEntiteDestinataire entityType;
 
+    @NotNull
     private Instant modificationDate;
 
     public Long getId() {

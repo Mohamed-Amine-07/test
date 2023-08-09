@@ -18,6 +18,40 @@
         <dd>
           <span>{{ siret.siretNum }}</span>
         </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.principalEstablishment">Principal Establishment</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.TypeEntity.' + siret.principalEstablishment }}">{{
+            siret.principalEstablishment
+          }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.label">Label</span></dt>
+        <dd>
+          <span>{{ siret.label }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.addressLigne1">Address Ligne 1</span></dt>
+        <dd>
+          <span>{{ siret.addressLigne1 }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.addressLigne2">Address Ligne 2</span></dt>
+        <dd>
+          <span>{{ siret.addressLigne2 }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.addressLigne3">Address Ligne 3</span></dt>
+        <dd>
+          <span>{{ siret.addressLigne3 }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.town">Town</span></dt>
+        <dd>
+          <span>{{ siret.town }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.postalCode">Postal Code</span></dt>
+        <dd>
+          <span>{{ siret.postalCode }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.siret.country">Country</span></dt>
+        <dd>
+          <span>{{ siret.country }}</span>
+        </dd>
         <dt><span jhiTranslate="legalReferentialApiApp.siret.modificationDate">Modification Date</span></dt>
         <dd>
           <span>{{ siret.modificationDate | formatMediumDatetime }}</span>

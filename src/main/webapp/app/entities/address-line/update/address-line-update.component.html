@@ -18,36 +18,140 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.addressLineId" for="field_addressLineId"
-            >Address Line Id</label
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.addressLineCode" for="field_addressLineCode"
+            >Address Line Code</label
           >
           <input
             type="text"
             class="form-control"
-            name="addressLineId"
-            id="field_addressLineId"
-            data-cy="addressLineId"
-            formControlName="addressLineId"
+            name="addressLineCode"
+            id="field_addressLineCode"
+            data-cy="addressLineCode"
+            formControlName="addressLineCode"
           />
           <div
             *ngIf="
-              editForm.get('addressLineId')!.invalid && (editForm.get('addressLineId')!.dirty || editForm.get('addressLineId')!.touched)
+              editForm.get('addressLineCode')!.invalid &&
+              (editForm.get('addressLineCode')!.dirty || editForm.get('addressLineCode')!.touched)
             "
           >
             <small
               class="form-text text-danger"
-              *ngIf="editForm.get('addressLineId')?.errors?.required"
+              *ngIf="editForm.get('addressLineCode')?.errors?.required"
               jhiTranslate="entity.validation.required"
             >
               Ce champ est obligatoire.
             </small>
             <small
               class="form-text text-danger"
-              *ngIf="editForm.get('addressLineId')?.errors?.maxlength"
+              *ngIf="editForm.get('addressLineCode')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 125 }"
+            >
+              Ce champ doit faire moins de 125 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.applicationDate" for="field_applicationDate"
+            >Application Date</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_applicationDate"
+              data-cy="applicationDate"
+              type="datetime-local"
+              class="form-control"
+              name="applicationDate"
+              formControlName="applicationDate"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.codeTypeModification" for="field_codeTypeModification"
+            >Code Type Modification</label
+          >
+          <select
+            class="form-control"
+            name="codeTypeModification"
+            formControlName="codeTypeModification"
+            id="field_codeTypeModification"
+            data-cy="codeTypeModification"
+          >
+            <option [ngValue]="null">{{ 'legalReferentialApiApp.TypeModificationCode.null' | translate }}</option>
+            <option *ngFor="let typeModificationCode of typeModificationCodeValues" [value]="typeModificationCode">
+              {{ 'legalReferentialApiApp.TypeModificationCode.' + typeModificationCode | translate }}
+            </option>
+          </select>
+          <div
+            *ngIf="
+              editForm.get('codeTypeModification')!.invalid &&
+              (editForm.get('codeTypeModification')!.dirty || editForm.get('codeTypeModification')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('codeTypeModification')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.modificationId" for="field_modificationId"
+            >Modification Id</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="modificationId"
+            id="field_modificationId"
+            data-cy="modificationId"
+            formControlName="modificationId"
+          />
+          <div
+            *ngIf="
+              editForm.get('modificationId')!.invalid && (editForm.get('modificationId')!.dirty || editForm.get('modificationId')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('modificationId')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('modificationId')?.errors?.maxlength"
               jhiTranslate="entity.validation.maxlength"
               [translateValues]="{ max: 50 }"
             >
               Ce champ doit faire moins de 50 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.entityType" for="field_entityType">Entity Type</label>
+          <select class="form-control" name="entityType" formControlName="entityType" id="field_entityType" data-cy="entityType">
+            <option [ngValue]="null">{{ 'legalReferentialApiApp.TypeEntiteDestinataire.null' | translate }}</option>
+            <option *ngFor="let typeEntiteDestinataire of typeEntiteDestinataireValues" [value]="typeEntiteDestinataire">
+              {{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + typeEntiteDestinataire | translate }}
+            </option>
+          </select>
+          <div *ngIf="editForm.get('entityType')!.invalid && (editForm.get('entityType')!.dirty || editForm.get('entityType')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('entityType')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
             </small>
           </div>
         </div>
@@ -56,14 +160,18 @@
           <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus" for="field_invoicingLineStatus"
             >Invoicing Line Status</label
           >
-          <input
-            type="text"
+          <select
             class="form-control"
             name="invoicingLineStatus"
+            formControlName="invoicingLineStatus"
             id="field_invoicingLineStatus"
             data-cy="invoicingLineStatus"
-            formControlName="invoicingLineStatus"
-          />
+          >
+            <option [ngValue]="null">{{ 'legalReferentialApiApp.Statut.null' | translate }}</option>
+            <option *ngFor="let statut of statutValues" [value]="statut">
+              {{ 'legalReferentialApiApp.Statut.' + statut | translate }}
+            </option>
+          </select>
           <div
             *ngIf="
               editForm.get('invoicingLineStatus')!.invalid &&
@@ -72,251 +180,313 @@
           >
             <small
               class="form-text text-danger"
-              *ngIf="editForm.get('invoicingLineStatus')?.errors?.maxlength"
-              jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              *ngIf="editForm.get('invoicingLineStatus')?.errors?.required"
+              jhiTranslate="entity.validation.required"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ est obligatoire.
             </small>
           </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationFlag" for="field_pdpDestinationFlag"
-            >Pdp Destination Flag</label
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.platformType" for="field_platformType"
+            >Platform Type</label
           >
-          <input
-            type="checkbox"
-            class="form-check"
-            name="pdpDestinationFlag"
-            id="field_pdpDestinationFlag"
-            data-cy="pdpDestinationFlag"
-            formControlName="pdpDestinationFlag"
-          />
+          <select class="form-control" name="platformType" formControlName="platformType" id="field_platformType" data-cy="platformType">
+            <option [ngValue]="null">{{ 'legalReferentialApiApp.PlatformType.null' | translate }}</option>
+            <option *ngFor="let platformType of platformTypeValues" [value]="platformType">
+              {{ 'legalReferentialApiApp.PlatformType.' + platformType | translate }}
+            </option>
+          </select>
+          <div
+            *ngIf="editForm.get('platformType')!.invalid && (editForm.get('platformType')!.dirty || editForm.get('platformType')!.touched)"
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('platformType')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+          </div>
         </div>
 
         <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationIdentifier"
-            for="field_pdpDestinationIdentifier"
-            >Pdp Destination Identifier</label
+            jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionRegNumber"
+            for="field_platformReceptionRegNumber"
+            >Platform Reception Reg Number</label
           >
           <input
-            type="text"
+            type="number"
             class="form-control"
-            name="pdpDestinationIdentifier"
-            id="field_pdpDestinationIdentifier"
-            data-cy="pdpDestinationIdentifier"
-            formControlName="pdpDestinationIdentifier"
+            name="platformReceptionRegNumber"
+            id="field_platformReceptionRegNumber"
+            data-cy="platformReceptionRegNumber"
+            formControlName="platformReceptionRegNumber"
           />
           <div
             *ngIf="
-              editForm.get('pdpDestinationIdentifier')!.invalid &&
-              (editForm.get('pdpDestinationIdentifier')!.dirty || editForm.get('pdpDestinationIdentifier')!.touched)
+              editForm.get('platformReceptionRegNumber')!.invalid &&
+              (editForm.get('platformReceptionRegNumber')!.dirty || editForm.get('platformReceptionRegNumber')!.touched)
             "
           >
             <small
               class="form-text text-danger"
-              *ngIf="editForm.get('pdpDestinationIdentifier')?.errors?.maxlength"
-              jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              *ngIf="editForm.get('platformReceptionRegNumber')?.errors?.required"
+              jhiTranslate="entity.validation.required"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('platformReceptionRegNumber')?.errors?.number"
+              jhiTranslate="entity.validation.number"
+            >
+              Ce champ doit être un nombre.
             </small>
           </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpLabelDesignation" for="field_pdpLabelDesignation"
-            >Pdp Label Designation</label
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpSocialRaison" for="field_pdpSocialRaison"
+            >Pdp Social Raison</label
           >
           <input
             type="text"
             class="form-control"
-            name="pdpLabelDesignation"
-            id="field_pdpLabelDesignation"
-            data-cy="pdpLabelDesignation"
-            formControlName="pdpLabelDesignation"
+            name="pdpSocialRaison"
+            id="field_pdpSocialRaison"
+            data-cy="pdpSocialRaison"
+            formControlName="pdpSocialRaison"
           />
           <div
             *ngIf="
-              editForm.get('pdpLabelDesignation')!.invalid &&
-              (editForm.get('pdpLabelDesignation')!.dirty || editForm.get('pdpLabelDesignation')!.touched)
+              editForm.get('pdpSocialRaison')!.invalid &&
+              (editForm.get('pdpSocialRaison')!.dirty || editForm.get('pdpSocialRaison')!.touched)
             "
           >
             <small
               class="form-text text-danger"
-              *ngIf="editForm.get('pdpLabelDesignation')?.errors?.maxlength"
-              jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              *ngIf="editForm.get('pdpSocialRaison')?.errors?.required"
+              jhiTranslate="entity.validation.required"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('pdpSocialRaison')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
             </small>
           </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpRecipientContact" for="field_pdpRecipientContact"
-            >Pdp Recipient Contact</label
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpCommercialName" for="field_pdpCommercialName"
+            >Pdp Commercial Name</label
           >
           <input
             type="text"
             class="form-control"
-            name="pdpRecipientContact"
-            id="field_pdpRecipientContact"
-            data-cy="pdpRecipientContact"
-            formControlName="pdpRecipientContact"
+            name="pdpCommercialName"
+            id="field_pdpCommercialName"
+            data-cy="pdpCommercialName"
+            formControlName="pdpCommercialName"
           />
           <div
             *ngIf="
-              editForm.get('pdpRecipientContact')!.invalid &&
-              (editForm.get('pdpRecipientContact')!.dirty || editForm.get('pdpRecipientContact')!.touched)
+              editForm.get('pdpCommercialName')!.invalid &&
+              (editForm.get('pdpCommercialName')!.dirty || editForm.get('pdpCommercialName')!.touched)
             "
           >
             <small
               class="form-text text-danger"
-              *ngIf="editForm.get('pdpRecipientContact')?.errors?.maxlength"
+              *ngIf="editForm.get('pdpCommercialName')?.errors?.maxlength"
               jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              [translateValues]="{ max: 100 }"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ doit faire moins de 100 caractères.
             </small>
           </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseStart" for="field_dateOfUseStart"
-            >Date Of Use Start</label
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionDataContact"
+            for="field_platformReceptionDataContact"
+            >Platform Reception Data Contact</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="platformReceptionDataContact"
+            id="field_platformReceptionDataContact"
+            data-cy="platformReceptionDataContact"
+            formControlName="platformReceptionDataContact"
+          />
+          <div
+            *ngIf="
+              editForm.get('platformReceptionDataContact')!.invalid &&
+              (editForm.get('platformReceptionDataContact')!.dirty || editForm.get('platformReceptionDataContact')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('platformReceptionDataContact')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodStart" for="field_platformPeriodStart"
+            >Platform Period Start</label
           >
           <div class="d-flex">
             <input
-              id="field_dateOfUseStart"
-              data-cy="dateOfUseStart"
+              id="field_platformPeriodStart"
+              data-cy="platformPeriodStart"
               type="datetime-local"
               class="form-control"
-              name="dateOfUseStart"
-              formControlName="dateOfUseStart"
+              name="platformPeriodStart"
+              formControlName="platformPeriodStart"
               placeholder="YYYY-MM-DD HH:mm"
             />
           </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseEnd" for="field_dateOfUseEnd"
-            >Date Of Use End</label
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodEnd" for="field_platformPeriodEnd"
+            >Platform Period End</label
           >
           <div class="d-flex">
             <input
-              id="field_dateOfUseEnd"
-              data-cy="dateOfUseEnd"
+              id="field_platformPeriodEnd"
+              data-cy="platformPeriodEnd"
               type="datetime-local"
               class="form-control"
-              name="dateOfUseEnd"
-              formControlName="dateOfUseEnd"
+              name="platformPeriodEnd"
+              formControlName="platformPeriodEnd"
               placeholder="YYYY-MM-DD HH:mm"
             />
           </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpStatus" for="field_pdpStatus">Pdp Status</label>
-          <input type="text" class="form-control" name="pdpStatus" id="field_pdpStatus" data-cy="pdpStatus" formControlName="pdpStatus" />
-          <div *ngIf="editForm.get('pdpStatus')!.invalid && (editForm.get('pdpStatus')!.dirty || editForm.get('pdpStatus')!.touched)">
-            <small
-              class="form-text text-danger"
-              *ngIf="editForm.get('pdpStatus')?.errors?.maxlength"
-              jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
-            >
-              Ce champ doit faire moins de 50 caractères.
-            </small>
-          </div>
-        </div>
-
-        <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.engagementStatus" for="field_engagementStatus"
-            >Engagement Status</label
-          >
-          <input
-            type="checkbox"
-            class="form-check"
-            name="engagementStatus"
-            id="field_engagementStatus"
-            data-cy="engagementStatus"
-            formControlName="engagementStatus"
-          />
-        </div>
-
-        <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.serviceStatus" for="field_serviceStatus"
-            >Service Status</label
-          >
-          <input
-            type="checkbox"
-            class="form-check"
-            name="serviceStatus"
-            id="field_serviceStatus"
-            data-cy="serviceStatus"
-            formControlName="serviceStatus"
-          />
-        </div>
-
-        <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.engagementServiceManagement"
-            for="field_engagementServiceManagement"
-            >Engagement Service Management</label
+            jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionState"
+            for="field_platformReceptionState"
+            >Platform Reception State</label
           >
-          <input
-            type="checkbox"
-            class="form-check"
-            name="engagementServiceManagement"
-            id="field_engagementServiceManagement"
-            data-cy="engagementServiceManagement"
-            formControlName="engagementServiceManagement"
-          />
-        </div>
-
-        <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.moaStatus" for="field_moaStatus">Moa Status</label>
-          <select class="form-control" name="moaStatus" formControlName="moaStatus" id="field_moaStatus" data-cy="moaStatus">
+          <select
+            class="form-control"
+            name="platformReceptionState"
+            formControlName="platformReceptionState"
+            id="field_platformReceptionState"
+            data-cy="platformReceptionState"
+          >
             <option [ngValue]="null">{{ 'legalReferentialApiApp.Statut.null' | translate }}</option>
             <option *ngFor="let statut of statutValues" [value]="statut">
               {{ 'legalReferentialApiApp.Statut.' + statut | translate }}
             </option>
           </select>
+          <div
+            *ngIf="
+              editForm.get('platformReceptionState')!.invalid &&
+              (editForm.get('platformReceptionState')!.dirty || editForm.get('platformReceptionState')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('platformReceptionState')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+          </div>
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.uniqueMoaStatus" for="field_uniqueMoaStatus"
-            >Unique Moa Status</label
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApiApp.addressLine.managementLegalEngagement"
+            for="field_managementLegalEngagement"
+            >Management Legal Engagement</label
           >
           <input
             type="checkbox"
             class="form-check"
-            name="uniqueMoaStatus"
-            id="field_uniqueMoaStatus"
-            data-cy="uniqueMoaStatus"
-            formControlName="uniqueMoaStatus"
+            name="managementLegalEngagement"
+            id="field_managementLegalEngagement"
+            data-cy="managementLegalEngagement"
+            formControlName="managementLegalEngagement"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.managementService" for="field_managementService"
+            >Management Service</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="managementService"
+            id="field_managementService"
+            data-cy="managementService"
+            formControlName="managementService"
           />
         </div>
 
         <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.paymentStatusManagement"
-            for="field_paymentStatusManagement"
-            >Payment Status Management</label
+            jhiTranslate="legalReferentialApiApp.addressLine.managementServiceOrLegal"
+            for="field_managementServiceOrLegal"
+            >Management Service Or Legal</label
           >
           <input
             type="checkbox"
             class="form-check"
-            name="paymentStatusManagement"
-            id="field_paymentStatusManagement"
-            data-cy="paymentStatusManagement"
-            formControlName="paymentStatusManagement"
+            name="managementServiceOrLegal"
+            id="field_managementServiceOrLegal"
+            data-cy="managementServiceOrLegal"
+            formControlName="managementServiceOrLegal"
+          />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.moa" for="field_moa">Moa</label>
+          <input type="checkbox" class="form-check" name="moa" id="field_moa" data-cy="moa" formControlName="moa" />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.moaOnly" for="field_moaOnly">Moa Only</label>
+          <input type="checkbox" class="form-check" name="moaOnly" id="field_moaOnly" data-cy="moaOnly" formControlName="moaOnly" />
+        </div>
+
+        <div class="row mb-3">
+          <label
+            class="form-label"
+            jhiTranslate="legalReferentialApiApp.addressLine.managementStatePayment"
+            for="field_managementStatePayment"
+            >Management State Payment</label
+          >
+          <input
+            type="checkbox"
+            class="form-check"
+            name="managementStatePayment"
+            id="field_managementStatePayment"
+            data-cy="managementStatePayment"
+            formControlName="managementStatePayment"
           />
         </div>
 
@@ -334,6 +504,27 @@
               formControlName="modificationDate"
               placeholder="YYYY-MM-DD HH:mm"
             />
+          </div>
+          <div
+            *ngIf="
+              editForm.get('modificationDate')!.invalid &&
+              (editForm.get('modificationDate')!.dirty || editForm.get('modificationDate')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('modificationDate')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('modificationDate')?.errors?.datetimelocal"
+              jhiTranslate="entity.validation.datetimelocal"
+            >
+              Ce champ doit être une date et une heure.
+            </small>
           </div>
         </div>
 

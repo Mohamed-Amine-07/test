@@ -9,13 +9,13 @@
       "fieldName": "sirenNum",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "50"
+      "fieldValidateRulesMaxlength": "9"
     },
     {
       "fieldName": "companyName",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "50"
+      "fieldValidateRulesMaxlength": "100"
     },
     {
       "fieldName": "entityType",
@@ -25,7 +25,8 @@
     },
     {
       "fieldName": "modificationDate",
-      "fieldType": "Instant"
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
     }
   ],
   "fluentMethods": true,

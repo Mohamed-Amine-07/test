@@ -55,15 +55,17 @@ export class SirenFormService {
         }
       ),
       sirenNum: new FormControl(sirenRawValue.sirenNum, {
-        validators: [Validators.required, Validators.maxLength(50)],
+        validators: [Validators.required, Validators.maxLength(9)],
       }),
       companyName: new FormControl(sirenRawValue.companyName, {
-        validators: [Validators.required, Validators.maxLength(50)],
+        validators: [Validators.required, Validators.maxLength(100)],
       }),
       entityType: new FormControl(sirenRawValue.entityType, {
         validators: [Validators.required],
       }),
-      modificationDate: new FormControl(sirenRawValue.modificationDate),
+      modificationDate: new FormControl(sirenRawValue.modificationDate, {
+        validators: [Validators.required],
+      }),
     });
   }
 

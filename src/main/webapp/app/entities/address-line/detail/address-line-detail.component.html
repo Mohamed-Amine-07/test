@@ -14,65 +14,93 @@
         <dd>
           <span>{{ addressLine.id }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.addressLineId">Address Line Id</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.addressLineCode">Address Line Code</span></dt>
         <dd>
-          <span>{{ addressLine.addressLineId }}</span>
+          <span>{{ addressLine.addressLineCode }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.applicationDate">Application Date</span></dt>
+        <dd>
+          <span>{{ addressLine.applicationDate | formatMediumDatetime }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.codeTypeModification">Code Type Modification</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.TypeModificationCode.' + addressLine.codeTypeModification }}">{{
+            addressLine.codeTypeModification
+          }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.modificationId">Modification Id</span></dt>
+        <dd>
+          <span>{{ addressLine.modificationId }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.entityType">Entity Type</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + addressLine.entityType }}">{{
+            addressLine.entityType
+          }}</span>
         </dd>
         <dt><span jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus">Invoicing Line Status</span></dt>
         <dd>
-          <span>{{ addressLine.invoicingLineStatus }}</span>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.invoicingLineStatus }}">{{
+            addressLine.invoicingLineStatus
+          }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationFlag">Pdp Destination Flag</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformType">Platform Type</span></dt>
         <dd>
-          <span>{{ addressLine.pdpDestinationFlag }}</span>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.PlatformType.' + addressLine.platformType }}">{{ addressLine.platformType }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpDestinationIdentifier">Pdp Destination Identifier</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionRegNumber">Platform Reception Reg Number</span></dt>
         <dd>
-          <span>{{ addressLine.pdpDestinationIdentifier }}</span>
+          <span>{{ addressLine.platformReceptionRegNumber }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpLabelDesignation">Pdp Label Designation</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpSocialRaison">Pdp Social Raison</span></dt>
         <dd>
-          <span>{{ addressLine.pdpLabelDesignation }}</span>
+          <span>{{ addressLine.pdpSocialRaison }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpRecipientContact">Pdp Recipient Contact</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpCommercialName">Pdp Commercial Name</span></dt>
         <dd>
-          <span>{{ addressLine.pdpRecipientContact }}</span>
+          <span>{{ addressLine.pdpCommercialName }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseStart">Date Of Use Start</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionDataContact">Platform Reception Data Contact</span></dt>
         <dd>
-          <span>{{ addressLine.dateOfUseStart | formatMediumDatetime }}</span>
+          <span>{{ addressLine.platformReceptionDataContact }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.dateOfUseEnd">Date Of Use End</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodStart">Platform Period Start</span></dt>
         <dd>
-          <span>{{ addressLine.dateOfUseEnd | formatMediumDatetime }}</span>
+          <span>{{ addressLine.platformPeriodStart | formatMediumDatetime }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpStatus">Pdp Status</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodEnd">Platform Period End</span></dt>
         <dd>
-          <span>{{ addressLine.pdpStatus }}</span>
+          <span>{{ addressLine.platformPeriodEnd | formatMediumDatetime }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.engagementStatus">Engagement Status</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionState">Platform Reception State</span></dt>
         <dd>
-          <span>{{ addressLine.engagementStatus }}</span>
+          <span jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.platformReceptionState }}">{{
+            addressLine.platformReceptionState
+          }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.serviceStatus">Service Status</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementLegalEngagement">Management Legal Engagement</span></dt>
         <dd>
-          <span>{{ addressLine.serviceStatus }}</span>
+          <span>{{ addressLine.managementLegalEngagement }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.engagementServiceManagement">Engagement Service Management</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementService">Management Service</span></dt>
         <dd>
-          <span>{{ addressLine.engagementServiceManagement }}</span>
+          <span>{{ addressLine.managementService }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.moaStatus">Moa Status</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementServiceOrLegal">Management Service Or Legal</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.moaStatus }}">{{ addressLine.moaStatus }}</span>
+          <span>{{ addressLine.managementServiceOrLegal }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.uniqueMoaStatus">Unique Moa Status</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.moa">Moa</span></dt>
         <dd>
-          <span>{{ addressLine.uniqueMoaStatus }}</span>
+          <span>{{ addressLine.moa }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.paymentStatusManagement">Payment Status Management</span></dt>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.moaOnly">Moa Only</span></dt>
         <dd>
-          <span>{{ addressLine.paymentStatusManagement }}</span>
+          <span>{{ addressLine.moaOnly }}</span>
+        </dd>
+        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementStatePayment">Management State Payment</span></dt>
+        <dd>
+          <span>{{ addressLine.managementStatePayment }}</span>
         </dd>
         <dt><span jhiTranslate="legalReferentialApiApp.addressLine.modificationDate">Modification Date</span></dt>
         <dd>

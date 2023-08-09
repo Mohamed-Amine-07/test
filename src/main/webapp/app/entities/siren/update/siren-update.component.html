@@ -28,9 +28,9 @@
               class="form-text text-danger"
               *ngIf="editForm.get('sirenNum')?.errors?.maxlength"
               jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              [translateValues]="{ max: 9 }"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ doit faire moins de 9 caractères.
             </small>
           </div>
         </div>
@@ -57,9 +57,9 @@
               class="form-text text-danger"
               *ngIf="editForm.get('companyName')?.errors?.maxlength"
               jhiTranslate="entity.validation.maxlength"
-              [translateValues]="{ max: 50 }"
+              [translateValues]="{ max: 100 }"
             >
-              Ce champ doit faire moins de 50 caractères.
+              Ce champ doit faire moins de 100 caractères.
             </small>
           </div>
         </div>
@@ -97,6 +97,27 @@
               formControlName="modificationDate"
               placeholder="YYYY-MM-DD HH:mm"
             />
+          </div>
+          <div
+            *ngIf="
+              editForm.get('modificationDate')!.invalid &&
+              (editForm.get('modificationDate')!.dirty || editForm.get('modificationDate')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('modificationDate')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('modificationDate')?.errors?.datetimelocal"
+              jhiTranslate="entity.validation.datetimelocal"
+            >
+              Ce champ doit être une date et une heure.
+            </small>
           </div>
         </div>
       </div>

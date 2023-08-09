@@ -3,14 +3,8 @@ package com.generix.legalreferential.web.rest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
@@ -18,6 +12,7 @@ import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.SirenRepository;
+import com.generix.legalreferential.service.criteria.SirenCriteria;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import java.time.Instant;
@@ -40,11 +35,11 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser(authorities = { "ROLE_ADMIN" })
+@WithMockUser
 class SirenResourceIT {
 
-    private static final String DEFAULT_SIREN_NUM = "AAAAAAAAAA";
-    private static final String UPDATED_SIREN_NUM = "BBBBBBBBBB";
+    private static final String DEFAULT_SIREN_NUM = "AAAAAAAAA";
+    private static final String UPDATED_SIREN_NUM = "BBBBBBBBB";
 
     private static final String DEFAULT_COMPANY_NAME = "AAAAAAAAAA";
     private static final String UPDATED_COMPANY_NAME = "BBBBBBBBBB";
@@ -77,9 +72,9 @@ class SirenResourceIT {
 
     /**
      * Create an entity for this test.
-     * <p>
-     * This is a static method, as tests for other entities might also need it, if they test an entity
-     * which requires the current entity.
+     *
+     * This is a static method, as tests for other entities might also need it,
+     * if they test an entity which requires the current entity.
      */
     public static Siren createEntity(EntityManager em) {
         Siren siren = new Siren()
@@ -92,9 +87,9 @@ class SirenResourceIT {
 
     /**
      * Create an updated entity for this test.
-     * <p>
-     * This is a static method, as tests for other entities might also need it, if they test an entity
-     * which requires the current entity.
+     *
+     * This is a static method, as tests for other entities might also need it,
+     * if they test an entity which requires the current entity.
      */
     public static Siren createUpdatedEntity(EntityManager em) {
         Siren siren = new Siren()
@@ -211,6 +206,29 @@ class SirenResourceIT {
         int databaseSizeBeforeTest = sirenRepository.findAll().size();
         // set the field null
         siren.setEntityType(null);
+
+        // Create the Siren, which fails.
+        SirenDTO sirenDTO = sirenMapper.toDto(siren);
+
+        restSirenMockMvc
+            .perform(
+                post(ENTITY_API_URL)
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
+            )
+            .andExpect(status().isBadRequest());
+
+        List<Siren> sirenList = sirenRepository.findAll();
+        assertThat(sirenList).hasSize(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
+    void checkModificationDateIsRequired() throws Exception {
+        int databaseSizeBeforeTest = sirenRepository.findAll().size();
+        // set the field null
+        siren.setModificationDate(null);
 
         // Create the Siren, which fails.
         SirenDTO sirenDTO = sirenMapper.toDto(siren);

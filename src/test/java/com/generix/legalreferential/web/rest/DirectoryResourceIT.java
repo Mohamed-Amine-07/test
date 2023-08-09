@@ -67,7 +67,7 @@ public class DirectoryResourceIT {
                 siren.setCompanyName("AA" + String.valueOf(i));
                 Siren sirenSaved = this.sirenRepository.save(siren);
                 AddressLine addressLine = AddressLineResourceIT.createEntity(em);
-                addressLine.setAddressLineId(addressLine.getAddressLineId() + i);
+                addressLine.setAddressLineCode(addressLine.getAddressLineCode() + i);
                 addressLine.setFkAddressLineSiren(sirenSaved);
                 AddressLine addrSaved = this.addressLineRepository.save(addressLine);
             } else if (i <= 6) {
@@ -81,7 +81,7 @@ public class DirectoryResourceIT {
                     siret.setFkSiretSiren(sirenSaved);
                     Siret siretSaved = this.siretRepository.save(siret);
                     AddressLine addressLine = AddressLineResourceIT.createEntity(em);
-                    addressLine.setAddressLineId(i + addressLine.getAddressLineId() + j);
+                    addressLine.setAddressLineCode(i + addressLine.getAddressLineCode() + j);
                     addressLine.setFkAddressLineSiret(siretSaved);
                     AddressLine addrSaved = this.addressLineRepository.save(addressLine);
                 }
@@ -100,7 +100,7 @@ public class DirectoryResourceIT {
                         routingCode.setFkRoutingCodeSiret(siretSaved);
                         RoutingCode routingSaved = this.routingCodeRepository.save(routingCode);
                         AddressLine addressLine = AddressLineResourceIT.createEntity(em);
-                        addressLine.setAddressLineId(i + addressLine.getAddressLineId() + j + "A" + k);
+                        addressLine.setAddressLineCode(i + addressLine.getAddressLineCode() + j + "A" + k);
                         addressLine.setPkRoutingCode(routingSaved);
                         AddressLine addrSaved = this.addressLineRepository.save(addressLine);
                     }
@@ -247,7 +247,7 @@ public class DirectoryResourceIT {
     @Transactional
     @WithMockUser(authorities = { "ROLE_ADMIN" })
     void searchAddressDetails_roleadmin_sorted() throws Exception {
-        String filter = "addressLineId.contains=a";
+        String filter = "addressLineCode.contains=a";
         this.restDirectoryRessourceMockMvc.perform(get(ENTITY_API_URL + "?sort=companyName,asc&size=100&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))

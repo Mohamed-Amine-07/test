@@ -1,8 +1,6 @@
 package com.generix.legalreferential.service.mapper;
 
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.User;
-import com.generix.legalreferential.service.dto.AdminUserDTO;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTO;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +18,7 @@ public class CustomAddressLineMapper {
             return null;
         } else {
             CustomAddressLineDTO customAddressLineDTO = new CustomAddressLineDTO();
-            customAddressLineDTO.setAddressLineId(addressLine.getAddressLineId());
+            customAddressLineDTO.setAddressLineCode(addressLine.getAddressLineCode());
             if (null != addressLine.getFkAddressLineSiren()) {
                 customAddressLineDTO.setCompanyName(addressLine.getFkAddressLineSiren().getCompanyName());
                 customAddressLineDTO.setSirenNum(addressLine.getFkAddressLineSiren().getSirenNum());

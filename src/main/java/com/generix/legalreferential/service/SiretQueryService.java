@@ -1,13 +1,8 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.domain.AddressLine_;
-import com.generix.legalreferential.domain.RoutingCode_;
-import com.generix.legalreferential.domain.Siren_;
+import com.generix.legalreferential.domain.*; // for static metamodels
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.SiretRepository;
-import com.generix.legalreferential.security.AuthoritiesConstants;
-import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.criteria.SiretCriteria;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.mapper.SiretMapper;
@@ -21,13 +16,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
-import tech.jhipster.service.filter.StringFilter;
 
 /**
- * Service for executing complex queries for {@link Siret} entities in the database. The main input
- * is a {@link SiretCriteria} which gets converted to {@link Specification}, in a way that all the
- * filters must apply. It returns a {@link List} of {@link SiretDTO} or a {@link Page} of
- * {@link SiretDTO} which fulfills the criteria.
+ * Service for executing complex queries for {@link Siret} entities in the database.
+ * The main input is a {@link SiretCriteria} which gets converted to {@link Specification},
+ * in a way that all the filters must apply.
+ * It returns a {@link List} of {@link SiretDTO} or a {@link Page} of {@link SiretDTO} which fulfills the criteria.
  */
 @Service
 @Transactional(readOnly = true)
@@ -46,56 +40,43 @@ public class SiretQueryService extends QueryService<Siret> {
 
     /**
      * Return a {@link List} of {@link SiretDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public List<SiretDTO> findByCriteria(SiretCriteria criteria) {
         log.debug("find by criteria : {}", criteria);
-        Specification<Siret> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<Siret> specification = createSpecification(criteria);
         return siretMapper.toDto(siretRepository.findAll(specification));
     }
 
     /**
      * Return a {@link Page} of {@link SiretDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
-     * @param page     The page, which should be returned.
+     * @param page The page, which should be returned.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public Page<SiretDTO> findByCriteria(SiretCriteria criteria, Pageable page) {
         log.debug("find by criteria : {}, page: {}", criteria, page);
-        Specification<Siret> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<Siret> specification = createSpecification(criteria);
         return siretRepository.findAll(specification, page).map(siretMapper::toDto);
     }
 
     /**
      * Return the number of matching entities in the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
     public long countByCriteria(SiretCriteria criteria) {
         log.debug("count by criteria : {}", criteria);
-        Specification<Siret> specification = createSpecification(criteria);
-        if (!SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ADMIN)) {
-            specification = addSecuritySpecification().and(specification);
-        }
+        final Specification<Siret> specification = createSpecification(criteria);
         return siretRepository.count(specification);
     }
 
     /**
      * Function to convert {@link SiretCriteria} to a {@link Specification}
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching {@link Specification} of the entity.
      */
@@ -111,6 +92,30 @@ public class SiretQueryService extends QueryService<Siret> {
             }
             if (criteria.getSiretNum() != null) {
                 specification = specification.and(buildStringSpecification(criteria.getSiretNum(), Siret_.siretNum));
+            }
+            if (criteria.getPrincipalEstablishment() != null) {
+                specification = specification.and(buildSpecification(criteria.getPrincipalEstablishment(), Siret_.principalEstablishment));
+            }
+            if (criteria.getLabel() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getLabel(), Siret_.label));
+            }
+            if (criteria.getAddressLigne1() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLigne1(), Siret_.addressLigne1));
+            }
+            if (criteria.getAddressLigne2() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLigne2(), Siret_.addressLigne2));
+            }
+            if (criteria.getAddressLigne3() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLigne3(), Siret_.addressLigne3));
+            }
+            if (criteria.getTown() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getTown(), Siret_.town));
+            }
+            if (criteria.getPostalCode() != null) {
+                specification = specification.and(buildRangeSpecification(criteria.getPostalCode(), Siret_.postalCode));
+            }
+            if (criteria.getCountry() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getCountry(), Siret_.country));
             }
             if (criteria.getModificationDate() != null) {
                 specification = specification.and(buildRangeSpecification(criteria.getModificationDate(), Siret_.modificationDate));
@@ -144,19 +149,5 @@ public class SiretQueryService extends QueryService<Siret> {
             }
         }
         return specification;
-    }
-
-    private Specification<Siret> addSecuritySpecification() {
-        Specification<Siret> specificationRoot = Specification.where(null);
-
-        StringFilter sirenFilter = new StringFilter();
-        sirenFilter.setIn(SecurityUtils.getListAuthorizedSirenForUserConnected());
-
-        specificationRoot =
-            specificationRoot.and(
-                buildSpecification(sirenFilter, root -> root.join(Siret_.fkSiretSiren, JoinType.LEFT).get(Siren_.SIREN_NUM))
-            );
-
-        return specificationRoot;
     }
 }

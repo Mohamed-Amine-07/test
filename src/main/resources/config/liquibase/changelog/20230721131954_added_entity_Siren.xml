@@ -14,17 +14,17 @@
             <column name="id" type="bigint">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="siren_num" type="varchar(50)">
+            <column name="siren_num" type="varchar(9)">
                 <constraints nullable="false" />
             </column>
-            <column name="company_name" type="varchar(50)">
+            <column name="company_name" type="varchar(100)">
                 <constraints nullable="false" />
             </column>
             <column name="entity_type" type="varchar(255)">
                 <constraints nullable="false" />
             </column>
             <column name="modification_date" type="${datetimeType}">
-                <constraints nullable="true" />
+                <constraints nullable="false" />
             </column>
             <!-- jhipster-needle-liquibase-add-column - JHipster will add columns here -->
         </createTable>

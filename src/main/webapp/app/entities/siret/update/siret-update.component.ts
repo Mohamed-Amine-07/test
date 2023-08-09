@@ -9,6 +9,7 @@ import { ISiret } from '../siret.model';
 import { SiretService } from '../service/siret.service';
 import { ISiren } from 'app/entities/siren/siren.model';
 import { SirenService } from 'app/entities/siren/service/siren.service';
+import { TypeEntity } from 'app/entities/enumerations/type-entity.model';
 
 @Component({
   selector: 'jhi-siret-update',
@@ -17,6 +18,7 @@ import { SirenService } from 'app/entities/siren/service/siren.service';
 export class SiretUpdateComponent implements OnInit {
   isSaving = false;
   siret: ISiret | null = null;
+  typeEntityValues = Object.keys(TypeEntity);
 
   sirensSharedCollection: ISiren[] = [];
 

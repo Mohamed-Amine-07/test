@@ -11,9 +11,13 @@ import { IAddressLine, NewAddressLine } from '../address-line.model';
 
 export type PartialUpdateAddressLine = Partial<IAddressLine> & Pick<IAddressLine, 'id'>;
 
-type RestOf<T extends IAddressLine | NewAddressLine> = Omit<T, 'dateOfUseStart' | 'dateOfUseEnd' | 'modificationDate'> & {
-  dateOfUseStart?: string | null;
-  dateOfUseEnd?: string | null;
+type RestOf<T extends IAddressLine | NewAddressLine> = Omit<
+  T,
+  'applicationDate' | 'platformPeriodStart' | 'platformPeriodEnd' | 'modificationDate'
+> & {
+  applicationDate?: string | null;
+  platformPeriodStart?: string | null;
+  platformPeriodEnd?: string | null;
   modificationDate?: string | null;
 };
 
@@ -103,8 +107,9 @@ export class AddressLineService {
   protected convertDateFromClient<T extends IAddressLine | NewAddressLine | PartialUpdateAddressLine>(addressLine: T): RestOf<T> {
     return {
       ...addressLine,
-      dateOfUseStart: addressLine.dateOfUseStart?.toJSON() ?? null,
-      dateOfUseEnd: addressLine.dateOfUseEnd?.toJSON() ?? null,
+      applicationDate: addressLine.applicationDate?.toJSON() ?? null,
+      platformPeriodStart: addressLine.platformPeriodStart?.toJSON() ?? null,
+      platformPeriodEnd: addressLine.platformPeriodEnd?.toJSON() ?? null,
       modificationDate: addressLine.modificationDate?.toJSON() ?? null,
     };
   }
@@ -112,8 +117,9 @@ export class AddressLineService {
   protected convertDateFromServer(restAddressLine: RestAddressLine): IAddressLine {
     return {
       ...restAddressLine,
-      dateOfUseStart: restAddressLine.dateOfUseStart ? dayjs(restAddressLine.dateOfUseStart) : undefined,
-      dateOfUseEnd: restAddressLine.dateOfUseEnd ? dayjs(restAddressLine.dateOfUseEnd) : undefined,
+      applicationDate: restAddressLine.applicationDate ? dayjs(restAddressLine.applicationDate) : undefined,
+      platformPeriodStart: restAddressLine.platformPeriodStart ? dayjs(restAddressLine.platformPeriodStart) : undefined,
+      platformPeriodEnd: restAddressLine.platformPeriodEnd ? dayjs(restAddressLine.platformPeriodEnd) : undefined,
       modificationDate: restAddressLine.modificationDate ? dayjs(restAddressLine.modificationDate) : undefined,
     };
   }

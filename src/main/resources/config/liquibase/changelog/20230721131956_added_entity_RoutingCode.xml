@@ -14,17 +14,17 @@
             <column name="id" type="bigint">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="routing_code" type="varchar(50)">
+            <column name="routing_code" type="varchar(100)">
                 <constraints nullable="false" />
             </column>
-            <column name="label" type="varchar(50)">
+            <column name="label" type="varchar(100)">
                 <constraints nullable="false" />
             </column>
             <column name="type" type="varchar(255)">
-                <constraints nullable="true" />
+                <constraints nullable="false" />
             </column>
             <column name="modification_date" type="${datetimeType}">
-                <constraints nullable="true" />
+                <constraints nullable="false" />
             </column>
             <column name="fk_routing_code_siret_id" type="bigint">
                 <constraints nullable="true" />

@@ -19,9 +19,13 @@ type AddressLineFormGroupInput = IAddressLine | PartialWithRequiredKeyOf<NewAddr
 /**
  * Type that converts some properties for forms.
  */
-type FormValueOf<T extends IAddressLine | NewAddressLine> = Omit<T, 'dateOfUseStart' | 'dateOfUseEnd' | 'modificationDate'> & {
-  dateOfUseStart?: string | null;
-  dateOfUseEnd?: string | null;
+type FormValueOf<T extends IAddressLine | NewAddressLine> = Omit<
+  T,
+  'applicationDate' | 'platformPeriodStart' | 'platformPeriodEnd' | 'modificationDate'
+> & {
+  applicationDate?: string | null;
+  platformPeriodStart?: string | null;
+  platformPeriodEnd?: string | null;
   modificationDate?: string | null;
 };
 
@@ -32,34 +36,40 @@ type NewAddressLineFormRawValue = FormValueOf<NewAddressLine>;
 type AddressLineFormDefaults = Pick<
   NewAddressLine,
   | 'id'
-  | 'pdpDestinationFlag'
-  | 'dateOfUseStart'
-  | 'dateOfUseEnd'
-  | 'engagementStatus'
-  | 'serviceStatus'
-  | 'engagementServiceManagement'
-  | 'uniqueMoaStatus'
-  | 'paymentStatusManagement'
+  | 'applicationDate'
+  | 'platformPeriodStart'
+  | 'platformPeriodEnd'
+  | 'managementLegalEngagement'
+  | 'managementService'
+  | 'managementServiceOrLegal'
+  | 'moa'
+  | 'moaOnly'
+  | 'managementStatePayment'
   | 'modificationDate'
 >;
 
 type AddressLineFormGroupContent = {
   id: FormControl<AddressLineFormRawValue['id'] | NewAddressLine['id']>;
-  addressLineId: FormControl<AddressLineFormRawValue['addressLineId']>;
+  addressLineCode: FormControl<AddressLineFormRawValue['addressLineCode']>;
+  applicationDate: FormControl<AddressLineFormRawValue['applicationDate']>;
+  codeTypeModification: FormControl<AddressLineFormRawValue['codeTypeModification']>;
+  modificationId: FormControl<AddressLineFormRawValue['modificationId']>;
+  entityType: FormControl<AddressLineFormRawValue['entityType']>;
   invoicingLineStatus: FormControl<AddressLineFormRawValue['invoicingLineStatus']>;
-  pdpDestinationFlag: FormControl<AddressLineFormRawValue['pdpDestinationFlag']>;
-  pdpDestinationIdentifier: FormControl<AddressLineFormRawValue['pdpDestinationIdentifier']>;
-  pdpLabelDesignation: FormControl<AddressLineFormRawValue['pdpLabelDesignation']>;
-  pdpRecipientContact: FormControl<AddressLineFormRawValue['pdpRecipientContact']>;
-  dateOfUseStart: FormControl<AddressLineFormRawValue['dateOfUseStart']>;
-  dateOfUseEnd: FormControl<AddressLineFormRawValue['dateOfUseEnd']>;
-  pdpStatus: FormControl<AddressLineFormRawValue['pdpStatus']>;
-  engagementStatus: FormControl<AddressLineFormRawValue['engagementStatus']>;
-  serviceStatus: FormControl<AddressLineFormRawValue['serviceStatus']>;
-  engagementServiceManagement: FormControl<AddressLineFormRawValue['engagementServiceManagement']>;
-  moaStatus: FormControl<AddressLineFormRawValue['moaStatus']>;
-  uniqueMoaStatus: FormControl<AddressLineFormRawValue['uniqueMoaStatus']>;
-  paymentStatusManagement: FormControl<AddressLineFormRawValue['paymentStatusManagement']>;
+  platformType: FormControl<AddressLineFormRawValue['platformType']>;
+  platformReceptionRegNumber: FormControl<AddressLineFormRawValue['platformReceptionRegNumber']>;
+  pdpSocialRaison: FormControl<AddressLineFormRawValue['pdpSocialRaison']>;
+  pdpCommercialName: FormControl<AddressLineFormRawValue['pdpCommercialName']>;
+  platformReceptionDataContact: FormControl<AddressLineFormRawValue['platformReceptionDataContact']>;
+  platformPeriodStart: FormControl<AddressLineFormRawValue['platformPeriodStart']>;
+  platformPeriodEnd: FormControl<AddressLineFormRawValue['platformPeriodEnd']>;
+  platformReceptionState: FormControl<AddressLineFormRawValue['platformReceptionState']>;
+  managementLegalEngagement: FormControl<AddressLineFormRawValue['managementLegalEngagement']>;
+  managementService: FormControl<AddressLineFormRawValue['managementService']>;
+  managementServiceOrLegal: FormControl<AddressLineFormRawValue['managementServiceOrLegal']>;
+  moa: FormControl<AddressLineFormRawValue['moa']>;
+  moaOnly: FormControl<AddressLineFormRawValue['moaOnly']>;
+  managementStatePayment: FormControl<AddressLineFormRawValue['managementStatePayment']>;
   modificationDate: FormControl<AddressLineFormRawValue['modificationDate']>;
   pkRoutingCode: FormControl<AddressLineFormRawValue['pkRoutingCode']>;
   fkAddressLineSiren: FormControl<AddressLineFormRawValue['fkAddressLineSiren']>;
@@ -83,34 +93,51 @@ export class AddressLineFormService {
           validators: [Validators.required],
         }
       ),
-      addressLineId: new FormControl(addressLineRawValue.addressLineId, {
+      addressLineCode: new FormControl(addressLineRawValue.addressLineCode, {
+        validators: [Validators.required, Validators.maxLength(125)],
+      }),
+      applicationDate: new FormControl(addressLineRawValue.applicationDate),
+      codeTypeModification: new FormControl(addressLineRawValue.codeTypeModification, {
+        validators: [Validators.required],
+      }),
+      modificationId: new FormControl(addressLineRawValue.modificationId, {
         validators: [Validators.required, Validators.maxLength(50)],
       }),
+      entityType: new FormControl(addressLineRawValue.entityType, {
+        validators: [Validators.required],
+      }),
       invoicingLineStatus: new FormControl(addressLineRawValue.invoicingLineStatus, {
-        validators: [Validators.maxLength(50)],
+        validators: [Validators.required],
       }),
-      pdpDestinationFlag: new FormControl(addressLineRawValue.pdpDestinationFlag),
-      pdpDestinationIdentifier: new FormControl(addressLineRawValue.pdpDestinationIdentifier, {
-        validators: [Validators.maxLength(50)],
+      platformType: new FormControl(addressLineRawValue.platformType, {
+        validators: [Validators.required],
       }),
-      pdpLabelDesignation: new FormControl(addressLineRawValue.pdpLabelDesignation, {
-        validators: [Validators.maxLength(50)],
+      platformReceptionRegNumber: new FormControl(addressLineRawValue.platformReceptionRegNumber, {
+        validators: [Validators.required],
       }),
-      pdpRecipientContact: new FormControl(addressLineRawValue.pdpRecipientContact, {
-        validators: [Validators.maxLength(50)],
+      pdpSocialRaison: new FormControl(addressLineRawValue.pdpSocialRaison, {
+        validators: [Validators.required, Validators.maxLength(100)],
       }),
-      dateOfUseStart: new FormControl(addressLineRawValue.dateOfUseStart),
-      dateOfUseEnd: new FormControl(addressLineRawValue.dateOfUseEnd),
-      pdpStatus: new FormControl(addressLineRawValue.pdpStatus, {
-        validators: [Validators.maxLength(50)],
+      pdpCommercialName: new FormControl(addressLineRawValue.pdpCommercialName, {
+        validators: [Validators.maxLength(100)],
       }),
-      engagementStatus: new FormControl(addressLineRawValue.engagementStatus),
-      serviceStatus: new FormControl(addressLineRawValue.serviceStatus),
-      engagementServiceManagement: new FormControl(addressLineRawValue.engagementServiceManagement),
-      moaStatus: new FormControl(addressLineRawValue.moaStatus),
-      uniqueMoaStatus: new FormControl(addressLineRawValue.uniqueMoaStatus),
-      paymentStatusManagement: new FormControl(addressLineRawValue.paymentStatusManagement),
-      modificationDate: new FormControl(addressLineRawValue.modificationDate),
+      platformReceptionDataContact: new FormControl(addressLineRawValue.platformReceptionDataContact, {
+        validators: [Validators.maxLength(100)],
+      }),
+      platformPeriodStart: new FormControl(addressLineRawValue.platformPeriodStart),
+      platformPeriodEnd: new FormControl(addressLineRawValue.platformPeriodEnd),
+      platformReceptionState: new FormControl(addressLineRawValue.platformReceptionState, {
+        validators: [Validators.required],
+      }),
+      managementLegalEngagement: new FormControl(addressLineRawValue.managementLegalEngagement),
+      managementService: new FormControl(addressLineRawValue.managementService),
+      managementServiceOrLegal: new FormControl(addressLineRawValue.managementServiceOrLegal),
+      moa: new FormControl(addressLineRawValue.moa),
+      moaOnly: new FormControl(addressLineRawValue.moaOnly),
+      managementStatePayment: new FormControl(addressLineRawValue.managementStatePayment),
+      modificationDate: new FormControl(addressLineRawValue.modificationDate, {
+        validators: [Validators.required],
+      }),
       pkRoutingCode: new FormControl(addressLineRawValue.pkRoutingCode),
       fkAddressLineSiren: new FormControl(addressLineRawValue.fkAddressLineSiren),
       fkAddressLineSiret: new FormControl(addressLineRawValue.fkAddressLineSiret),
@@ -136,14 +163,15 @@ export class AddressLineFormService {
 
     return {
       id: null,
-      pdpDestinationFlag: false,
-      dateOfUseStart: currentTime,
-      dateOfUseEnd: currentTime,
-      engagementStatus: false,
-      serviceStatus: false,
-      engagementServiceManagement: false,
-      uniqueMoaStatus: false,
-      paymentStatusManagement: false,
+      applicationDate: currentTime,
+      platformPeriodStart: currentTime,
+      platformPeriodEnd: currentTime,
+      managementLegalEngagement: false,
+      managementService: false,
+      managementServiceOrLegal: false,
+      moa: false,
+      moaOnly: false,
+      managementStatePayment: false,
       modificationDate: currentTime,
     };
   }
@@ -153,8 +181,9 @@ export class AddressLineFormService {
   ): IAddressLine | NewAddressLine {
     return {
       ...rawAddressLine,
-      dateOfUseStart: dayjs(rawAddressLine.dateOfUseStart, DATE_TIME_FORMAT),
-      dateOfUseEnd: dayjs(rawAddressLine.dateOfUseEnd, DATE_TIME_FORMAT),
+      applicationDate: dayjs(rawAddressLine.applicationDate, DATE_TIME_FORMAT),
+      platformPeriodStart: dayjs(rawAddressLine.platformPeriodStart, DATE_TIME_FORMAT),
+      platformPeriodEnd: dayjs(rawAddressLine.platformPeriodEnd, DATE_TIME_FORMAT),
       modificationDate: dayjs(rawAddressLine.modificationDate, DATE_TIME_FORMAT),
     };
   }
@@ -164,8 +193,9 @@ export class AddressLineFormService {
   ): AddressLineFormRawValue | PartialWithRequiredKeyOf<NewAddressLineFormRawValue> {
     return {
       ...addressLine,
-      dateOfUseStart: addressLine.dateOfUseStart ? addressLine.dateOfUseStart.format(DATE_TIME_FORMAT) : undefined,
-      dateOfUseEnd: addressLine.dateOfUseEnd ? addressLine.dateOfUseEnd.format(DATE_TIME_FORMAT) : undefined,
+      applicationDate: addressLine.applicationDate ? addressLine.applicationDate.format(DATE_TIME_FORMAT) : undefined,
+      platformPeriodStart: addressLine.platformPeriodStart ? addressLine.platformPeriodStart.format(DATE_TIME_FORMAT) : undefined,
+      platformPeriodEnd: addressLine.platformPeriodEnd ? addressLine.platformPeriodEnd.format(DATE_TIME_FORMAT) : undefined,
       modificationDate: addressLine.modificationDate ? addressLine.modificationDate.format(DATE_TIME_FORMAT) : undefined,
     };
   }

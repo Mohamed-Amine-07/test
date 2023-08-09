@@ -15,15 +15,17 @@ public class RoutingCodeDTO implements Serializable {
     private Long id;
 
     @NotNull
-    @Size(max = 50)
+    @Size(max = 100)
     private String routingCode;
 
     @NotNull
-    @Size(max = 50)
+    @Size(max = 100)
     private String label;
 
+    @NotNull
     private Type type;
 
+    @NotNull
     private Instant modificationDate;
 
     private SiretDTO fkRoutingCodeSiret;

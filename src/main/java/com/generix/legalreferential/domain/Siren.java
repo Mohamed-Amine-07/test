@@ -29,13 +29,13 @@ public class Siren implements Serializable {
     private Long id;
 
     @NotNull
-    @Size(max = 50)
-    @Column(name = "siren_num", length = 50, nullable = false)
+    @Size(max = 9)
+    @Column(name = "siren_num", length = 9, nullable = false)
     private String sirenNum;
 
     @NotNull
-    @Size(max = 50)
-    @Column(name = "company_name", length = 50, nullable = false)
+    @Size(max = 100)
+    @Column(name = "company_name", length = 100, nullable = false)
     private String companyName;
 
     @NotNull
@@ -43,7 +43,8 @@ public class Siren implements Serializable {
     @Column(name = "entity_type", nullable = false)
     private TypeEntiteDestinataire entityType;
 
-    @Column(name = "modification_date")
+    @NotNull
+    @Column(name = "modification_date", nullable = false)
     private Instant modificationDate;
 
     @OneToMany(mappedBy = "fkSiretSiren")
