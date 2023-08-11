@@ -286,7 +286,7 @@
       <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
     </dependency>
     <!-- Spring Cloud -->
-    <dependency>
+    <!--<dependency>
       <groupId>org.springframework.cloud</groupId>
       <artifactId>spring-cloud-starter-bootstrap</artifactId>
     </dependency>
@@ -297,7 +297,7 @@
     <dependency>
       <groupId>org.springframework.cloud</groupId>
       <artifactId>spring-cloud-starter-config</artifactId>
-    </dependency>
+    </dependency>-->
     <dependency>
       <groupId>org.springframework.security</groupId>
       <artifactId>spring-security-data</artifactId>
@@ -592,50 +592,55 @@
             </execution>
           </executions>
         </plugin>
-        <plugin>
-          <groupId>com.google.cloud.tools</groupId>
-          <artifactId>jib-maven-plugin</artifactId>
-          <version>${jib-maven-plugin.version}</version>
-          <configuration>
-            <from>
-              <image>${jib-maven-plugin.image}</image>
-              <platforms>
-                <platform>
-                  <architecture>${jib-maven-plugin.architecture}</architecture>
-                  <os>linux</os>
-                </platform>
-              </platforms>
-            </from>
-            <to>
-              <image>legal_referential_api:latest</image>
-            </to>
-            <container>
-              <entrypoint>
-                <shell>bash</shell>
-                <option>-c</option>
-                <arg>/entrypoint.sh</arg>
-              </entrypoint>
-              <ports>
-                <port>8080</port>
-              </ports>
-              <environment>
-                <SPRING_OUTPUT_ANSI_ENABLED>ALWAYS</SPRING_OUTPUT_ANSI_ENABLED>
-                <JHIPSTER_SLEEP>0</JHIPSTER_SLEEP>
-              </environment>
-              <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
-              <user>1000</user>
-            </container>
-            <extraDirectories>
-              <paths>src/main/docker/jib</paths>
-              <permissions>
-                <permission>
-                  <file>/entrypoint.sh</file>
-                  <mode>755</mode>
-                </permission>
-              </permissions>
-            </extraDirectories>
-          </configuration>
-        </plugin>
+          <plugin>
+              <groupId>com.google.cloud.tools</groupId>
+              <artifactId>jib-maven-plugin</artifactId>
+              <version>${jib-maven-plugin.version}</version>
+              <configuration>
+                  <from>
+                      <image>${jib-maven-plugin.image}</image>
+                      <platforms>
+                          <platform>
+                              <architecture>${jib-maven-plugin.architecture}</architecture>
+                              <os>linux</os>
+                          </platform>
+                      </platforms>
+                  </from>
+                  <to>
+                      <image>generix/legal-referential:latest</image>
+                      <!--<image>legalreferential:latest</image>-->
+                      <auth>
+                          <username>chassagne</username>
+                          <password>CH4SS4GN3!</password>
+                      </auth>
+                  </to>
+                  <container>
+                      <entrypoint>
+                          <shell>bash</shell>
+                          <option>-c</option>
+                          <arg>/entrypoint.sh</arg>
+                      </entrypoint>
+                      <ports>
+                          <port>8080</port>
+                      </ports>
+                      <environment>
+                          <SPRING_OUTPUT_ANSI_ENABLED>ALWAYS</SPRING_OUTPUT_ANSI_ENABLED>
+                          <JHIPSTER_SLEEP>0</JHIPSTER_SLEEP>
+                      </environment>
+                      <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
+                      <user>1000</user>
+                  </container>
+                  <extraDirectories>
+                      <paths>src/main/docker/jib</paths>
+                      <permissions>
+                          <permission>
+                              <file>/entrypoint.sh</file>
+                              <mode>755</mode>
+                          </permission>
+                      </permissions>
+                  </extraDirectories>
+              </configuration>
+          </plugin>
         <plugin>
           <artifactId>maven-clean-plugin</artifactId>
           <version>${maven-clean-plugin.version}</version>

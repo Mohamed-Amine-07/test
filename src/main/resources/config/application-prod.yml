@@ -17,7 +17,7 @@ logging:
   level:
     ROOT: INFO
     tech.jhipster: INFO
-    com.generix.legalreferential: INFO
+    com.generix: INFO
 
 eureka:
   instance:
@@ -25,6 +25,7 @@ eureka:
   client:
     service-url:
       defaultZone: http://admin:${jhipster.registry.password}@localhost:8761/eureka/
+    enabled: false
 
 management:
   metrics:
@@ -50,10 +51,12 @@ spring:
       profile: prod
       label: main # toggle to switch to a different version of the configuration as stored in git
       # it can be set to any label, branch or commit of the configuration source Git repository
+      discovery:
+        enabled: false
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5432/Legal_Referential_API
-    username: Legal_Referential_API
+    url: jdbc:postgresql://localhost:5432/legalReferential
+    username: legalReferential
     password:
     hikari:
       poolName: Hikari
@@ -63,6 +66,11 @@ spring:
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: prod
+  mail:
+    host: localhost
+    port: 25
+    username:
+    password:
   thymeleaf:
     cache: true
   sleuth:
@@ -78,7 +86,7 @@ spring:
     enabled: false
     locator:
       discovery:
-        enabled: true
+        enabled: false
 
 # ===================================================================
 # To enable TLS in production, generate a certificate using:
