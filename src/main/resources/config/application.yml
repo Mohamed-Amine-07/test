@@ -158,11 +158,11 @@ spring:
       client:
         provider:
           oidc:
-            issuer-uri: http://localhost:9080/realms/jhipster
+            issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential
         registration:
           oidc:
-            client-id: web_app
-            client-secret: web_app
+            client-id: legalref_app
+            client-secret: tmLN1v69vTdfqbVM603T4i7tDcUIqfpL
             scope: openid, profile, email, offline_access # last one for refresh tokens
 
 server:
