@@ -2,7 +2,7 @@
   "name": "legal-referential-api",
   "version": "0.0.1-SNAPSHOT",
   "private": true,
-  "description": "Description for Legal_Referential_API",
+  "description": "Description for legal-referential",
   "license": "UNLICENSED",
   "scripts": {
     "app:start": "./mvnw",

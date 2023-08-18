@@ -17,12 +17,12 @@ eureka:
   client:
     enabled: false
   instance:
-    appname: Legal_Referential_API
-    instanceId: Legal_Referential_API:${spring.application.instance-id:${random.value}}
+    appname: legal-referential
+    instanceId: legal-referential:${spring.application.instance-id:${random.value}}
 
 spring:
   application:
-    name: Legal_Referential_API
+    name: legal-referential
   cloud:
     config:
       enabled: false
@@ -73,9 +73,9 @@ server:
 # ===================================================================
 jhipster:
   clientApp:
-    name: 'legalReferentialApiApp'
+    name: 'LegalReferentialApp'
   mail:
-    from: Legal_Referential_API@localhost.com
+    from: legal-referential@localhost.com
     base-url: http://127.0.0.1:8080
   logging:
     # To test json console appender

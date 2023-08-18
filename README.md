@@ -1,4 +1,4 @@
-# Legal_Referential_API
+# legal-referential
 
 This application was generated using JHipster 7.9.3, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v7.9.3](https://www.jhipster.tech/documentation-archive/v7.9.3).
 
@@ -275,7 +275,7 @@ Refer to [Doing API-First development][] for more details.
 
 ### Packaging as jar
 
-To build the final jar and optimize the Legal_Referential_API application for production, run:
+To build the final jar and optimize the legal-referential application for production, run:
 
 ```
 ./mvnw -Pprod clean verify

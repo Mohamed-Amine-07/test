@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
     <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-siren-heading" data-cy="SirenCreateUpdateHeading" jhiTranslate="legalReferentialApiApp.siren.home.createOrEditLabel">
+      <h2 id="jhi-siren-heading" data-cy="SirenCreateUpdateHeading" jhiTranslate="LegalReferentialApp.siren.home.createOrEditLabel">
         Créer ou éditer un Siren
       </h2>
 
@@ -14,7 +14,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siren.sirenNum" for="field_sirenNum">Siren Num</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siren.sirenNum" for="field_sirenNum">Siren Num</label>
           <input type="text" class="form-control" name="sirenNum" id="field_sirenNum" data-cy="sirenNum" formControlName="sirenNum" />
           <div *ngIf="editForm.get('sirenNum')!.invalid && (editForm.get('sirenNum')!.dirty || editForm.get('sirenNum')!.touched)">
             <small
@@ -36,7 +36,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siren.companyName" for="field_companyName">Company Name</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siren.companyName" for="field_companyName">Company Name</label>
           <input
             type="text"
             class="form-control"
@@ -65,11 +65,11 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siren.entityType" for="field_entityType">Entity Type</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siren.entityType" for="field_entityType">Entity Type</label>
           <select class="form-control" name="entityType" formControlName="entityType" id="field_entityType" data-cy="entityType">
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.TypeEntiteDestinataire.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.TypeEntiteDestinataire.null' | translate }}</option>
             <option *ngFor="let typeEntiteDestinataire of typeEntiteDestinataireValues" [value]="typeEntiteDestinataire">
-              {{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + typeEntiteDestinataire | translate }}
+              {{ 'LegalReferentialApp.TypeEntiteDestinataire.' + typeEntiteDestinataire | translate }}
             </option>
           </select>
           <div *ngIf="editForm.get('entityType')!.invalid && (editForm.get('entityType')!.dirty || editForm.get('entityType')!.touched)">
@@ -84,7 +84,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siren.modificationDate" for="field_modificationDate"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siren.modificationDate" for="field_modificationDate"
             >Modification Date</label
           >
           <div class="d-flex">

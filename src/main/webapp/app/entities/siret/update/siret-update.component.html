@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
     <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
-      <h2 id="jhi-siret-heading" data-cy="SiretCreateUpdateHeading" jhiTranslate="legalReferentialApiApp.siret.home.createOrEditLabel">
+      <h2 id="jhi-siret-heading" data-cy="SiretCreateUpdateHeading" jhiTranslate="LegalReferentialApp.siret.home.createOrEditLabel">
         Créer ou éditer un Siret
       </h2>
 
@@ -14,7 +14,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.siretNum" for="field_siretNum">Siret Num</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.siretNum" for="field_siretNum">Siret Num</label>
           <input type="text" class="form-control" name="siretNum" id="field_siretNum" data-cy="siretNum" formControlName="siretNum" />
           <div *ngIf="editForm.get('siretNum')!.invalid && (editForm.get('siretNum')!.dirty || editForm.get('siretNum')!.touched)">
             <small
@@ -36,7 +36,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.principalEstablishment" for="field_principalEstablishment"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.principalEstablishment" for="field_principalEstablishment"
             >Principal Establishment</label
           >
           <select
@@ -46,9 +46,9 @@
             id="field_principalEstablishment"
             data-cy="principalEstablishment"
           >
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.TypeEntity.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.TypeEntity.null' | translate }}</option>
             <option *ngFor="let typeEntity of typeEntityValues" [value]="typeEntity">
-              {{ 'legalReferentialApiApp.TypeEntity.' + typeEntity | translate }}
+              {{ 'LegalReferentialApp.TypeEntity.' + typeEntity | translate }}
             </option>
           </select>
           <div
@@ -68,7 +68,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.label" for="field_label">Label</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.label" for="field_label">Label</label>
           <input type="text" class="form-control" name="label" id="field_label" data-cy="label" formControlName="label" />
           <div *ngIf="editForm.get('label')!.invalid && (editForm.get('label')!.dirty || editForm.get('label')!.touched)">
             <small class="form-text text-danger" *ngIf="editForm.get('label')?.errors?.required" jhiTranslate="entity.validation.required">
@@ -86,9 +86,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.addressLigne1" for="field_addressLigne1"
-            >Address Ligne 1</label
-          >
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.addressLigne1" for="field_addressLigne1">Address Ligne 1</label>
           <input
             type="text"
             class="form-control"
@@ -121,9 +119,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.addressLigne2" for="field_addressLigne2"
-            >Address Ligne 2</label
-          >
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.addressLigne2" for="field_addressLigne2">Address Ligne 2</label>
           <input
             type="text"
             class="form-control"
@@ -156,9 +152,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.addressLigne3" for="field_addressLigne3"
-            >Address Ligne 3</label
-          >
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.addressLigne3" for="field_addressLigne3">Address Ligne 3</label>
           <input
             type="text"
             class="form-control"
@@ -191,7 +185,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.town" for="field_town">Town</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.town" for="field_town">Town</label>
           <input type="text" class="form-control" name="town" id="field_town" data-cy="town" formControlName="town" />
           <div *ngIf="editForm.get('town')!.invalid && (editForm.get('town')!.dirty || editForm.get('town')!.touched)">
             <small class="form-text text-danger" *ngIf="editForm.get('town')?.errors?.required" jhiTranslate="entity.validation.required">
@@ -209,7 +203,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.postalCode" for="field_postalCode">Postal Code</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.postalCode" for="field_postalCode">Postal Code</label>
           <input
             type="number"
             class="form-control"
@@ -237,7 +231,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.country" for="field_country">Country</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.country" for="field_country">Country</label>
           <input type="text" class="form-control" name="country" id="field_country" data-cy="country" formControlName="country" />
           <div *ngIf="editForm.get('country')!.invalid && (editForm.get('country')!.dirty || editForm.get('country')!.touched)">
             <small
@@ -259,7 +253,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.modificationDate" for="field_modificationDate"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.modificationDate" for="field_modificationDate"
             >Modification Date</label
           >
           <div class="d-flex">
@@ -297,7 +291,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.siret.fkSiretSiren" for="field_fkSiretSiren">Fk Siret Siren</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.fkSiretSiren" for="field_fkSiretSiren">Fk Siret Siren</label>
           <select
             class="form-control"
             id="field_fkSiretSiren"

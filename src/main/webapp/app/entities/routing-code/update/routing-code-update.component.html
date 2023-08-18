@@ -4,7 +4,7 @@
       <h2
         id="jhi-routing-code-heading"
         data-cy="RoutingCodeCreateUpdateHeading"
-        jhiTranslate="legalReferentialApiApp.routingCode.home.createOrEditLabel"
+        jhiTranslate="LegalReferentialApp.routingCode.home.createOrEditLabel"
       >
         Créer ou éditer un Routing Code
       </h2>
@@ -18,9 +18,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.routingCode.routingCode" for="field_routingCode"
-            >Routing Code</label
-          >
+          <label class="form-label" jhiTranslate="LegalReferentialApp.routingCode.routingCode" for="field_routingCode">Routing Code</label>
           <input
             type="text"
             class="form-control"
@@ -49,7 +47,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.routingCode.label" for="field_label">Label</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.routingCode.label" for="field_label">Label</label>
           <input type="text" class="form-control" name="label" id="field_label" data-cy="label" formControlName="label" />
           <div *ngIf="editForm.get('label')!.invalid && (editForm.get('label')!.dirty || editForm.get('label')!.touched)">
             <small class="form-text text-danger" *ngIf="editForm.get('label')?.errors?.required" jhiTranslate="entity.validation.required">
@@ -67,10 +65,10 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.routingCode.type" for="field_type">Type</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.routingCode.type" for="field_type">Type</label>
           <select class="form-control" name="type" formControlName="type" id="field_type" data-cy="type">
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.Type.null' | translate }}</option>
-            <option *ngFor="let type of typeValues" [value]="type">{{ 'legalReferentialApiApp.Type.' + type | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.Type.null' | translate }}</option>
+            <option *ngFor="let type of typeValues" [value]="type">{{ 'LegalReferentialApp.Type.' + type | translate }}</option>
           </select>
           <div *ngIf="editForm.get('type')!.invalid && (editForm.get('type')!.dirty || editForm.get('type')!.touched)">
             <small class="form-text text-danger" *ngIf="editForm.get('type')?.errors?.required" jhiTranslate="entity.validation.required">
@@ -80,7 +78,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.routingCode.modificationDate" for="field_modificationDate"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.routingCode.modificationDate" for="field_modificationDate"
             >Modification Date</label
           >
           <div class="d-flex">
@@ -118,7 +116,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.routingCode.fkRoutingCodeSiret" for="field_fkRoutingCodeSiret"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.routingCode.fkRoutingCodeSiret" for="field_fkRoutingCodeSiret"
             >Fk Routing Code Siret</label
           >
           <select

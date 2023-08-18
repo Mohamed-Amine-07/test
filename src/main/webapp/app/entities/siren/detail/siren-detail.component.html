@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
     <div *ngIf="siren">
-      <h2 data-cy="sirenDetailsHeading"><span jhiTranslate="legalReferentialApiApp.siren.detail.title">Siren</span></h2>
+      <h2 data-cy="sirenDetailsHeading"><span jhiTranslate="LegalReferentialApp.siren.detail.title">Siren</span></h2>
 
       <hr />
 
@@ -14,19 +14,19 @@
         <dd>
           <span>{{ siren.id }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.siren.sirenNum">Siren Num</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.siren.sirenNum">Siren Num</span></dt>
         <dd>
           <span>{{ siren.sirenNum }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.siren.companyName">Company Name</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.siren.companyName">Company Name</span></dt>
         <dd>
           <span>{{ siren.companyName }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.siren.entityType">Entity Type</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.siren.entityType">Entity Type</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + siren.entityType }}">{{ siren.entityType }}</span>
+          <span jhiTranslate="{{ 'LegalReferentialApp.TypeEntiteDestinataire.' + siren.entityType }}">{{ siren.entityType }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.siren.modificationDate">Modification Date</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.siren.modificationDate">Modification Date</span></dt>
         <dd>
           <span>{{ siren.modificationDate | formatMediumDatetime }}</span>
         </dd>

@@ -4,7 +4,7 @@
       <h2
         id="jhi-address-line-heading"
         data-cy="AddressLineCreateUpdateHeading"
-        jhiTranslate="legalReferentialApiApp.addressLine.home.createOrEditLabel"
+        jhiTranslate="LegalReferentialApp.addressLine.home.createOrEditLabel"
       >
         Créer ou éditer un Address Line
       </h2>
@@ -18,7 +18,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.addressLineCode" for="field_addressLineCode"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.addressLineCode" for="field_addressLineCode"
             >Address Line Code</label
           >
           <input
@@ -54,7 +54,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.applicationDate" for="field_applicationDate"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.applicationDate" for="field_applicationDate"
             >Application Date</label
           >
           <div class="d-flex">
@@ -71,7 +71,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.codeTypeModification" for="field_codeTypeModification"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.codeTypeModification" for="field_codeTypeModification"
             >Code Type Modification</label
           >
           <select
@@ -81,9 +81,9 @@
             id="field_codeTypeModification"
             data-cy="codeTypeModification"
           >
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.TypeModificationCode.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.TypeModificationCode.null' | translate }}</option>
             <option *ngFor="let typeModificationCode of typeModificationCodeValues" [value]="typeModificationCode">
-              {{ 'legalReferentialApiApp.TypeModificationCode.' + typeModificationCode | translate }}
+              {{ 'LegalReferentialApp.TypeModificationCode.' + typeModificationCode | translate }}
             </option>
           </select>
           <div
@@ -103,7 +103,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.modificationId" for="field_modificationId"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.modificationId" for="field_modificationId"
             >Modification Id</label
           >
           <input
@@ -138,11 +138,11 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.entityType" for="field_entityType">Entity Type</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.entityType" for="field_entityType">Entity Type</label>
           <select class="form-control" name="entityType" formControlName="entityType" id="field_entityType" data-cy="entityType">
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.TypeEntiteDestinataire.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.TypeEntiteDestinataire.null' | translate }}</option>
             <option *ngFor="let typeEntiteDestinataire of typeEntiteDestinataireValues" [value]="typeEntiteDestinataire">
-              {{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + typeEntiteDestinataire | translate }}
+              {{ 'LegalReferentialApp.TypeEntiteDestinataire.' + typeEntiteDestinataire | translate }}
             </option>
           </select>
           <div *ngIf="editForm.get('entityType')!.invalid && (editForm.get('entityType')!.dirty || editForm.get('entityType')!.touched)">
@@ -157,7 +157,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus" for="field_invoicingLineStatus"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.invoicingLineStatus" for="field_invoicingLineStatus"
             >Invoicing Line Status</label
           >
           <select
@@ -167,9 +167,9 @@
             id="field_invoicingLineStatus"
             data-cy="invoicingLineStatus"
           >
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.Statut.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.Statut.null' | translate }}</option>
             <option *ngFor="let statut of statutValues" [value]="statut">
-              {{ 'legalReferentialApiApp.Statut.' + statut | translate }}
+              {{ 'LegalReferentialApp.Statut.' + statut | translate }}
             </option>
           </select>
           <div
@@ -189,13 +189,13 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.platformType" for="field_platformType"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.platformType" for="field_platformType"
             >Platform Type</label
           >
           <select class="form-control" name="platformType" formControlName="platformType" id="field_platformType" data-cy="platformType">
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.PlatformType.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.PlatformType.null' | translate }}</option>
             <option *ngFor="let platformType of platformTypeValues" [value]="platformType">
-              {{ 'legalReferentialApiApp.PlatformType.' + platformType | translate }}
+              {{ 'LegalReferentialApp.PlatformType.' + platformType | translate }}
             </option>
           </select>
           <div
@@ -214,7 +214,7 @@
         <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionRegNumber"
+            jhiTranslate="LegalReferentialApp.addressLine.platformReceptionRegNumber"
             for="field_platformReceptionRegNumber"
             >Platform Reception Reg Number</label
           >
@@ -250,7 +250,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpSocialRaison" for="field_pdpSocialRaison"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.pdpSocialRaison" for="field_pdpSocialRaison"
             >Pdp Social Raison</label
           >
           <input
@@ -286,7 +286,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pdpCommercialName" for="field_pdpCommercialName"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.pdpCommercialName" for="field_pdpCommercialName"
             >Pdp Commercial Name</label
           >
           <input
@@ -317,7 +317,7 @@
         <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionDataContact"
+            jhiTranslate="LegalReferentialApp.addressLine.platformReceptionDataContact"
             for="field_platformReceptionDataContact"
             >Platform Reception Data Contact</label
           >
@@ -347,7 +347,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodStart" for="field_platformPeriodStart"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.platformPeriodStart" for="field_platformPeriodStart"
             >Platform Period Start</label
           >
           <div class="d-flex">
@@ -364,7 +364,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodEnd" for="field_platformPeriodEnd"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.platformPeriodEnd" for="field_platformPeriodEnd"
             >Platform Period End</label
           >
           <div class="d-flex">
@@ -381,10 +381,7 @@
         </div>
 
         <div class="row mb-3">
-          <label
-            class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionState"
-            for="field_platformReceptionState"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.platformReceptionState" for="field_platformReceptionState"
             >Platform Reception State</label
           >
           <select
@@ -394,9 +391,9 @@
             id="field_platformReceptionState"
             data-cy="platformReceptionState"
           >
-            <option [ngValue]="null">{{ 'legalReferentialApiApp.Statut.null' | translate }}</option>
+            <option [ngValue]="null">{{ 'LegalReferentialApp.Statut.null' | translate }}</option>
             <option *ngFor="let statut of statutValues" [value]="statut">
-              {{ 'legalReferentialApiApp.Statut.' + statut | translate }}
+              {{ 'LegalReferentialApp.Statut.' + statut | translate }}
             </option>
           </select>
           <div
@@ -418,7 +415,7 @@
         <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.managementLegalEngagement"
+            jhiTranslate="LegalReferentialApp.addressLine.managementLegalEngagement"
             for="field_managementLegalEngagement"
             >Management Legal Engagement</label
           >
@@ -433,7 +430,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.managementService" for="field_managementService"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.managementService" for="field_managementService"
             >Management Service</label
           >
           <input
@@ -449,7 +446,7 @@
         <div class="row mb-3">
           <label
             class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.managementServiceOrLegal"
+            jhiTranslate="LegalReferentialApp.addressLine.managementServiceOrLegal"
             for="field_managementServiceOrLegal"
             >Management Service Or Legal</label
           >
@@ -464,20 +461,17 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.moa" for="field_moa">Moa</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.moa" for="field_moa">Moa</label>
           <input type="checkbox" class="form-check" name="moa" id="field_moa" data-cy="moa" formControlName="moa" />
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.moaOnly" for="field_moaOnly">Moa Only</label>
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.moaOnly" for="field_moaOnly">Moa Only</label>
           <input type="checkbox" class="form-check" name="moaOnly" id="field_moaOnly" data-cy="moaOnly" formControlName="moaOnly" />
         </div>
 
         <div class="row mb-3">
-          <label
-            class="form-label"
-            jhiTranslate="legalReferentialApiApp.addressLine.managementStatePayment"
-            for="field_managementStatePayment"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.managementStatePayment" for="field_managementStatePayment"
             >Management State Payment</label
           >
           <input
@@ -491,7 +485,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.modificationDate" for="field_modificationDate"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.modificationDate" for="field_modificationDate"
             >Modification Date</label
           >
           <div class="d-flex">
@@ -529,7 +523,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.pkRoutingCode" for="field_pkRoutingCode"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.pkRoutingCode" for="field_pkRoutingCode"
             >Pk Routing Code</label
           >
           <select
@@ -548,7 +542,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiren" for="field_fkAddressLineSiren"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.fkAddressLineSiren" for="field_fkAddressLineSiren"
             >Fk Address Line Siren</label
           >
           <select
@@ -565,7 +559,7 @@
         </div>
 
         <div class="row mb-3">
-          <label class="form-label" jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiret" for="field_fkAddressLineSiret"
+          <label class="form-label" jhiTranslate="LegalReferentialApp.addressLine.fkAddressLineSiret" for="field_fkAddressLineSiret"
             >Fk Address Line Siret</label
           >
           <select

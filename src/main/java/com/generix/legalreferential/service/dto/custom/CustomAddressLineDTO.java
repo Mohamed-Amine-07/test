@@ -1,26 +1,68 @@
 package com.generix.legalreferential.service.dto.custom;
 
+import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.Objects;
-import javax.validation.constraints.Size;
 
 public class CustomAddressLineDTO implements Serializable {
 
-    private static final long serialVersionUID = -172731405642752288L;
+    private static final long serialVersionUID = -8235588346505052302L;
 
-    @Size(max = 50)
+    private Long id;
+    private SirenInformation siren;
+    private SiretInformation siret;
+    private RoutingCodeInformation routingCode;
     private String addressLineCode;
+    private TypeEntiteDestinataire entityType;
+    private Statut invoicingLineStatus;
+    private Boolean managementLegalEngagement;
 
-    @Size(max = 50)
-    private String sirenNum;
+    private Boolean managementService;
 
-    @Size(max = 50)
-    private String siretNum;
+    private Boolean managementServiceOrLegal;
 
-    @Size(max = 50)
-    private String companyName;
+    private Boolean moa;
 
-    public CustomAddressLineDTO() {}
+    private Boolean moaOnly;
+
+    private Boolean managementStatePayment;
+
+    public CustomAddressLineDTO() {
+        //
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public SirenInformation getSiren() {
+        return siren;
+    }
+
+    public void setSiren(SirenInformation siren) {
+        this.siren = siren;
+    }
+
+    public SiretInformation getSiret() {
+        return siret;
+    }
+
+    public void setSiret(SiretInformation siret) {
+        this.siret = siret;
+    }
+
+    public RoutingCodeInformation getRoutingCode() {
+        return routingCode;
+    }
+
+    public void setRoutingCode(RoutingCodeInformation routingCode) {
+        this.routingCode = routingCode;
+    }
 
     public String getAddressLineCode() {
         return addressLineCode;
@@ -30,64 +72,118 @@ public class CustomAddressLineDTO implements Serializable {
         this.addressLineCode = addressLineCode;
     }
 
-    public String getSirenNum() {
-        return sirenNum;
+    public TypeEntiteDestinataire getEntityType() {
+        return entityType;
     }
 
-    public void setSirenNum(String sirenNum) {
-        this.sirenNum = sirenNum;
+    public void setEntityType(TypeEntiteDestinataire entityType) {
+        this.entityType = entityType;
     }
 
-    public String getSiretNum() {
-        return siretNum;
+    public Statut getInvoicingLineStatus() {
+        return invoicingLineStatus;
     }
 
-    public void setSiretNum(String siretNum) {
-        this.siretNum = siretNum;
+    public void setInvoicingLineStatus(Statut invoicingLineStatus) {
+        this.invoicingLineStatus = invoicingLineStatus;
     }
 
-    public String getCompanyName() {
-        return companyName;
+    public Boolean getManagementLegalEngagement() {
+        return managementLegalEngagement;
     }
 
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+    public void setManagementLegalEngagement(Boolean managementLegalEngagement) {
+        this.managementLegalEngagement = managementLegalEngagement;
+    }
+
+    public Boolean getManagementService() {
+        return managementService;
+    }
+
+    public void setManagementService(Boolean managementService) {
+        this.managementService = managementService;
+    }
+
+    public Boolean getManagementServiceOrLegal() {
+        return managementServiceOrLegal;
+    }
+
+    public void setManagementServiceOrLegal(Boolean managementServiceOrLegal) {
+        this.managementServiceOrLegal = managementServiceOrLegal;
+    }
+
+    public Boolean getMoa() {
+        return moa;
+    }
+
+    public void setMoa(Boolean moa) {
+        this.moa = moa;
+    }
+
+    public Boolean getMoaOnly() {
+        return moaOnly;
+    }
+
+    public void setMoaOnly(Boolean moaOnly) {
+        this.moaOnly = moaOnly;
+    }
+
+    public Boolean getManagementStatePayment() {
+        return managementStatePayment;
+    }
+
+    public void setManagementStatePayment(Boolean managementStatePayment) {
+        this.managementStatePayment = managementStatePayment;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         CustomAddressLineDTO that = (CustomAddressLineDTO) o;
-        return (
-            Objects.equals(addressLineCode, that.addressLineCode) &&
-            Objects.equals(sirenNum, that.sirenNum) &&
-            Objects.equals(siretNum, that.siretNum) &&
-            Objects.equals(companyName, that.companyName)
-        );
+        return Objects.equals(id, that.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(addressLineCode, sirenNum, siretNum, companyName);
+        return Objects.hash(id);
     }
 
     @Override
     public String toString() {
         return (
             "CustomAddressLineDTO{" +
-            "addressLineCode='" +
+            "id=" +
+            id +
+            ", siren=" +
+            siren +
+            ", siret=" +
+            siret +
+            ", routingCode=" +
+            routingCode +
+            ", addressLineCode='" +
             addressLineCode +
             '\'' +
-            ", sirenNum='" +
-            sirenNum +
-            '\'' +
-            ", siretNum='" +
-            siretNum +
-            '\'' +
-            ", companyName='" +
-            companyName +
-            '\'' +
+            ", entityType=" +
+            entityType +
+            ", invoicingLineStatus=" +
+            invoicingLineStatus +
+            ", managementLegalEngagement=" +
+            managementLegalEngagement +
+            ", managementService=" +
+            managementService +
+            ", managementServiceOrLegal=" +
+            managementServiceOrLegal +
+            ", moa=" +
+            moa +
+            ", moaOnly=" +
+            moaOnly +
+            ", managementStatePayment=" +
+            managementStatePayment +
             '}'
         );
     }

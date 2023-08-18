@@ -6,22 +6,22 @@ import { RouterModule } from '@angular/router';
     RouterModule.forChild([
       {
         path: 'siren',
-        data: { pageTitle: 'legalReferentialApiApp.siren.home.title' },
+        data: { pageTitle: 'LegalReferentialApp.siren.home.title' },
         loadChildren: () => import('./siren/siren.module').then(m => m.SirenModule),
       },
       {
         path: 'siret',
-        data: { pageTitle: 'legalReferentialApiApp.siret.home.title' },
+        data: { pageTitle: 'LegalReferentialApp.siret.home.title' },
         loadChildren: () => import('./siret/siret.module').then(m => m.SiretModule),
       },
       {
         path: 'routing-code',
-        data: { pageTitle: 'legalReferentialApiApp.routingCode.home.title' },
+        data: { pageTitle: 'LegalReferentialApp.routingCode.home.title' },
         loadChildren: () => import('./routing-code/routing-code.module').then(m => m.RoutingCodeModule),
       },
       {
         path: 'address-line',
-        data: { pageTitle: 'legalReferentialApiApp.addressLine.home.title' },
+        data: { pageTitle: 'LegalReferentialApp.addressLine.home.title' },
         loadChildren: () => import('./address-line/address-line.module').then(m => m.AddressLineModule),
       },
       /* jhipster-needle-add-entity-route - JHipster will add entity modules routes here */

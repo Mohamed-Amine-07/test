@@ -1,7 +1,7 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
     <div *ngIf="addressLine">
-      <h2 data-cy="addressLineDetailsHeading"><span jhiTranslate="legalReferentialApiApp.addressLine.detail.title">Address Line</span></h2>
+      <h2 data-cy="addressLineDetailsHeading"><span jhiTranslate="LegalReferentialApp.addressLine.detail.title">Address Line</span></h2>
 
       <hr />
 
@@ -14,111 +14,111 @@
         <dd>
           <span>{{ addressLine.id }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.addressLineCode">Address Line Code</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.addressLineCode">Address Line Code</span></dt>
         <dd>
           <span>{{ addressLine.addressLineCode }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.applicationDate">Application Date</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.applicationDate">Application Date</span></dt>
         <dd>
           <span>{{ addressLine.applicationDate | formatMediumDatetime }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.codeTypeModification">Code Type Modification</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.codeTypeModification">Code Type Modification</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.TypeModificationCode.' + addressLine.codeTypeModification }}">{{
+          <span jhiTranslate="{{ 'LegalReferentialApp.TypeModificationCode.' + addressLine.codeTypeModification }}">{{
             addressLine.codeTypeModification
           }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.modificationId">Modification Id</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.modificationId">Modification Id</span></dt>
         <dd>
           <span>{{ addressLine.modificationId }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.entityType">Entity Type</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.entityType">Entity Type</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + addressLine.entityType }}">{{
+          <span jhiTranslate="{{ 'LegalReferentialApp.TypeEntiteDestinataire.' + addressLine.entityType }}">{{
             addressLine.entityType
           }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus">Invoicing Line Status</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.invoicingLineStatus">Invoicing Line Status</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.invoicingLineStatus }}">{{
+          <span jhiTranslate="{{ 'LegalReferentialApp.Statut.' + addressLine.invoicingLineStatus }}">{{
             addressLine.invoicingLineStatus
           }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformType">Platform Type</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.platformType">Platform Type</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.PlatformType.' + addressLine.platformType }}">{{ addressLine.platformType }}</span>
+          <span jhiTranslate="{{ 'LegalReferentialApp.PlatformType.' + addressLine.platformType }}">{{ addressLine.platformType }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionRegNumber">Platform Reception Reg Number</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.platformReceptionRegNumber">Platform Reception Reg Number</span></dt>
         <dd>
           <span>{{ addressLine.platformReceptionRegNumber }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpSocialRaison">Pdp Social Raison</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.pdpSocialRaison">Pdp Social Raison</span></dt>
         <dd>
           <span>{{ addressLine.pdpSocialRaison }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pdpCommercialName">Pdp Commercial Name</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.pdpCommercialName">Pdp Commercial Name</span></dt>
         <dd>
           <span>{{ addressLine.pdpCommercialName }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionDataContact">Platform Reception Data Contact</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.platformReceptionDataContact">Platform Reception Data Contact</span></dt>
         <dd>
           <span>{{ addressLine.platformReceptionDataContact }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodStart">Platform Period Start</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.platformPeriodStart">Platform Period Start</span></dt>
         <dd>
           <span>{{ addressLine.platformPeriodStart | formatMediumDatetime }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodEnd">Platform Period End</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.platformPeriodEnd">Platform Period End</span></dt>
         <dd>
           <span>{{ addressLine.platformPeriodEnd | formatMediumDatetime }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionState">Platform Reception State</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.platformReceptionState">Platform Reception State</span></dt>
         <dd>
-          <span jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.platformReceptionState }}">{{
+          <span jhiTranslate="{{ 'LegalReferentialApp.Statut.' + addressLine.platformReceptionState }}">{{
             addressLine.platformReceptionState
           }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementLegalEngagement">Management Legal Engagement</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.managementLegalEngagement">Management Legal Engagement</span></dt>
         <dd>
           <span>{{ addressLine.managementLegalEngagement }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementService">Management Service</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.managementService">Management Service</span></dt>
         <dd>
           <span>{{ addressLine.managementService }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementServiceOrLegal">Management Service Or Legal</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.managementServiceOrLegal">Management Service Or Legal</span></dt>
         <dd>
           <span>{{ addressLine.managementServiceOrLegal }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.moa">Moa</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.moa">Moa</span></dt>
         <dd>
           <span>{{ addressLine.moa }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.moaOnly">Moa Only</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.moaOnly">Moa Only</span></dt>
         <dd>
           <span>{{ addressLine.moaOnly }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.managementStatePayment">Management State Payment</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.managementStatePayment">Management State Payment</span></dt>
         <dd>
           <span>{{ addressLine.managementStatePayment }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.modificationDate">Modification Date</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.modificationDate">Modification Date</span></dt>
         <dd>
           <span>{{ addressLine.modificationDate | formatMediumDatetime }}</span>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.pkRoutingCode">Pk Routing Code</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.pkRoutingCode">Pk Routing Code</span></dt>
         <dd>
           <div *ngIf="addressLine.pkRoutingCode">
             <a [routerLink]="['/routing-code', addressLine.pkRoutingCode.id, 'view']">{{ addressLine.pkRoutingCode.id }}</a>
           </div>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiren">Fk Address Line Siren</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.fkAddressLineSiren">Fk Address Line Siren</span></dt>
         <dd>
           <div *ngIf="addressLine.fkAddressLineSiren">
             <a [routerLink]="['/siren', addressLine.fkAddressLineSiren.id, 'view']">{{ addressLine.fkAddressLineSiren.id }}</a>
           </div>
         </dd>
-        <dt><span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiret">Fk Address Line Siret</span></dt>
+        <dt><span jhiTranslate="LegalReferentialApp.addressLine.fkAddressLineSiret">Fk Address Line Siret</span></dt>
         <dd>
           <div *ngIf="addressLine.fkAddressLineSiret">
             <a [routerLink]="['/siret', addressLine.fkAddressLineSiret.id, 'view']">{{ addressLine.fkAddressLineSiret.id }}</a>
