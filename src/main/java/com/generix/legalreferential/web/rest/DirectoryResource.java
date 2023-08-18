@@ -59,7 +59,8 @@ public class DirectoryResource {
         "<br/> fieldName.notIn='something','other'" +
         "<br/> fieldName.contains='thing'" +
         "<br/> fieldName.doesNotContain='thing'" +
-        "<br/> </code> "
+        "<br/> </code> " +
+        "<br /> To search using the 'contains' operator, use the special character '%' to replace a set of characters and the '_' character to replace a single character."
     )
     @ApiResponses(
         value = {

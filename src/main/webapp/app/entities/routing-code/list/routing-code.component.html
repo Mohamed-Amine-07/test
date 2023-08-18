@@ -1,11 +1,11 @@
 <div>
   <h2 id="page-heading" data-cy="RoutingCodeHeading">
-    <span jhiTranslate="legalReferentialApiApp.routingCode.home.title">RoutingCodes</span>
+    <span jhiTranslate="LegalReferentialApp.routingCode.home.title">RoutingCodes</span>
 
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
         <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
-        <span jhiTranslate="legalReferentialApiApp.routingCode.home.refreshListLabel">Actualiser la liste</span>
+        <span jhiTranslate="LegalReferentialApp.routingCode.home.refreshListLabel">Actualiser la liste</span>
       </button>
 
       <button
@@ -15,7 +15,7 @@
         [routerLink]="['/routing-code/new']"
       >
         <fa-icon icon="plus"></fa-icon>
-        <span jhiTranslate="legalReferentialApiApp.routingCode.home.createLabel"> Créer un nouveau Routing Code </span>
+        <span jhiTranslate="LegalReferentialApp.routingCode.home.createLabel"> Créer un nouveau Routing Code </span>
       </button>
     </div>
   </h2>
@@ -27,7 +27,7 @@
   <jhi-filter [filters]="filters"></jhi-filter>
 
   <div class="alert alert-warning" id="no-result" *ngIf="routingCodes?.length === 0">
-    <span jhiTranslate="legalReferentialApiApp.routingCode.home.notFound">Aucun Routing Code trouvé</span>
+    <span jhiTranslate="LegalReferentialApp.routingCode.home.notFound">Aucun Routing Code trouvé</span>
   </div>
 
   <div class="table-responsive table-entities" id="entities" *ngIf="routingCodes && routingCodes.length > 0">
@@ -42,31 +42,31 @@
           </th>
           <th scope="col" jhiSortBy="routingCode">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.routingCode.routingCode">Routing Code</span>
+              <span jhiTranslate="LegalReferentialApp.routingCode.routingCode">Routing Code</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="label">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.routingCode.label">Label</span>
+              <span jhiTranslate="LegalReferentialApp.routingCode.label">Label</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="type">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.routingCode.type">Type</span>
+              <span jhiTranslate="LegalReferentialApp.routingCode.type">Type</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="modificationDate">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.routingCode.modificationDate">Modification Date</span>
+              <span jhiTranslate="LegalReferentialApp.routingCode.modificationDate">Modification Date</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="fkRoutingCodeSiret.id">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.routingCode.fkRoutingCodeSiret">Fk Routing Code Siret</span>
+              <span jhiTranslate="LegalReferentialApp.routingCode.fkRoutingCodeSiret">Fk Routing Code Siret</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
@@ -80,7 +80,7 @@
           </td>
           <td>{{ routingCode.routingCode }}</td>
           <td>{{ routingCode.label }}</td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.Type.' + routingCode.type }}">{{ routingCode.type }}</td>
+          <td jhiTranslate="{{ 'LegalReferentialApp.Type.' + routingCode.type }}">{{ routingCode.type }}</td>
           <td>{{ routingCode.modificationDate | formatMediumDatetime }}</td>
           <td>
             <div *ngIf="routingCode.fkRoutingCodeSiret">

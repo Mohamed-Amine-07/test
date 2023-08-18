@@ -1,11 +1,11 @@
 <div>
   <h2 id="page-heading" data-cy="SirenHeading">
-    <span jhiTranslate="legalReferentialApiApp.siren.home.title">Sirens</span>
+    <span jhiTranslate="LegalReferentialApp.siren.home.title">Sirens</span>
 
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
         <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
-        <span jhiTranslate="legalReferentialApiApp.siren.home.refreshListLabel">Actualiser la liste</span>
+        <span jhiTranslate="LegalReferentialApp.siren.home.refreshListLabel">Actualiser la liste</span>
       </button>
 
       <button
@@ -15,7 +15,7 @@
         [routerLink]="['/siren/new']"
       >
         <fa-icon icon="plus"></fa-icon>
-        <span jhiTranslate="legalReferentialApiApp.siren.home.createLabel"> Créer un nouveau Siren </span>
+        <span jhiTranslate="LegalReferentialApp.siren.home.createLabel"> Créer un nouveau Siren </span>
       </button>
     </div>
   </h2>
@@ -27,7 +27,7 @@
   <jhi-filter [filters]="filters"></jhi-filter>
 
   <div class="alert alert-warning" id="no-result" *ngIf="sirens?.length === 0">
-    <span jhiTranslate="legalReferentialApiApp.siren.home.notFound">Aucun Siren trouvé</span>
+    <span jhiTranslate="LegalReferentialApp.siren.home.notFound">Aucun Siren trouvé</span>
   </div>
 
   <div class="table-responsive table-entities" id="entities" *ngIf="sirens && sirens.length > 0">
@@ -42,25 +42,25 @@
           </th>
           <th scope="col" jhiSortBy="sirenNum">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.siren.sirenNum">Siren Num</span>
+              <span jhiTranslate="LegalReferentialApp.siren.sirenNum">Siren Num</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="companyName">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.siren.companyName">Company Name</span>
+              <span jhiTranslate="LegalReferentialApp.siren.companyName">Company Name</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="entityType">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.siren.entityType">Entity Type</span>
+              <span jhiTranslate="LegalReferentialApp.siren.entityType">Entity Type</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="modificationDate">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.siren.modificationDate">Modification Date</span>
+              <span jhiTranslate="LegalReferentialApp.siren.modificationDate">Modification Date</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
@@ -74,7 +74,7 @@
           </td>
           <td>{{ siren.sirenNum }}</td>
           <td>{{ siren.companyName }}</td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + siren.entityType }}">{{ siren.entityType }}</td>
+          <td jhiTranslate="{{ 'LegalReferentialApp.TypeEntiteDestinataire.' + siren.entityType }}">{{ siren.entityType }}</td>
           <td>{{ siren.modificationDate | formatMediumDatetime }}</td>
           <td class="text-end">
             <div class="btn-group">
@@ -89,7 +89,7 @@
                 <span
                   class="d-none d-md-inline"
                   jhiTranslate="entity.action.show"
-                  [translateValues]="{ otherEntity: ('legalReferentialApiApp.siren.pkSiret' | translate) }"
+                  [translateValues]="{ otherEntity: ('LegalReferentialApp.siren.pkSiret' | translate) }"
                   >Show Siret</span
                 >
               </button>
@@ -104,7 +104,7 @@
                 <span
                   class="d-none d-md-inline"
                   jhiTranslate="entity.action.show"
-                  [translateValues]="{ otherEntity: ('legalReferentialApiApp.siren.pkAddressLine' | translate) }"
+                  [translateValues]="{ otherEntity: ('LegalReferentialApp.siren.pkAddressLine' | translate) }"
                   >Show Address Line</span
                 >
               </button>

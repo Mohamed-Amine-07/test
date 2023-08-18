@@ -1,11 +1,11 @@
 <div>
   <h2 id="page-heading" data-cy="AddressLineHeading">
-    <span jhiTranslate="legalReferentialApiApp.addressLine.home.title">AddressLines</span>
+    <span jhiTranslate="LegalReferentialApp.addressLine.home.title">AddressLines</span>
 
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
         <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
-        <span jhiTranslate="legalReferentialApiApp.addressLine.home.refreshListLabel">Actualiser la liste</span>
+        <span jhiTranslate="LegalReferentialApp.addressLine.home.refreshListLabel">Actualiser la liste</span>
       </button>
 
       <button
@@ -15,7 +15,7 @@
         [routerLink]="['/address-line/new']"
       >
         <fa-icon icon="plus"></fa-icon>
-        <span jhiTranslate="legalReferentialApiApp.addressLine.home.createLabel"> Créer un nouveau Address Line </span>
+        <span jhiTranslate="LegalReferentialApp.addressLine.home.createLabel"> Créer un nouveau Address Line </span>
       </button>
     </div>
   </h2>
@@ -27,7 +27,7 @@
   <jhi-filter [filters]="filters"></jhi-filter>
 
   <div class="alert alert-warning" id="no-result" *ngIf="addressLines?.length === 0">
-    <span jhiTranslate="legalReferentialApiApp.addressLine.home.notFound">Aucun Address Line trouvé</span>
+    <span jhiTranslate="LegalReferentialApp.addressLine.home.notFound">Aucun Address Line trouvé</span>
   </div>
 
   <div class="table-responsive table-entities" id="entities" *ngIf="addressLines && addressLines.length > 0">
@@ -42,145 +42,145 @@
           </th>
           <th scope="col" jhiSortBy="addressLineCode">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.addressLineCode">Address Line Code</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.addressLineCode">Address Line Code</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="applicationDate">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.applicationDate">Application Date</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.applicationDate">Application Date</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="codeTypeModification">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.codeTypeModification">Code Type Modification</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.codeTypeModification">Code Type Modification</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="modificationId">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.modificationId">Modification Id</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.modificationId">Modification Id</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="entityType">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.entityType">Entity Type</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.entityType">Entity Type</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="invoicingLineStatus">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.invoicingLineStatus">Invoicing Line Status</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.invoicingLineStatus">Invoicing Line Status</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="platformType">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.platformType">Platform Type</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.platformType">Platform Type</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="platformReceptionRegNumber">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionRegNumber">Platform Reception Reg Number</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.platformReceptionRegNumber">Platform Reception Reg Number</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="pdpSocialRaison">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpSocialRaison">Pdp Social Raison</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.pdpSocialRaison">Pdp Social Raison</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="pdpCommercialName">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.pdpCommercialName">Pdp Commercial Name</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.pdpCommercialName">Pdp Commercial Name</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="platformReceptionDataContact">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionDataContact">Platform Reception Data Contact</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.platformReceptionDataContact">Platform Reception Data Contact</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="platformPeriodStart">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodStart">Platform Period Start</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.platformPeriodStart">Platform Period Start</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="platformPeriodEnd">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.platformPeriodEnd">Platform Period End</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.platformPeriodEnd">Platform Period End</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="platformReceptionState">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.platformReceptionState">Platform Reception State</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.platformReceptionState">Platform Reception State</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="managementLegalEngagement">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.managementLegalEngagement">Management Legal Engagement</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.managementLegalEngagement">Management Legal Engagement</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="managementService">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.managementService">Management Service</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.managementService">Management Service</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="managementServiceOrLegal">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.managementServiceOrLegal">Management Service Or Legal</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.managementServiceOrLegal">Management Service Or Legal</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="moa">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.moa">Moa</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.moa">Moa</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="moaOnly">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.moaOnly">Moa Only</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.moaOnly">Moa Only</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="managementStatePayment">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.managementStatePayment">Management State Payment</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.managementStatePayment">Management State Payment</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="modificationDate">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.modificationDate">Modification Date</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.modificationDate">Modification Date</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="pkRoutingCode.id">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.pkRoutingCode">Pk Routing Code</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.pkRoutingCode">Pk Routing Code</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="fkAddressLineSiren.id">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiren">Fk Address Line Siren</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.fkAddressLineSiren">Fk Address Line Siren</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
           <th scope="col" jhiSortBy="fkAddressLineSiret.id">
             <div class="d-flex">
-              <span jhiTranslate="legalReferentialApiApp.addressLine.fkAddressLineSiret">Fk Address Line Siret</span>
+              <span jhiTranslate="LegalReferentialApp.addressLine.fkAddressLineSiret">Fk Address Line Siret</span>
               <fa-icon class="p-1" icon="sort"></fa-icon>
             </div>
           </th>
@@ -194,24 +194,24 @@
           </td>
           <td>{{ addressLine.addressLineCode }}</td>
           <td>{{ addressLine.applicationDate | formatMediumDatetime }}</td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.TypeModificationCode.' + addressLine.codeTypeModification }}">
+          <td jhiTranslate="{{ 'LegalReferentialApp.TypeModificationCode.' + addressLine.codeTypeModification }}">
             {{ addressLine.codeTypeModification }}
           </td>
           <td>{{ addressLine.modificationId }}</td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.TypeEntiteDestinataire.' + addressLine.entityType }}">
+          <td jhiTranslate="{{ 'LegalReferentialApp.TypeEntiteDestinataire.' + addressLine.entityType }}">
             {{ addressLine.entityType }}
           </td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.invoicingLineStatus }}">
+          <td jhiTranslate="{{ 'LegalReferentialApp.Statut.' + addressLine.invoicingLineStatus }}">
             {{ addressLine.invoicingLineStatus }}
           </td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.PlatformType.' + addressLine.platformType }}">{{ addressLine.platformType }}</td>
+          <td jhiTranslate="{{ 'LegalReferentialApp.PlatformType.' + addressLine.platformType }}">{{ addressLine.platformType }}</td>
           <td>{{ addressLine.platformReceptionRegNumber }}</td>
           <td>{{ addressLine.pdpSocialRaison }}</td>
           <td>{{ addressLine.pdpCommercialName }}</td>
           <td>{{ addressLine.platformReceptionDataContact }}</td>
           <td>{{ addressLine.platformPeriodStart | formatMediumDatetime }}</td>
           <td>{{ addressLine.platformPeriodEnd | formatMediumDatetime }}</td>
-          <td jhiTranslate="{{ 'legalReferentialApiApp.Statut.' + addressLine.platformReceptionState }}">
+          <td jhiTranslate="{{ 'LegalReferentialApp.Statut.' + addressLine.platformReceptionState }}">
             {{ addressLine.platformReceptionState }}
           </td>
           <td>{{ addressLine.managementLegalEngagement }}</td>

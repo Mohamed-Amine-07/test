@@ -2,7 +2,7 @@
   "generator-jhipster": {
     "applicationType": "monolith",
     "authenticationType": "oauth2",
-    "baseName": "Legal_Referential_API",
+    "baseName": "legal-referential",
     "blueprints": [],
     "buildTool": "maven",
     "cacheProvider": "ehcache",

@@ -253,7 +253,7 @@ public class DirectoryResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(30))
-            .andExpect(jsonPath("$.[0].companyName").value("AA1"))
-            .andExpect(jsonPath("$.[29].companyName").value("AC9"));
+            .andExpect(jsonPath("$.[0].siren.companyName").value("AA1"))
+            .andExpect(jsonPath("$.[29].siren.companyName").value("AC9"));
     }
 }

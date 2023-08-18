@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html id="htmlId">
 <head>
-  <title>Coverage Report > LegalReferentialApiApp</title>
+  <title>Coverage Report > LegalReferentialApp</title>
   <style type="text/css">
     @import "../../css/coverage.css";
     @import "../../css/idea.min.css";
@@ -21,7 +21,7 @@ Current scope:     <a href="../../index.html">all classes</a>
     <a href="../index.html">com.generix.legalreferential</a>
 </div>
 
-<h1>Coverage Summary for Class: LegalReferentialApiApp (com.generix.legalreferential)</h1>
+<h1>Coverage Summary for Class: LegalReferentialApp (com.generix.legalreferential)</h1>
 
 <table class="coverageStats">
 
@@ -37,7 +37,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 </th>
 </tr>
 <tr>
-  <td class="name">LegalReferentialApiApp</td>
+  <td class="name">LegalReferentialApp</td>
 <td class="coverageStat">
   <span class="percent">
     60%
@@ -56,7 +56,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 </td>
 </tr>
   <tr>
-    <td class="name">LegalReferentialApiApp$$EnhancerBySpringCGLIB$$4f97fb02</td>
+    <td class="name">LegalReferentialApp$$EnhancerBySpringCGLIB$$4f97fb02</td>
   </tr>
 <tr>
   <td class="name"><strong>Total</strong></td>
@@ -107,18 +107,18 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;
 &nbsp;@SpringBootApplication
 &nbsp;@EnableConfigurationProperties({ LiquibaseProperties.class, ApplicationProperties.class })
-&nbsp;public class LegalReferentialApiApp {
+&nbsp;public class LegalReferentialApp {
 &nbsp;
-<b class="fc">&nbsp;    private static final Logger log = LoggerFactory.getLogger(LegalReferentialApiApp.class);</b>
+<b class="fc">&nbsp;    private static final Logger log = LoggerFactory.getLogger(LegalReferentialApp.class);</b>
 &nbsp;
 &nbsp;    private final Environment env;
 &nbsp;
-<b class="fc">&nbsp;    public LegalReferentialApiApp(Environment env) {</b>
+<b class="fc">&nbsp;    public LegalReferentialApp(Environment env) {</b>
 <b class="fc">&nbsp;        this.env = env;</b>
 &nbsp;    }
 &nbsp;
 &nbsp;    /**
-&nbsp;     * Initializes Legal_Referential_API.
+&nbsp;     * Initializes legal-referential.
 &nbsp;     * &lt;p&gt;
 &nbsp;     * Spring profiles can be configured with a program argument --spring.profiles.active=your-active-profile
 &nbsp;     * &lt;p&gt;
@@ -151,7 +151,7 @@ Current scope:     <a href="../../index.html">all classes</a>
 &nbsp;     * @param args the command line arguments.
 &nbsp;     */
 &nbsp;    public static void main(String[] args) {
-<b class="nc">&nbsp;        SpringApplication app = new SpringApplication(LegalReferentialApiApp.class);</b>
+<b class="nc">&nbsp;        SpringApplication app = new SpringApplication(LegalReferentialApp.class);</b>
 <b class="nc">&nbsp;        DefaultProfileUtil.addDefaultProfile(app);</b>
 <b class="nc">&nbsp;        Environment env = app.run(args).getEnvironment();</b>
 <b class="nc">&nbsp;        logApplicationStartup(env);</b>

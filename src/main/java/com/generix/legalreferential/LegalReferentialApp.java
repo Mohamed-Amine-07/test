@@ -21,18 +21,18 @@ import tech.jhipster.config.JHipsterConstants;
 
 @SpringBootApplication
 @EnableConfigurationProperties({ LiquibaseProperties.class, ApplicationProperties.class })
-public class LegalReferentialApiApp {
+public class LegalReferentialApp {
 
-    private static final Logger log = LoggerFactory.getLogger(LegalReferentialApiApp.class);
+    private static final Logger log = LoggerFactory.getLogger(LegalReferentialApp.class);
 
     private final Environment env;
 
-    public LegalReferentialApiApp(Environment env) {
+    public LegalReferentialApp(Environment env) {
         this.env = env;
     }
 
     /**
-     * Initializes Legal_Referential_API.
+     * Initializes legal-referential.
      * <p>
      * Spring profiles can be configured with a program argument --spring.profiles.active=your-active-profile
      * <p>
@@ -65,7 +65,7 @@ public class LegalReferentialApiApp {
      * @param args the command line arguments.
      */
     public static void main(String[] args) {
-        SpringApplication app = new SpringApplication(LegalReferentialApiApp.class);
+        SpringApplication app = new SpringApplication(LegalReferentialApp.class);
         DefaultProfileUtil.addDefaultProfile(app);
         Environment env = app.run(args).getEnvironment();
         logApplicationStartup(env);
