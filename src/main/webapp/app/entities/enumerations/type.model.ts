@@ -1,5 +1,9 @@
 export enum Type {
-  P = 'P',
+  DUNS = '0060',
 
-  S = 'S',
+  GLN = '0088',
+
+  ODETTE = '0177',
+
+  CODESERVICE = '0224',
 }

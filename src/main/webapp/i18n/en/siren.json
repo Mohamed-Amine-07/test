@@ -1,0 +1,29 @@
+{
+  "LegalReferentialApp": {
+    "siren": {
+      "home": {
+        "title": "Sirens",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Siren",
+        "createOrEditLabel": "Create or edit a Siren",
+        "notFound": "No Sirens found"
+      },
+      "created": "A new Siren is created with identifier {{ param }}",
+      "updated": "A Siren is updated with identifier {{ param }}",
+      "deleted": "A Siren is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Siren {{ id }}?"
+      },
+      "detail": {
+        "title": "Siren"
+      },
+      "id": "ID",
+      "sirenNum": "Siren Num",
+      "companyName": "Company Name",
+      "entityType": "Entity Type",
+      "modificationDate": "Modification Date",
+      "pkSiret": "Pk Siret",
+      "pkAddressLine": "Pk Address Line"
+    }
+  }
+}

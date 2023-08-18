@@ -1,0 +1,76 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="siret">
+      <h2 data-cy="siretDetailsHeading"><span jhiTranslate="LegalReferentialApp.siret.detail.title">Siret</span></h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ siret.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.siretNum">Siret Num</span></dt>
+        <dd>
+          <span>{{ siret.siretNum }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.principalEstablishment">Principal Establishment</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'LegalReferentialApp.TypeEntity.' + siret.principalEstablishment }}">{{
+            siret.principalEstablishment
+          }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.label">Label</span></dt>
+        <dd>
+          <span>{{ siret.label }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.addressLigne1">Address Ligne 1</span></dt>
+        <dd>
+          <span>{{ siret.addressLigne1 }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.addressLigne2">Address Ligne 2</span></dt>
+        <dd>
+          <span>{{ siret.addressLigne2 }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.addressLigne3">Address Ligne 3</span></dt>
+        <dd>
+          <span>{{ siret.addressLigne3 }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.town">Town</span></dt>
+        <dd>
+          <span>{{ siret.town }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.postalCode">Postal Code</span></dt>
+        <dd>
+          <span>{{ siret.postalCode }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.country">Country</span></dt>
+        <dd>
+          <span>{{ siret.country }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.modificationDate">Modification Date</span></dt>
+        <dd>
+          <span>{{ siret.modificationDate | formatMediumDatetime }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.siret.fkSiretSiren">Fk Siret Siren</span></dt>
+        <dd>
+          <div *ngIf="siret.fkSiretSiren">
+            <a [routerLink]="['/siren', siret.fkSiretSiren.id, 'view']">{{ siret.fkSiretSiren.id }}</a>
+          </div>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+      </button>
+
+      <button type="button" [routerLink]="['/siret', siret.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+      </button>
+    </div>
+  </div>
+</div>

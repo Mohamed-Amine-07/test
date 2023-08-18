@@ -1,0 +1,52 @@
+{
+  "applications": "*",
+  "changelogDate": "20230721131954",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "siren",
+  "fields": [
+    {
+      "fieldName": "sirenNum",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "9"
+    },
+    {
+      "fieldName": "companyName",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "entityType",
+      "fieldType": "TypeEntiteDestinataire",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PUBLIQUE,ASSUJETTI"
+    },
+    {
+      "fieldName": "modificationDate",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "Siren",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "siret",
+      "otherEntityRelationshipName": "fkSiretSiren",
+      "relationshipName": "pkSiret",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "addressLine",
+      "otherEntityRelationshipName": "fkAddressLineSiren",
+      "relationshipName": "pkAddressLine",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "service": "serviceImpl"
+}

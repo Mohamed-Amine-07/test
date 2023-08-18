@@ -1,0 +1,29 @@
+{
+  "LegalReferentialApp": {
+    "routingCode": {
+      "home": {
+        "title": "RoutingCodes",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Routing Code",
+        "createOrEditLabel": "Créer ou éditer un Routing Code",
+        "notFound": "Aucun Routing Code trouvé"
+      },
+      "created": "Un nouveau Routing Code a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Routing Code avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Routing Code avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Routing Code {{ id }} ?"
+      },
+      "detail": {
+        "title": "Routing Code"
+      },
+      "id": "ID",
+      "routingCode": "Routing Code",
+      "label": "Label",
+      "type": "Type",
+      "modificationDate": "Modification Date",
+      "fkRoutingCodeAddressLine": "Fk Routing Code Address Line",
+      "fkRoutingCodeSiret": "Fk Routing Code Siret"
+    }
+  }
+}

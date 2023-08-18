@@ -1,0 +1,326 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-siret-heading" data-cy="SiretCreateUpdateHeading" jhiTranslate="LegalReferentialApp.siret.home.createOrEditLabel">
+        Créer ou éditer un Siret
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        <div class="row mb-3" *ngIf="editForm.controls.id.value !== null">
+          <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+          <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.siretNum" for="field_siretNum">Siret Num</label>
+          <input type="text" class="form-control" name="siretNum" id="field_siretNum" data-cy="siretNum" formControlName="siretNum" />
+          <div *ngIf="editForm.get('siretNum')!.invalid && (editForm.get('siretNum')!.dirty || editForm.get('siretNum')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('siretNum')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('siretNum')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 14 }"
+            >
+              Ce champ doit faire moins de 14 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.principalEstablishment" for="field_principalEstablishment"
+            >Principal Establishment</label
+          >
+          <select
+            class="form-control"
+            name="principalEstablishment"
+            formControlName="principalEstablishment"
+            id="field_principalEstablishment"
+            data-cy="principalEstablishment"
+          >
+            <option [ngValue]="null">{{ 'LegalReferentialApp.TypeEntity.null' | translate }}</option>
+            <option *ngFor="let typeEntity of typeEntityValues" [value]="typeEntity">
+              {{ 'LegalReferentialApp.TypeEntity.' + typeEntity | translate }}
+            </option>
+          </select>
+          <div
+            *ngIf="
+              editForm.get('principalEstablishment')!.invalid &&
+              (editForm.get('principalEstablishment')!.dirty || editForm.get('principalEstablishment')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('principalEstablishment')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.label" for="field_label">Label</label>
+          <input type="text" class="form-control" name="label" id="field_label" data-cy="label" formControlName="label" />
+          <div *ngIf="editForm.get('label')!.invalid && (editForm.get('label')!.dirty || editForm.get('label')!.touched)">
+            <small class="form-text text-danger" *ngIf="editForm.get('label')?.errors?.required" jhiTranslate="entity.validation.required">
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('label')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.addressLigne1" for="field_addressLigne1">Address Ligne 1</label>
+          <input
+            type="text"
+            class="form-control"
+            name="addressLigne1"
+            id="field_addressLigne1"
+            data-cy="addressLigne1"
+            formControlName="addressLigne1"
+          />
+          <div
+            *ngIf="
+              editForm.get('addressLigne1')!.invalid && (editForm.get('addressLigne1')!.dirty || editForm.get('addressLigne1')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('addressLigne1')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('addressLigne1')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 109 }"
+            >
+              Ce champ doit faire moins de 109 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.addressLigne2" for="field_addressLigne2">Address Ligne 2</label>
+          <input
+            type="text"
+            class="form-control"
+            name="addressLigne2"
+            id="field_addressLigne2"
+            data-cy="addressLigne2"
+            formControlName="addressLigne2"
+          />
+          <div
+            *ngIf="
+              editForm.get('addressLigne2')!.invalid && (editForm.get('addressLigne2')!.dirty || editForm.get('addressLigne2')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('addressLigne2')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('addressLigne2')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 38 }"
+            >
+              Ce champ doit faire moins de 38 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.addressLigne3" for="field_addressLigne3">Address Ligne 3</label>
+          <input
+            type="text"
+            class="form-control"
+            name="addressLigne3"
+            id="field_addressLigne3"
+            data-cy="addressLigne3"
+            formControlName="addressLigne3"
+          />
+          <div
+            *ngIf="
+              editForm.get('addressLigne3')!.invalid && (editForm.get('addressLigne3')!.dirty || editForm.get('addressLigne3')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('addressLigne3')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('addressLigne3')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 26 }"
+            >
+              Ce champ doit faire moins de 26 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.town" for="field_town">Town</label>
+          <input type="text" class="form-control" name="town" id="field_town" data-cy="town" formControlName="town" />
+          <div *ngIf="editForm.get('town')!.invalid && (editForm.get('town')!.dirty || editForm.get('town')!.touched)">
+            <small class="form-text text-danger" *ngIf="editForm.get('town')?.errors?.required" jhiTranslate="entity.validation.required">
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('town')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.postalCode" for="field_postalCode">Postal Code</label>
+          <input
+            type="number"
+            class="form-control"
+            name="postalCode"
+            id="field_postalCode"
+            data-cy="postalCode"
+            formControlName="postalCode"
+          />
+          <div *ngIf="editForm.get('postalCode')!.invalid && (editForm.get('postalCode')!.dirty || editForm.get('postalCode')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('postalCode')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('postalCode')?.errors?.number"
+              jhiTranslate="entity.validation.number"
+            >
+              Ce champ doit être un nombre.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.country" for="field_country">Country</label>
+          <input type="text" class="form-control" name="country" id="field_country" data-cy="country" formControlName="country" />
+          <div *ngIf="editForm.get('country')!.invalid && (editForm.get('country')!.dirty || editForm.get('country')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('country')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('country')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 100 caractères.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.modificationDate" for="field_modificationDate"
+            >Modification Date</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_modificationDate"
+              data-cy="modificationDate"
+              type="datetime-local"
+              class="form-control"
+              name="modificationDate"
+              formControlName="modificationDate"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          <div
+            *ngIf="
+              editForm.get('modificationDate')!.invalid &&
+              (editForm.get('modificationDate')!.dirty || editForm.get('modificationDate')!.touched)
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('modificationDate')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+            <small
+              class="form-text text-danger"
+              [hidden]="!editForm.get('modificationDate')?.errors?.datetimelocal"
+              jhiTranslate="entity.validation.datetimelocal"
+            >
+              Ce champ doit être une date et une heure.
+            </small>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <label class="form-label" jhiTranslate="LegalReferentialApp.siret.fkSiretSiren" for="field_fkSiretSiren">Fk Siret Siren</label>
+          <select
+            class="form-control"
+            id="field_fkSiretSiren"
+            data-cy="fkSiretSiren"
+            name="fkSiretSiren"
+            formControlName="fkSiretSiren"
+            [compareWith]="compareSiren"
+          >
+            <option [ngValue]="null"></option>
+            <option [ngValue]="sirenOption" *ngFor="let sirenOption of sirensSharedCollection">{{ sirenOption.id }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Annuler</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Sauvegarder</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

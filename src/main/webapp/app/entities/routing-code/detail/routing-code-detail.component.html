@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <div *ngIf="routingCode">
+      <h2 data-cy="routingCodeDetailsHeading"><span jhiTranslate="LegalReferentialApp.routingCode.detail.title">Routing Code</span></h2>
+
+      <hr />
+
+      <jhi-alert-error></jhi-alert-error>
+
+      <jhi-alert></jhi-alert>
+
+      <dl class="row-md jh-entity-details">
+        <dt><span jhiTranslate="global.field.id">ID</span></dt>
+        <dd>
+          <span>{{ routingCode.id }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.routingCode.routingCode">Routing Code</span></dt>
+        <dd>
+          <span>{{ routingCode.routingCode }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.routingCode.label">Label</span></dt>
+        <dd>
+          <span>{{ routingCode.label }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.routingCode.type">Type</span></dt>
+        <dd>
+          <span jhiTranslate="{{ 'LegalReferentialApp.Type.' + routingCode.type }}">{{ routingCode.type }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.routingCode.modificationDate">Modification Date</span></dt>
+        <dd>
+          <span>{{ routingCode.modificationDate | formatMediumDatetime }}</span>
+        </dd>
+        <dt><span jhiTranslate="LegalReferentialApp.routingCode.fkRoutingCodeSiret">Fk Routing Code Siret</span></dt>
+        <dd>
+          <div *ngIf="routingCode.fkRoutingCodeSiret">
+            <a [routerLink]="['/siret', routingCode.fkRoutingCodeSiret.id, 'view']">{{ routingCode.fkRoutingCodeSiret.id }}</a>
+          </div>
+        </dd>
+      </dl>
+
+      <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+        <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Retour</span>
+      </button>
+
+      <button type="button" [routerLink]="['/routing-code', routingCode.id, 'edit']" class="btn btn-primary">
+        <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Editer</span>
+      </button>
+    </div>
+  </div>
+</div>

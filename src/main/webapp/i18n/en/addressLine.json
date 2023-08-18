@@ -1,0 +1,47 @@
+{
+  "LegalReferentialApp": {
+    "addressLine": {
+      "home": {
+        "title": "Address Lines",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Address Line",
+        "createOrEditLabel": "Create or edit a Address Line",
+        "notFound": "No Address Lines found"
+      },
+      "created": "A new Address Line is created with identifier {{ param }}",
+      "updated": "A Address Line is updated with identifier {{ param }}",
+      "deleted": "A Address Line is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Address Line {{ id }}?"
+      },
+      "detail": {
+        "title": "Address Line"
+      },
+      "id": "ID",
+      "addressLineCode": "Address Line Code",
+      "applicationDate": "Application Date",
+      "codeTypeModification": "Code Type Modification",
+      "modificationId": "Modification Id",
+      "entityType": "Entity Type",
+      "invoicingLineStatus": "Invoicing Line Status",
+      "platformType": "Platform Type",
+      "platformReceptionRegNumber": "Platform Reception Reg Number",
+      "pdpSocialRaison": "Pdp Social Raison",
+      "pdpCommercialName": "Pdp Commercial Name",
+      "platformReceptionDataContact": "Platform Reception Data Contact",
+      "platformPeriodStart": "Platform Period Start",
+      "platformPeriodEnd": "Platform Period End",
+      "platformReceptionState": "Platform Reception State",
+      "managementLegalEngagement": "Management Legal Engagement",
+      "managementService": "Management Service",
+      "managementServiceOrLegal": "Management Service Or Legal",
+      "moa": "Moa",
+      "moaOnly": "Moa Only",
+      "managementStatePayment": "Management State Payment",
+      "modificationDate": "Modification Date",
+      "pkRoutingCode": "Pk Routing Code",
+      "fkAddressLineSiren": "Fk Address Line Siren",
+      "fkAddressLineSiret": "Fk Address Line Siret"
+    }
+  }
+}

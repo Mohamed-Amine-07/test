@@ -1,0 +1,565 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > AddressLine</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.domain</a>
+</div>
+
+<h1>Coverage Summary for Class: AddressLine (com.generix.legalreferential.domain)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">AddressLine</td>
+<td class="coverageStat">
+  <span class="percent">
+    98,4%
+  </span>
+  <span class="absValue">
+    (63/64)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98,1%
+  </span>
+  <span class="absValue">
+    (103/105)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$35WAbDrv</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$3wnwNiLe</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$Bv1FUGud</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$eJ4qf7gx</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$Gr29BLDz</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$h6iJ141Y</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$KPMmsRwA</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$Ngy3qmE9</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$Oftf4XMJ</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$QeYe1jH7</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$tRqADsTC</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$xfGFgbFv</td>
+  </tr>
+  <tr>
+    <td class="name">AddressLine$HibernateProxy$Z0FhCfpz</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    98,4%
+  </span>
+  <span class="absValue">
+    (63/64)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98,1%
+  </span>
+  <span class="absValue">
+    (103/105)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.domain;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+&nbsp;import com.generix.legalreferential.domain.enumeration.Statut;
+&nbsp;import java.io.Serializable;
+&nbsp;import java.time.Instant;
+&nbsp;import javax.persistence.Column;
+&nbsp;import javax.persistence.Entity;
+&nbsp;import javax.persistence.EnumType;
+&nbsp;import javax.persistence.Enumerated;
+&nbsp;import javax.persistence.GeneratedValue;
+&nbsp;import javax.persistence.GenerationType;
+&nbsp;import javax.persistence.Id;
+&nbsp;import javax.persistence.JoinColumn;
+&nbsp;import javax.persistence.ManyToOne;
+&nbsp;import javax.persistence.OneToOne;
+&nbsp;import javax.persistence.SequenceGenerator;
+&nbsp;import javax.persistence.Table;
+&nbsp;import javax.validation.constraints.NotNull;
+&nbsp;import javax.validation.constraints.Size;
+&nbsp;import org.hibernate.annotations.Cache;
+&nbsp;import org.hibernate.annotations.CacheConcurrencyStrategy;
+&nbsp;
+&nbsp;/**
+&nbsp; * A AddressLine.
+&nbsp; */
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;address_line&quot;)
+&nbsp;@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+&nbsp;@SuppressWarnings(&quot;common-java:DuplicatedBlocks&quot;)
+<b class="fc">&nbsp;public class AddressLine implements Serializable {</b>
+&nbsp;
+&nbsp;  private static final long serialVersionUID = 1L;
+&nbsp;
+&nbsp;  @Id
+&nbsp;  @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;sequenceGenerator&quot;)
+&nbsp;  @SequenceGenerator(name = &quot;sequenceGenerator&quot;)
+&nbsp;  @Column(name = &quot;id&quot;)
+&nbsp;  private Long id;
+&nbsp;
+&nbsp;  @NotNull
+&nbsp;  @Size(max = 50)
+&nbsp;  @Column(name = &quot;address_line_id&quot;, length = 50, nullable = false)
+&nbsp;  private String addressLineId;
+&nbsp;
+&nbsp;  @Size(max = 50)
+&nbsp;  @Column(name = &quot;invoicing_line_status&quot;, length = 50)
+&nbsp;  private String invoicingLineStatus;
+&nbsp;
+&nbsp;  @Column(name = &quot;pdp_destination_flag&quot;)
+&nbsp;  private Boolean pdpDestinationFlag;
+&nbsp;
+&nbsp;  @Size(max = 50)
+&nbsp;  @Column(name = &quot;pdp_destination_identifier&quot;, length = 50)
+&nbsp;  private String pdpDestinationIdentifier;
+&nbsp;
+&nbsp;  @Size(max = 50)
+&nbsp;  @Column(name = &quot;pdp_label_designation&quot;, length = 50)
+&nbsp;  private String pdpLabelDesignation;
+&nbsp;
+&nbsp;  @Size(max = 50)
+&nbsp;  @Column(name = &quot;pdp_recipient_contact&quot;, length = 50)
+&nbsp;  private String pdpRecipientContact;
+&nbsp;
+&nbsp;  @Column(name = &quot;date_of_use_start&quot;)
+&nbsp;  private Instant dateOfUseStart;
+&nbsp;
+&nbsp;  @Column(name = &quot;date_of_use_end&quot;)
+&nbsp;  private Instant dateOfUseEnd;
+&nbsp;
+&nbsp;  @Size(max = 50)
+&nbsp;  @Column(name = &quot;pdp_status&quot;, length = 50)
+&nbsp;  private String pdpStatus;
+&nbsp;
+&nbsp;  @Column(name = &quot;engagement_status&quot;)
+&nbsp;  private Boolean engagementStatus;
+&nbsp;
+&nbsp;  @Column(name = &quot;service_status&quot;)
+&nbsp;  private Boolean serviceStatus;
+&nbsp;
+&nbsp;  @Column(name = &quot;engagement_service_management&quot;)
+&nbsp;  private Boolean engagementServiceManagement;
+&nbsp;
+&nbsp;  @Enumerated(EnumType.STRING)
+&nbsp;  @Column(name = &quot;moa_status&quot;)
+&nbsp;  private Statut moaStatus;
+&nbsp;
+&nbsp;  @Column(name = &quot;unique_moa_status&quot;)
+&nbsp;  private Boolean uniqueMoaStatus;
+&nbsp;
+&nbsp;  @Column(name = &quot;payment_status_management&quot;)
+&nbsp;  private Boolean paymentStatusManagement;
+&nbsp;
+&nbsp;  @Column(name = &quot;modification_date&quot;)
+&nbsp;  private Instant modificationDate;
+&nbsp;
+&nbsp;  @JsonIgnoreProperties(value = {&quot;fkRoutingCodeAddressLine&quot;,
+&nbsp;      &quot;fkRoutingCodeSiret&quot;}, allowSetters = true)
+&nbsp;  @OneToOne
+&nbsp;  @JoinColumn(unique = true)
+&nbsp;  private RoutingCode pkRoutingCode;
+&nbsp;
+&nbsp;  @ManyToOne
+&nbsp;  @JsonIgnoreProperties(value = {&quot;pkSirets&quot;, &quot;pkAddressLines&quot;}, allowSetters = true)
+&nbsp;  private Siren fkAddressLineSiren;
+&nbsp;
+&nbsp;  @ManyToOne
+&nbsp;  @JsonIgnoreProperties(value = {&quot;pkRoutingCodes&quot;, &quot;pkAddressLines&quot;,
+&nbsp;      &quot;fkSiretSiren&quot;}, allowSetters = true)
+&nbsp;  private Siret fkAddressLineSiret;
+&nbsp;
+&nbsp;  // jhipster-needle-entity-add-field - JHipster will add fields here
+&nbsp;
+&nbsp;  public Long getId() {
+<b class="fc">&nbsp;    return this.id;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine id(Long id) {
+<b class="nc">&nbsp;    this.setId(id);</b>
+<b class="nc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setId(Long id) {
+<b class="fc">&nbsp;    this.id = id;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public String getAddressLineId() {
+<b class="fc">&nbsp;    return this.addressLineId;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine addressLineId(String addressLineId) {
+<b class="fc">&nbsp;    this.setAddressLineId(addressLineId);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setAddressLineId(String addressLineId) {
+<b class="fc">&nbsp;    this.addressLineId = addressLineId;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public String getInvoicingLineStatus() {
+<b class="fc">&nbsp;    return this.invoicingLineStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine invoicingLineStatus(String invoicingLineStatus) {
+<b class="fc">&nbsp;    this.setInvoicingLineStatus(invoicingLineStatus);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setInvoicingLineStatus(String invoicingLineStatus) {
+<b class="fc">&nbsp;    this.invoicingLineStatus = invoicingLineStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Boolean getPdpDestinationFlag() {
+<b class="fc">&nbsp;    return this.pdpDestinationFlag;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine pdpDestinationFlag(Boolean pdpDestinationFlag) {
+<b class="fc">&nbsp;    this.setPdpDestinationFlag(pdpDestinationFlag);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPdpDestinationFlag(Boolean pdpDestinationFlag) {
+<b class="fc">&nbsp;    this.pdpDestinationFlag = pdpDestinationFlag;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public String getPdpDestinationIdentifier() {
+<b class="fc">&nbsp;    return this.pdpDestinationIdentifier;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine pdpDestinationIdentifier(String pdpDestinationIdentifier) {
+<b class="fc">&nbsp;    this.setPdpDestinationIdentifier(pdpDestinationIdentifier);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPdpDestinationIdentifier(String pdpDestinationIdentifier) {
+<b class="fc">&nbsp;    this.pdpDestinationIdentifier = pdpDestinationIdentifier;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public String getPdpLabelDesignation() {
+<b class="fc">&nbsp;    return this.pdpLabelDesignation;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine pdpLabelDesignation(String pdpLabelDesignation) {
+<b class="fc">&nbsp;    this.setPdpLabelDesignation(pdpLabelDesignation);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPdpLabelDesignation(String pdpLabelDesignation) {
+<b class="fc">&nbsp;    this.pdpLabelDesignation = pdpLabelDesignation;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public String getPdpRecipientContact() {
+<b class="fc">&nbsp;    return this.pdpRecipientContact;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine pdpRecipientContact(String pdpRecipientContact) {
+<b class="fc">&nbsp;    this.setPdpRecipientContact(pdpRecipientContact);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPdpRecipientContact(String pdpRecipientContact) {
+<b class="fc">&nbsp;    this.pdpRecipientContact = pdpRecipientContact;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Instant getDateOfUseStart() {
+<b class="fc">&nbsp;    return this.dateOfUseStart;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine dateOfUseStart(Instant dateOfUseStart) {
+<b class="fc">&nbsp;    this.setDateOfUseStart(dateOfUseStart);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setDateOfUseStart(Instant dateOfUseStart) {
+<b class="fc">&nbsp;    this.dateOfUseStart = dateOfUseStart;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Instant getDateOfUseEnd() {
+<b class="fc">&nbsp;    return this.dateOfUseEnd;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine dateOfUseEnd(Instant dateOfUseEnd) {
+<b class="fc">&nbsp;    this.setDateOfUseEnd(dateOfUseEnd);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setDateOfUseEnd(Instant dateOfUseEnd) {
+<b class="fc">&nbsp;    this.dateOfUseEnd = dateOfUseEnd;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public String getPdpStatus() {
+<b class="fc">&nbsp;    return this.pdpStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine pdpStatus(String pdpStatus) {
+<b class="fc">&nbsp;    this.setPdpStatus(pdpStatus);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPdpStatus(String pdpStatus) {
+<b class="fc">&nbsp;    this.pdpStatus = pdpStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Boolean getEngagementStatus() {
+<b class="fc">&nbsp;    return this.engagementStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine engagementStatus(Boolean engagementStatus) {
+<b class="fc">&nbsp;    this.setEngagementStatus(engagementStatus);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setEngagementStatus(Boolean engagementStatus) {
+<b class="fc">&nbsp;    this.engagementStatus = engagementStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Boolean getServiceStatus() {
+<b class="fc">&nbsp;    return this.serviceStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine serviceStatus(Boolean serviceStatus) {
+<b class="fc">&nbsp;    this.setServiceStatus(serviceStatus);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setServiceStatus(Boolean serviceStatus) {
+<b class="fc">&nbsp;    this.serviceStatus = serviceStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Boolean getEngagementServiceManagement() {
+<b class="fc">&nbsp;    return this.engagementServiceManagement;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine engagementServiceManagement(Boolean engagementServiceManagement) {
+<b class="fc">&nbsp;    this.setEngagementServiceManagement(engagementServiceManagement);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setEngagementServiceManagement(Boolean engagementServiceManagement) {
+<b class="fc">&nbsp;    this.engagementServiceManagement = engagementServiceManagement;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Statut getMoaStatus() {
+<b class="fc">&nbsp;    return this.moaStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine moaStatus(Statut moaStatus) {
+<b class="fc">&nbsp;    this.setMoaStatus(moaStatus);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setMoaStatus(Statut moaStatus) {
+<b class="fc">&nbsp;    this.moaStatus = moaStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Boolean getUniqueMoaStatus() {
+<b class="fc">&nbsp;    return this.uniqueMoaStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine uniqueMoaStatus(Boolean uniqueMoaStatus) {
+<b class="fc">&nbsp;    this.setUniqueMoaStatus(uniqueMoaStatus);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setUniqueMoaStatus(Boolean uniqueMoaStatus) {
+<b class="fc">&nbsp;    this.uniqueMoaStatus = uniqueMoaStatus;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Boolean getPaymentStatusManagement() {
+<b class="fc">&nbsp;    return this.paymentStatusManagement;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine paymentStatusManagement(Boolean paymentStatusManagement) {
+<b class="fc">&nbsp;    this.setPaymentStatusManagement(paymentStatusManagement);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPaymentStatusManagement(Boolean paymentStatusManagement) {
+<b class="fc">&nbsp;    this.paymentStatusManagement = paymentStatusManagement;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Instant getModificationDate() {
+<b class="fc">&nbsp;    return this.modificationDate;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine modificationDate(Instant modificationDate) {
+<b class="fc">&nbsp;    this.setModificationDate(modificationDate);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setModificationDate(Instant modificationDate) {
+<b class="fc">&nbsp;    this.modificationDate = modificationDate;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public RoutingCode getPkRoutingCode() {
+<b class="fc">&nbsp;    return this.pkRoutingCode;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setPkRoutingCode(RoutingCode routingCode) {
+<b class="fc">&nbsp;    this.pkRoutingCode = routingCode;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine pkRoutingCode(RoutingCode routingCode) {
+<b class="fc">&nbsp;    this.setPkRoutingCode(routingCode);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Siren getFkAddressLineSiren() {
+<b class="fc">&nbsp;    return this.fkAddressLineSiren;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setFkAddressLineSiren(Siren siren) {
+<b class="fc">&nbsp;    this.fkAddressLineSiren = siren;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine fkAddressLineSiren(Siren siren) {
+<b class="fc">&nbsp;    this.setFkAddressLineSiren(siren);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public Siret getFkAddressLineSiret() {
+<b class="fc">&nbsp;    return this.fkAddressLineSiret;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public void setFkAddressLineSiret(Siret siret) {
+<b class="fc">&nbsp;    this.fkAddressLineSiret = siret;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  public AddressLine fkAddressLineSiret(Siret siret) {
+<b class="fc">&nbsp;    this.setFkAddressLineSiret(siret);</b>
+<b class="fc">&nbsp;    return this;</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
+&nbsp;
+&nbsp;  @Override
+&nbsp;  public boolean equals(Object o) {
+<b class="fc">&nbsp;    if (this == o) {</b>
+<b class="fc">&nbsp;      return true;</b>
+&nbsp;    }
+<b class="fc">&nbsp;    if (!(o instanceof AddressLine)) {</b>
+<b class="fc">&nbsp;      return false;</b>
+&nbsp;    }
+<b class="fc">&nbsp;    return id != null &amp;&amp; id.equals(((AddressLine) o).id);</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  @Override
+&nbsp;  public int hashCode() {
+&nbsp;    // see https://vladmihalcea.com/how-to-implement-equals-and-hashcode-using-the-jpa-entity-identifier/
+<b class="fc">&nbsp;    return getClass().hashCode();</b>
+&nbsp;  }
+&nbsp;
+&nbsp;  // prettier-ignore
+&nbsp;  @Override
+&nbsp;  public String toString() {
+<b class="fc">&nbsp;    return &quot;AddressLine{&quot; +</b>
+<b class="fc">&nbsp;        &quot;id=&quot; + getId() +</b>
+<b class="fc">&nbsp;        &quot;, addressLineId=&#39;&quot; + getAddressLineId() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, invoicingLineStatus=&#39;&quot; + getInvoicingLineStatus() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, pdpDestinationFlag=&#39;&quot; + getPdpDestinationFlag() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, pdpDestinationIdentifier=&#39;&quot; + getPdpDestinationIdentifier() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, pdpLabelDesignation=&#39;&quot; + getPdpLabelDesignation() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, pdpRecipientContact=&#39;&quot; + getPdpRecipientContact() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, dateOfUseStart=&#39;&quot; + getDateOfUseStart() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, dateOfUseEnd=&#39;&quot; + getDateOfUseEnd() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, pdpStatus=&#39;&quot; + getPdpStatus() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, engagementStatus=&#39;&quot; + getEngagementStatus() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, serviceStatus=&#39;&quot; + getServiceStatus() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, engagementServiceManagement=&#39;&quot; + getEngagementServiceManagement() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, moaStatus=&#39;&quot; + getMoaStatus() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, uniqueMoaStatus=&#39;&quot; + getUniqueMoaStatus() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, paymentStatusManagement=&#39;&quot; + getPaymentStatusManagement() + &quot;&#39;&quot; +</b>
+<b class="fc">&nbsp;        &quot;, modificationDate=&#39;&quot; + getModificationDate() + &quot;&#39;&quot; +</b>
+&nbsp;        &quot;}&quot;;
+&nbsp;  }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > PublicUserResource</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.web.rest</a>
+</div>
+
+<h1>Coverage Summary for Class: PublicUserResource (com.generix.legalreferential.web.rest)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PublicUserResource</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.web.rest;
+&nbsp;
+&nbsp;import com.generix.legalreferential.service.UserService;
+&nbsp;import com.generix.legalreferential.service.dto.UserDTO;
+&nbsp;import java.util.*;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.data.domain.Page;
+&nbsp;import org.springframework.data.domain.Pageable;
+&nbsp;import org.springframework.http.HttpHeaders;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+&nbsp;import tech.jhipster.web.util.PaginationUtil;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/api&quot;)
+&nbsp;public class PublicUserResource {
+&nbsp;
+<b class="fc">&nbsp;    private final Logger log = LoggerFactory.getLogger(PublicUserResource.class);</b>
+&nbsp;
+&nbsp;    private final UserService userService;
+&nbsp;
+<b class="fc">&nbsp;    public PublicUserResource(UserService userService) {</b>
+<b class="fc">&nbsp;        this.userService = userService;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * {@code GET /users} : get all users with only the public informations - calling this are allowed for anyone.
+&nbsp;     *
+&nbsp;     * @param pageable the pagination information.
+&nbsp;     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body all users.
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/users&quot;)
+&nbsp;    public ResponseEntity&lt;List&lt;UserDTO&gt;&gt; getAllPublicUsers(@org.springdoc.api.annotations.ParameterObject Pageable pageable) {
+<b class="fc">&nbsp;        log.debug(&quot;REST request to get all public User names&quot;);</b>
+&nbsp;
+<b class="fc">&nbsp;        final Page&lt;UserDTO&gt; page = userService.getAllPublicUsers(pageable);</b>
+<b class="fc">&nbsp;        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);</b>
+<b class="fc">&nbsp;        return new ResponseEntity&lt;&gt;(page.getContent(), headers, HttpStatus.OK);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Gets a list of all roles.
+&nbsp;     * @return a string list of all roles.
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/authorities&quot;)
+&nbsp;    public List&lt;String&gt; getAuthorities() {
+<b class="fc">&nbsp;        return userService.getAuthorities();</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

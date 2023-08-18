@@ -1,0 +1,53 @@
+{
+  "applications": "*",
+  "changelogDate": "20230721131956",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "routing_code",
+  "fields": [
+    {
+      "fieldName": "routingCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "label",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "type",
+      "fieldType": "Type",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DUNS (0060),GLN (0088),ODETTE (0177),CODESERVICE (0224)"
+    },
+    {
+      "fieldName": "modificationDate",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "RoutingCode",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "addressLine",
+      "otherEntityRelationshipName": "pkRoutingCode",
+      "ownerSide": false,
+      "relationshipName": "fkRoutingCodeAddressLine",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "siret",
+      "otherEntityRelationshipName": "pkRoutingCode",
+      "relationshipName": "fkRoutingCodeSiret",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

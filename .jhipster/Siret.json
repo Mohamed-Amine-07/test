@@ -1,0 +1,93 @@
+{
+  "applications": "*",
+  "changelogDate": "20230721131955",
+  "dto": "mapstruct",
+  "embedded": false,
+  "entityTableName": "siret",
+  "fields": [
+    {
+      "fieldName": "siretNum",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "14"
+    },
+    {
+      "fieldName": "principalEstablishment",
+      "fieldType": "TypeEntity",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "P,S"
+    },
+    {
+      "fieldName": "label",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "addressLigne1",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "109"
+    },
+    {
+      "fieldName": "addressLigne2",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "38"
+    },
+    {
+      "fieldName": "addressLigne3",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "26"
+    },
+    {
+      "fieldName": "town",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "postalCode",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "country",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "modificationDate",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "fluentMethods": true,
+  "jpaMetamodelFiltering": true,
+  "name": "Siret",
+  "pagination": "pagination",
+  "readOnly": false,
+  "relationships": [
+    {
+      "otherEntityName": "routingCode",
+      "otherEntityRelationshipName": "fkRoutingCodeSiret",
+      "relationshipName": "pkRoutingCode",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "addressLine",
+      "otherEntityRelationshipName": "fkAddressLineSiret",
+      "relationshipName": "pkAddressLine",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "siren",
+      "otherEntityRelationshipName": "pkSiret",
+      "relationshipName": "fkSiretSiren",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "service": "serviceImpl"
+}

@@ -1,0 +1,221 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > RoutingCodeServiceImpl</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.impl</a>
+</div>
+
+<h1>Coverage Summary for Class: RoutingCodeServiceImpl (com.generix.legalreferential.service.impl)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RoutingCodeServiceImpl</td>
+<td class="coverageStat">
+  <span class="percent">
+    77,8%
+  </span>
+  <span class="absValue">
+    (7/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (24/32)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RoutingCodeServiceImpl$$EnhancerBySpringCGLIB$$5d86df7c</td>
+  </tr>
+  <tr>
+    <td class="name">RoutingCodeServiceImpl$$EnhancerBySpringCGLIB$$5d86df7c$$FastClassBySpringCGLIB$$3ac1646c</td>
+  </tr>
+  <tr>
+    <td class="name">RoutingCodeServiceImpl$$FastClassBySpringCGLIB$$fdbcfb68</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    77,8%
+  </span>
+  <span class="absValue">
+    (7/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (24/32)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.impl;
+&nbsp;
+&nbsp;import com.generix.legalreferential.domain.RoutingCode;
+&nbsp;import com.generix.legalreferential.repository.RoutingCodeRepository;
+&nbsp;import com.generix.legalreferential.service.RoutingCodeService;
+&nbsp;import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+&nbsp;import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
+&nbsp;import java.util.LinkedList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;import java.util.stream.StreamSupport;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.data.domain.Page;
+&nbsp;import org.springframework.data.domain.Pageable;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Service Implementation for managing {@link RoutingCode}.
+&nbsp; */
+&nbsp;@Service
+&nbsp;@Transactional
+&nbsp;public class RoutingCodeServiceImpl implements RoutingCodeService {
+&nbsp;
+<b class="fc">&nbsp;    private final Logger log = LoggerFactory.getLogger(RoutingCodeServiceImpl.class);</b>
+&nbsp;
+&nbsp;    private final RoutingCodeRepository routingCodeRepository;
+&nbsp;
+&nbsp;    private final RoutingCodeMapper routingCodeMapper;
+&nbsp;
+<b class="fc">&nbsp;    public RoutingCodeServiceImpl(RoutingCodeRepository routingCodeRepository, RoutingCodeMapper routingCodeMapper) {</b>
+<b class="fc">&nbsp;        this.routingCodeRepository = routingCodeRepository;</b>
+<b class="fc">&nbsp;        this.routingCodeMapper = routingCodeMapper;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public RoutingCodeDTO save(RoutingCodeDTO routingCodeDTO) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to save RoutingCode : {}&quot;, routingCodeDTO);</b>
+<b class="fc">&nbsp;        RoutingCode routingCode = routingCodeMapper.toEntity(routingCodeDTO);</b>
+<b class="fc">&nbsp;        routingCode = routingCodeRepository.save(routingCode);</b>
+<b class="fc">&nbsp;        return routingCodeMapper.toDto(routingCode);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public RoutingCodeDTO update(RoutingCodeDTO routingCodeDTO) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to update RoutingCode : {}&quot;, routingCodeDTO);</b>
+<b class="fc">&nbsp;        RoutingCode routingCode = routingCodeMapper.toEntity(routingCodeDTO);</b>
+<b class="fc">&nbsp;        routingCode = routingCodeRepository.save(routingCode);</b>
+<b class="fc">&nbsp;        return routingCodeMapper.toDto(routingCode);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;RoutingCodeDTO&gt; partialUpdate(RoutingCodeDTO routingCodeDTO) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to partially update RoutingCode : {}&quot;, routingCodeDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;        return routingCodeRepository</b>
+<b class="fc">&nbsp;            .findById(routingCodeDTO.getId())</b>
+<b class="fc">&nbsp;            .map(existingRoutingCode -&gt; {</b>
+<b class="fc">&nbsp;                routingCodeMapper.partialUpdate(existingRoutingCode, routingCodeDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;                return existingRoutingCode;</b>
+&nbsp;            })
+<b class="fc">&nbsp;            .map(routingCodeRepository::save)</b>
+<b class="fc">&nbsp;            .map(routingCodeMapper::toDto);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    @Transactional(readOnly = true)
+&nbsp;    public Page&lt;RoutingCodeDTO&gt; findAll(Pageable pageable) {
+<b class="nc">&nbsp;        log.debug(&quot;Request to get all RoutingCodes&quot;);</b>
+<b class="nc">&nbsp;        return routingCodeRepository.findAll(pageable).map(routingCodeMapper::toDto);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     *  Get all the routingCodes where FkRoutingCodeAddressLine is {@code null}.
+&nbsp;     *  @return the list of entities.
+&nbsp;     */
+&nbsp;    @Transactional(readOnly = true)
+&nbsp;    public List&lt;RoutingCodeDTO&gt; findAllWhereFkRoutingCodeAddressLineIsNull() {
+<b class="nc">&nbsp;        log.debug(&quot;Request to get all routingCodes where FkRoutingCodeAddressLine is null&quot;);</b>
+<b class="nc">&nbsp;        return StreamSupport</b>
+<b class="nc">&nbsp;            .stream(routingCodeRepository.findAll().spliterator(), false)</b>
+<b class="nc">&nbsp;            .filter(routingCode -&gt; routingCode.getFkRoutingCodeAddressLine() == null)</b>
+<b class="nc">&nbsp;            .map(routingCodeMapper::toDto)</b>
+<b class="nc">&nbsp;            .collect(Collectors.toCollection(LinkedList::new));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    @Transactional(readOnly = true)
+&nbsp;    public Optional&lt;RoutingCodeDTO&gt; findOne(Long id) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to get RoutingCode : {}&quot;, id);</b>
+<b class="fc">&nbsp;        return routingCodeRepository.findById(id).map(routingCodeMapper::toDto);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void delete(Long id) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to delete RoutingCode : {}&quot;, id);</b>
+<b class="fc">&nbsp;        routingCodeRepository.deleteById(id);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

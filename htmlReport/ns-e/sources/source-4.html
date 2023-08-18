@@ -1,0 +1,205 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > SirenMapperImpl</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: SirenMapperImpl (com.generix.legalreferential.service.mapper)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">SirenMapperImpl</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (4/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    63,6%
+  </span>
+  <span class="absValue">
+    (28/44)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.mapper;
+&nbsp;
+&nbsp;import com.generix.legalreferential.domain.Siren;
+&nbsp;import com.generix.legalreferential.service.dto.SirenDTO;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import javax.annotation.processing.Generated;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;@Generated(
+&nbsp;    value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
+&nbsp;    date = &quot;2023-08-02T13:27:34+0100&quot;,
+&nbsp;    comments = &quot;version: 1.5.2.Final, compiler: javac, environment: Java 11.0.11 (OpenLogic)&quot;
+&nbsp;)
+&nbsp;@Component
+<b class="fc">&nbsp;public class SirenMapperImpl implements SirenMapper {</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Siren toEntity(SirenDTO dto) {
+<b class="fc">&nbsp;        if ( dto == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Siren siren = new Siren();</b>
+&nbsp;
+<b class="fc">&nbsp;        siren.setId( dto.getId() );</b>
+<b class="fc">&nbsp;        siren.setSirenNum( dto.getSirenNum() );</b>
+<b class="fc">&nbsp;        siren.setCompanyName( dto.getCompanyName() );</b>
+<b class="fc">&nbsp;        siren.setEntityType( dto.getEntityType() );</b>
+<b class="fc">&nbsp;        siren.setModificationDate( dto.getModificationDate() );</b>
+&nbsp;
+<b class="fc">&nbsp;        return siren;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public SirenDTO toDto(Siren entity) {
+<b class="fc">&nbsp;        if ( entity == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        SirenDTO sirenDTO = new SirenDTO();</b>
+&nbsp;
+<b class="fc">&nbsp;        sirenDTO.setId( entity.getId() );</b>
+<b class="fc">&nbsp;        sirenDTO.setSirenNum( entity.getSirenNum() );</b>
+<b class="fc">&nbsp;        sirenDTO.setCompanyName( entity.getCompanyName() );</b>
+<b class="fc">&nbsp;        sirenDTO.setEntityType( entity.getEntityType() );</b>
+<b class="fc">&nbsp;        sirenDTO.setModificationDate( entity.getModificationDate() );</b>
+&nbsp;
+<b class="fc">&nbsp;        return sirenDTO;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public List&lt;Siren&gt; toEntity(List&lt;SirenDTO&gt; dtoList) {
+<b class="nc">&nbsp;        if ( dtoList == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;Siren&gt; list = new ArrayList&lt;Siren&gt;( dtoList.size() );</b>
+<b class="nc">&nbsp;        for ( SirenDTO sirenDTO : dtoList ) {</b>
+<b class="nc">&nbsp;            list.add( toEntity( sirenDTO ) );</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        return list;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public List&lt;SirenDTO&gt; toDto(List&lt;Siren&gt; entityList) {
+<b class="nc">&nbsp;        if ( entityList == null ) {</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;SirenDTO&gt; list = new ArrayList&lt;SirenDTO&gt;( entityList.size() );</b>
+<b class="nc">&nbsp;        for ( Siren siren : entityList ) {</b>
+<b class="nc">&nbsp;            list.add( toDto( siren ) );</b>
+<b class="nc">&nbsp;        }</b>
+&nbsp;
+<b class="nc">&nbsp;        return list;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void partialUpdate(Siren entity, SirenDTO dto) {
+<b class="fc">&nbsp;        if ( dto == null ) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if ( dto.getId() != null ) {</b>
+<b class="fc">&nbsp;            entity.setId( dto.getId() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getSirenNum() != null ) {</b>
+<b class="fc">&nbsp;            entity.setSirenNum( dto.getSirenNum() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getCompanyName() != null ) {</b>
+<b class="fc">&nbsp;            entity.setCompanyName( dto.getCompanyName() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getEntityType() != null ) {</b>
+<b class="fc">&nbsp;            entity.setEntityType( dto.getEntityType() );</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if ( dto.getModificationDate() != null ) {</b>
+<b class="fc">&nbsp;            entity.setModificationDate( dto.getModificationDate() );</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

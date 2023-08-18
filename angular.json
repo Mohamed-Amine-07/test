@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "legal-referential": {
+    "legal-referential-api": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -76,15 +76,15 @@
         "serve": {
           "builder": "@angular-builders/custom-webpack:dev-server",
           "options": {
-            "browserTarget": "legal-referential:build:development",
+            "browserTarget": "legal-referential-api:build:development",
             "port": 4200
           },
           "configurations": {
             "production": {
-              "browserTarget": "legal-referential:build:production"
+              "browserTarget": "legal-referential-api:build:production"
             },
             "development": {
-              "browserTarget": "legal-referential:build:development"
+              "browserTarget": "legal-referential-api:build:development"
             }
           },
           "defaultConfiguration": "development"

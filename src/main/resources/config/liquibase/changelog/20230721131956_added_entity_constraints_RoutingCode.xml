@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Added the constraints for entity RoutingCode.
+    -->
+    <changeSet id="20230721131956-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="fk_routing_code_siret_id"
+                                 baseTableName="routing_code"
+                                 constraintName="fk_routing_code__fk_routing_code_siret_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="siret"/>
+    </changeSet>
+</databaseChangeLog>

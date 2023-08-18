@@ -1,0 +1,203 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > SiretServiceImpl</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.service.impl</a>
+</div>
+
+<h1>Coverage Summary for Class: SiretServiceImpl (com.generix.legalreferential.service.impl)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">SiretServiceImpl</td>
+<td class="coverageStat">
+  <span class="percent">
+    87,5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    92,3%
+  </span>
+  <span class="absValue">
+    (24/26)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">SiretServiceImpl$$EnhancerBySpringCGLIB$$451c60d4</td>
+  </tr>
+  <tr>
+    <td class="name">SiretServiceImpl$$EnhancerBySpringCGLIB$$451c60d4$$FastClassBySpringCGLIB$$f45d7fa6</td>
+  </tr>
+  <tr>
+    <td class="name">SiretServiceImpl$$FastClassBySpringCGLIB$$15a15230</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    87,5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    92,3%
+  </span>
+  <span class="absValue">
+    (24/26)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.service.impl;
+&nbsp;
+&nbsp;import com.generix.legalreferential.domain.Siret;
+&nbsp;import com.generix.legalreferential.repository.SiretRepository;
+&nbsp;import com.generix.legalreferential.service.SiretService;
+&nbsp;import com.generix.legalreferential.service.dto.SiretDTO;
+&nbsp;import com.generix.legalreferential.service.mapper.SiretMapper;
+&nbsp;import java.util.Optional;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.data.domain.Page;
+&nbsp;import org.springframework.data.domain.Pageable;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;/**
+&nbsp; * Service Implementation for managing {@link Siret}.
+&nbsp; */
+&nbsp;@Service
+&nbsp;@Transactional
+&nbsp;public class SiretServiceImpl implements SiretService {
+&nbsp;
+<b class="fc">&nbsp;    private final Logger log = LoggerFactory.getLogger(SiretServiceImpl.class);</b>
+&nbsp;
+&nbsp;    private final SiretRepository siretRepository;
+&nbsp;
+&nbsp;    private final SiretMapper siretMapper;
+&nbsp;
+<b class="fc">&nbsp;    public SiretServiceImpl(SiretRepository siretRepository, SiretMapper siretMapper) {</b>
+<b class="fc">&nbsp;        this.siretRepository = siretRepository;</b>
+<b class="fc">&nbsp;        this.siretMapper = siretMapper;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public SiretDTO save(SiretDTO siretDTO) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to save Siret : {}&quot;, siretDTO);</b>
+<b class="fc">&nbsp;        Siret siret = siretMapper.toEntity(siretDTO);</b>
+<b class="fc">&nbsp;        siret = siretRepository.save(siret);</b>
+<b class="fc">&nbsp;        return siretMapper.toDto(siret);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public SiretDTO update(SiretDTO siretDTO) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to update Siret : {}&quot;, siretDTO);</b>
+<b class="fc">&nbsp;        Siret siret = siretMapper.toEntity(siretDTO);</b>
+<b class="fc">&nbsp;        siret = siretRepository.save(siret);</b>
+<b class="fc">&nbsp;        return siretMapper.toDto(siret);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public Optional&lt;SiretDTO&gt; partialUpdate(SiretDTO siretDTO) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to partially update Siret : {}&quot;, siretDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;        return siretRepository</b>
+<b class="fc">&nbsp;            .findById(siretDTO.getId())</b>
+<b class="fc">&nbsp;            .map(existingSiret -&gt; {</b>
+<b class="fc">&nbsp;                siretMapper.partialUpdate(existingSiret, siretDTO);</b>
+&nbsp;
+<b class="fc">&nbsp;                return existingSiret;</b>
+&nbsp;            })
+<b class="fc">&nbsp;            .map(siretRepository::save)</b>
+<b class="fc">&nbsp;            .map(siretMapper::toDto);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    @Transactional(readOnly = true)
+&nbsp;    public Page&lt;SiretDTO&gt; findAll(Pageable pageable) {
+<b class="nc">&nbsp;        log.debug(&quot;Request to get all Sirets&quot;);</b>
+<b class="nc">&nbsp;        return siretRepository.findAll(pageable).map(siretMapper::toDto);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    @Transactional(readOnly = true)
+&nbsp;    public Optional&lt;SiretDTO&gt; findOne(Long id) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to get Siret : {}&quot;, id);</b>
+<b class="fc">&nbsp;        return siretRepository.findById(id).map(siretMapper::toDto);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void delete(Long id) {
+<b class="fc">&nbsp;        log.debug(&quot;Request to delete Siret : {}&quot;, id);</b>
+<b class="fc">&nbsp;        siretRepository.deleteById(id);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

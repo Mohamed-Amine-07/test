@@ -1,0 +1,210 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <title>Coverage Report > Authority</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.generix.legalreferential.domain</a>
+</div>
+
+<h1>Coverage Summary for Class: Authority (com.generix.legalreferential.domain)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Authority</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$CpBRZo3C</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$D2KVH1vw</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$dw3plK6B</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$eaOEg2gy</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$hCDOtDjf</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$iQMaSSrj</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$jYBgid6S</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$LI7nHaur</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$LSeKlco6</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$nWvcx5wo</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$v6pdJkxD</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$vBzTlzxo</td>
+  </tr>
+  <tr>
+    <td class="name">Authority$HibernateProxy$zr8KtlGz</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.generix.legalreferential.domain;
+&nbsp;
+&nbsp;import java.io.Serializable;
+&nbsp;import java.util.Objects;
+&nbsp;import javax.persistence.Column;
+&nbsp;import javax.persistence.Entity;
+&nbsp;import javax.persistence.Id;
+&nbsp;import javax.persistence.Table;
+&nbsp;import javax.validation.constraints.NotNull;
+&nbsp;import javax.validation.constraints.Size;
+&nbsp;import org.hibernate.annotations.Cache;
+&nbsp;import org.hibernate.annotations.CacheConcurrencyStrategy;
+&nbsp;
+&nbsp;/**
+&nbsp; * An authority (a security role) used by Spring Security.
+&nbsp; */
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;jhi_authority&quot;)
+&nbsp;@Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
+<b class="fc">&nbsp;public class Authority implements Serializable {</b>
+&nbsp;
+&nbsp;    private static final long serialVersionUID = 1L;
+&nbsp;
+&nbsp;    @NotNull
+&nbsp;    @Size(max = 50)
+&nbsp;    @Id
+&nbsp;    @Column(length = 50)
+&nbsp;    private String name;
+&nbsp;
+&nbsp;    public String getName() {
+<b class="fc">&nbsp;        return name;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setName(String name) {
+<b class="fc">&nbsp;        this.name = name;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public boolean equals(Object o) {
+<b class="fc">&nbsp;        if (this == o) {</b>
+<b class="nc">&nbsp;            return true;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        if (!(o instanceof Authority)) {</b>
+<b class="fc">&nbsp;            return false;</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return Objects.equals(name, ((Authority) o).name);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public int hashCode() {
+<b class="fc">&nbsp;        return Objects.hashCode(name);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // prettier-ignore
+&nbsp;    @Override
+&nbsp;    public String toString() {
+<b class="fc">&nbsp;        return &quot;Authority{&quot; +</b>
+&nbsp;            &quot;name=&#39;&quot; + name + &#39;\&#39;&#39; +
+&nbsp;            &quot;}&quot;;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2023-08-03 10:39</div>
+</div>
+</body>
+</html>

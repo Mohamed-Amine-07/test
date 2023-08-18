@@ -24,30 +24,6 @@ springdoc:
   api-docs:
     enabled: false
 ---
-eureka:
-  client:
-    enabled: true
-    healthcheck:
-      enabled: true
-    fetch-registry: true
-    register-with-eureka: true
-    instance-info-replication-interval-seconds: 10
-    registry-fetch-interval-seconds: 10
-  instance:
-    appname: legalreferential
-    instanceId: legalreferential:${spring.application.instance-id:${random.value}}
-    lease-renewal-interval-in-seconds: 5
-    lease-expiration-duration-in-seconds: 10
-    status-page-url-path: ${management.endpoints.web.base-path}/info
-    health-check-url-path: ${management.endpoints.web.base-path}/health
-    metadata-map:
-      zone: primary # This is needed for the load balancer
-      profile: ${spring.profiles.active}
-      version: #project.version#
-      git-version: ${git.commit.id.describe:}
-      git-commit: ${git.commit.id.abbrev:}
-      git-branch: ${git.branch:}
-      context-path: ${server.servlet.context-path:}
 management:
   endpoints:
     web:
@@ -65,6 +41,7 @@ management:
             'loggers',
             'prometheus',
             'threaddump',
+            'caches',
             'liquibase',
           ]
   endpoint:
@@ -115,7 +92,7 @@ management:
 
 spring:
   application:
-    name: legalReferential
+    name: legal-referential
   profiles:
     # The commented value for `active` can be replaced with valid Spring profiles to load.
     # Otherwise, it will be filled in by maven when building the JAR file
@@ -139,7 +116,7 @@ spring:
       hibernate.jdbc.time_zone: UTC
       hibernate.id.new_generator_mappings: true
       hibernate.connection.provider_disables_autocommit: true
-      hibernate.cache.use_second_level_cache: false
+      hibernate.cache.use_second_level_cache: true
       hibernate.cache.use_query_cache: false
       hibernate.generate_statistics: false
       # modify batch size as necessary
@@ -162,13 +139,13 @@ spring:
       matching-strategy: ant_path_matcher
   task:
     execution:
-      thread-name-prefix: legal-referential-task-
+      thread-name-prefix: legal-referential-api-task-
       pool:
         core-size: 2
         max-size: 50
         queue-capacity: 10000
     scheduling:
-      thread-name-prefix: legal-referential-scheduling-
+      thread-name-prefix: legal-referential-api-scheduling-
       pool:
         size: 2
   thymeleaf:
@@ -176,6 +153,17 @@ spring:
   output:
     ansi:
       console-available: true
+  security:
+    oauth2:
+      client:
+        provider:
+          oidc:
+            issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential
+        registration:
+          oidc:
+            client-id: legalref_app
+            client-secret: tmLN1v69vTdfqbVM603T4i7tDcUIqfpL
+            scope: openid, profile, email, offline_access # last one for refresh tokens
 
 server:
   servlet:
@@ -199,7 +187,7 @@ info:
 
 jhipster:
   clientApp:
-    name: 'legalReferentialApp'
+    name: 'LegalReferentialApp'
   # By default CORS is disabled. Uncomment to enable.
   # cors:
   #   allowed-origins: "http://localhost:8100,http://localhost:9000"
@@ -209,12 +197,12 @@ jhipster:
   #   allow-credentials: true
   #   max-age: 1800
   mail:
-    from: legalReferential@localhost
+    from: legal-referential@localhost
   api-docs:
     default-include-pattern: ${server.servlet.context-path:}/api/**
     management-include-pattern: ${server.servlet.context-path:}/management/**
-    title: Legal Referential API
-    description: Legal Referential API documentation
+    title: Legal Referential API API
+    description: Legal Referential API API documentation
     version: 0.0.1
     terms-of-service-url:
     contact-name:
@@ -224,6 +212,10 @@ jhipster:
     license-url:
   security:
     content-security-policy: "default-src 'self'; frame-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://storage.googleapis.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:"
+    oauth2:
+      audience:
+        - account
+        - api://default
 # ===================================================================
 # Application specific properties
 # Add your own application properties here, see the ApplicationProperties class
