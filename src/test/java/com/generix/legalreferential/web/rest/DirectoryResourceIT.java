@@ -38,7 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 @AutoConfigureMockMvc
 public class DirectoryResourceIT {
 
-    private static final String ENTITY_API_URL = "/api/v1/annuaire/recherche";
+    private static final String ENTITY_API_URL = "/api/v1/ligne-annuaire/recherche";
 
     @Autowired
     private EntityManager em;

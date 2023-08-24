@@ -25,7 +25,8 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.web.util.PaginationUtil;
 
 @RestController
-@RequestMapping("/api/v1/annuaire")
+//@RequestMapping("/api/v1/annuaire")
+@RequestMapping("/api/v1/ligne-annuaire")
 @Tag(name = "annuaires-adresse", description = "Recherche des lignes d'annuaires selon des paramètres")
 public class DirectoryResource {
 
