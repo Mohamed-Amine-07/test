@@ -30,7 +30,7 @@ module.exports = async (config, options, targetOptions) => {
         },
       }),
       new WebpackNotifierPlugin({
-        title: 'Legal Referential API',
+        title: 'legal-referential',
         contentImage: path.join(__dirname, 'logo-jhipster.png'),
       })
     );

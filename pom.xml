@@ -9,7 +9,7 @@
   <artifactId>legal-referential-api</artifactId>
   <version>0.0.1-SNAPSHOT</version>
   <packaging>jar</packaging>
-  <name>Legal Referential API</name>
+  <name>legal-referential</name>
   <description>Description for legal-referential</description>
 
   <repositories>
