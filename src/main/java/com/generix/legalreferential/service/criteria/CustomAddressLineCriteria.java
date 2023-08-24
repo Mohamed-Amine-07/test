@@ -38,6 +38,8 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
 
     private StringFilter companyName;
 
+    private StringFilter routingCode;
+
     private Boolean distinct;
 
     public CustomAddressLineCriteria(CustomAddressLineCriteria other) {
@@ -115,6 +117,21 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
         this.companyName = companyName;
     }
 
+    public StringFilter getRoutingCode() {
+        return routingCode;
+    }
+
+    public void setRoutingCode(StringFilter routingCode) {
+        this.routingCode = routingCode;
+    }
+
+    public StringFilter routingCode() {
+        if (routingCode == null) {
+            routingCode = new StringFilter();
+        }
+        return routingCode;
+    }
+
     public Boolean getDistinct() {
         return distinct;
     }
@@ -124,7 +141,13 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
     }
 
     public boolean isEmpty() {
-        if (this.addressLineCode == null && this.companyName == null && this.sirenNum == null && this.siretNum == null) {
+        if (
+            this.addressLineCode == null &&
+            this.companyName == null &&
+            this.sirenNum == null &&
+            this.siretNum == null &&
+            this.routingCode == null
+        ) {
             return true;
         } else {
             return false;
@@ -145,12 +168,13 @@ public class CustomAddressLineCriteria implements Serializable, Criteria {
             Objects.equals(sirenNum, that.sirenNum) &&
             Objects.equals(siretNum, that.siretNum) &&
             Objects.equals(companyName, that.companyName) &&
+            Objects.equals(routingCode, that.routingCode) &&
             Objects.equals(distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(addressLineCode, sirenNum, siretNum, companyName, distinct);
+        return Objects.hash(addressLineCode, sirenNum, siretNum, companyName, routingCode, distinct);
     }
 }

@@ -5,9 +5,8 @@ import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.RoutingCodeInformation;
-import com.generix.legalreferential.service.dto.custom.SirenInformation;
-import com.generix.legalreferential.service.dto.custom.SiretInformation;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,78 +19,79 @@ import org.springframework.stereotype.Service;
 public class CustomAddressLineMapper {
 
     public CustomAddressLineDTO addressLineToCustomAddressLineDTO(AddressLine addressLine) {
-        if (null == addressLine) {
-            return null;
-        } else {
+        if (null != addressLine) {
             return elaborateCustomAdresseLine(addressLine);
+        } else {
+            return null;
         }
     }
 
     private CustomAddressLineDTO elaborateCustomAdresseLine(AddressLine addressLine) {
         CustomAddressLineDTO customAddressLineDTO = initAddressLine(addressLine);
         if (null != addressLine.getFkAddressLineSiren()) {
-            SirenInformation siren = initSiren(addressLine.getFkAddressLineSiren());
-            customAddressLineDTO.setSiren(siren);
+            Siren siren = addressLine.getFkAddressLineSiren();
+            customAddressLineDTO.setSirenDestinataire(siren.getSirenNum());
+            customAddressLineDTO.setRaisonSocialeDestinataire(siren.getCompanyName());
+            customAddressLineDTO.setTypeEntiteDestinataire(siren.getEntityType().name());
         } else if (null != addressLine.getFkAddressLineSiret()) {
-            SiretInformation siret = initSiret(addressLine.getFkAddressLineSiret());
-            customAddressLineDTO.setSiret(siret);
+            Siret siret = addressLine.getFkAddressLineSiret();
+            customAddressLineDTO.setSiretDestinataire(siret.getSiretNum());
+            customAddressLineDTO.setLibelleAdresse1Destinataire(siret.getAddressLigne1());
+            customAddressLineDTO.setLibelleAdresse2Destinataire(siret.getAddressLigne2());
+            customAddressLineDTO.setLibelleAdresse3Destinataire(siret.getAddressLigne3());
+            customAddressLineDTO.setCodePostalDestinataire(String.valueOf(siret.getPostalCode()));
+            customAddressLineDTO.setLibelleCommuneDestinataire(siret.getTown());
+            customAddressLineDTO.setLibellePaysDestinataire(siret.getCountry());
+
             if (null != addressLine.getFkAddressLineSiret().getFkSiretSiren()) {
-                SirenInformation siren = initSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren());
-                customAddressLineDTO.setSiren(siren);
+                Siren siren = addressLine.getFkAddressLineSiret().getFkSiretSiren();
+                customAddressLineDTO.setSirenDestinataire(siren.getSirenNum());
+                customAddressLineDTO.setRaisonSocialeDestinataire(siren.getCompanyName());
+                customAddressLineDTO.setTypeEntiteDestinataire(siren.getEntityType().name());
             }
         } else if (null != addressLine.getPkRoutingCode()) {
-            RoutingCodeInformation routingCode = initRoutingCode(addressLine.getPkRoutingCode());
-            customAddressLineDTO.setRoutingCode(routingCode);
+            RoutingCode routingCode = addressLine.getPkRoutingCode();
+            customAddressLineDTO.setCodeRoutageDestinataire(routingCode.getRoutingCode());
+            customAddressLineDTO.setLibelleCodeRoutageDestinataire(routingCode.getLabel());
+            customAddressLineDTO.setTypeCodeRoutageDestinataire(routingCode.getType().name());
+
             if (null != addressLine.getPkRoutingCode().getFkRoutingCodeSiret()) {
-                SiretInformation siret = initSiret(addressLine.getPkRoutingCode().getFkRoutingCodeSiret());
-                customAddressLineDTO.setSiret(siret);
+                Siret siret = addressLine.getPkRoutingCode().getFkRoutingCodeSiret();
+                customAddressLineDTO.setSiretDestinataire(siret.getSiretNum());
+                customAddressLineDTO.setLibelleAdresse1Destinataire(siret.getAddressLigne1());
+                customAddressLineDTO.setLibelleAdresse2Destinataire(siret.getAddressLigne2());
+                customAddressLineDTO.setLibelleAdresse3Destinataire(siret.getAddressLigne3());
+                customAddressLineDTO.setCodePostalDestinataire(String.valueOf(siret.getPostalCode()));
+                customAddressLineDTO.setLibelleCommuneDestinataire(siret.getTown());
+                customAddressLineDTO.setLibellePaysDestinataire(siret.getCountry());
                 if (null != addressLine.getPkRoutingCode().getFkRoutingCodeSiret().getFkSiretSiren()) {
-                    SirenInformation siren = initSiren(addressLine.getPkRoutingCode().getFkRoutingCodeSiret().getFkSiretSiren());
-                    customAddressLineDTO.setSiren(siren);
+                    Siren siren = addressLine.getPkRoutingCode().getFkRoutingCodeSiret().getFkSiretSiren();
+                    customAddressLineDTO.setSirenDestinataire(siren.getSirenNum());
+                    customAddressLineDTO.setRaisonSocialeDestinataire(siren.getCompanyName());
+                    customAddressLineDTO.setTypeEntiteDestinataire(siren.getEntityType().name());
                 }
             }
         }
         return customAddressLineDTO;
     }
 
-    private RoutingCodeInformation initRoutingCode(RoutingCode routingCodeEntity) {
-        RoutingCodeInformation routingCode = new RoutingCodeInformation();
-        routingCode.setId(routingCodeEntity.getId());
-        routingCode.setLabel(routingCodeEntity.getLabel());
-        routingCode.setType(routingCodeEntity.getType());
-        return routingCode;
-    }
-
-    private SiretInformation initSiret(Siret siretEntity) {
-        SiretInformation siret = new SiretInformation();
-        siret.setId(siretEntity.getId());
-        siret.setSiretNum(siretEntity.getSiretNum());
-        siret.setPrincipalEstablishment(siretEntity.getPrincipalEstablishment());
-        siret.setLabel(siretEntity.getLabel());
-        return siret;
-    }
-
-    private SirenInformation initSiren(Siren sirenEntity) {
-        SirenInformation siren = new SirenInformation();
-        siren.setId(sirenEntity.getId());
-        siren.setSirenNum(sirenEntity.getSirenNum());
-        siren.setCompanyName(sirenEntity.getCompanyName());
-        siren.setEntityType(sirenEntity.getEntityType());
-        return siren;
-    }
-
     private static CustomAddressLineDTO initAddressLine(AddressLine addressLine) {
         CustomAddressLineDTO customAddressLineDTO = new CustomAddressLineDTO();
-        customAddressLineDTO.setId(addressLine.getId());
-        customAddressLineDTO.setAddressLineCode(addressLine.getAddressLineCode());
-        customAddressLineDTO.setEntityType(addressLine.getEntityType());
-        customAddressLineDTO.setInvoicingLineStatus(addressLine.getInvoicingLineStatus());
-        customAddressLineDTO.setManagementLegalEngagement(addressLine.getManagementLegalEngagement());
-        customAddressLineDTO.setManagementService(addressLine.getManagementService());
-        customAddressLineDTO.setManagementServiceOrLegal(addressLine.getManagementServiceOrLegal());
-        customAddressLineDTO.setMoa(addressLine.getMoa());
-        customAddressLineDTO.setMoaOnly(addressLine.getMoaOnly());
-        customAddressLineDTO.setManagementStatePayment(addressLine.getManagementStatePayment());
+        customAddressLineDTO.setCodeLigneAdressage(addressLine.getAddressLineCode());
+        customAddressLineDTO.setTypeDestinatairePlateforme(addressLine.getPlatformType().name());
+        customAddressLineDTO.setIdentifiantDestinatairePlateforme(String.valueOf(addressLine.getPlatformReceptionRegNumber()));
+        customAddressLineDTO.setRaisonSocialePlateforme(addressLine.getPdpSocialRaison());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault());
+        String formattedPeriodStart = formatter.format(addressLine.getPlatformPeriodStart());
+        String formattedPeriodEnd = formatter.format(addressLine.getPlatformPeriodEnd());
+        customAddressLineDTO.setDateDebutUtilisationPlateforme(formattedPeriodStart);
+        customAddressLineDTO.setDateFinUtilisationPlateforme(formattedPeriodEnd);
+        customAddressLineDTO.setStatutEngagement(addressLine.getManagementLegalEngagement());
+        customAddressLineDTO.setStatutService(addressLine.getManagementService());
+        customAddressLineDTO.setGestionEngagementService(addressLine.getManagementServiceOrLegal());
+        customAddressLineDTO.setStatutMoa(addressLine.getMoa());
+        customAddressLineDTO.setStatutMoaUnique(addressLine.getMoaOnly());
+        customAddressLineDTO.setGestionStatutMisePaiement(addressLine.getManagementStatePayment());
         return customAddressLineDTO;
     }
 }

@@ -73,6 +73,9 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
             } else if ("companyName".equals(page.getSort().stream().iterator().next().getProperty())) {
                 specification = specification.and(orderByCompanyName(page.getSort().stream().iterator().next().getDirection()));
                 pageToBeUsed = PageRequest.of(page.getPageNumber(), page.getPageSize());
+            } else if ("routingCode".equals(page.getSort().stream().iterator().next().getProperty())) {
+                specification = specification.and(orderByRoutingCode(page.getSort().stream().iterator().next().getDirection()));
+                pageToBeUsed = PageRequest.of(page.getPageNumber(), page.getPageSize());
             } else {
                 //nothingtodo
                 pageToBeUsed = page;
@@ -249,6 +252,17 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
 
                 specificationRoot = specificationRoot.and(specification1.or(specification2).or(specification3));
             }
+            if (criteria.getRoutingCode() != null) {
+                Specification<AddressLine> specification1 = Specification.where(null);
+                specification1 =
+                    specification1.and(
+                        buildSpecification(
+                            criteria.routingCode(),
+                            root -> root.join(AddressLine_.pkRoutingCode, JoinType.LEFT).get(RoutingCode_.routingCode)
+                        )
+                    );
+                specificationRoot = specificationRoot.and(specification1);
+            }
         }
         return specificationRoot;
     }
@@ -280,6 +294,17 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
                         criteriaBuilder.desc(ownerSiren2.get("sirenNum"))
                     )
                     .getRestriction();
+            }
+        };
+    }
+
+    private Specification<AddressLine> orderByRoutingCode(Direction direction) {
+        return (root, criteriaQuery, criteriaBuilder) -> {
+            Join<AddressLine, RoutingCode> ownerRouting = root.join(AddressLine_.pkRoutingCode, JoinType.LEFT);
+            if (direction.equals(Direction.ASC)) {
+                return criteriaQuery.orderBy(criteriaBuilder.asc(ownerRouting.get("routingCode"))).getRestriction();
+            } else {
+                return criteriaQuery.orderBy(criteriaBuilder.desc(ownerRouting.get("routingCode"))).getRestriction();
             }
         };
     }

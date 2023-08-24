@@ -64,7 +64,7 @@ public class DirectoryResourceIT {
             if (i <= 3) {
                 Siren siren = SirenResourceIT.createEntity(em);
                 siren.setSirenNum(String.valueOf(i));
-                siren.setCompanyName("AA" + String.valueOf(i));
+                siren.setCompanyName("AA" + i);
                 Siren sirenSaved = this.sirenRepository.save(siren);
                 AddressLine addressLine = AddressLineResourceIT.createEntity(em);
                 addressLine.setAddressLineCode(addressLine.getAddressLineCode() + i);
@@ -73,7 +73,7 @@ public class DirectoryResourceIT {
             } else if (i <= 6) {
                 Siren siren = SirenResourceIT.createEntity(em);
                 siren.setSirenNum(String.valueOf(i));
-                siren.setCompanyName("AB" + String.valueOf(i));
+                siren.setCompanyName("AB" + i);
                 Siren sirenSaved = this.sirenRepository.save(siren);
                 for (int j = 1; j <= 3; j++) {
                     Siret siret = SiretResourceIT.createEntity(em);
@@ -88,7 +88,7 @@ public class DirectoryResourceIT {
             } else if (i <= 9) {
                 Siren siren = SirenResourceIT.createEntity(em);
                 siren.setSirenNum(String.valueOf(i));
-                siren.setCompanyName("AC" + String.valueOf(i));
+                siren.setCompanyName("AC" + i);
                 Siren sirenSaved = this.sirenRepository.save(siren);
                 for (int j = 1; j <= 3; j++) {
                     Siret siret = SiretResourceIT.createEntity(em);
@@ -97,6 +97,7 @@ public class DirectoryResourceIT {
                     Siret siretSaved = this.siretRepository.save(siret);
                     for (int k = 1; k <= 2; k++) {
                         RoutingCode routingCode = RoutingCodeResourceIT.createEntity(em);
+                        routingCode.setRoutingCode("Z" + i + k + j);
                         routingCode.setFkRoutingCodeSiret(siretSaved);
                         RoutingCode routingSaved = this.routingCodeRepository.save(routingCode);
                         AddressLine addressLine = AddressLineResourceIT.createEntity(em);
@@ -167,6 +168,27 @@ public class DirectoryResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(3));
+
+        filter = "routingCode.contains=a";
+        this.restDirectoryRessourceMockMvc.perform(get(ENTITY_API_URL + "?sort=id,desc&size=100&" + filter))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath("$.length()").value(0));
+
+        filter = "routingCode.contains=z";
+        this.restDirectoryRessourceMockMvc.perform(get(ENTITY_API_URL + "?sort=id,desc&size=100&" + filter))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath("$.length()").value(18));
+
+        filter = "routingCode.equals=Z911";
+        this.restDirectoryRessourceMockMvc.perform(get(ENTITY_API_URL + "?sort=id,desc&size=100&" + filter))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$").isArray())
+            .andExpect(jsonPath("$.length()").value(1));
 
         /**
          * page max size default 20
@@ -253,7 +275,7 @@ public class DirectoryResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(30))
-            .andExpect(jsonPath("$.[0].siren.companyName").value("AA1"))
-            .andExpect(jsonPath("$.[29].siren.companyName").value("AC9"));
+            .andExpect(jsonPath("$.[0].raisonSocialeDestinataire").value("AA1"))
+            .andExpect(jsonPath("$.[29].raisonSocialeDestinataire").value("AC9"));
     }
 }
