@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.generix.legalreferential.IntegrationTest;
-import com.generix.legalreferential.config.TestSecurityConfiguration;
 import com.generix.legalreferential.domain.User;
 import com.generix.legalreferential.repository.UserRepository;
 import com.generix.legalreferential.security.AuthoritiesConstants;
@@ -22,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Integration tests for the {@link UserResource} REST controller.
+ * Integration tests for the {@link UserKeycloakResource} REST controller.
  */
 @AutoConfigureMockMvc
 @WithMockUser(authorities = AuthoritiesConstants.ADMIN)

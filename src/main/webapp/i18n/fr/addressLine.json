@@ -39,9 +39,9 @@
       "moaOnly": "Moa Only",
       "managementStatePayment": "Management State Payment",
       "modificationDate": "Modification Date",
-      "pkRoutingCode": "Pk Routing Code",
-      "fkAddressLineSiren": "Fk Address Line Siren",
-      "fkAddressLineSiret": "Fk Address Line Siret"
+      "pkRoutingCode": "Routing Code",
+      "fkAddressLineSiren": "Siren",
+      "fkAddressLineSiret": "Siret"
     }
   }
 }

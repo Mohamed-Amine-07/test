@@ -156,6 +156,10 @@ spring:
   security:
     oauth2:
       client:
+        base-uri: https://auth.staging.apps.generix.biz/auth/
+        realms-name: legalreferential
+        login-user-admin: legalref_root
+        password-user-admin: Generix@123
         provider:
           oidc:
             issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential
@@ -163,7 +167,7 @@ spring:
           oidc:
             client-id: legalref_app
             client-secret: tmLN1v69vTdfqbVM603T4i7tDcUIqfpL
-            scope: openid, profile, email, offline_access # last one for refresh tokens
+            scope: openid, profile, email # last one for refresh tokens
 
 server:
   servlet:

@@ -22,8 +22,8 @@
       "label": "Label",
       "type": "Type",
       "modificationDate": "Modification Date",
-      "fkRoutingCodeAddressLine": "Fk Routing Code Address Line",
-      "fkRoutingCodeSiret": "Fk Routing Code Siret"
+      "fkRoutingCodeAddressLine": "Address Line",
+      "fkRoutingCodeSiret": "Siret"
     }
   }
 }

@@ -15,12 +15,15 @@
     "detail": {
       "title": "Utilisateur"
     },
-    "login": "Login",
+    "username": "Username",
+    "login": "Username",
     "firstName": "Prénom",
     "lastName": "Nom",
     "email": "Email",
-    "activated": "Activé",
+    "activated": "Status",
     "deactivated": "Désactivé",
+    "enabled": "Activé",
+    "deenabled": "Désactivé",
     "profiles": "Droits",
     "langKey": "Langue",
     "createdBy": "Créé par",

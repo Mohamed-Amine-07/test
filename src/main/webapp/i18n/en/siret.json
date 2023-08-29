@@ -28,9 +28,9 @@
       "postalCode": "Postal Code",
       "country": "Country",
       "modificationDate": "Modification Date",
-      "pkRoutingCode": "Pk Routing Code",
-      "pkAddressLine": "Pk Address Line",
-      "fkSiretSiren": "Fk Siret Siren"
+      "pkRoutingCode": "Routing Code",
+      "pkAddressLine": "Address Line",
+      "fkSiretSiren": "Siren"
     }
   }
 }
