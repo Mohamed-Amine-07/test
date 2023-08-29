@@ -58,6 +58,10 @@ spring:
   security:
     oauth2:
       client:
+        base-uri: http://DO_NOT_CALL:9080/
+        realms-name: jhipster
+        login-user-admin: admin
+        password-user-admin: admin
         provider:
           oidc:
             issuer-uri: http://DO_NOT_CALL:9080/realms/jhipster

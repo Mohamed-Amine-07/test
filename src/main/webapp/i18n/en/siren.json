@@ -22,8 +22,8 @@
       "companyName": "Company Name",
       "entityType": "Entity Type",
       "modificationDate": "Modification Date",
-      "pkSiret": "Pk Siret",
-      "pkAddressLine": "Pk Address Line"
+      "pkSiret": "Siret",
+      "pkAddressLine": "Address Line"
     }
   }
 }
