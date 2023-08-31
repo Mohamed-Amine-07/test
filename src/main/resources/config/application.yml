@@ -163,12 +163,12 @@ spring:
         password-user-default: Generix@123!
         provider:
           oidc:
-            issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential
+            issuer-uri:
         registration:
           oidc:
-            client-id: legalref_app
-            client-secret: tmLN1v69vTdfqbVM603T4i7tDcUIqfpL
-            scope: openid, profile, email # last one for refresh tokens
+            client-id:
+            client-secret:
+            scope:
 
 server:
   servlet:
