@@ -2,6 +2,7 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.security.AuthoritiesConstants;
 import com.generix.legalreferential.service.dto.custom.UserKeycloak;
+import com.generix.legalreferential.service.dto.custom.UserKeycloakCredentials;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
 import com.generix.legalreferential.service.mapper.UserKeycloakMapper;
@@ -34,6 +35,9 @@ public class UserKeycloakService {
     @Value("${spring.security.oauth2.client.login-user-admin}")
     private String userRoot;
 
+    @Value("${spring.security.oauth2.client.password-user-default}")
+    private String pwdNewUserDefault;
+
     private String uriAdmin = "admin/realms/";
 
     public UserKeycloakService(KeycloakRestTemplate oAuth2RestTemplate) {
@@ -53,6 +57,12 @@ public class UserKeycloakService {
                 String urlRoles = uriUsers + "/" + userUpdated.get().getId() + "/role-mappings/realm";
                 oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
             }
+            UserKeycloakCredentials credentials = new UserKeycloakCredentials();
+            credentials.setType("password");
+            credentials.setTemporary(false);
+            credentials.setValue(pwdNewUserDefault);
+
+            oAuth2RestTemplate.put(uriUsers + "/" + userUpdated.get().getId() + "/reset-password", credentials);
             return this.getAll()
                 .stream()
                 .filter(el -> el != null && el.getUsername().equals(userKeycloakDTO.getUsername()))

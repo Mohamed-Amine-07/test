@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.dto.custom;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -19,9 +18,6 @@ public class UserKeycloak implements Serializable {
     private boolean enabled;
 
     private String username;
-
-    @JsonIgnore
-    private UserKeycloakCredentials credentials;
 
     public UserKeycloak() {
         //
@@ -82,14 +78,6 @@ public class UserKeycloak implements Serializable {
 
     public void setUsername(String username) {
         this.username = username;
-    }
-
-    public UserKeycloakCredentials getCredentials() {
-        return credentials;
-    }
-
-    public void setCredentials(UserKeycloakCredentials credentials) {
-        this.credentials = credentials;
     }
 
     @Override

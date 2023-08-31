@@ -5,18 +5,10 @@ import java.io.Serializable;
 public class UserKeycloakCredentials implements Serializable {
 
     private static final long serialVersionUID = -5634784405528325268L;
-    private String id;
+
     private String type;
-    private String temporary;
+    private boolean temporary;
     private String value;
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
 
     public String getType() {
         return type;
@@ -26,11 +18,11 @@ public class UserKeycloakCredentials implements Serializable {
         this.type = type;
     }
 
-    public String getTemporary() {
+    public boolean isTemporary() {
         return temporary;
     }
 
-    public void setTemporary(String temporary) {
+    public void setTemporary(boolean temporary) {
         this.temporary = temporary;
     }
 
