@@ -8,6 +8,8 @@ public class UserKeycloakDTO extends UserKeycloak implements Serializable {
     private static final long serialVersionUID = 8959345949155153347L;
     private List<UserKeycloakRoles> roles;
 
+    private String password;
+
     public UserKeycloakDTO() {
         super();
     }
@@ -29,6 +31,14 @@ public class UserKeycloakDTO extends UserKeycloak implements Serializable {
 
     public void setRoles(List<UserKeycloakRoles> roles) {
         this.roles = roles;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     @Override

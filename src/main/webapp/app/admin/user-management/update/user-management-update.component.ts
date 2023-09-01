@@ -9,8 +9,8 @@ import { UserManagementService } from '../service/user-management.service';
 const userTemplate = {} as IUser;
 
 const newUser: IUser = {
-  langKey: 'fr',
-  activated: true,
+  enabled: true,
+  password: 'Generix@123!',
 } as IUser;
 
 @Component({
@@ -41,15 +41,26 @@ export class UserManagementUpdateComponent implements OnInit {
     }),
     enabled: new FormControl(userTemplate.enabled, { nonNullable: true }),
     roles: new FormControl(userTemplate.roles, { nonNullable: true }),
+    password: new FormControl(userTemplate.password),
   });
+
+  public errSubmit: String = '';
+  public togglePassword: boolean = true;
+  public password: 'password' | 'text' = 'password';
 
   constructor(private userService: UserManagementService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+    this.errSubmit = '';
     this.route.data.subscribe(({ user }) => {
       if (user) {
+        this.editForm.setControl('lastName', new FormControl(userTemplate.password));
         this.editForm.reset(user);
       } else {
+        this.editForm.addControl(
+          'password',
+          new FormControl(userTemplate.password, { validators: [Validators.required, Validators.minLength(5), Validators.maxLength(50)] })
+        );
         this.editForm.reset(newUser);
       }
     });
@@ -71,17 +82,24 @@ export class UserManagementUpdateComponent implements OnInit {
   }
 
   save(): void {
+    this.errSubmit = '';
     this.isSaving = true;
     const user = this.editForm.getRawValue();
     if (user.id !== null) {
       this.userService.update(user).subscribe({
         next: () => this.onSaveSuccess(),
-        error: () => this.onSaveError(),
+        error: er => {
+          console.log(er);
+          this.onSaveError(er);
+        },
       });
     } else {
       this.userService.create(user).subscribe({
         next: () => this.onSaveSuccess(),
-        error: () => this.onSaveError(),
+        error: er => {
+          console.log(er);
+          this.onSaveError(er);
+        },
       });
     }
   }
@@ -91,11 +109,30 @@ export class UserManagementUpdateComponent implements OnInit {
     this.previousState();
   }
 
-  private onSaveError(): void {
+  private onSaveError(err?: any): void {
+    this.errSubmit = '';
+    if (err && err.error && err.error.detail) {
+      const indexMsg = err.error.detail.indexOf('"errorMessage":');
+      if (indexMsg != -1) {
+        this.errSubmit = err.error.detail.substring(indexMsg + 16, err.error.detail.length - 3);
+      } else {
+        this.errSubmit = err.error.detail;
+      }
+    } else {
+      this.errSubmit = 'Une erreur a été rencontrée. Veuillez contacter votre administrateur système.';
+    }
     this.isSaving = false;
   }
 
   isSelected(value: any, authority: any): boolean {
     return value && (value as Array<any>).some(el => el && el.name == authority.name);
+  }
+  public showPassword(): void {
+    this.togglePassword = !this.togglePassword;
+    if (this.togglePassword) {
+      this.password = 'password';
+    } else {
+      this.password = 'text';
+    }
   }
 }

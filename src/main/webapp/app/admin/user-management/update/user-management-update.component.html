@@ -3,15 +3,20 @@
     <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
       <h2 id="myUserLabel" jhiTranslate="userManagement.home.createOrEditLabel">Créer ou éditer un utilisateur</h2>
 
-      <jhi-alert-error></jhi-alert-error>
-
+      <ng-container *ngIf="errSubmit && errSubmit.length > 0">
+        <div class="alerts" role="alert">
+          <ngb-alert type="danger" [dismissible]="false">
+            <pre [innerHTML]="errSubmit"></pre>
+          </ngb-alert>
+        </div>
+      </ng-container>
       <div class="mb-3" [hidden]="!editForm.value.id">
         <label jhiTranslate="global.field.id">ID</label>
         <input type="text" class="form-control" name="id" formControlName="id" readonly />
       </div>
 
       <div class="mb-3">
-        <label class="form-label" jhiTranslate="userManagement.username">Login</label>
+        <label class="form-label" jhiTranslate="userManagement.username">Login</label> *
         <input type="text" class="form-control" name="username" formControlName="username" [readonly]="editForm.value.id" />
 
         <div *ngIf="editForm.get('username')!.invalid && (editForm.get('username')!.dirty || editForm.get('username')!.touched)">
@@ -106,6 +111,56 @@
           </small>
         </div>
       </div>
+      <ng-container>
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="userManagement.password" *ngIf="!editForm.value.id">Password</label>
+          <label class="form-label" jhiTranslate="userManagement.passwordUpdate" *ngIf="editForm.value.id"
+            >Mot de passe (laisser vide pour ne pas changer le password)</label
+          >
+          <div class="input-group">
+            <input [type]="password" class="form-control" name="password" formControlName="password" id="password" />
+            <span class="input-group-text">
+              <fa-icon icon="eye" *ngIf="!togglePassword" (click)="showPassword()"></fa-icon>
+              <fa-icon icon="eye-slash" *ngIf="togglePassword" (click)="showPassword()"></fa-icon>
+            </span>
+          </div>
+          <div *ngIf="editForm.get('password')!.invalid && (editForm.get('password')!.dirty || editForm.get('password')!.touched)">
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('password')?.errors?.required"
+              jhiTranslate="entity.validation.required"
+            >
+              Ce champ est obligatoire.
+            </small>
+
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('password')?.errors?.maxlength"
+              jhiTranslate="entity.validation.maxlength"
+              [translateValues]="{ max: 100 }"
+            >
+              Ce champ doit faire moins de 50 caractères.
+            </small>
+
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('password')?.errors?.minlength"
+              jhiTranslate="entity.validation.minlength"
+              [translateValues]="{ min: 5 }"
+            >
+              Ce champ doit faire au minimum 5 caractères.
+            </small>
+
+            <small
+              class="form-text text-danger"
+              *ngIf="editForm.get('password')?.errors?.email"
+              jhiTranslate="global.messages.validate.email.invalid"
+            >
+              Votre mot de passe n'est pas valide.
+            </small>
+          </div>
+        </div>
+      </ng-container>
 
       <div class="form-check">
         <label class="form-check-label" for="enabled">

@@ -160,7 +160,6 @@ spring:
         realms-name: legalreferential
         login-user-admin: legalref_root
         password-user-admin: Generix@123
-        password-user-default: Generix@123!
         provider:
           oidc:
             issuer-uri:

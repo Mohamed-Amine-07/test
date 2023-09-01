@@ -6,6 +6,7 @@ export interface IUser {
   email?: string;
   enabled?: boolean;
   roles?: any;
+  password?: string | null;
 }
 
 export class User implements IUser {
@@ -16,6 +17,7 @@ export class User implements IUser {
     public lastName?: string | null,
     public email?: string,
     public enabled?: boolean,
-    public roles?: any
+    public roles?: any,
+    public password?: string | null
   ) {}
 }

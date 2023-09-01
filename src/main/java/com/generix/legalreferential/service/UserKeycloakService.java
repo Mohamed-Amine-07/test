@@ -35,9 +35,6 @@ public class UserKeycloakService {
     @Value("${spring.security.oauth2.client.login-user-admin}")
     private String userRoot;
 
-    @Value("${spring.security.oauth2.client.password-user-default}")
-    private String pwdNewUserDefault;
-
     private String uriAdmin = "admin/realms/";
 
     public UserKeycloakService(KeycloakRestTemplate oAuth2RestTemplate) {
@@ -57,12 +54,9 @@ public class UserKeycloakService {
                 String urlRoles = uriUsers + "/" + userUpdated.get().getId() + "/role-mappings/realm";
                 oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
             }
-            UserKeycloakCredentials credentials = new UserKeycloakCredentials();
-            credentials.setType("password");
-            credentials.setTemporary(false);
-            credentials.setValue(pwdNewUserDefault);
 
-            oAuth2RestTemplate.put(uriUsers + "/" + userUpdated.get().getId() + "/reset-password", credentials);
+            updatePassword(userKeycloakDTO, uriUsers, userUpdated.get());
+
             return this.getAll()
                 .stream()
                 .filter(el -> el != null && el.getUsername().equals(userKeycloakDTO.getUsername()))
@@ -70,6 +64,17 @@ public class UserKeycloakService {
                 .orElse(null);
         } else {
             return null;
+        }
+    }
+
+    private void updatePassword(UserKeycloakDTO userKeycloakDTO, String uriUsers, UserKeycloakDTO userUpdated) {
+        if (userKeycloakDTO.getPassword() != null && userKeycloakDTO.getPassword().length() > 5) {
+            UserKeycloakCredentials credentials = new UserKeycloakCredentials();
+            credentials.setType("password");
+            credentials.setTemporary(false);
+            credentials.setValue(userKeycloakDTO.getPassword());
+
+            oAuth2RestTemplate.put(uriUsers + "/" + userUpdated.getId() + "/reset-password", credentials);
         }
     }
 
@@ -132,6 +137,8 @@ public class UserKeycloakService {
         }
 
         oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
+
+        updatePassword(userKeycloakDTO, issuerUri + uriAdmin + uriRealms + "/users/", userKeycloakDTO);
 
         return this.getAll().stream().filter(el -> el != null && el.getId().equals(userKeycloakDTO.getId())).findFirst().orElse(null);
     }
