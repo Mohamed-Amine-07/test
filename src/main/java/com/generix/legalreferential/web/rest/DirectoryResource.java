@@ -88,4 +88,10 @@ public class DirectoryResource {
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
+
+    @GetMapping("/createbigdb")
+    public boolean createBigDB() {
+        customAddressLineQueryService.createBigDb();
+        return true;
+    }
 }

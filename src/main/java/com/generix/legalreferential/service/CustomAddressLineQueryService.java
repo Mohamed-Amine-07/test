@@ -9,12 +9,20 @@ import com.generix.legalreferential.domain.Siren_;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.AddressLineRepository;
+import com.generix.legalreferential.repository.RoutingCodeRepository;
+import com.generix.legalreferential.repository.SirenRepository;
+import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.AuthoritiesConstants;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.criteria.CustomAddressLineCriteria;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTO;
 import com.generix.legalreferential.service.mapper.CustomAddressLineMapper;
+import com.generix.legalreferential.service.todelete.AddressLineResourceIT;
+import com.generix.legalreferential.service.todelete.RoutingCodeResourceIT;
+import com.generix.legalreferential.service.todelete.SirenResourceIT;
+import com.generix.legalreferential.service.todelete.SiretResourceIT;
 import java.util.List;
+import javax.persistence.EntityManager;
 import javax.persistence.criteria.Join;
 import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
@@ -43,11 +51,27 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
 
     private final AddressLineRepository addressLineRepository;
 
+    public final SirenRepository sirenRepository;
+    public final SiretRepository siretRepository;
+    public final RoutingCodeRepository routingCodeRepository;
     private final CustomAddressLineMapper customAddressLineMapper;
 
-    public CustomAddressLineQueryService(AddressLineRepository addressLineRepository, CustomAddressLineMapper customAddressLineMapper) {
+    private final EntityManager em;
+
+    public CustomAddressLineQueryService(
+        AddressLineRepository addressLineRepository,
+        SirenRepository sirenRepository,
+        SiretRepository siretRepository,
+        RoutingCodeRepository routingCodeRepository,
+        CustomAddressLineMapper customAddressLineMapper,
+        EntityManager em
+    ) {
         this.addressLineRepository = addressLineRepository;
+        this.sirenRepository = sirenRepository;
+        this.siretRepository = siretRepository;
+        this.routingCodeRepository = routingCodeRepository;
         this.customAddressLineMapper = customAddressLineMapper;
+        this.em = em;
     }
 
     /**
@@ -356,5 +380,61 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
                     .getRestriction();
             }
         };
+    }
+
+    public void createBigDb() {
+        new Thread(() -> createBigDbThread()).start();
+    }
+
+    public void createBigDbThread() {
+        for (int i = 1; i <= 900000; i++) {
+            if (i <= 300000) {
+                Siren siren = SirenResourceIT.createEntity(em);
+                siren.setSirenNum(String.valueOf(i));
+                siren.setCompanyName("AA" + i);
+                Siren sirenSaved = this.sirenRepository.save(siren);
+                AddressLine addressLine = AddressLineResourceIT.createEntity(em);
+                addressLine.setAddressLineCode(addressLine.getAddressLineCode() + i);
+                addressLine.setFkAddressLineSiren(sirenSaved);
+                AddressLine addrSaved = this.addressLineRepository.save(addressLine);
+            } else if (i <= 600000) {
+                Siren siren = SirenResourceIT.createEntity(em);
+                siren.setSirenNum(String.valueOf(i));
+                siren.setCompanyName("AB" + i);
+                Siren sirenSaved = this.sirenRepository.save(siren);
+                for (int j = 1; j <= 20; j++) {
+                    Siret siret = SiretResourceIT.createEntity(em);
+                    siret.siretNum(i + "s" + j);
+                    siret.setFkSiretSiren(sirenSaved);
+                    Siret siretSaved = this.siretRepository.save(siret);
+                    AddressLine addressLine = AddressLineResourceIT.createEntity(em);
+                    addressLine.setAddressLineCode(i + addressLine.getAddressLineCode() + j);
+                    addressLine.setFkAddressLineSiret(siretSaved);
+                    AddressLine addrSaved = this.addressLineRepository.save(addressLine);
+                }
+            } else if (i <= 900000) {
+                Siren siren = SirenResourceIT.createEntity(em);
+                siren.setSirenNum(String.valueOf(i));
+                siren.setCompanyName("AC" + i);
+                Siren sirenSaved = this.sirenRepository.save(siren);
+                for (int j = 1; j <= 20; j++) {
+                    Siret siret = SiretResourceIT.createEntity(em);
+                    siret.siretNum(i + "ss" + j);
+                    siret.setFkSiretSiren(sirenSaved);
+                    Siret siretSaved = this.siretRepository.save(siret);
+                    for (int k = 1; k <= 20; k++) {
+                        RoutingCode routingCode = RoutingCodeResourceIT.createEntity(em);
+                        routingCode.setRoutingCode("Z" + i + k + j);
+                        routingCode.setFkRoutingCodeSiret(siretSaved);
+                        RoutingCode routingSaved = this.routingCodeRepository.save(routingCode);
+                        AddressLine addressLine = AddressLineResourceIT.createEntity(em);
+                        addressLine.setAddressLineCode(i + addressLine.getAddressLineCode() + j + "A" + k);
+                        addressLine.setPkRoutingCode(routingSaved);
+                        AddressLine addrSaved = this.addressLineRepository.save(addressLine);
+                    }
+                }
+            }
+        }
+        this.em.flush();
     }
 }
