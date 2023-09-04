@@ -168,6 +168,9 @@ spring:
             client-id:
             client-secret:
             scope:
+      resourceserver:
+        jwt:
+          issuer-uri:
 
 server:
   servlet:
