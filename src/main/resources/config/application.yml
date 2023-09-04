@@ -160,17 +160,15 @@ spring:
         realms-name: legalreferential
         login-user-admin: legalref_root
         password-user-admin: Generix@123
+        password-user-default: Generix@123!
         provider:
           oidc:
-            issuer-uri:
+            issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential
         registration:
           oidc:
-            client-id:
-            client-secret:
-            scope:
-      resourceserver:
-        jwt:
-          issuer-uri:
+            client-id: legalref_app
+            client-secret: tmLN1v69vTdfqbVM603T4i7tDcUIqfpL
+            scope: openid, profile, email # last one for refresh tokens
 
 server:
   servlet:

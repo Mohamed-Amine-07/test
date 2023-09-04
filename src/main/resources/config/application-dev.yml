@@ -48,9 +48,9 @@ spring:
       # it can be set to any label, branch or commit of the configuration source Git repository
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5436/postgres
-    username: postgres
-    password: admin
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: super_admin
+    password: SomeSecretPassword
     hikari:
       poolName: Hikari
       auto-commit: false
