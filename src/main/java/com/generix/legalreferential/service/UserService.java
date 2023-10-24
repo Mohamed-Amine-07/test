@@ -9,11 +9,7 @@ import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.AdminUserDTO;
 import com.generix.legalreferential.service.dto.UserDTO;
 import java.time.Instant;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -91,7 +87,6 @@ public class UserService {
 
     /**
      * Gets a list of all the authorities.
-     *
      * @return a list of all the authorities.
      */
     @Transactional(readOnly = true)
@@ -141,8 +136,8 @@ public class UserService {
     }
 
     /**
-     * Returns the user from an OAuth 2.0 login or resource server with JWT. Synchronizes the user in
-     * the local repository.
+     * Returns the user from an OAuth 2.0 login or resource server with JWT.
+     * Synchronizes the user in the local repository.
      *
      * @param authToken the authentication token.
      * @return the user from the authentication.

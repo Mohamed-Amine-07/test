@@ -1,6 +1,8 @@
 {
   "applications": "*",
-  "changelogDate": "20230721131954",
+  "changelogDate": "20230928091020",
+  "clientRootFolder": "legalReferential",
+  "databaseType": "sql",
   "dto": "mapstruct",
   "embedded": false,
   "entityTableName": "siren",
@@ -31,6 +33,7 @@
   ],
   "fluentMethods": true,
   "jpaMetamodelFiltering": true,
+  "microserviceName": "legalReferential",
   "name": "Siren",
   "pagination": "pagination",
   "readOnly": false,

@@ -35,7 +35,7 @@ public class SiretResource {
 
     private final Logger log = LoggerFactory.getLogger(SiretResource.class);
 
-    private static final String ENTITY_NAME = "siret";
+    private static final String ENTITY_NAME = "legalReferentialSiret";
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;

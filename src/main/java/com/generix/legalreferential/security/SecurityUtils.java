@@ -1,13 +1,15 @@
 package com.generix.legalreferential.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.security.core.Authentication;
@@ -17,6 +19,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /**
@@ -25,6 +28,8 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 public final class SecurityUtils {
 
     public static final String CLAIMS_NAMESPACE = "https://www.jhipster.tech/";
+
+    public static Map<String, RealmConfig> realmsCache = new ConcurrentHashMap<>();
 
     private SecurityUtils() {}
 
@@ -36,40 +41,6 @@ public final class SecurityUtils {
     public static Optional<String> getCurrentUserLogin() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         return Optional.ofNullable(extractPrincipal(securityContext.getAuthentication()));
-    }
-
-    /**
-     * Get list of Authorized Siren for the connected user.
-     *
-     * @return list of Siren
-     */
-    public static List<String> getListAuthorizedSirenForUserConnected() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Optional<List<String>> curentUser = Optional.ofNullable(extractAuthorizedSiren(securityContext.getAuthentication()));
-        if (curentUser.isPresent()) {
-            return curentUser.get();
-        } else {
-            return new ArrayList<>();
-        }
-    }
-
-    private static List<String> extractAuthorizedSiren(Authentication authentication) {
-        if (authentication == null) {
-            return Collections.emptyList();
-        } else if (authentication instanceof JwtAuthenticationToken) {
-            return (List<String>) ((JwtAuthenticationToken) authentication).getToken().getClaims().get("siren");
-        } else if (authentication.getPrincipal() instanceof DefaultOidcUser) {
-            Map<String, Object> attributes = ((DefaultOidcUser) authentication.getPrincipal()).getClaims();
-            if (attributes.containsKey("siren")) {
-                List<String> sirenLst = (List<String>) attributes.get("siren");
-                if (sirenLst != null && sirenLst.size() == 1 && sirenLst.get(0).indexOf("##") != 1) {
-                    return Arrays.asList((sirenLst.get(0)).split("##"));
-                } else {
-                    return sirenLst;
-                }
-            }
-        }
-        return Collections.emptyList();
     }
 
     private static String extractPrincipal(Authentication authentication) {
@@ -147,21 +118,54 @@ public final class SecurityUtils {
 
     @SuppressWarnings("unchecked")
     private static Collection<String> getRolesFromClaims(Map<String, Object> claims) {
-        Collection<String> result = (Collection<String>) claims.getOrDefault(
+        return (Collection<String>) claims.getOrDefault(
             "groups",
-            claims.getOrDefault("roles", claims.getOrDefault(CLAIMS_NAMESPACE + "roles", null))
+            claims.getOrDefault("roles", claims.getOrDefault(CLAIMS_NAMESPACE + "roles", new ArrayList<>()))
         );
-        if (result == null) {
-            return (Collection<String>) ((Map) claims.getOrDefault("realm_access", new HashMap<>())).getOrDefault(
-                    "roles",
-                    new ArrayList<>()
-                );
-        } else {
-            return result;
-        }
     }
 
     private static List<GrantedAuthority> mapRolesToGrantedAuthorities(Collection<String> roles) {
         return roles.stream().filter(role -> role.startsWith("ROLE_")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+    }
+
+    public static RealmConfig getRealmsCache(String realm) {
+        try {
+            if (!realmsCache.containsKey(realm)) {
+                InputStream is = SecurityUtils.class.getResourceAsStream("/config/" + realm + "-keycloak.json");
+                if (is == null) {
+                    throw new RuntimeException("no config file for realm: " + realm);
+                }
+                ObjectMapper mapper = new ObjectMapper();
+                RealmConfig realmConfig = mapper.readValue(is, RealmConfig.class);
+                realmsCache.put(realmConfig.getRealm(), realmConfig);
+            }
+            return realmsCache.get(realm);
+        } catch (Exception ex) {
+            throw new RuntimeException(ex.getMessage());
+        }
+    }
+
+    public static RealmConfig getRealmConfigCurrentUser() {
+        return getRealmsCache(getRealmCurrentUser());
+    }
+
+    public static String getRealmCurrentUser() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        } else {
+            Map<String, Object> tokenAttributes = authentication instanceof JwtAuthenticationToken
+                ? ((JwtAuthenticationToken) authentication).getTokenAttributes()
+                : authentication instanceof BearerTokenAuthentication
+                    ? ((BearerTokenAuthentication) authentication).getTokenAttributes()
+                    : new HashMap<>();
+            String iss = (String) tokenAttributes.get("iss");
+            if (iss == null || iss.length() == 0 || iss.indexOf("/realms") == -1) {
+                return null;
+            } else {
+                return iss.substring(iss.indexOf("/realms") + 8);
+            }
+        }
     }
 }

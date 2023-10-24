@@ -35,7 +35,7 @@ public class SirenResource {
 
     private final Logger log = LoggerFactory.getLogger(SirenResource.class);
 
-    private static final String ENTITY_NAME = "siren";
+    private static final String ENTITY_NAME = "legalReferentialSiren";
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;

@@ -1,9 +1,9 @@
 package com.generix.legalreferential.service.dto.custom;
 
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class CustomAddressLineDTO implements Serializable {
 
@@ -331,5 +331,71 @@ public class CustomAddressLineDTO implements Serializable {
             gestionStatutMisePaiement +
             '}'
         );
+    }
+
+    public String toCsvRow() {
+        return Stream
+            .of(
+                codeLigneAdressage,
+                sirenDestinataire,
+                raisonSocialeDestinataire,
+                typeEntiteDestinataire,
+                siretDestinataire,
+                libelleAdresse1Destinataire,
+                libelleAdresse2Destinataire,
+                libelleAdresse3Destinataire,
+                codePostalDestinataire,
+                libelleCommuneDestinataire,
+                libellePaysDestinataire,
+                codeRoutageDestinataire,
+                libelleCodeRoutageDestinataire,
+                typeCodeRoutageDestinataire,
+                typeDestinatairePlateforme,
+                identifiantDestinatairePlateforme,
+                raisonSocialePlateforme,
+                dateDebutUtilisationPlateforme,
+                dateFinUtilisationPlateforme,
+                Boolean.toString(statutEngagement),
+                Boolean.toString(statutService),
+                Boolean.toString(gestionEngagementService),
+                Boolean.toString(statutMoa),
+                Boolean.toString(statutMoaUnique),
+                Boolean.toString(gestionStatutMisePaiement)
+            )
+            .map(value -> value != null ? value.replaceAll("\"", "\"\"") : null)
+            .map(value -> value != null ? Stream.of("\"", ",").anyMatch(value::contains) ? "\"" + value + "\"" : value : null)
+            .collect(Collectors.joining(";"));
+    }
+
+    public static String headerCsvRow() {
+        return Stream
+            .of(
+                "codeLigneAdressage",
+                "sirenDestinataire",
+                "raisonSocialeDestinataire",
+                "typeEntiteDestinataire",
+                "siretDestinataire",
+                "libelleAdresse1Destinataire",
+                "libelleAdresse2Destinataire",
+                "libelleAdresse3Destinataire",
+                "codePostalDestinataire",
+                "libelleCommuneDestinataire",
+                "libellePaysDestinataire",
+                "codeRoutageDestinataire",
+                "libelleCodeRoutageDestinataire",
+                "typeCodeRoutageDestinataire",
+                "typeDestinatairePlateforme",
+                "identifiantDestinatairePlateforme",
+                "raisonSocialePlateforme",
+                "dateDebutUtilisationPlateforme",
+                "dateFinUtilisationPlateforme",
+                "statutEngagement",
+                "statutService",
+                "gestionEngagementService",
+                "statutMoa",
+                "statutMoaUnique",
+                "gestionStatutMisePaiement"
+            )
+            .collect(Collectors.joining(";"));
     }
 }

@@ -2,6 +2,8 @@ package com.generix.legalreferential.service.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.Calendar;
+import java.util.Date;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TokenResponse {
@@ -24,12 +26,20 @@ public class TokenResponse {
     @JsonProperty("jti")
     private String jti;
 
+    @JsonProperty("refresh_expires_in")
+    private Integer refreshExpiresIn;
+
+    @JsonIgnoreProperties
+    private Date tokenTime;
+
     public String getAccessToken() {
         return accessToken;
     }
 
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
+        Calendar calendar = Calendar.getInstance();
+        setTokenTime(calendar.getTime());
     }
 
     public String getTokenType() {
@@ -70,5 +80,21 @@ public class TokenResponse {
 
     public void setJti(String jti) {
         this.jti = jti;
+    }
+
+    public Integer getRefreshExpiresIn() {
+        return refreshExpiresIn;
+    }
+
+    public void setRefreshExpiresIn(Integer refreshExpiresIn) {
+        this.refreshExpiresIn = refreshExpiresIn;
+    }
+
+    public Date getTokenTime() {
+        return tokenTime;
+    }
+
+    public void setTokenTime(Date tokenTime) {
+        this.tokenTime = tokenTime;
     }
 }

@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.security.AuthoritiesConstants;
+import com.generix.legalreferential.security.RealmConfig;
+import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.UserKeycloak;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakCredentials;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
@@ -26,16 +28,10 @@ public class UserKeycloakService {
     private final Logger log = LoggerFactory.getLogger(UserKeycloakService.class);
     private KeycloakRestTemplate oAuth2RestTemplate;
 
-    @Value("${spring.security.oauth2.client.base-uri}")
-    private String issuerUri;
-
-    @Value("${spring.security.oauth2.client.realms-name}")
-    private String uriRealms;
-
     @Value("${spring.security.oauth2.client.login-user-admin}")
     private String userRoot;
 
-    private String uriAdmin = "admin/realms/";
+    private String uriAdmin = "/admin/realms/";
 
     public UserKeycloakService(KeycloakRestTemplate oAuth2RestTemplate) {
         this.oAuth2RestTemplate = oAuth2RestTemplate;
@@ -43,7 +39,8 @@ public class UserKeycloakService {
 
     public UserKeycloakDTO createUser(UserKeycloakDTO userKeycloakDTO) {
         log.debug("Request to save new UserKeycloakDTO : {}", userKeycloakDTO);
-        String uriUsers = issuerUri + uriAdmin + uriRealms + "/users";
+        RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
+        String uriUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users";
         UserKeycloak userToUpdate = UserKeycloakMapper.userKeycloakDtoToUserKeycloak(userKeycloakDTO);
         oAuth2RestTemplate.postForEntity(uriUsers, userToUpdate, UserKeycloak.class);
 
@@ -80,13 +77,15 @@ public class UserKeycloakService {
 
     public void deleteUser(String id) {
         log.debug("delete deleteUserKeycloak : {}", id);
-        String uriUsers = issuerUri + uriAdmin + uriRealms + "/users/" + id;
+        RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
+        String uriUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users/" + id;
         oAuth2RestTemplate.delete(uriUsers);
     }
 
     public List<UserKeycloakDTO> getAll() {
         log.debug("find all user in Keycloak repository");
-        String uriListUsers = issuerUri + uriAdmin + uriRealms + "/users";
+        RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
+        String uriListUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users";
         List<Map<String, Object>> listUsers = oAuth2RestTemplate.getForObject(uriListUsers, List.class);
         if (listUsers == null) {
             return new ArrayList<>();
@@ -116,7 +115,8 @@ public class UserKeycloakService {
 
     public UserKeycloakDTO update(UserKeycloakDTO userKeycloakDTO) {
         log.debug("update userKeycloakDTO: {}", userKeycloakDTO);
-        String uriListUsers = issuerUri + uriAdmin + uriRealms + "/users/" + userKeycloakDTO.getId();
+        RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
+        String uriListUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users/" + userKeycloakDTO.getId();
         UserKeycloak userToUpdate = UserKeycloakMapper.userKeycloakDtoToUserKeycloak(userKeycloakDTO);
         oAuth2RestTemplate.put(uriListUsers, userToUpdate);
 
@@ -138,17 +138,18 @@ public class UserKeycloakService {
 
         oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
 
-        updatePassword(userKeycloakDTO, issuerUri + uriAdmin + uriRealms + "/users/", userKeycloakDTO);
+        updatePassword(userKeycloakDTO, realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users/", userKeycloakDTO);
 
         return this.getAll().stream().filter(el -> el != null && el.getId().equals(userKeycloakDTO.getId())).findFirst().orElse(null);
     }
 
     public Optional<UserKeycloakDTO> getById(String id) {
+        RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
         Optional<UserKeycloakDTO> userKeycloakDTOOptional =
             this.getAll().stream().filter(el -> el != null && el.getId().equals(id)).findFirst();
         if (userKeycloakDTOOptional.isPresent()) {
             UserKeycloakDTO user = userKeycloakDTOOptional.get();
-            String uriListUsers = issuerUri + uriAdmin + uriRealms + "/users";
+            String uriListUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users";
             String urlRoles = uriListUsers + "/" + user.getId() + "/role-mappings";
             Map<String, Object> rolesMapping = oAuth2RestTemplate.getForObject(urlRoles, Map.class);
             if (rolesMapping != null) {
@@ -170,7 +171,8 @@ public class UserKeycloakService {
 
     public List<UserKeycloakRoles> getAllKeycloakRoles() {
         log.debug("find all KeycloakRoles in Keycloak repository");
-        String uriListUsers = issuerUri + uriAdmin + uriRealms + "/roles";
+        RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
+        String uriListUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/roles";
         List<Map<String, Object>> listRoles = oAuth2RestTemplate.getForObject(uriListUsers, List.class);
         if (listRoles != null && !listRoles.isEmpty()) {
             return listRoles

@@ -1,0 +1,7 @@
+{
+  "realm": "legalreferential3",
+  "url": "https://auth.staging.apps.generix.biz/auth/realms/legalreferential3",
+  "urlbase": "https://auth.staging.apps.generix.biz/auth",
+  "clientid": "legalref_app",
+  "clientsecret": "4blGcPDq7k2GSxPQ2RDyBsLApGhlgTed"
+}

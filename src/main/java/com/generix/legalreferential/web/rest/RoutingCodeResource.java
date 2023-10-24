@@ -36,7 +36,7 @@ public class RoutingCodeResource {
 
     private final Logger log = LoggerFactory.getLogger(RoutingCodeResource.class);
 
-    private static final String ENTITY_NAME = "routingCode";
+    private static final String ENTITY_NAME = "legalReferentialRoutingCode";
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;

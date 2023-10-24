@@ -1,6 +1,8 @@
 {
   "applications": "*",
-  "changelogDate": "20230721131956",
+  "changelogDate": "20230928091022",
+  "clientRootFolder": "legalReferential",
+  "databaseType": "sql",
   "dto": "mapstruct",
   "embedded": false,
   "entityTableName": "routing_code",
@@ -31,6 +33,7 @@
   ],
   "fluentMethods": true,
   "jpaMetamodelFiltering": true,
+  "microserviceName": "legalReferential",
   "name": "RoutingCode",
   "pagination": "pagination",
   "readOnly": false,
