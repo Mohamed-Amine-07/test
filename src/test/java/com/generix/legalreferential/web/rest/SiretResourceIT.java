@@ -3,8 +3,14 @@ package com.generix.legalreferential.web.rest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
@@ -13,7 +19,6 @@ import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.TypeEntity;
 import com.generix.legalreferential.repository.SiretRepository;
-import com.generix.legalreferential.service.criteria.SiretCriteria;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import java.time.Instant;
@@ -37,7 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @AutoConfigureMockMvc
 @WithMockUser
-class SiretResourceIT {
+public class SiretResourceIT {
 
     private static final String DEFAULT_SIRET_NUM = "AAAAAAAAAA";
     private static final String UPDATED_SIRET_NUM = "BBBBBBBBBB";

@@ -1,6 +1,5 @@
 package com.generix.legalreferential.security.oauth2;
 
-import com.generix.legalreferential.security.oauth2.OAuthIdpTokenResponseDTO;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
@@ -9,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -22,7 +22,12 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler;
-import org.springframework.security.oauth2.core.*;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthorizationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2RefreshToken;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter;
@@ -99,16 +104,22 @@ public class AuthorizationHeaderUtil {
         return atr.getAccessToken().getTokenValue();
     }
 
-    private OAuth2AccessTokenResponse refreshTokenClient(OAuth2AuthorizedClient currentClient) {
-        MultiValueMap<String, String> formParameters = new LinkedMultiValueMap<>();
-        formParameters.add(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.REFRESH_TOKEN.getValue());
-        formParameters.add(OAuth2ParameterNames.REFRESH_TOKEN, currentClient.getRefreshToken().getTokenValue());
-        formParameters.add(OAuth2ParameterNames.CLIENT_ID, currentClient.getClientRegistration().getClientId());
-        RequestEntity requestEntity = RequestEntity
-            .post(URI.create(currentClient.getClientRegistration().getProviderDetails().getTokenUri()))
-            .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-            .body(formParameters);
+    private OAuth2AccessTokenResponse refreshTokenClient(@NotNull OAuth2AuthorizedClient currentClient) {
         try {
+            String refreshToken = null;
+            if (currentClient.getRefreshToken() != null) {
+                Optional<OAuth2RefreshToken> opt = Optional.of(currentClient.getRefreshToken());
+                refreshToken = opt.get().getTokenValue();
+            }
+            MultiValueMap<String, String> formParameters = new LinkedMultiValueMap<>();
+            formParameters.add(OAuth2ParameterNames.GRANT_TYPE, AuthorizationGrantType.REFRESH_TOKEN.getValue());
+            formParameters.add(OAuth2ParameterNames.REFRESH_TOKEN, refreshToken);
+            formParameters.add(OAuth2ParameterNames.CLIENT_ID, currentClient.getClientRegistration().getClientId());
+            RequestEntity requestEntity = RequestEntity
+                .post(URI.create(currentClient.getClientRegistration().getProviderDetails().getTokenUri()))
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(formParameters);
+
             RestTemplate r = restTemplate(
                 currentClient.getClientRegistration().getClientId(),
                 currentClient.getClientRegistration().getClientSecret()
@@ -118,6 +129,8 @@ public class AuthorizationHeaderUtil {
         } catch (OAuth2AuthorizationException e) {
             log.error("Unable to refresh token", e);
             throw new OAuth2AuthenticationException(e.getError(), e);
+        } catch (NullPointerException e) {
+            throw new OAuth2AuthenticationException(e.getMessage());
         }
     }
 
@@ -148,6 +161,10 @@ public class AuthorizationHeaderUtil {
     private boolean isExpired(OAuth2AccessToken accessToken) {
         Instant now = Instant.now();
         Instant expiresAt = accessToken.getExpiresAt();
-        return now.isAfter(expiresAt.minus(Duration.ofMinutes(1L)));
+        if (expiresAt != null) {
+            return now.isAfter(expiresAt.minus(Duration.ofMinutes(1L)));
+        } else {
+            return false;
+        }
     }
 }
