@@ -139,13 +139,13 @@ spring:
       matching-strategy: ant_path_matcher
   task:
     execution:
-      thread-name-prefix: legal-referential-api-task-
+      thread-name-prefix: legal-referential-task-
       pool:
         core-size: 2
         max-size: 50
         queue-capacity: 10000
     scheduling:
-      thread-name-prefix: legal-referential-api-scheduling-
+      thread-name-prefix: legal-referential-scheduling-
       pool:
         size: 2
   thymeleaf:
@@ -156,8 +156,6 @@ spring:
   security:
     oauth2:
       client:
-        base-uri: https://auth.staging.apps.generix.biz/auth/
-        realms-name: legalreferential
         login-user-admin: legalref_root
         password-user-admin: Generix@123
         provider:
@@ -191,7 +189,7 @@ info:
 
 jhipster:
   clientApp:
-    name: 'LegalReferentialApp'
+    name: 'legal-referentialApp'
   # By default CORS is disabled. Uncomment to enable.
   # cors:
   #   allowed-origins: "http://localhost:8100,http://localhost:9000"
@@ -200,12 +198,21 @@ jhipster:
   #   exposed-headers: "Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params"
   #   allow-credentials: true
   #   max-age: 1800
+  cors:
+    # Use allowedOrigins to specify a list of allowed origins explicitly
+    #allowed-origins: 'http://legal-referential-back-aiofront.chassagne-qa.generixgroup.com,https://legal-referential-back-aiofront.chassagne-qa.generixgroup.com'
+    allowed-origins: '*'
+    allowed-methods: '*'
+    allowed-headers: '*'
+    exposed-headers: 'Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params'
+    allow-credentials: false
+    max-age: 1800
   mail:
     from: legal-referential@localhost
   api-docs:
     default-include-pattern: ${server.servlet.context-path:}/api/**
     management-include-pattern: ${server.servlet.context-path:}/management/**
-    title: legal-referential
+    title: Legal Referential API
     description: Legal Referential API documentation
     version: 0.0.1
     terms-of-service-url:

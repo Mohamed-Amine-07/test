@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service;
 
+import com.generix.legalreferential.security.RealmConfig;
 import com.generix.legalreferential.service.dto.TokenResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -15,38 +16,53 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class RestTemplateTokenRequester {
 
-    @Value("${spring.security.oauth2.client.provider.oidc.issuer-uri}")
-    private String issuer;
-
-    @Value("${spring.security.oauth2.client.registration.oidc.client-secret}")
-    private String client_secret;
-
-    @Value("${spring.security.oauth2.client.registration.oidc.client-id}")
-    private String clientID;
-
     @Value("${spring.security.oauth2.client.login-user-admin}")
     private String adminLogin;
 
     @Value("${spring.security.oauth2.client.password-user-admin}")
     private String adminPassword;
 
-    public TokenResponse requestAccessToken() {
+    public TokenResponse requestAccessToken(RealmConfig realmConfig) {
         RestTemplate restTemplate = new RestTemplate();
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
         MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
-        map.add("client_id", clientID);
+        map.add("client_id", realmConfig.getClientid());
         map.add("username", adminLogin);
         map.add("password", adminPassword);
-        map.add("client_secret", client_secret);
+        map.add("client_secret", realmConfig.getClientsecret());
         map.add("grant_type", "password");
 
         HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
 
         ResponseEntity<TokenResponse> response = restTemplate.exchange(
-            issuer + "/protocol/openid-connect/token",
+            realmConfig.getUrl() + "/protocol/openid-connect/token",
+            HttpMethod.POST,
+            entity,
+            TokenResponse.class
+        );
+
+        return response.getBody();
+    }
+
+    public TokenResponse requestNewAccessToken(RealmConfig realmConfig, String refreshToken) {
+        RestTemplate restTemplate = new RestTemplate();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
+        map.add("client_id", realmConfig.getClientid());
+        map.add("client_secret", realmConfig.getClientsecret());
+        map.add("grant_type", "refresh_token");
+        map.add("refresh_token", refreshToken);
+
+        HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
+
+        ResponseEntity<TokenResponse> response = restTemplate.exchange(
+            realmConfig.getUrl() + "/protocol/openid-connect/token",
             HttpMethod.POST,
             entity,
             TokenResponse.class

@@ -35,7 +35,7 @@ public class AddressLineResource {
 
     private final Logger log = LoggerFactory.getLogger(AddressLineResource.class);
 
-    private static final String ENTITY_NAME = "addressLine";
+    private static final String ENTITY_NAME = "legalReferentialAddressLine";
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;

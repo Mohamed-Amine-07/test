@@ -1,180 +1,158 @@
 package com.generix.legalreferential.service.criteria;
 
-import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.FormatFile;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
-import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
-import tech.jhipster.service.Criteria;
-import tech.jhipster.service.filter.Filter;
-import tech.jhipster.service.filter.StringFilter;
 
 @ParameterObject
-public class CustomAddressLineCriteria implements Serializable, Criteria {
+public class CustomAddressLineCriteria implements Serializable {
 
-    /**
-     * Class for filtering Statut
-     */
-    public static class StatutFilter extends Filter<Statut> {
+    private static final long serialVersionUID = -5259855971522294227L;
+    private FormatFile formatFile;
+    private String sirenDestinataire;
+    private String raisonSocialeDestinataire;
+    private TypeEntiteDestinataire typeEntiteDestinataire;
+    private String siretDestinataire;
+    private String codeRoutageDestinataire;
+    private boolean stricteRecherche;
+    private String libelleCodeRoutageDestinataire;
+    private String libelleAdresse;
+    private String codePostal;
+    private String libelleCommune;
+    private String libellePays;
 
-        public StatutFilter() {}
+    public CustomAddressLineCriteria() {}
 
-        public StatutFilter(CustomAddressLineCriteria.StatutFilter filter) {
-            super(filter);
-        }
-
-        @Override
-        public CustomAddressLineCriteria.StatutFilter copy() {
-            return new CustomAddressLineCriteria.StatutFilter(this);
-        }
+    public CustomAddressLineCriteria(
+        FormatFile formatFile,
+        String sirenDestinataire,
+        String raisonSocialeDestinataire,
+        TypeEntiteDestinataire typeEntiteDestinataire,
+        String siretDestinataire,
+        String codeRoutageDestinataire,
+        boolean stricteRecherche,
+        String libelleCodeRoutageDestinataire,
+        String libelleAdresse,
+        String codePostal,
+        String libelleCommune,
+        String libellePays
+    ) {
+        this.formatFile = formatFile;
+        this.sirenDestinataire = sirenDestinataire;
+        this.raisonSocialeDestinataire = raisonSocialeDestinataire;
+        this.typeEntiteDestinataire = typeEntiteDestinataire;
+        this.siretDestinataire = siretDestinataire;
+        this.codeRoutageDestinataire = codeRoutageDestinataire;
+        this.stricteRecherche = stricteRecherche;
+        this.libelleCodeRoutageDestinataire = libelleCodeRoutageDestinataire;
+        this.libelleAdresse = libelleAdresse;
+        this.codePostal = codePostal;
+        this.libelleCommune = libelleCommune;
+        this.libellePays = libellePays;
     }
 
-    private static final long serialVersionUID = 6793751235918668726L;
-
-    private StringFilter addressLineCode;
-
-    private StringFilter sirenNum;
-
-    private StringFilter siretNum;
-
-    private StringFilter companyName;
-
-    private StringFilter routingCode;
-
-    private Boolean distinct;
-
-    public CustomAddressLineCriteria(CustomAddressLineCriteria other) {
-        if (other != null) {
-            this.addressLineCode = other.addressLineCode == null ? null : other.addressLineCode.copy();
-            this.sirenNum = other.sirenNum == null ? null : other.sirenNum.copy();
-            this.siretNum = other.siretNum == null ? null : other.siretNum.copy();
-            this.companyName = other.companyName == null ? null : other.companyName.copy();
-            this.distinct = other.distinct;
-        }
+    public FormatFile getFormatFile() {
+        return formatFile;
     }
 
-    @Override
-    public CustomAddressLineCriteria copy() {
-        return new CustomAddressLineCriteria(this);
+    public void setFormatFile(FormatFile formatFile) {
+        this.formatFile = formatFile;
     }
 
-    public StringFilter getAddressLineCode() {
-        return addressLineCode;
+    public String getSirenDestinataire() {
+        return sirenDestinataire;
     }
 
-    public StringFilter addressLineCode() {
-        if (addressLineCode == null) {
-            addressLineCode = new StringFilter();
-        }
-        return addressLineCode;
+    public void setSirenDestinataire(String sirenDestinataire) {
+        this.sirenDestinataire = sirenDestinataire;
     }
 
-    public void setAddressLineCode(StringFilter addressLineCode) {
-        this.addressLineCode = addressLineCode;
+    public String getRaisonSocialeDestinataire() {
+        return raisonSocialeDestinataire;
     }
 
-    public StringFilter getSirenNum() {
-        return sirenNum;
+    public void setRaisonSocialeDestinataire(String raisonSocialeDestinataire) {
+        this.raisonSocialeDestinataire = raisonSocialeDestinataire;
     }
 
-    public StringFilter sirenNum() {
-        if (sirenNum == null) {
-            sirenNum = new StringFilter();
-        }
-        return sirenNum;
+    public TypeEntiteDestinataire getTypeEntiteDestinataire() {
+        return typeEntiteDestinataire;
     }
 
-    public void setSirenNum(StringFilter sirenNum) {
-        this.sirenNum = sirenNum;
-    }
-
-    public StringFilter getSiretNum() {
-        return siretNum;
-    }
-
-    public StringFilter siretNum() {
-        if (siretNum == null) {
-            siretNum = new StringFilter();
-        }
-        return siretNum;
-    }
-
-    public void setSiretNum(StringFilter siretNum) {
-        this.siretNum = siretNum;
-    }
-
-    public StringFilter getCompanyName() {
-        return companyName;
-    }
-
-    public StringFilter companyName() {
-        if (companyName == null) {
-            companyName = new StringFilter();
-        }
-        return companyName;
-    }
-
-    public void setCompanyName(StringFilter companyName) {
-        this.companyName = companyName;
-    }
-
-    public StringFilter getRoutingCode() {
-        return routingCode;
-    }
-
-    public void setRoutingCode(StringFilter routingCode) {
-        this.routingCode = routingCode;
-    }
-
-    public StringFilter routingCode() {
-        if (routingCode == null) {
-            routingCode = new StringFilter();
-        }
-        return routingCode;
-    }
-
-    public Boolean getDistinct() {
-        return distinct;
-    }
-
-    public void setDistinct(Boolean distinct) {
-        this.distinct = distinct;
-    }
-
-    public boolean isEmpty() {
-        if (
-            this.addressLineCode == null &&
-            this.companyName == null &&
-            this.sirenNum == null &&
-            this.siretNum == null &&
-            this.routingCode == null
-        ) {
-            return true;
+    public String getTypeEntiteDestinataireString() {
+        if (typeEntiteDestinataire != null) {
+            return typeEntiteDestinataire.toString().toUpperCase();
         } else {
-            return false;
+            return null;
         }
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        CustomAddressLineCriteria that = (CustomAddressLineCriteria) o;
-        return (
-            Objects.equals(addressLineCode, that.addressLineCode) &&
-            Objects.equals(sirenNum, that.sirenNum) &&
-            Objects.equals(siretNum, that.siretNum) &&
-            Objects.equals(companyName, that.companyName) &&
-            Objects.equals(routingCode, that.routingCode) &&
-            Objects.equals(distinct, that.distinct)
-        );
+    public void setTypeEntiteDestinataire(TypeEntiteDestinataire typeEntiteDestinataire) {
+        this.typeEntiteDestinataire = typeEntiteDestinataire;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(addressLineCode, sirenNum, siretNum, companyName, routingCode, distinct);
+    public String getSiretDestinataire() {
+        return siretDestinataire;
+    }
+
+    public void setSiretDestinataire(String siretDestinataire) {
+        this.siretDestinataire = siretDestinataire;
+    }
+
+    public String getCodeRoutageDestinataire() {
+        return codeRoutageDestinataire;
+    }
+
+    public void setCodeRoutageDestinataire(String codeRoutageDestinataire) {
+        this.codeRoutageDestinataire = codeRoutageDestinataire;
+    }
+
+    public boolean isStricteRecherche() {
+        return stricteRecherche;
+    }
+
+    public void setStricteRecherche(boolean stricteRecherche) {
+        this.stricteRecherche = stricteRecherche;
+    }
+
+    public String getLibelleCodeRoutageDestinataire() {
+        return libelleCodeRoutageDestinataire;
+    }
+
+    public void setLibelleCodeRoutageDestinataire(String libelleCodeRoutageDestinataire) {
+        this.libelleCodeRoutageDestinataire = libelleCodeRoutageDestinataire;
+    }
+
+    public String getLibelleAdresse() {
+        return libelleAdresse;
+    }
+
+    public void setLibelleAdresse(String libelleAdresse) {
+        this.libelleAdresse = libelleAdresse;
+    }
+
+    public String getCodePostal() {
+        return codePostal;
+    }
+
+    public void setCodePostal(String codePostal) {
+        this.codePostal = codePostal;
+    }
+
+    public String getLibelleCommune() {
+        return libelleCommune;
+    }
+
+    public void setLibelleCommune(String libelleCommune) {
+        this.libelleCommune = libelleCommune;
+    }
+
+    public String getLibellePays() {
+        return libellePays;
+    }
+
+    public void setLibellePays(String libellePays) {
+        this.libellePays = libellePays;
     }
 }
