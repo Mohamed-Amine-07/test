@@ -15,6 +15,7 @@ import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.repository.SiretRepository;
+import com.generix.legalreferential.service.dto.custom.BodyRequestAnnuaire;
 import java.util.List;
 import javax.persistence.EntityManager;
 import org.junit.Ignore;
@@ -26,6 +27,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
+import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectWriter;
 
 /**
  * Integration tests for the {@link DirectoryResource} REST controller.
@@ -120,6 +123,9 @@ public class DirectoryResourceIT {
     @Transactional
     @WithMockUser(authorities = { "ROLE_ADMIN" })
     void searchAddressDetails_roleadmin() throws Exception {
+        BodyRequestAnnuaire content = new BodyRequestAnnuaire();
+        ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+        String jsonContent = ow.writeValueAsString(content);
         List<Siren> lstSiren = sirenRepository.findAll();
         assertThat(lstSiren).hasSize(9);
         List<Siret> lstSiret = siretRepository.findAll();
@@ -166,46 +172,52 @@ public class DirectoryResourceIT {
             .andExpect(jsonPath("$.length()").value(3));
 
         filter = "code-routage-destinataire=a";
-        this.restDirectoryRessourceMockMvc.perform(post(ENTITY_API_URL + "?size=100&" + filter))
+        this.restDirectoryRessourceMockMvc.perform(
+                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON).content(jsonContent)
+            )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(0));
 
         routingCodeRepository.findAll();
+        content.setLimit(100);
+        jsonContent = ow.writeValueAsString(content);
+
         filter = "code-routage-destinataire=z&est-rech-code-routage-stricte=false";
-        this.restDirectoryRessourceMockMvc.perform(post(ENTITY_API_URL + "?size=100&" + filter))
+        this.restDirectoryRessourceMockMvc.perform(
+                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON).content(jsonContent)
+            )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(18));
 
         filter = "code-routage-destinataire=Z911&est-rech-code-routage-stricte=true";
-        this.restDirectoryRessourceMockMvc.perform(post(ENTITY_API_URL + "?size=100&" + filter))
+        this.restDirectoryRessourceMockMvc.perform(
+                post(ENTITY_API_URL + "?size=100&" + filter).contentType(MediaType.APPLICATION_JSON).content(jsonContent)
+            )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(1));
 
         /**
-         * page max size default 20
+         * page max size default 10
          */
+        content = new BodyRequestAnnuaire();
+        jsonContent = ow.writeValueAsString(content);
         filter = "raison-sociale-destinataire=a";
-        this.restDirectoryRessourceMockMvc.perform(post(ENTITY_API_URL + "?" + filter))
+        this.restDirectoryRessourceMockMvc.perform(
+                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON).content(jsonContent)
+            )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
-            .andExpect(jsonPath("$.length()").value(20));
-        String body =
-            "{" +
-            "  \"where\": \"A:100 AND B:200 OR C:150 (syntaxe à définir)\"," +
-            "  \"sort\": \"[+A,-B]\"," +
-            "  \"fields\": \"[numero, statut]\"," +
-            "  \"limit\": 20," +
-            "  \"offset\": 20" +
-            "}";
+            .andExpect(jsonPath("$.length()").value(10));
+
         this.restDirectoryRessourceMockMvc.perform(
-                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON_VALUE).content(body)
+                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON_VALUE).content(jsonContent)
             )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -214,7 +226,7 @@ public class DirectoryResourceIT {
         filter = "raison-sociale-destinataire=z";
 
         this.restDirectoryRessourceMockMvc.perform(
-                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON_VALUE).content(body)
+                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON_VALUE).content(jsonContent)
             )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -225,16 +237,11 @@ public class DirectoryResourceIT {
          * page max size set to 100
          */
         filter = "raison-sociale-destinataire=a";
-        body =
-            "{" +
-            "  \"where\": \"A:100 AND B:200 OR C:150 (syntaxe à définir)\"," +
-            "  \"sort\": \"[+A,-B]\"," +
-            "  \"fields\": \"[numero, statut]\"," +
-            "  \"limit\": 100," +
-            "  \"offset\": 0" +
-            "}";
+        content = new BodyRequestAnnuaire();
+        content.setLimit(100);
+        jsonContent = ow.writeValueAsString(content);
         this.restDirectoryRessourceMockMvc.perform(
-                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON_VALUE).content(body)
+                post(ENTITY_API_URL + "?" + filter).contentType(MediaType.APPLICATION_JSON_VALUE).content(jsonContent)
             )
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))

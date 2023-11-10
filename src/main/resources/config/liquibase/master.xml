@@ -21,4 +21,7 @@
     <include file="config/liquibase/changelog/20230721131957_added_entity_constraints_AddressLine.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
+    <include file="/config/liquibase/changelog/20231109131957_added_index_routing_code.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231110131957_added_index_siret.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231110141957_added_index_siren.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
