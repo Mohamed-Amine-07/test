@@ -17,13 +17,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,8 +34,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import tech.jhipster.web.util.PaginationUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
@@ -52,6 +50,33 @@ public class DirectoryResource {
     public DirectoryResource(CustomAddressLineQueryService customAddressLineQueryService, HttpServletResponse response) {
         this.customAddressLineQueryService = customAddressLineQueryService;
         this.response = response;
+    }
+
+    @GetMapping("/{id}")
+    @Operation(
+        summary = "Consulter une ligne d’adressage dans l’Annuaire.",
+        description = "Récupérer les données de la ligne d’adressage correspondante à l’identifiant passé en paramètres."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Successful operation",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = CustomAddressLineDTO.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Params error", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "403", description = "Forbidden", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = "application/json")),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json")),
+        }
+    )
+    public ResponseEntity<CustomAddressLineDTO> getAddressLine(
+        @Parameter(description = "Correspond à l’id d’une ligne d’adressage.<br> Example: dcsc456sdcsdcs556") @PathVariable String id
+    ) {
+        log.debug("REST request to get Ligne d'annuaire : {}", id);
+        Optional<CustomAddressLineDTO> addressLineDTO = customAddressLineQueryService.findByAddressCode(id);
+        return ResponseUtil.wrapOrNotFound(addressLineDTO);
     }
 
     @PostMapping("/recherche")
@@ -73,7 +98,7 @@ public class DirectoryResource {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json")),
         }
     )
-    public ResponseEntity searchAddressDetails(
+    public ResponseEntity searchAddressDetails2(
         @Parameter(
             description = "Correspond au format souhaité du fichier de retour contenant les résultats de recherche. Les valeurs possibles sont CSV, XML. Si le paramètre n’est pas défini, vide ou contient une valeur différentes des valeurs possibles indiquées ci-dessous, le résultat de recherche est retourné au format JSON.\n" +
             " Available values : CSV, XML <br> Example: JSON"
@@ -162,7 +187,7 @@ public class DirectoryResource {
             libellePays
         );
 
-        Page<CustomAddressLineDTO> page = customAddressLineQueryService.findByCriteria(criteria, pageable);
+        List<CustomAddressLineDTO> page = customAddressLineQueryService.findByCriteria(criteria, pageable);
         if (formatFile.CSV.equals(formatFile)) {
             String headerCsv = CustomAddressLineDTO.headerCsvRow();
             String recordAsCsv = page
@@ -184,7 +209,7 @@ public class DirectoryResource {
             xstream.alias("lignes-annuaires", CustomAddressLineDTOList.class);
             xstream.addImplicitCollection(CustomAddressLineDTOList.class, "listAddress");
             CustomAddressLineDTOList listAddress = new CustomAddressLineDTOList();
-            listAddress.addAll(page.getContent());
+            listAddress.addAll(page);
             String xml = xstream.toXML(listAddress);
 
             String fileName = "annuaires" + Calendar.getInstance().getTimeInMillis() + ".xml";
@@ -193,35 +218,7 @@ public class DirectoryResource {
 
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_XML).headers(headers).body(xml);
         } else {
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
-            return ResponseEntity.ok().headers(headers).body(page.getContent());
+            return ResponseEntity.ok().body(page);
         }
-    }
-
-    @GetMapping("/{id}")
-    @Operation(
-        summary = "Consulter une ligne d’adressage dans l’Annuaire.",
-        description = "Récupérer les données de la ligne d’adressage correspondante à l’identifiant passé en paramètres."
-    )
-    @ApiResponses(
-        value = {
-            @ApiResponse(
-                responseCode = "200",
-                description = "Successful operation",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = CustomAddressLineDTO.class))
-            ),
-            @ApiResponse(responseCode = "400", description = "Params error", content = @Content(mediaType = "application/json")),
-            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content(mediaType = "application/json")),
-            @ApiResponse(responseCode = "403", description = "Forbidden", content = @Content(mediaType = "application/json")),
-            @ApiResponse(responseCode = "404", description = "Not found", content = @Content(mediaType = "application/json")),
-            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json")),
-        }
-    )
-    public ResponseEntity<CustomAddressLineDTO> getAddressLine(
-        @Parameter(description = "Correspond à l’id d’une ligne d’adressage.<br> Example: dcsc456sdcsdcs556") @PathVariable String id
-    ) {
-        log.debug("REST request to get Ligne d'annuaire : {}", id);
-        Optional<CustomAddressLineDTO> addressLineDTO = customAddressLineQueryService.findByAddressCode(id);
-        return ResponseUtil.wrapOrNotFound(addressLineDTO);
     }
 }

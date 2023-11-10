@@ -16,8 +16,8 @@ public class BodyRequestAnnuaire implements Serializable {
     @JsonProperty("fields")
     private String fields;
 
-    @JsonProperty("limit")
-    private Integer limit = 20;
+    @JsonProperty(value = "limit", defaultValue = "10")
+    private Integer limit = 10;
 
     @JsonProperty("offset")
     private Integer offset = 0;
