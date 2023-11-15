@@ -98,7 +98,7 @@ public class DirectoryResource {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json")),
         }
     )
-    public ResponseEntity searchAddressDetails2(
+    public ResponseEntity searchAddressDetails(
         @Parameter(
             description = "Correspond au format souhaité du fichier de retour contenant les résultats de recherche. Les valeurs possibles sont CSV, XML. Si le paramètre n’est pas défini, vide ou contient une valeur différentes des valeurs possibles indiquées ci-dessous, le résultat de recherche est retourné au format JSON.\n" +
             " Available values : CSV, XML <br> Example: JSON"
