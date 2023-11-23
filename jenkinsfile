@@ -1,49 +1,37 @@
 pipeline {
     agent any
 
-    environment {
-        // Define environment variables, if any.
-        // DOCKERHUB_USERNAME and DOCKERHUB_PASSWORD should be configured in Jenkins Credentials
-        DOCKERHUB_CREDENTIALS = credentials('docker_jenkins_id')
-    }
 
     stages {
          stage('Checkout') {
             steps {
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: '${BRANCH_NAME}']],
-                    doGenerateSubmoduleConfigurations: false,
-                    extensions: [],
-                    submoduleCfg: [],
-                    userRemoteConfigs: [
-                        [credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git']
-                    ]
-                ])
+                git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
+                 sh '''
+                git checkout ${BRANCH_NAME}
+                '''
             }
         }
 
         stage('Run mvnw Jib Command with fixed image') {
             steps {
                 script {
-                    // Give execute permission to the mvnw script
                     sh 'chmod +x ./mvnw'
-
-                    // Run the mvnw command
-                    sh './mvnw compile com.google.cloud.tools:jib-maven-plugin:3.3.1:build -Dimage=generix/legal-referential:multi-tenant'
-                }
-            }
-        }  // <-- Closing brace was missing here
-
-        stage('Run mvnw Jib Command with dynamic image') {
-            steps {
-                script {
-                    sh './mvnw compile com.google.cloud.tools:jib-maven-plugin:3.3.1:build -Dimage=${DOCKER_IMAGE_NAME}:${VERSION_TAG}'
+                    sh './mvnw compile com.google.cloud.tools:jib-maven-plugin:3.3.1:build -Dimage=chassagne/legal-referential-back:${VERSION_TAG}'
                 }
             }
         }
 
-    }  // <-- Close the 'stages' block
+       stage('Run mvnw Jib Command with dynamic image') {
+    steps {
+        script {
+            withCredentials([usernamePassword(credentialsId: 'Docker-Hub-credentials', usernameVariable: 'DOCKER_HUB_USERNAME', passwordVariable: 'DOCKER_HUB_TOKEN')]) {
+                sh "./mvnw compile com.google.cloud.tools:jib-maven-plugin:3.3.1:build -Dimage=chassagne/legal-referential-back:${VERSION_TAG} -Djib.to.auth.username=${DOCKER_HUB_USERNAME} -Djib.to.auth.password=${DOCKER_HUB_TOKEN}"
+            }
+        }
+    }
+}
+
+    }
     post {
         always {
             deleteDir()
