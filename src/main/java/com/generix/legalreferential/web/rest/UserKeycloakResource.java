@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.UserKeycloakService;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -33,6 +34,7 @@ import tech.jhipster.web.util.ResponseUtil;
 /**
  * REST controller for managing Keycloak users.
  */
+@Hidden
 @RestController
 @RequestMapping("/api/keycloak/admin")
 @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
@@ -51,6 +53,7 @@ public class UserKeycloakResource {
         this.userKeycloakService = userKeycloakService;
     }
 
+    @Hidden
     @GetMapping("/users/{id}")
     public ResponseEntity<UserKeycloakDTO> getUser(@PathVariable String id) {
         log.debug("REST request to get userKeycloakDTO by Id : {}", id);
@@ -58,6 +61,7 @@ public class UserKeycloakResource {
         return ResponseUtil.wrapOrNotFound(userKeycloakDTO);
     }
 
+    @Hidden
     @GetMapping("/authorities")
     public ResponseEntity<List<UserKeycloakRoles>> getAllRealmsRoles() {
         log.debug("REST request to get All RealmsRoles");
@@ -65,12 +69,14 @@ public class UserKeycloakResource {
         return new ResponseEntity<>(userKeycloakRoles, HttpStatus.OK);
     }
 
+    @Hidden
     @GetMapping("/users")
     public ResponseEntity<List<UserKeycloakDTO>> getAllUsers(@ParameterObject Pageable pageable) {
         List<UserKeycloakDTO> listUsers = this.userKeycloakService.getAll();
         return new ResponseEntity<>(listUsers, HttpStatus.OK);
     }
 
+    @Hidden
     @PutMapping("/users/{id}")
     public ResponseEntity<UserKeycloakDTO> updateUserKeycloak(
         @PathVariable(value = "id", required = false) final String id,
@@ -91,6 +97,7 @@ public class UserKeycloakResource {
             .body(result);
     }
 
+    @Hidden
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Void> deleteUserKeycloak(@PathVariable(value = "id", required = false) final String id) {
         log.debug("REST request to delete deleteUserKeycloak : {}", id);
@@ -103,6 +110,7 @@ public class UserKeycloakResource {
             .build();
     }
 
+    @Hidden
     @PostMapping("/users")
     public ResponseEntity<UserKeycloakDTO> createUserKeycloak(@Valid @RequestBody UserKeycloakDTO userKeycloakDTO)
         throws URISyntaxException {

@@ -1,7 +1,9 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.domain.*; // for static metamodels
+import com.generix.legalreferential.domain.AddressLine_;
 import com.generix.legalreferential.domain.Siren;
+import com.generix.legalreferential.domain.Siren_;
+import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.criteria.SirenCriteria;
 import com.generix.legalreferential.service.dto.SirenDTO;
@@ -98,9 +100,6 @@ public class SirenQueryService extends QueryService<Siren> {
             }
             if (criteria.getEntityType() != null) {
                 specification = specification.and(buildSpecification(criteria.getEntityType(), Siren_.entityType));
-            }
-            if (criteria.getModificationDate() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getModificationDate(), Siren_.modificationDate));
             }
             if (criteria.getPkSiretId() != null) {
                 specification =

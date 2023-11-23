@@ -13,6 +13,11 @@ public class SpringSecurityAuditorAware implements AuditorAware<String> {
 
     @Override
     public Optional<String> getCurrentAuditor() {
-        return Optional.of(SecurityUtils.getCurrentUserLogin().orElse(Constants.SYSTEM));
+        Optional<String> optUser = SecurityUtils.getCurrentUserLogin();
+        if (optUser.isPresent()) {
+            return Optional.of(SecurityUtils.getRealmCurrentUser() + "/" + optUser.get());
+        } else {
+            return Optional.of(Constants.SYSTEM + "/" + Constants.SYSTEM);
+        }
     }
 }

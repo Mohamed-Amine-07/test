@@ -7,8 +7,20 @@ import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import java.io.Serializable;
 import java.time.Instant;
-import javax.persistence.*;
-import javax.validation.constraints.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -19,13 +31,13 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Table(name = "address_line")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class AddressLine implements Serializable {
+public class AddressLine extends AbstractAuditingEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
-    @SequenceGenerator(name = "sequenceGenerator")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorAddress")
+    @SequenceGenerator(name = "sequenceGeneratorAddress")
     @Column(name = "id")
     private Long id;
 
@@ -108,10 +120,6 @@ public class AddressLine implements Serializable {
     @Column(name = "management_state_payment")
     private Boolean managementStatePayment;
 
-    @NotNull
-    @Column(name = "modification_date", nullable = false)
-    private Instant modificationDate;
-
     @JsonIgnoreProperties(value = { "fkRoutingCodeAddressLine", "fkRoutingCodeSiret" }, allowSetters = true)
     @OneToOne
     @JoinColumn(unique = true)
@@ -127,6 +135,7 @@ public class AddressLine implements Serializable {
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
+    @Override
     public Long getId() {
         return this.id;
     }
@@ -400,19 +409,6 @@ public class AddressLine implements Serializable {
         this.managementStatePayment = managementStatePayment;
     }
 
-    public Instant getModificationDate() {
-        return this.modificationDate;
-    }
-
-    public AddressLine modificationDate(Instant modificationDate) {
-        this.setModificationDate(modificationDate);
-        return this;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
-    }
-
     public RoutingCode getPkRoutingCode() {
         return this.pkRoutingCode;
     }
@@ -496,7 +492,6 @@ public class AddressLine implements Serializable {
             ", moa='" + getMoa() + "'" +
             ", moaOnly='" + getMoaOnly() + "'" +
             ", managementStatePayment='" + getManagementStatePayment() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             "}";
     }
 }

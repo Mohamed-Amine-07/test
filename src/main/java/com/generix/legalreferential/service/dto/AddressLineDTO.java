@@ -7,7 +7,8 @@ import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.Objects;
-import javax.validation.constraints.*;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.AddressLine} entity.
@@ -15,6 +16,7 @@ import javax.validation.constraints.*;
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class AddressLineDTO implements Serializable {
 
+    private static final long serialVersionUID = -3364212115830653260L;
     private Long id;
 
     @NotNull
@@ -70,9 +72,6 @@ public class AddressLineDTO implements Serializable {
     private Boolean moaOnly;
 
     private Boolean managementStatePayment;
-
-    @NotNull
-    private Instant modificationDate;
 
     private RoutingCodeDTO pkRoutingCode;
 
@@ -248,14 +247,6 @@ public class AddressLineDTO implements Serializable {
         this.managementStatePayment = managementStatePayment;
     }
 
-    public Instant getModificationDate() {
-        return modificationDate;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
-    }
-
     public RoutingCodeDTO getPkRoutingCode() {
         return pkRoutingCode;
     }
@@ -326,7 +317,6 @@ public class AddressLineDTO implements Serializable {
             ", moa='" + getMoa() + "'" +
             ", moaOnly='" + getMoaOnly() + "'" +
             ", managementStatePayment='" + getManagementStatePayment() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             ", pkRoutingCode=" + getPkRoutingCode() +
             ", fkAddressLineSiren=" + getFkAddressLineSiren() +
             ", fkAddressLineSiret=" + getFkAddressLineSiret() +

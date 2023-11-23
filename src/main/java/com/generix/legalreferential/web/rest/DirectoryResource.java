@@ -20,7 +20,6 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,11 +44,8 @@ public class DirectoryResource {
 
     private final CustomAddressLineQueryService customAddressLineQueryService;
 
-    private HttpServletResponse response;
-
-    public DirectoryResource(CustomAddressLineQueryService customAddressLineQueryService, HttpServletResponse response) {
+    public DirectoryResource(CustomAddressLineQueryService customAddressLineQueryService) {
         this.customAddressLineQueryService = customAddressLineQueryService;
-        this.response = response;
     }
 
     @GetMapping("/{id}")

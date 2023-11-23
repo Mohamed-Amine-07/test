@@ -1,7 +1,9 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.domain.*; // for static metamodels
+import com.generix.legalreferential.domain.AddressLine_;
 import com.generix.legalreferential.domain.RoutingCode;
+import com.generix.legalreferential.domain.RoutingCode_;
+import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
@@ -98,9 +100,6 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
             }
             if (criteria.getType() != null) {
                 specification = specification.and(buildSpecification(criteria.getType(), RoutingCode_.type));
-            }
-            if (criteria.getModificationDate() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getModificationDate(), RoutingCode_.modificationDate));
             }
             if (criteria.getFkRoutingCodeAddressLineId() != null) {
                 specification =

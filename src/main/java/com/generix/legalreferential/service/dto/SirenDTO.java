@@ -2,9 +2,9 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
-import java.time.Instant;
 import java.util.Objects;
-import javax.validation.constraints.*;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Siren} entity.
@@ -12,6 +12,7 @@ import javax.validation.constraints.*;
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class SirenDTO implements Serializable {
 
+    private static final long serialVersionUID = 8008431367953399527L;
     private Long id;
 
     @NotNull
@@ -24,9 +25,6 @@ public class SirenDTO implements Serializable {
 
     @NotNull
     private TypeEntiteDestinataire entityType;
-
-    @NotNull
-    private Instant modificationDate;
 
     public Long getId() {
         return id;
@@ -60,14 +58,6 @@ public class SirenDTO implements Serializable {
         this.entityType = entityType;
     }
 
-    public Instant getModificationDate() {
-        return modificationDate;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -97,7 +87,6 @@ public class SirenDTO implements Serializable {
             ", sirenNum='" + getSirenNum() + "'" +
             ", companyName='" + getCompanyName() + "'" +
             ", entityType='" + getEntityType() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             "}";
     }
 }

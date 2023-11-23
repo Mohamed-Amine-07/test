@@ -3,11 +3,20 @@ package com.generix.legalreferential.domain;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
-import javax.persistence.*;
-import javax.validation.constraints.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.OneToMany;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -18,13 +27,13 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Table(name = "siren")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Siren implements Serializable {
+public class Siren extends AbstractAuditingEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
-    @SequenceGenerator(name = "sequenceGenerator")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorSiren")
+    @SequenceGenerator(name = "sequenceGeneratorSiren")
     @Column(name = "id")
     private Long id;
 
@@ -43,10 +52,6 @@ public class Siren implements Serializable {
     @Column(name = "entity_type", nullable = false)
     private TypeEntiteDestinataire entityType;
 
-    @NotNull
-    @Column(name = "modification_date", nullable = false)
-    private Instant modificationDate;
-
     @OneToMany(mappedBy = "fkSiretSiren")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "pkRoutingCodes", "pkAddressLines", "fkSiretSiren" }, allowSetters = true)
@@ -59,6 +64,7 @@ public class Siren implements Serializable {
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
+    @Override
     public Long getId() {
         return this.id;
     }
@@ -109,19 +115,6 @@ public class Siren implements Serializable {
 
     public void setEntityType(TypeEntiteDestinataire entityType) {
         this.entityType = entityType;
-    }
-
-    public Instant getModificationDate() {
-        return this.modificationDate;
-    }
-
-    public Siren modificationDate(Instant modificationDate) {
-        this.setModificationDate(modificationDate);
-        return this;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
     }
 
     public Set<Siret> getPkSirets() {
@@ -213,7 +206,6 @@ public class Siren implements Serializable {
             ", sirenNum='" + getSirenNum() + "'" +
             ", companyName='" + getCompanyName() + "'" +
             ", entityType='" + getEntityType() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             "}";
     }
 }

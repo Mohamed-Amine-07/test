@@ -1,7 +1,10 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.domain.*; // for static metamodels
+import com.generix.legalreferential.domain.AddressLine_;
+import com.generix.legalreferential.domain.RoutingCode_;
+import com.generix.legalreferential.domain.Siren_;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.criteria.SiretCriteria;
 import com.generix.legalreferential.service.dto.SiretDTO;
@@ -116,9 +119,6 @@ public class SiretQueryService extends QueryService<Siret> {
             }
             if (criteria.getCountry() != null) {
                 specification = specification.and(buildStringSpecification(criteria.getCountry(), Siret_.country));
-            }
-            if (criteria.getModificationDate() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getModificationDate(), Siret_.modificationDate));
             }
             if (criteria.getPkRoutingCodeId() != null) {
                 specification =

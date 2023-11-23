@@ -24,4 +24,9 @@
     <include file="/config/liquibase/changelog/20231109131957_added_index_routing_code.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20231110131957_added_index_siret.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20231110141957_added_index_siren.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231121091081_AIO-16231_update_all_table.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231121091182_AIO-16231_insert_default_value.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231121091283_AIO-16231_update_table_default_value.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231122101013_AIO-16231_update_sequence.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231123098025_AIO-16231_add_index.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

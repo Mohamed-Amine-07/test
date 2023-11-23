@@ -3,9 +3,19 @@ package com.generix.legalreferential.domain;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.Type;
 import java.io.Serializable;
-import java.time.Instant;
-import javax.persistence.*;
-import javax.validation.constraints.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -16,13 +26,13 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Table(name = "routing_code")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class RoutingCode implements Serializable {
+public class RoutingCode extends AbstractAuditingEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
-    @SequenceGenerator(name = "sequenceGenerator")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorRouting")
+    @SequenceGenerator(name = "sequenceGeneratorRouting")
     @Column(name = "id")
     private Long id;
 
@@ -41,10 +51,6 @@ public class RoutingCode implements Serializable {
     @Column(name = "type", nullable = false)
     private Type type;
 
-    @NotNull
-    @Column(name = "modification_date", nullable = false)
-    private Instant modificationDate;
-
     @JsonIgnoreProperties(value = { "pkRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret" }, allowSetters = true)
     @OneToOne(mappedBy = "pkRoutingCode")
     private AddressLine fkRoutingCodeAddressLine;
@@ -55,6 +61,7 @@ public class RoutingCode implements Serializable {
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
+    @Override
     public Long getId() {
         return this.id;
     }
@@ -105,19 +112,6 @@ public class RoutingCode implements Serializable {
 
     public void setType(Type type) {
         this.type = type;
-    }
-
-    public Instant getModificationDate() {
-        return this.modificationDate;
-    }
-
-    public RoutingCode modificationDate(Instant modificationDate) {
-        this.setModificationDate(modificationDate);
-        return this;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
     }
 
     public AddressLine getFkRoutingCodeAddressLine() {
@@ -179,7 +173,6 @@ public class RoutingCode implements Serializable {
             ", routingCode='" + getRoutingCode() + "'" +
             ", label='" + getLabel() + "'" +
             ", type='" + getType() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             "}";
     }
 }

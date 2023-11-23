@@ -46,6 +46,11 @@ public final class SecurityUtils {
     private static String extractPrincipal(Authentication authentication) {
         if (authentication == null) {
             return null;
+        } else if (authentication instanceof BearerTokenAuthentication) {
+            Map<String, Object> tokenAttributes = ((BearerTokenAuthentication) authentication).getTokenAttributes();
+            if (tokenAttributes.containsKey("preferred_username")) {
+                return (String) tokenAttributes.get("preferred_username");
+            }
         } else if (authentication.getPrincipal() instanceof UserDetails) {
             UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
             return springSecurityUser.getUsername();

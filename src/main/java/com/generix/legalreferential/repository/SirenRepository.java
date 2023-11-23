@@ -1,7 +1,11 @@
 package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.Siren;
-import org.springframework.data.jpa.repository.*;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -9,4 +13,11 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecificationExecutor<Siren> {}
+public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecificationExecutor<Siren> {
+    @Query(value = "SELECT s.* FROM siren s WHERE s.origin_insert = 'fake'", nativeQuery = true)
+    List<Long> findAllFakeData();
+
+    @Modifying
+    @Query(value = "DELETE FROM Siren adr WHERE adr.id in ?1")
+    void dropAllFakeData(List<Long> ids);
+}
