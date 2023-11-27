@@ -2,9 +2,9 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.TypeEntity;
 import java.io.Serializable;
-import java.time.Instant;
 import java.util.Objects;
-import javax.validation.constraints.*;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Siret} entity.
@@ -12,6 +12,7 @@ import javax.validation.constraints.*;
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class SiretDTO implements Serializable {
 
+    private static final long serialVersionUID = 7629667736354180177L;
     private Long id;
 
     @NotNull
@@ -29,11 +30,9 @@ public class SiretDTO implements Serializable {
     @Size(max = 109)
     private String addressLigne1;
 
-    @NotNull
     @Size(max = 38)
     private String addressLigne2;
 
-    @NotNull
     @Size(max = 26)
     private String addressLigne3;
 
@@ -47,9 +46,6 @@ public class SiretDTO implements Serializable {
     @NotNull
     @Size(max = 100)
     private String country;
-
-    @NotNull
-    private Instant modificationDate;
 
     private SirenDTO fkSiretSiren;
 
@@ -133,14 +129,6 @@ public class SiretDTO implements Serializable {
         this.country = country;
     }
 
-    public Instant getModificationDate() {
-        return modificationDate;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
-    }
-
     public SirenDTO getFkSiretSiren() {
         return fkSiretSiren;
     }
@@ -184,7 +172,6 @@ public class SiretDTO implements Serializable {
             ", town='" + getTown() + "'" +
             ", postalCode=" + getPostalCode() +
             ", country='" + getCountry() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             ", fkSiretSiren=" + getFkSiretSiren() +
             "}";
     }

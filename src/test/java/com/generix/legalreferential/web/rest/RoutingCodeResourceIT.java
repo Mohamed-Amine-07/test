@@ -82,11 +82,7 @@ public class RoutingCodeResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static RoutingCode createEntity(EntityManager em) {
-        RoutingCode routingCode = new RoutingCode()
-            .routingCode(DEFAULT_ROUTING_CODE)
-            .label(DEFAULT_LABEL)
-            .type(DEFAULT_TYPE)
-            .modificationDate(DEFAULT_MODIFICATION_DATE);
+        RoutingCode routingCode = new RoutingCode().routingCode(DEFAULT_ROUTING_CODE).label(DEFAULT_LABEL).type(DEFAULT_TYPE);
         return routingCode;
     }
 
@@ -97,11 +93,7 @@ public class RoutingCodeResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static RoutingCode createUpdatedEntity(EntityManager em) {
-        RoutingCode routingCode = new RoutingCode()
-            .routingCode(UPDATED_ROUTING_CODE)
-            .label(UPDATED_LABEL)
-            .type(UPDATED_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        RoutingCode routingCode = new RoutingCode().routingCode(UPDATED_ROUTING_CODE).label(UPDATED_LABEL).type(UPDATED_TYPE);
         return routingCode;
     }
 
@@ -132,7 +124,6 @@ public class RoutingCodeResourceIT {
         assertThat(testRoutingCode.getRoutingCode()).isEqualTo(DEFAULT_ROUTING_CODE);
         assertThat(testRoutingCode.getLabel()).isEqualTo(DEFAULT_LABEL);
         assertThat(testRoutingCode.getType()).isEqualTo(DEFAULT_TYPE);
-        assertThat(testRoutingCode.getModificationDate()).isEqualTo(DEFAULT_MODIFICATION_DATE);
     }
 
     @Test
@@ -230,29 +221,6 @@ public class RoutingCodeResourceIT {
 
     @Test
     @Transactional
-    void checkModificationDateIsRequired() throws Exception {
-        int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
-        // set the field null
-        routingCode.setModificationDate(null);
-
-        // Create the RoutingCode, which fails.
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
-
-        restRoutingCodeMockMvc
-            .perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
-        assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void getAllRoutingCodes() throws Exception {
         // Initialize the database
         routingCodeRepository.saveAndFlush(routingCode);
@@ -265,8 +233,7 @@ public class RoutingCodeResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(routingCode.getId().intValue())))
             .andExpect(jsonPath("$.[*].routingCode").value(hasItem(DEFAULT_ROUTING_CODE)))
             .andExpect(jsonPath("$.[*].label").value(hasItem(DEFAULT_LABEL)))
-            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())));
     }
 
     @Test
@@ -283,8 +250,7 @@ public class RoutingCodeResourceIT {
             .andExpect(jsonPath("$.id").value(routingCode.getId().intValue()))
             .andExpect(jsonPath("$.routingCode").value(DEFAULT_ROUTING_CODE))
             .andExpect(jsonPath("$.label").value(DEFAULT_LABEL))
-            .andExpect(jsonPath("$.type").value(DEFAULT_TYPE.toString()))
-            .andExpect(jsonPath("$.modificationDate").value(DEFAULT_MODIFICATION_DATE.toString()));
+            .andExpect(jsonPath("$.type").value(DEFAULT_TYPE.toString()));
     }
 
     @Test
@@ -476,45 +442,6 @@ public class RoutingCodeResourceIT {
 
     @Test
     @Transactional
-    void getAllRoutingCodesByModificationDateIsEqualToSomething() throws Exception {
-        // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
-
-        // Get all the routingCodeList where modificationDate equals to DEFAULT_MODIFICATION_DATE
-        defaultRoutingCodeShouldBeFound("modificationDate.equals=" + DEFAULT_MODIFICATION_DATE);
-
-        // Get all the routingCodeList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultRoutingCodeShouldNotBeFound("modificationDate.equals=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllRoutingCodesByModificationDateIsInShouldWork() throws Exception {
-        // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
-
-        // Get all the routingCodeList where modificationDate in DEFAULT_MODIFICATION_DATE or UPDATED_MODIFICATION_DATE
-        defaultRoutingCodeShouldBeFound("modificationDate.in=" + DEFAULT_MODIFICATION_DATE + "," + UPDATED_MODIFICATION_DATE);
-
-        // Get all the routingCodeList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultRoutingCodeShouldNotBeFound("modificationDate.in=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllRoutingCodesByModificationDateIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
-
-        // Get all the routingCodeList where modificationDate is not null
-        defaultRoutingCodeShouldBeFound("modificationDate.specified=true");
-
-        // Get all the routingCodeList where modificationDate is null
-        defaultRoutingCodeShouldNotBeFound("modificationDate.specified=false");
-    }
-
-    @Test
-    @Transactional
     void getAllRoutingCodesByFkRoutingCodeAddressLineIsEqualToSomething() throws Exception {
         AddressLine fkRoutingCodeAddressLine;
         if (TestUtil.findAll(em, AddressLine.class).isEmpty()) {
@@ -571,8 +498,7 @@ public class RoutingCodeResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(routingCode.getId().intValue())))
             .andExpect(jsonPath("$.[*].routingCode").value(hasItem(DEFAULT_ROUTING_CODE)))
             .andExpect(jsonPath("$.[*].label").value(hasItem(DEFAULT_LABEL)))
-            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())));
 
         // Check, that the count call also returns 1
         restRoutingCodeMockMvc
@@ -620,11 +546,7 @@ public class RoutingCodeResourceIT {
         RoutingCode updatedRoutingCode = routingCodeRepository.findById(routingCode.getId()).get();
         // Disconnect from session so that the updates on updatedRoutingCode are not directly saved in db
         em.detach(updatedRoutingCode);
-        updatedRoutingCode
-            .routingCode(UPDATED_ROUTING_CODE)
-            .label(UPDATED_LABEL)
-            .type(UPDATED_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        updatedRoutingCode.routingCode(UPDATED_ROUTING_CODE).label(UPDATED_LABEL).type(UPDATED_TYPE);
         RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(updatedRoutingCode);
 
         restRoutingCodeMockMvc
@@ -643,7 +565,6 @@ public class RoutingCodeResourceIT {
         assertThat(testRoutingCode.getRoutingCode()).isEqualTo(UPDATED_ROUTING_CODE);
         assertThat(testRoutingCode.getLabel()).isEqualTo(UPDATED_LABEL);
         assertThat(testRoutingCode.getType()).isEqualTo(UPDATED_TYPE);
-        assertThat(testRoutingCode.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -730,7 +651,7 @@ public class RoutingCodeResourceIT {
         RoutingCode partialUpdatedRoutingCode = new RoutingCode();
         partialUpdatedRoutingCode.setId(routingCode.getId());
 
-        partialUpdatedRoutingCode.routingCode(UPDATED_ROUTING_CODE).modificationDate(UPDATED_MODIFICATION_DATE);
+        partialUpdatedRoutingCode.routingCode(UPDATED_ROUTING_CODE);
 
         restRoutingCodeMockMvc
             .perform(
@@ -748,7 +669,6 @@ public class RoutingCodeResourceIT {
         assertThat(testRoutingCode.getRoutingCode()).isEqualTo(UPDATED_ROUTING_CODE);
         assertThat(testRoutingCode.getLabel()).isEqualTo(DEFAULT_LABEL);
         assertThat(testRoutingCode.getType()).isEqualTo(DEFAULT_TYPE);
-        assertThat(testRoutingCode.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -763,11 +683,7 @@ public class RoutingCodeResourceIT {
         RoutingCode partialUpdatedRoutingCode = new RoutingCode();
         partialUpdatedRoutingCode.setId(routingCode.getId());
 
-        partialUpdatedRoutingCode
-            .routingCode(UPDATED_ROUTING_CODE)
-            .label(UPDATED_LABEL)
-            .type(UPDATED_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        partialUpdatedRoutingCode.routingCode(UPDATED_ROUTING_CODE).label(UPDATED_LABEL).type(UPDATED_TYPE);
 
         restRoutingCodeMockMvc
             .perform(
@@ -785,7 +701,6 @@ public class RoutingCodeResourceIT {
         assertThat(testRoutingCode.getRoutingCode()).isEqualTo(UPDATED_ROUTING_CODE);
         assertThat(testRoutingCode.getLabel()).isEqualTo(UPDATED_LABEL);
         assertThat(testRoutingCode.getType()).isEqualTo(UPDATED_TYPE);
-        assertThat(testRoutingCode.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test

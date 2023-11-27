@@ -111,8 +111,7 @@ public class SiretResourceIT {
             .addressLigne3(DEFAULT_ADDRESS_LIGNE_3)
             .town(DEFAULT_TOWN)
             .postalCode(DEFAULT_POSTAL_CODE)
-            .country(DEFAULT_COUNTRY)
-            .modificationDate(DEFAULT_MODIFICATION_DATE);
+            .country(DEFAULT_COUNTRY);
         return siret;
     }
 
@@ -132,8 +131,7 @@ public class SiretResourceIT {
             .addressLigne3(UPDATED_ADDRESS_LIGNE_3)
             .town(UPDATED_TOWN)
             .postalCode(UPDATED_POSTAL_CODE)
-            .country(UPDATED_COUNTRY)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .country(UPDATED_COUNTRY);
         return siret;
     }
 
@@ -170,7 +168,6 @@ public class SiretResourceIT {
         assertThat(testSiret.getTown()).isEqualTo(DEFAULT_TOWN);
         assertThat(testSiret.getPostalCode()).isEqualTo(DEFAULT_POSTAL_CODE);
         assertThat(testSiret.getCountry()).isEqualTo(DEFAULT_COUNTRY);
-        assertThat(testSiret.getModificationDate()).isEqualTo(DEFAULT_MODIFICATION_DATE);
     }
 
     @Test
@@ -291,7 +288,7 @@ public class SiretResourceIT {
 
     @Test
     @Transactional
-    void checkAddressLigne2IsRequired() throws Exception {
+    void checkAddressLigne2IsNotRequired() throws Exception {
         int databaseSizeBeforeTest = siretRepository.findAll().size();
         // set the field null
         siret.setAddressLigne2(null);
@@ -306,15 +303,15 @@ public class SiretResourceIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
             )
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isCreated());
 
         List<Siret> siretList = siretRepository.findAll();
-        assertThat(siretList).hasSize(databaseSizeBeforeTest);
+        assertThat(siretList).hasSize(1);
     }
 
     @Test
     @Transactional
-    void checkAddressLigne3IsRequired() throws Exception {
+    void checkAddressLigne3IsNotRequired() throws Exception {
         int databaseSizeBeforeTest = siretRepository.findAll().size();
         // set the field null
         siret.setAddressLigne3(null);
@@ -329,10 +326,10 @@ public class SiretResourceIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
             )
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isCreated());
 
         List<Siret> siretList = siretRepository.findAll();
-        assertThat(siretList).hasSize(databaseSizeBeforeTest);
+        assertThat(siretList).hasSize(1);
     }
 
     @Test
@@ -406,29 +403,6 @@ public class SiretResourceIT {
 
     @Test
     @Transactional
-    void checkModificationDateIsRequired() throws Exception {
-        int databaseSizeBeforeTest = siretRepository.findAll().size();
-        // set the field null
-        siret.setModificationDate(null);
-
-        // Create the Siret, which fails.
-        SiretDTO siretDTO = siretMapper.toDto(siret);
-
-        restSiretMockMvc
-            .perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<Siret> siretList = siretRepository.findAll();
-        assertThat(siretList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void getAllSirets() throws Exception {
         // Initialize the database
         siretRepository.saveAndFlush(siret);
@@ -447,8 +421,7 @@ public class SiretResourceIT {
             .andExpect(jsonPath("$.[*].addressLigne3").value(hasItem(DEFAULT_ADDRESS_LIGNE_3)))
             .andExpect(jsonPath("$.[*].town").value(hasItem(DEFAULT_TOWN)))
             .andExpect(jsonPath("$.[*].postalCode").value(hasItem(DEFAULT_POSTAL_CODE)))
-            .andExpect(jsonPath("$.[*].country").value(hasItem(DEFAULT_COUNTRY)))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].country").value(hasItem(DEFAULT_COUNTRY)));
     }
 
     @Test
@@ -471,8 +444,7 @@ public class SiretResourceIT {
             .andExpect(jsonPath("$.addressLigne3").value(DEFAULT_ADDRESS_LIGNE_3))
             .andExpect(jsonPath("$.town").value(DEFAULT_TOWN))
             .andExpect(jsonPath("$.postalCode").value(DEFAULT_POSTAL_CODE))
-            .andExpect(jsonPath("$.country").value(DEFAULT_COUNTRY))
-            .andExpect(jsonPath("$.modificationDate").value(DEFAULT_MODIFICATION_DATE.toString()));
+            .andExpect(jsonPath("$.country").value(DEFAULT_COUNTRY));
     }
 
     @Test
@@ -1080,45 +1052,6 @@ public class SiretResourceIT {
 
     @Test
     @Transactional
-    void getAllSiretsByModificationDateIsEqualToSomething() throws Exception {
-        // Initialize the database
-        siretRepository.saveAndFlush(siret);
-
-        // Get all the siretList where modificationDate equals to DEFAULT_MODIFICATION_DATE
-        defaultSiretShouldBeFound("modificationDate.equals=" + DEFAULT_MODIFICATION_DATE);
-
-        // Get all the siretList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultSiretShouldNotBeFound("modificationDate.equals=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllSiretsByModificationDateIsInShouldWork() throws Exception {
-        // Initialize the database
-        siretRepository.saveAndFlush(siret);
-
-        // Get all the siretList where modificationDate in DEFAULT_MODIFICATION_DATE or UPDATED_MODIFICATION_DATE
-        defaultSiretShouldBeFound("modificationDate.in=" + DEFAULT_MODIFICATION_DATE + "," + UPDATED_MODIFICATION_DATE);
-
-        // Get all the siretList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultSiretShouldNotBeFound("modificationDate.in=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllSiretsByModificationDateIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        siretRepository.saveAndFlush(siret);
-
-        // Get all the siretList where modificationDate is not null
-        defaultSiretShouldBeFound("modificationDate.specified=true");
-
-        // Get all the siretList where modificationDate is null
-        defaultSiretShouldNotBeFound("modificationDate.specified=false");
-    }
-
-    @Test
-    @Transactional
     void getAllSiretsByPkRoutingCodeIsEqualToSomething() throws Exception {
         RoutingCode pkRoutingCode;
         if (TestUtil.findAll(em, RoutingCode.class).isEmpty()) {
@@ -1203,8 +1136,7 @@ public class SiretResourceIT {
             .andExpect(jsonPath("$.[*].addressLigne3").value(hasItem(DEFAULT_ADDRESS_LIGNE_3)))
             .andExpect(jsonPath("$.[*].town").value(hasItem(DEFAULT_TOWN)))
             .andExpect(jsonPath("$.[*].postalCode").value(hasItem(DEFAULT_POSTAL_CODE)))
-            .andExpect(jsonPath("$.[*].country").value(hasItem(DEFAULT_COUNTRY)))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].country").value(hasItem(DEFAULT_COUNTRY)));
 
         // Check, that the count call also returns 1
         restSiretMockMvc
@@ -1261,8 +1193,7 @@ public class SiretResourceIT {
             .addressLigne3(UPDATED_ADDRESS_LIGNE_3)
             .town(UPDATED_TOWN)
             .postalCode(UPDATED_POSTAL_CODE)
-            .country(UPDATED_COUNTRY)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .country(UPDATED_COUNTRY);
         SiretDTO siretDTO = siretMapper.toDto(updatedSiret);
 
         restSiretMockMvc
@@ -1287,7 +1218,6 @@ public class SiretResourceIT {
         assertThat(testSiret.getTown()).isEqualTo(UPDATED_TOWN);
         assertThat(testSiret.getPostalCode()).isEqualTo(UPDATED_POSTAL_CODE);
         assertThat(testSiret.getCountry()).isEqualTo(UPDATED_COUNTRY);
-        assertThat(testSiret.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -1374,11 +1304,7 @@ public class SiretResourceIT {
         Siret partialUpdatedSiret = new Siret();
         partialUpdatedSiret.setId(siret.getId());
 
-        partialUpdatedSiret
-            .siretNum(UPDATED_SIRET_NUM)
-            .label(UPDATED_LABEL)
-            .addressLigne3(UPDATED_ADDRESS_LIGNE_3)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        partialUpdatedSiret.siretNum(UPDATED_SIRET_NUM).label(UPDATED_LABEL).addressLigne3(UPDATED_ADDRESS_LIGNE_3);
 
         restSiretMockMvc
             .perform(
@@ -1402,7 +1328,6 @@ public class SiretResourceIT {
         assertThat(testSiret.getTown()).isEqualTo(DEFAULT_TOWN);
         assertThat(testSiret.getPostalCode()).isEqualTo(DEFAULT_POSTAL_CODE);
         assertThat(testSiret.getCountry()).isEqualTo(DEFAULT_COUNTRY);
-        assertThat(testSiret.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -1426,8 +1351,7 @@ public class SiretResourceIT {
             .addressLigne3(UPDATED_ADDRESS_LIGNE_3)
             .town(UPDATED_TOWN)
             .postalCode(UPDATED_POSTAL_CODE)
-            .country(UPDATED_COUNTRY)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .country(UPDATED_COUNTRY);
 
         restSiretMockMvc
             .perform(
@@ -1451,7 +1375,6 @@ public class SiretResourceIT {
         assertThat(testSiret.getTown()).isEqualTo(UPDATED_TOWN);
         assertThat(testSiret.getPostalCode()).isEqualTo(UPDATED_POSTAL_CODE);
         assertThat(testSiret.getCountry()).isEqualTo(UPDATED_COUNTRY);
-        assertThat(testSiret.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.generix.legalreferential.config.Constants;
 import java.io.Serializable;
 import java.time.Instant;
 import javax.persistence.Column;
@@ -41,6 +42,9 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     @Column(name = "last_modified_date")
     private Instant lastModifiedDate = Instant.now();
 
+    @Column(name = "origin_insert", nullable = false, length = 30)
+    private String originInsert = Constants.ORIGIN_INSERT_APP;
+
     public String getCreatedBy() {
         return createdBy;
     }
@@ -71,5 +75,13 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
 
     public void setLastModifiedDate(Instant lastModifiedDate) {
         this.lastModifiedDate = lastModifiedDate;
+    }
+
+    public String getOriginInsert() {
+        return originInsert;
+    }
+
+    public void setOriginInsert(String originInsert) {
+        this.originInsert = originInsert;
     }
 }

@@ -158,8 +158,7 @@ public class AddressLineResourceIT {
             .managementServiceOrLegal(DEFAULT_MANAGEMENT_SERVICE_OR_LEGAL)
             .moa(DEFAULT_MOA)
             .moaOnly(DEFAULT_MOA_ONLY)
-            .managementStatePayment(DEFAULT_MANAGEMENT_STATE_PAYMENT)
-            .modificationDate(DEFAULT_MODIFICATION_DATE);
+            .managementStatePayment(DEFAULT_MANAGEMENT_STATE_PAYMENT);
         return addressLine;
     }
 
@@ -190,8 +189,7 @@ public class AddressLineResourceIT {
             .managementServiceOrLegal(UPDATED_MANAGEMENT_SERVICE_OR_LEGAL)
             .moa(UPDATED_MOA)
             .moaOnly(UPDATED_MOA_ONLY)
-            .managementStatePayment(UPDATED_MANAGEMENT_STATE_PAYMENT)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .managementStatePayment(UPDATED_MANAGEMENT_STATE_PAYMENT);
         return addressLine;
     }
 
@@ -239,7 +237,6 @@ public class AddressLineResourceIT {
         assertThat(testAddressLine.getMoa()).isEqualTo(DEFAULT_MOA);
         assertThat(testAddressLine.getMoaOnly()).isEqualTo(DEFAULT_MOA_ONLY);
         assertThat(testAddressLine.getManagementStatePayment()).isEqualTo(DEFAULT_MANAGEMENT_STATE_PAYMENT);
-        assertThat(testAddressLine.getModificationDate()).isEqualTo(DEFAULT_MODIFICATION_DATE);
     }
 
     @Test
@@ -475,29 +472,6 @@ public class AddressLineResourceIT {
 
     @Test
     @Transactional
-    void checkModificationDateIsRequired() throws Exception {
-        int databaseSizeBeforeTest = addressLineRepository.findAll().size();
-        // set the field null
-        addressLine.setModificationDate(null);
-
-        // Create the AddressLine, which fails.
-        AddressLineDTO addressLineDTO = addressLineMapper.toDto(addressLine);
-
-        restAddressLineMockMvc
-            .perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(addressLineDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<AddressLine> addressLineList = addressLineRepository.findAll();
-        assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void getAllAddressLines() throws Exception {
         // Initialize the database
         addressLineRepository.saveAndFlush(addressLine);
@@ -527,8 +501,7 @@ public class AddressLineResourceIT {
             .andExpect(jsonPath("$.[*].managementServiceOrLegal").value(hasItem(DEFAULT_MANAGEMENT_SERVICE_OR_LEGAL.booleanValue())))
             .andExpect(jsonPath("$.[*].moa").value(hasItem(DEFAULT_MOA.booleanValue())))
             .andExpect(jsonPath("$.[*].moaOnly").value(hasItem(DEFAULT_MOA_ONLY.booleanValue())))
-            .andExpect(jsonPath("$.[*].managementStatePayment").value(hasItem(DEFAULT_MANAGEMENT_STATE_PAYMENT.booleanValue())))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].managementStatePayment").value(hasItem(DEFAULT_MANAGEMENT_STATE_PAYMENT.booleanValue())));
     }
 
     @Test
@@ -562,8 +535,7 @@ public class AddressLineResourceIT {
             .andExpect(jsonPath("$.managementServiceOrLegal").value(DEFAULT_MANAGEMENT_SERVICE_OR_LEGAL.booleanValue()))
             .andExpect(jsonPath("$.moa").value(DEFAULT_MOA.booleanValue()))
             .andExpect(jsonPath("$.moaOnly").value(DEFAULT_MOA_ONLY.booleanValue()))
-            .andExpect(jsonPath("$.managementStatePayment").value(DEFAULT_MANAGEMENT_STATE_PAYMENT.booleanValue()))
-            .andExpect(jsonPath("$.modificationDate").value(DEFAULT_MODIFICATION_DATE.toString()));
+            .andExpect(jsonPath("$.managementStatePayment").value(DEFAULT_MANAGEMENT_STATE_PAYMENT.booleanValue()));
     }
 
     @Test
@@ -1560,45 +1532,6 @@ public class AddressLineResourceIT {
 
     @Test
     @Transactional
-    void getAllAddressLinesByModificationDateIsEqualToSomething() throws Exception {
-        // Initialize the database
-        addressLineRepository.saveAndFlush(addressLine);
-
-        // Get all the addressLineList where modificationDate equals to DEFAULT_MODIFICATION_DATE
-        defaultAddressLineShouldBeFound("modificationDate.equals=" + DEFAULT_MODIFICATION_DATE);
-
-        // Get all the addressLineList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultAddressLineShouldNotBeFound("modificationDate.equals=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllAddressLinesByModificationDateIsInShouldWork() throws Exception {
-        // Initialize the database
-        addressLineRepository.saveAndFlush(addressLine);
-
-        // Get all the addressLineList where modificationDate in DEFAULT_MODIFICATION_DATE or UPDATED_MODIFICATION_DATE
-        defaultAddressLineShouldBeFound("modificationDate.in=" + DEFAULT_MODIFICATION_DATE + "," + UPDATED_MODIFICATION_DATE);
-
-        // Get all the addressLineList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultAddressLineShouldNotBeFound("modificationDate.in=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllAddressLinesByModificationDateIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        addressLineRepository.saveAndFlush(addressLine);
-
-        // Get all the addressLineList where modificationDate is not null
-        defaultAddressLineShouldBeFound("modificationDate.specified=true");
-
-        // Get all the addressLineList where modificationDate is null
-        defaultAddressLineShouldNotBeFound("modificationDate.specified=false");
-    }
-
-    @Test
-    @Transactional
     void getAllAddressLinesByPkRoutingCodeIsEqualToSomething() throws Exception {
         RoutingCode pkRoutingCode;
         if (TestUtil.findAll(em, RoutingCode.class).isEmpty()) {
@@ -1694,8 +1627,7 @@ public class AddressLineResourceIT {
             .andExpect(jsonPath("$.[*].managementServiceOrLegal").value(hasItem(DEFAULT_MANAGEMENT_SERVICE_OR_LEGAL.booleanValue())))
             .andExpect(jsonPath("$.[*].moa").value(hasItem(DEFAULT_MOA.booleanValue())))
             .andExpect(jsonPath("$.[*].moaOnly").value(hasItem(DEFAULT_MOA_ONLY.booleanValue())))
-            .andExpect(jsonPath("$.[*].managementStatePayment").value(hasItem(DEFAULT_MANAGEMENT_STATE_PAYMENT.booleanValue())))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].managementStatePayment").value(hasItem(DEFAULT_MANAGEMENT_STATE_PAYMENT.booleanValue())));
 
         // Check, that the count call also returns 1
         restAddressLineMockMvc
@@ -1763,8 +1695,7 @@ public class AddressLineResourceIT {
             .managementServiceOrLegal(UPDATED_MANAGEMENT_SERVICE_OR_LEGAL)
             .moa(UPDATED_MOA)
             .moaOnly(UPDATED_MOA_ONLY)
-            .managementStatePayment(UPDATED_MANAGEMENT_STATE_PAYMENT)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .managementStatePayment(UPDATED_MANAGEMENT_STATE_PAYMENT);
         AddressLineDTO addressLineDTO = addressLineMapper.toDto(updatedAddressLine);
 
         restAddressLineMockMvc
@@ -1800,7 +1731,6 @@ public class AddressLineResourceIT {
         assertThat(testAddressLine.getMoa()).isEqualTo(UPDATED_MOA);
         assertThat(testAddressLine.getMoaOnly()).isEqualTo(UPDATED_MOA_ONLY);
         assertThat(testAddressLine.getManagementStatePayment()).isEqualTo(UPDATED_MANAGEMENT_STATE_PAYMENT);
-        assertThat(testAddressLine.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -1896,8 +1826,7 @@ public class AddressLineResourceIT {
             .platformPeriodEnd(UPDATED_PLATFORM_PERIOD_END)
             .platformReceptionState(UPDATED_PLATFORM_RECEPTION_STATE)
             .managementLegalEngagement(UPDATED_MANAGEMENT_LEGAL_ENGAGEMENT)
-            .managementServiceOrLegal(UPDATED_MANAGEMENT_SERVICE_OR_LEGAL)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .managementServiceOrLegal(UPDATED_MANAGEMENT_SERVICE_OR_LEGAL);
 
         restAddressLineMockMvc
             .perform(
@@ -1932,7 +1861,6 @@ public class AddressLineResourceIT {
         assertThat(testAddressLine.getMoa()).isEqualTo(DEFAULT_MOA);
         assertThat(testAddressLine.getMoaOnly()).isEqualTo(DEFAULT_MOA_ONLY);
         assertThat(testAddressLine.getManagementStatePayment()).isEqualTo(DEFAULT_MANAGEMENT_STATE_PAYMENT);
-        assertThat(testAddressLine.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -1967,8 +1895,7 @@ public class AddressLineResourceIT {
             .managementServiceOrLegal(UPDATED_MANAGEMENT_SERVICE_OR_LEGAL)
             .moa(UPDATED_MOA)
             .moaOnly(UPDATED_MOA_ONLY)
-            .managementStatePayment(UPDATED_MANAGEMENT_STATE_PAYMENT)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+            .managementStatePayment(UPDATED_MANAGEMENT_STATE_PAYMENT);
 
         restAddressLineMockMvc
             .perform(
@@ -2003,7 +1930,6 @@ public class AddressLineResourceIT {
         assertThat(testAddressLine.getMoa()).isEqualTo(UPDATED_MOA);
         assertThat(testAddressLine.getMoaOnly()).isEqualTo(UPDATED_MOA_ONLY);
         assertThat(testAddressLine.getManagementStatePayment()).isEqualTo(UPDATED_MANAGEMENT_STATE_PAYMENT);
-        assertThat(testAddressLine.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test

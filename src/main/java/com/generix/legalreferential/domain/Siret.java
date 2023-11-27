@@ -3,11 +3,21 @@ package com.generix.legalreferential.domain;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.TypeEntity;
 import java.io.Serializable;
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
-import javax.persistence.*;
-import javax.validation.constraints.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -18,13 +28,13 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Table(name = "siret")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @SuppressWarnings("common-java:DuplicatedBlocks")
-public class Siret implements Serializable {
+public class Siret extends AbstractAuditingEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
-    @SequenceGenerator(name = "sequenceGenerator")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorSiret")
+    @SequenceGenerator(name = "sequenceGeneratorSiret")
     @Column(name = "id")
     private Long id;
 
@@ -48,14 +58,12 @@ public class Siret implements Serializable {
     @Column(name = "address_ligne_1", length = 109, nullable = false)
     private String addressLigne1;
 
-    @NotNull
     @Size(max = 38)
-    @Column(name = "address_ligne_2", length = 38, nullable = false)
+    @Column(name = "address_ligne_2", length = 38)
     private String addressLigne2;
 
-    @NotNull
     @Size(max = 26)
-    @Column(name = "address_ligne_3", length = 26, nullable = false)
+    @Column(name = "address_ligne_3", length = 26)
     private String addressLigne3;
 
     @NotNull
@@ -71,10 +79,6 @@ public class Siret implements Serializable {
     @Size(max = 100)
     @Column(name = "country", length = 100, nullable = false)
     private String country;
-
-    @NotNull
-    @Column(name = "modification_date", nullable = false)
-    private Instant modificationDate;
 
     @OneToMany(mappedBy = "fkRoutingCodeSiret")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -92,6 +96,7 @@ public class Siret implements Serializable {
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
+    @Override
     public Long getId() {
         return this.id;
     }
@@ -222,19 +227,6 @@ public class Siret implements Serializable {
         this.country = country;
     }
 
-    public Instant getModificationDate() {
-        return this.modificationDate;
-    }
-
-    public Siret modificationDate(Instant modificationDate) {
-        this.setModificationDate(modificationDate);
-        return this;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
-    }
-
     public Set<RoutingCode> getPkRoutingCodes() {
         return this.pkRoutingCodes;
     }
@@ -343,7 +335,6 @@ public class Siret implements Serializable {
             ", town='" + getTown() + "'" +
             ", postalCode=" + getPostalCode() +
             ", country='" + getCountry() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             "}";
     }
 }

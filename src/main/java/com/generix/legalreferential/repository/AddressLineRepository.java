@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -279,4 +280,11 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
     );
 
     Optional<AddressLine> findByAddressLineCode(String addressCode);
+
+    @Query(value = "select adr.id FROM address_line adr WHERE adr.origin_insert = 'fake'", nativeQuery = true)
+    List<Long> findAllFakeData();
+
+    @Modifying
+    @Query(value = "DELETE FROM AddressLine adr WHERE adr.id in ?1")
+    void dropAllFakeData(List<Long> ids);
 }

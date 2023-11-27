@@ -82,11 +82,7 @@ public class SirenResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Siren createEntity(EntityManager em) {
-        Siren siren = new Siren()
-            .sirenNum(DEFAULT_SIREN_NUM)
-            .companyName(DEFAULT_COMPANY_NAME)
-            .entityType(DEFAULT_ENTITY_TYPE)
-            .modificationDate(DEFAULT_MODIFICATION_DATE);
+        Siren siren = new Siren().sirenNum(DEFAULT_SIREN_NUM).companyName(DEFAULT_COMPANY_NAME).entityType(DEFAULT_ENTITY_TYPE);
         return siren;
     }
 
@@ -97,11 +93,7 @@ public class SirenResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Siren createUpdatedEntity(EntityManager em) {
-        Siren siren = new Siren()
-            .sirenNum(UPDATED_SIREN_NUM)
-            .companyName(UPDATED_COMPANY_NAME)
-            .entityType(UPDATED_ENTITY_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        Siren siren = new Siren().sirenNum(UPDATED_SIREN_NUM).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE);
         return siren;
     }
 
@@ -132,7 +124,6 @@ public class SirenResourceIT {
         assertThat(testSiren.getSirenNum()).isEqualTo(DEFAULT_SIREN_NUM);
         assertThat(testSiren.getCompanyName()).isEqualTo(DEFAULT_COMPANY_NAME);
         assertThat(testSiren.getEntityType()).isEqualTo(DEFAULT_ENTITY_TYPE);
-        assertThat(testSiren.getModificationDate()).isEqualTo(DEFAULT_MODIFICATION_DATE);
     }
 
     @Test
@@ -230,29 +221,6 @@ public class SirenResourceIT {
 
     @Test
     @Transactional
-    void checkModificationDateIsRequired() throws Exception {
-        int databaseSizeBeforeTest = sirenRepository.findAll().size();
-        // set the field null
-        siren.setModificationDate(null);
-
-        // Create the Siren, which fails.
-        SirenDTO sirenDTO = sirenMapper.toDto(siren);
-
-        restSirenMockMvc
-            .perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<Siren> sirenList = sirenRepository.findAll();
-        assertThat(sirenList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void getAllSirens() throws Exception {
         // Initialize the database
         sirenRepository.saveAndFlush(siren);
@@ -265,8 +233,7 @@ public class SirenResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(siren.getId().intValue())))
             .andExpect(jsonPath("$.[*].sirenNum").value(hasItem(DEFAULT_SIREN_NUM)))
             .andExpect(jsonPath("$.[*].companyName").value(hasItem(DEFAULT_COMPANY_NAME)))
-            .andExpect(jsonPath("$.[*].entityType").value(hasItem(DEFAULT_ENTITY_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].entityType").value(hasItem(DEFAULT_ENTITY_TYPE.toString())));
     }
 
     @Test
@@ -283,8 +250,7 @@ public class SirenResourceIT {
             .andExpect(jsonPath("$.id").value(siren.getId().intValue()))
             .andExpect(jsonPath("$.sirenNum").value(DEFAULT_SIREN_NUM))
             .andExpect(jsonPath("$.companyName").value(DEFAULT_COMPANY_NAME))
-            .andExpect(jsonPath("$.entityType").value(DEFAULT_ENTITY_TYPE.toString()))
-            .andExpect(jsonPath("$.modificationDate").value(DEFAULT_MODIFICATION_DATE.toString()));
+            .andExpect(jsonPath("$.entityType").value(DEFAULT_ENTITY_TYPE.toString()));
     }
 
     @Test
@@ -476,45 +442,6 @@ public class SirenResourceIT {
 
     @Test
     @Transactional
-    void getAllSirensByModificationDateIsEqualToSomething() throws Exception {
-        // Initialize the database
-        sirenRepository.saveAndFlush(siren);
-
-        // Get all the sirenList where modificationDate equals to DEFAULT_MODIFICATION_DATE
-        defaultSirenShouldBeFound("modificationDate.equals=" + DEFAULT_MODIFICATION_DATE);
-
-        // Get all the sirenList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultSirenShouldNotBeFound("modificationDate.equals=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllSirensByModificationDateIsInShouldWork() throws Exception {
-        // Initialize the database
-        sirenRepository.saveAndFlush(siren);
-
-        // Get all the sirenList where modificationDate in DEFAULT_MODIFICATION_DATE or UPDATED_MODIFICATION_DATE
-        defaultSirenShouldBeFound("modificationDate.in=" + DEFAULT_MODIFICATION_DATE + "," + UPDATED_MODIFICATION_DATE);
-
-        // Get all the sirenList where modificationDate equals to UPDATED_MODIFICATION_DATE
-        defaultSirenShouldNotBeFound("modificationDate.in=" + UPDATED_MODIFICATION_DATE);
-    }
-
-    @Test
-    @Transactional
-    void getAllSirensByModificationDateIsNullOrNotNull() throws Exception {
-        // Initialize the database
-        sirenRepository.saveAndFlush(siren);
-
-        // Get all the sirenList where modificationDate is not null
-        defaultSirenShouldBeFound("modificationDate.specified=true");
-
-        // Get all the sirenList where modificationDate is null
-        defaultSirenShouldNotBeFound("modificationDate.specified=false");
-    }
-
-    @Test
-    @Transactional
     void getAllSirensByPkSiretIsEqualToSomething() throws Exception {
         Siret pkSiret;
         if (TestUtil.findAll(em, Siret.class).isEmpty()) {
@@ -570,8 +497,7 @@ public class SirenResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(siren.getId().intValue())))
             .andExpect(jsonPath("$.[*].sirenNum").value(hasItem(DEFAULT_SIREN_NUM)))
             .andExpect(jsonPath("$.[*].companyName").value(hasItem(DEFAULT_COMPANY_NAME)))
-            .andExpect(jsonPath("$.[*].entityType").value(hasItem(DEFAULT_ENTITY_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].modificationDate").value(hasItem(DEFAULT_MODIFICATION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].entityType").value(hasItem(DEFAULT_ENTITY_TYPE.toString())));
 
         // Check, that the count call also returns 1
         restSirenMockMvc
@@ -619,11 +545,7 @@ public class SirenResourceIT {
         Siren updatedSiren = sirenRepository.findById(siren.getId()).get();
         // Disconnect from session so that the updates on updatedSiren are not directly saved in db
         em.detach(updatedSiren);
-        updatedSiren
-            .sirenNum(UPDATED_SIREN_NUM)
-            .companyName(UPDATED_COMPANY_NAME)
-            .entityType(UPDATED_ENTITY_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        updatedSiren.sirenNum(UPDATED_SIREN_NUM).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE);
         SirenDTO sirenDTO = sirenMapper.toDto(updatedSiren);
 
         restSirenMockMvc
@@ -642,7 +564,6 @@ public class SirenResourceIT {
         assertThat(testSiren.getSirenNum()).isEqualTo(UPDATED_SIREN_NUM);
         assertThat(testSiren.getCompanyName()).isEqualTo(UPDATED_COMPANY_NAME);
         assertThat(testSiren.getEntityType()).isEqualTo(UPDATED_ENTITY_TYPE);
-        assertThat(testSiren.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -729,11 +650,7 @@ public class SirenResourceIT {
         Siren partialUpdatedSiren = new Siren();
         partialUpdatedSiren.setId(siren.getId());
 
-        partialUpdatedSiren
-            .sirenNum(UPDATED_SIREN_NUM)
-            .companyName(UPDATED_COMPANY_NAME)
-            .entityType(UPDATED_ENTITY_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        partialUpdatedSiren.sirenNum(UPDATED_SIREN_NUM).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE);
 
         restSirenMockMvc
             .perform(
@@ -751,7 +668,6 @@ public class SirenResourceIT {
         assertThat(testSiren.getSirenNum()).isEqualTo(UPDATED_SIREN_NUM);
         assertThat(testSiren.getCompanyName()).isEqualTo(UPDATED_COMPANY_NAME);
         assertThat(testSiren.getEntityType()).isEqualTo(UPDATED_ENTITY_TYPE);
-        assertThat(testSiren.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test
@@ -766,11 +682,7 @@ public class SirenResourceIT {
         Siren partialUpdatedSiren = new Siren();
         partialUpdatedSiren.setId(siren.getId());
 
-        partialUpdatedSiren
-            .sirenNum(UPDATED_SIREN_NUM)
-            .companyName(UPDATED_COMPANY_NAME)
-            .entityType(UPDATED_ENTITY_TYPE)
-            .modificationDate(UPDATED_MODIFICATION_DATE);
+        partialUpdatedSiren.sirenNum(UPDATED_SIREN_NUM).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE);
 
         restSirenMockMvc
             .perform(
@@ -788,7 +700,6 @@ public class SirenResourceIT {
         assertThat(testSiren.getSirenNum()).isEqualTo(UPDATED_SIREN_NUM);
         assertThat(testSiren.getCompanyName()).isEqualTo(UPDATED_COMPANY_NAME);
         assertThat(testSiren.getEntityType()).isEqualTo(UPDATED_ENTITY_TYPE);
-        assertThat(testSiren.getModificationDate()).isEqualTo(UPDATED_MODIFICATION_DATE);
     }
 
     @Test

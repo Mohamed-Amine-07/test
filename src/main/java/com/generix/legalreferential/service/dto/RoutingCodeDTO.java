@@ -2,9 +2,9 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.Type;
 import java.io.Serializable;
-import java.time.Instant;
 import java.util.Objects;
-import javax.validation.constraints.*;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.RoutingCode} entity.
@@ -12,6 +12,7 @@ import javax.validation.constraints.*;
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class RoutingCodeDTO implements Serializable {
 
+    private static final long serialVersionUID = 7551847794940174976L;
     private Long id;
 
     @NotNull
@@ -24,9 +25,6 @@ public class RoutingCodeDTO implements Serializable {
 
     @NotNull
     private Type type;
-
-    @NotNull
-    private Instant modificationDate;
 
     private SiretDTO fkRoutingCodeSiret;
 
@@ -60,14 +58,6 @@ public class RoutingCodeDTO implements Serializable {
 
     public void setType(Type type) {
         this.type = type;
-    }
-
-    public Instant getModificationDate() {
-        return modificationDate;
-    }
-
-    public void setModificationDate(Instant modificationDate) {
-        this.modificationDate = modificationDate;
     }
 
     public SiretDTO getFkRoutingCodeSiret() {
@@ -107,7 +97,6 @@ public class RoutingCodeDTO implements Serializable {
             ", routingCode='" + getRoutingCode() + "'" +
             ", label='" + getLabel() + "'" +
             ", type='" + getType() + "'" +
-            ", modificationDate='" + getModificationDate() + "'" +
             ", fkRoutingCodeSiret=" + getFkRoutingCodeSiret() +
             "}";
     }

@@ -1,7 +1,10 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.domain.*; // for static metamodels
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.domain.AddressLine_;
+import com.generix.legalreferential.domain.RoutingCode_;
+import com.generix.legalreferential.domain.Siren_;
+import com.generix.legalreferential.domain.Siret_;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.criteria.AddressLineCriteria;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
@@ -162,9 +165,6 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
             if (criteria.getManagementStatePayment() != null) {
                 specification =
                     specification.and(buildSpecification(criteria.getManagementStatePayment(), AddressLine_.managementStatePayment));
-            }
-            if (criteria.getModificationDate() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getModificationDate(), AddressLine_.modificationDate));
             }
             if (criteria.getPkRoutingCodeId() != null) {
                 specification =
