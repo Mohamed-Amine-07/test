@@ -35,6 +35,9 @@ pipeline {
     post {
         always {
             deleteDir()
+              cleanWs()
+           sh "docker rmi chassagne/legal-referential-back:${VERSION_TAG} -f "
+
         }
     }
 }
