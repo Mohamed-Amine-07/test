@@ -29,4 +29,5 @@
     <include file="/config/liquibase/changelog/20231121091283_AIO-16231_update_table_default_value.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20231122101013_AIO-16231_update_sequence.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20231123098025_AIO-16231_add_index.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20231129091400_perf_sql_add_index.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
