@@ -803,6 +803,32 @@
     </build>
     <profiles>
         <profile>
+            <id>release</id>
+            <distributionManagement>
+                <repository>
+                    <id>releasesLegalRef</id>
+                    <url>https://nexus.chassagne-repo.generixgroup.com/content/repositories/releasesLegal-Ref</url>
+                </repository>
+                <snapshotRepository>
+                    <id>snapshotsForLegalref</id>
+                    <url>https://nexus.chassagne-repo.generixgroup.com/content/repositories/Legal-ref-Snapshots</url>
+                </snapshotRepository>
+            </distributionManagement>
+        </profile>
+        <profile>
+            <id>qualif</id>
+            <distributionManagement>
+                <repository>
+                    <id>legalRefToQualify</id>
+                    <url>https://nexus.chassagne-repo.generixgroup.com/content/repositories/legalrefToQualif</url>
+                </repository>
+                <snapshotRepository>
+                    <id>snapshotsForLegalref</id>
+                    <url>https://nexus.chassagne-repo.generixgroup.com/content/repositories/Legal-ref-Snapshots</url>
+                </snapshotRepository>
+            </distributionManagement>
+        </profile>
+        <profile>
             <id>no-liquibase</id>
             <properties>
                 <profile.no-liquibase>,no-liquibase</profile.no-liquibase>
