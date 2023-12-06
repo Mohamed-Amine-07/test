@@ -317,6 +317,7 @@
     </dependencies>
 
     <build>
+
         <defaultGoal>spring-boot:run</defaultGoal>
         <plugins>
             <plugin>
@@ -926,7 +927,36 @@
             </dependencies>
             <build>
                 <plugins>
-
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <configuration>
+                            <excludes>
+                                <exclude>config/application*.yml</exclude>
+                            </excludes>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-assembly-plugin</artifactId>
+                        <version>3.3.0</version> <!-- Use a version compatible with your Maven version -->
+                        <executions>
+                            <execution>
+                                <id>create-zip</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>single</goal>
+                                </goals>
+                                <configuration>
+                                    <descriptors>
+                                        <descriptor>assembly.xml</descriptor>
+                                    </descriptors>
+                                    <finalName>${project.artifactId}-${project.version}-distribution</finalName>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
                 </plugins>
                 <pluginManagement>
                     <plugins>
@@ -1212,6 +1242,8 @@
                             It has no influence on the Maven build itself.
                             Remove when the m2e plugin can correctly bind to Maven lifecycle
                         -->
+
+
                         <plugin>
                             <groupId>org.eclipse.m2e</groupId>
                             <artifactId>lifecycle-mapping</artifactId>
