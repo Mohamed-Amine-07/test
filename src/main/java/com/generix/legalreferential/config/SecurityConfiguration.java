@@ -13,12 +13,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtDecoders;
-import org.springframework.security.oauth2.jwt.JwtValidators;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 import org.zalando.problem.spring.web.advice.security.SecurityProblemSupport;
 import tech.jhipster.config.JHipsterProperties;
 
@@ -72,6 +69,7 @@ public class SecurityConfiguration {
         .and()
             .oauth2ResourceServer(oauth2 -> oauth2.authenticationManagerResolver(customAuthenticationManagerResolver))
                 .oauth2Client();
+        http.addFilterAfter(new CSPFilter(http), ChannelProcessingFilter.class);
         return http.build();
         // @formatter:on
     }
@@ -88,4 +86,5 @@ public class SecurityConfiguration {
 
         return jwtDecoder;
     }
+
 }
