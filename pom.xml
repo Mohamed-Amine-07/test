@@ -717,7 +717,7 @@
                                         <directory>src/main/resources/</directory>
                                         <filtering>false</filtering>
                                         <excludes>
-                                            <exclude>config/*.yml</exclude>
+                                            <exclude>config/application*.yml</exclude>
                                         </excludes>
                                     </resource>
                                 </resources>
@@ -836,7 +836,7 @@
                         <version>3.1.0</version>
                         <configuration>
                             <excludes>
-                                <exclude>config/application*.yml</exclude>
+                                <exclude>config/application-*.yml</exclude>
                             </excludes>
                         </configuration>
                     </plugin>
@@ -900,7 +900,7 @@
                         <version>3.1.0</version>
                         <configuration>
                             <excludes>
-                                <exclude>config/application*.yml</exclude>
+                                <exclude>config/application-*.yml</exclude>
                             </excludes>
                         </configuration>
                     </plugin>
@@ -968,7 +968,7 @@
                         <version>3.1.0</version>
                         <configuration>
                             <excludes>
-                                <exclude>config/application*.yml</exclude>
+                                <exclude>config/application-*.yml</exclude>
                             </excludes>
                         </configuration>
                     </plugin>

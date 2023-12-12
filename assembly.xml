@@ -21,7 +21,7 @@
             <directory>src/main/resources/config</directory>
             <outputDirectory>/setup/config</outputDirectory>
             <includes>
-                <include>application*.yml</include>
+                <include>application-*.yml</include>
             </includes>
         </fileSet>
     </fileSets>
