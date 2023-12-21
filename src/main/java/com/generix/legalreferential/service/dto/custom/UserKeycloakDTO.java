@@ -7,7 +7,7 @@ import java.util.List;
 public class UserKeycloakDTO extends UserKeycloak implements Serializable {
 
     private static final long serialVersionUID = 8959345949155153347L;
-    private List<UserKeycloakRoles> roles = new ArrayList<>();
+    private List<UserKeycloakRoles> roles;
 
     private String password;
 

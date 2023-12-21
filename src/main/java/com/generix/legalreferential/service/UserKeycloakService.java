@@ -8,12 +8,8 @@ import com.generix.legalreferential.service.dto.custom.UserKeycloakCredentials;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
 import com.generix.legalreferential.service.mapper.UserKeycloakMapper;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+
+import java.util.*;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,6 +101,8 @@ public class UserKeycloakService {
                             .filter(Objects::nonNull)
                             .collect(Collectors.toList());
                         user.setRoles(listRoles);
+                    } else {
+                        user.setRoles(Collections.emptyList());
                     }
 
                     return user;
