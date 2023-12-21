@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.dto.custom;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 
 public class UserKeycloakDTO extends UserKeycloak implements Serializable {
