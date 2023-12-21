@@ -136,7 +136,7 @@ public class UserKeycloakService {
             oAuth2RestTemplate.delete(urlRoles, lstRolesToDelete);
         }
 
-        if(userKeycloakDTO.getRoles() != null && !userKeycloakDTO.getRoles().isEmpty()) {
+        if(userKeycloakDTO.getRoles() != null) {
             oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
         }
         updatePassword(userKeycloakDTO, realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users/", userKeycloakDTO);
