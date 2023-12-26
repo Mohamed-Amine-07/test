@@ -10,6 +10,7 @@ import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
 import com.generix.legalreferential.service.mapper.UserKeycloakMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -105,6 +106,8 @@ public class UserKeycloakService {
                             .filter(Objects::nonNull)
                             .collect(Collectors.toList());
                         user.setRoles(listRoles);
+                    } else {
+                        user.setRoles(Collections.emptyList());
                     }
 
                     return user;
@@ -136,8 +139,9 @@ public class UserKeycloakService {
             oAuth2RestTemplate.delete(urlRoles, lstRolesToDelete);
         }
 
-        oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
-
+        if(userKeycloakDTO.getRoles() != null && !userKeycloakDTO.getRoles().isEmpty()) {
+            oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
+        }
         updatePassword(userKeycloakDTO, realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users/", userKeycloakDTO);
 
         return this.getAll().stream().filter(el -> el != null && el.getId().equals(userKeycloakDTO.getId())).findFirst().orElse(null);

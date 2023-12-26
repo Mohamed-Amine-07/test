@@ -362,8 +362,8 @@ public class CustomAddressLineDTO implements Serializable {
                 Boolean.toString(statutMoaUnique),
                 Boolean.toString(gestionStatutMisePaiement)
             )
-            .map(value -> value != null ? value.replaceAll("\"", "\"\"") : null)
-            .map(value -> value != null ? Stream.of("\"", ",").anyMatch(value::contains) ? "\"" + value + "\"" : value : null)
+            .map(value -> value != null ? value.replaceAll("\"", "\"\"") : "")
+            .map(value -> value != null ? Stream.of("\"", ",").anyMatch(value::contains) ? "\"" + value + "\"" : value : "")
             .collect(Collectors.joining(";"));
     }
 

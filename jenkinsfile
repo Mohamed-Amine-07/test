@@ -12,7 +12,7 @@ pipeline {
             }
         }
 
-        stage('Run mvnw Jib Command with fixed image') {
+        stage('Build') {
             steps {
                 script {
                     sh 'chmod +x ./mvnw'
@@ -21,7 +21,7 @@ pipeline {
             }
         }
 
-       stage('Run mvnw Jib Command with dynamic image') {
+       stage('Push') {
     steps {
         script {
             withCredentials([usernamePassword(credentialsId: 'Docker-Hub-credentials', usernameVariable: 'DOCKER_HUB_USERNAME', passwordVariable: 'DOCKER_HUB_TOKEN')]) {
@@ -34,7 +34,8 @@ pipeline {
     }
     post {
         always {
-            deleteDir()
+          cleanWs()
+            sh "docker rmi chassagne/legal-referential-back:${VERSION_TAG} -f "
         }
     }
 }
