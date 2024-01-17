@@ -94,3 +94,8 @@ management:
   health:
     mail:
       enabled: false
+tokenvalidator:
+  security:
+    url-auth-server: https://auth.staging.apps.generix.biz/auth
+    cache-token-delay: 60
+    cache-certs-keys-delay: 600
