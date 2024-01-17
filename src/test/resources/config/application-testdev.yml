@@ -32,3 +32,8 @@ spring:
       hibernate.hbm2ddl.auto: validate
       hibernate.jdbc.time_zone: UTC
       hibernate.query.fail_on_pagination_over_collection_fetch: true
+tokenvalidator:
+  security:
+    url-base-keycloak: https://auth.staging.apps.generix.biz/auth
+    delay-cache-token: 7200
+    delay-cache-certs-keys: 86400

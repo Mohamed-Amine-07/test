@@ -1,7 +1,5 @@
 package com.generix.legalreferential.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -9,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.security.core.Authentication;
@@ -28,8 +25,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 public final class SecurityUtils {
 
     public static final String CLAIMS_NAMESPACE = "https://www.jhipster.tech/";
-
-    public static Map<String, RealmConfig> realmsCache = new ConcurrentHashMap<>();
+    public static final String PREFERRED_USERNAME = "preferred_username";
 
     private SecurityUtils() {}
 
@@ -48,18 +44,18 @@ public final class SecurityUtils {
             return null;
         } else if (authentication instanceof BearerTokenAuthentication) {
             Map<String, Object> tokenAttributes = ((BearerTokenAuthentication) authentication).getTokenAttributes();
-            if (tokenAttributes.containsKey("preferred_username")) {
-                return (String) tokenAttributes.get("preferred_username");
+            if (tokenAttributes.containsKey(PREFERRED_USERNAME)) {
+                return (String) tokenAttributes.get(PREFERRED_USERNAME);
             }
         } else if (authentication.getPrincipal() instanceof UserDetails) {
             UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
             return springSecurityUser.getUsername();
         } else if (authentication instanceof JwtAuthenticationToken) {
-            return (String) ((JwtAuthenticationToken) authentication).getToken().getClaims().get("preferred_username");
+            return (String) ((JwtAuthenticationToken) authentication).getToken().getClaims().get(PREFERRED_USERNAME);
         } else if (authentication.getPrincipal() instanceof DefaultOidcUser) {
             Map<String, Object> attributes = ((DefaultOidcUser) authentication.getPrincipal()).getAttributes();
-            if (attributes.containsKey("preferred_username")) {
-                return (String) attributes.get("preferred_username");
+            if (attributes.containsKey(PREFERRED_USERNAME)) {
+                return (String) attributes.get(PREFERRED_USERNAME);
             }
         } else if (authentication.getPrincipal() instanceof String) {
             return (String) authentication.getPrincipal();
@@ -133,27 +129,6 @@ public final class SecurityUtils {
         return roles.stream().filter(role -> role.startsWith("ROLE_")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());
     }
 
-    public static RealmConfig getRealmsCache(String realm) {
-        try {
-            if (!realmsCache.containsKey(realm)) {
-                InputStream is = SecurityUtils.class.getResourceAsStream("/config/" + realm + "-keycloak.json");
-                if (is == null) {
-                    throw new RuntimeException("no config file for realm: " + realm);
-                }
-                ObjectMapper mapper = new ObjectMapper();
-                RealmConfig realmConfig = mapper.readValue(is, RealmConfig.class);
-                realmsCache.put(realmConfig.getRealm(), realmConfig);
-            }
-            return realmsCache.get(realm);
-        } catch (Exception ex) {
-            throw new RuntimeException(ex.getMessage());
-        }
-    }
-
-    public static RealmConfig getRealmConfigCurrentUser() {
-        return getRealmsCache(getRealmCurrentUser());
-    }
-
     public static String getRealmCurrentUser() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
@@ -172,5 +147,15 @@ public final class SecurityUtils {
                 return iss.substring(iss.indexOf("/realms") + 8);
             }
         }
+    }
+
+    public static RealmConfig getRealmFromConnectedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Map<String, Object> mapClaims = ((BearerTokenAuthentication) authentication).getTokenAttributes();
+        String clientId = (String) mapClaims.get("azp");
+        String fullUrl = (String) mapClaims.get("iss");
+        String realm = fullUrl.substring(fullUrl.indexOf("realms/") + 7);
+        String urlBase = fullUrl.substring(0, fullUrl.indexOf("/realms/"));
+        return new RealmConfig(realm, fullUrl, urlBase, clientId);
     }
 }

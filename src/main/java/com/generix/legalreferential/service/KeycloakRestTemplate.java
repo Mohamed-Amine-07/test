@@ -15,12 +15,12 @@ public class KeycloakRestTemplate extends RestTemplate {
     public static final String AUTHORIZATION = "Authorization";
     public static final String BEARER = "Bearer ";
 
-    public static Map<String, TokenResponse> tokenCache = new ConcurrentHashMap<>();
+    private static Map<String, TokenResponse> tokenCache = new ConcurrentHashMap<>();
 
     public KeycloakRestTemplate(RestTemplateTokenRequester restTemplateTokenRequester) {
         this.getInterceptors()
             .add((request, body, execution) -> {
-                RealmConfig realmConfig = SecurityUtils.getRealmConfigCurrentUser();
+                RealmConfig realmConfig = SecurityUtils.getRealmFromConnectedUser();
                 TokenResponse token;
                 if (!tokenCache.containsKey(realmConfig.getRealm())) {
                     token = restTemplateTokenRequester.requestAccessToken(realmConfig);
