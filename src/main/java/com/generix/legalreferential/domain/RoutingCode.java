@@ -55,6 +55,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @OneToOne(mappedBy = "pkRoutingCode")
     private AddressLine fkRoutingCodeAddressLine;
 
+    @NotNull
     @ManyToOne
     @JsonIgnoreProperties(value = { "pkRoutingCodes", "pkAddressLines", "fkSiretSiren" }, allowSetters = true)
     private Siret fkRoutingCodeSiret;

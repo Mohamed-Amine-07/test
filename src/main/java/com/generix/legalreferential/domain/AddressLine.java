@@ -5,6 +5,7 @@ import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
+import com.generix.legalreferential.domain.validation.AddressLineConstraint;
 import java.io.Serializable;
 import java.time.Instant;
 import javax.persistence.Column;
@@ -30,6 +31,7 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Entity
 @Table(name = "address_line")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+@AddressLineConstraint
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class AddressLine extends AbstractAuditingEntity implements Serializable {
 

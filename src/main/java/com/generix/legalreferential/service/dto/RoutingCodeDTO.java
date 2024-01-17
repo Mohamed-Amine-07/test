@@ -26,6 +26,7 @@ public class RoutingCodeDTO implements Serializable {
     @NotNull
     private Type type;
 
+    @NotNull
     private SiretDTO fkRoutingCodeSiret;
 
     public Long getId() {

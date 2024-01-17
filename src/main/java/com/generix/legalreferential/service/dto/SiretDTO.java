@@ -47,6 +47,7 @@ public class SiretDTO implements Serializable {
     @Size(max = 100)
     private String country;
 
+    @NotNull
     private SirenDTO fkSiretSiren;
 
     public Long getId() {
