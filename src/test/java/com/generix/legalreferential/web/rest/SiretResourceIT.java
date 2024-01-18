@@ -138,6 +138,9 @@ public class SiretResourceIT {
     @BeforeEach
     public void initTest() {
         siret = createEntity(em);
+        Siren siren = SirenResourceIT.createEntity(em);
+        em.persist(siren);
+        siret.setFkSiretSiren(siren);
     }
 
     @Test
@@ -1057,6 +1060,12 @@ public class SiretResourceIT {
         if (TestUtil.findAll(em, RoutingCode.class).isEmpty()) {
             siretRepository.saveAndFlush(siret);
             pkRoutingCode = RoutingCodeResourceIT.createEntity(em);
+            Siren siren = SirenResourceIT.createEntity(em);
+            em.persist(siren);
+            Siret siret = SiretResourceIT.createEntity(em);
+            siret.setFkSiretSiren(siren);
+            em.persist(siret);
+            pkRoutingCode.setFkRoutingCodeSiret(siret);
         } else {
             pkRoutingCode = TestUtil.findAll(em, RoutingCode.class).get(0);
         }
@@ -1080,6 +1089,13 @@ public class SiretResourceIT {
         if (TestUtil.findAll(em, AddressLine.class).isEmpty()) {
             siretRepository.saveAndFlush(siret);
             pkAddressLine = AddressLineResourceIT.createEntity(em);
+
+            Siren siren = SirenResourceIT.createEntity(em);
+            em.persist(siren);
+            Siret siret = SiretResourceIT.createEntity(em);
+            siret.setFkSiretSiren(siren);
+            em.persist(siret);
+            pkAddressLine.setFkAddressLineSiret(siret);
         } else {
             pkAddressLine = TestUtil.findAll(em, AddressLine.class).get(0);
         }

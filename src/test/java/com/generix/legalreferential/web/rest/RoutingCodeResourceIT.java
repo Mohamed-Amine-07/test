@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
+import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Type;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
@@ -100,6 +101,12 @@ public class RoutingCodeResourceIT {
     @BeforeEach
     public void initTest() {
         routingCode = createEntity(em);
+        Siren siren = SirenResourceIT.createEntity(em);
+        em.persist(siren);
+        Siret siret = SiretResourceIT.createEntity(em);
+        siret.setFkSiretSiren(siren);
+        em.persist(siret);
+        routingCode.setFkRoutingCodeSiret(siret);
     }
 
     @Test
@@ -447,6 +454,12 @@ public class RoutingCodeResourceIT {
         if (TestUtil.findAll(em, AddressLine.class).isEmpty()) {
             routingCodeRepository.saveAndFlush(routingCode);
             fkRoutingCodeAddressLine = AddressLineResourceIT.createEntity(em);
+            Siren siren = SirenResourceIT.createEntity(em);
+            em.persist(siren);
+            Siret siret = SiretResourceIT.createEntity(em);
+            siret.setFkSiretSiren(siren);
+            em.persist(siret);
+            fkRoutingCodeAddressLine.setFkAddressLineSiret(siret);
         } else {
             fkRoutingCodeAddressLine = TestUtil.findAll(em, AddressLine.class).get(0);
         }
