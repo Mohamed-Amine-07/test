@@ -105,6 +105,6 @@ jhipster:
 # application:
 tokenvalidator:
   security:
-    url-auth-server: https://auth.staging.apps.generix.biz/auth
-    cache-token-delay: 60
-    cache-certs-keys-delay: 600
+    url_auth_server: https://auth.staging.apps.generix.biz/auth
+    cache_token_delay: 60
+    cache_certs_keys_delay: 600

@@ -27,13 +27,13 @@ public class SecurityConfiguration {
 
     private final TokenProvider tokenProvider;
 
-    @Value("${tokenvalidator.security.url-auth-server}")
+    @Value("${tokenvalidator.security.url_auth_server}")
     private String urlBaseKeycloak;
 
-    @Value("${tokenvalidator.security.cache-token-delay}")
+    @Value("${tokenvalidator.security.cache_token_delay}")
     private int delayCachetoken;
 
-    @Value("${tokenvalidator.security.cache-certs-keys-delay}")
+    @Value("${tokenvalidator.security.cache_certs_keys_delay}")
     private int delayCacheCertsKeys;
 
     public SecurityConfiguration(
