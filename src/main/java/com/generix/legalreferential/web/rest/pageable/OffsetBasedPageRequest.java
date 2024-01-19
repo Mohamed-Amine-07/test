@@ -1,4 +1,4 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.pageable;
 
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.io.Serializable;
