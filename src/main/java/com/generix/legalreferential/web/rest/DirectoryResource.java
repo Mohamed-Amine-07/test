@@ -7,7 +7,9 @@ import com.generix.legalreferential.service.criteria.CustomAddressLineCriteria;
 import com.generix.legalreferential.service.dto.custom.BodyRequestAnnuaire;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTOList;
+import com.generix.legalreferential.service.pageable.AddressLineQueryResult;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.rest.pageable.OffsetBasedPageRequest;
 import com.thoughtworks.xstream.XStream;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,7 +19,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Calendar;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.ObjectUtils;
@@ -187,10 +188,11 @@ public class DirectoryResource {
             libellePays
         );
 
-        List<CustomAddressLineDTO> page = customAddressLineQueryService.findByCriteria(criteria, pageable);
+        AddressLineQueryResult page = customAddressLineQueryService.findByCriteria(criteria, pageable);
         if (formatFile.CSV.equals(formatFile)) {
             String headerCsv = CustomAddressLineDTO.headerCsvRow();
             String recordAsCsv = page
+                .getResultData()
                 .stream()
                 .map(CustomAddressLineDTO::toCsvRow)
                 .collect(Collectors.joining(System.getProperty("line.separator")));
@@ -209,7 +211,7 @@ public class DirectoryResource {
             xstream.alias("lignes-annuaires", CustomAddressLineDTOList.class);
             xstream.addImplicitCollection(CustomAddressLineDTOList.class, "listAddress");
             CustomAddressLineDTOList listAddress = new CustomAddressLineDTOList();
-            listAddress.addAll(page);
+            listAddress.addAll(page.getResultData());
             String xml = xstream.toXML(listAddress);
 
             String fileName = "annuaires" + Calendar.getInstance().getTimeInMillis() + ".xml";
@@ -218,7 +220,9 @@ public class DirectoryResource {
 
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_XML).headers(headers).body(xml);
         } else {
-            return ResponseEntity.ok().body(page);
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("X-Total-Count", Long.toString(page.getTotalRecords()));
+            return ResponseEntity.ok().headers(headers).body(page.getResultData());
         }
     }
 }

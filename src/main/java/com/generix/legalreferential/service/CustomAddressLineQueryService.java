@@ -5,6 +5,7 @@ import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.criteria.CustomAddressLineCriteria;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTO;
 import com.generix.legalreferential.service.mapper.CustomAddressLineMapper;
+import com.generix.legalreferential.service.pageable.AddressLineQueryResult;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -61,40 +62,191 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
     }
 
     @Transactional(readOnly = true)
-    public List<CustomAddressLineDTO> findByCriteria(CustomAddressLineCriteria criteria, Pageable page) {
+    public AddressLineQueryResult findByCriteria(CustomAddressLineCriteria criteria, Pageable page) {
         log.debug("find by criteria : {}, body page: {}", criteria, page);
         boolean searchInTableSiren = searchInTableSiren(criteria);
         boolean searchInTableSiret = searchInTableSiret(criteria);
         boolean searchInTableRoutingCode = searchInTableRoutingCode(criteria);
+        AddressLineQueryResult result = new AddressLineQueryResult();
 
         if (searchInTableRoutingCode) {
-            return getlistByRoutingCode(criteria, page, searchInTableSiren, searchInTableSiret);
+            result = getlistByRoutingCode(criteria, page, searchInTableSiren, searchInTableSiret);
         } else if (searchInTableSiret) {
             if (!searchInTableSiren) {
-                return addressLineRepository
+                result.setResultData(
+                    addressLineRepository
+                        .findAllById(
+                            addressLineRepository.findAllByCriteriaSiret(
+                                criteria.getSiretDestinataire(),
+                                ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
+                                addPercentForLike(criteria.getLibelleAdresse()),
+                                ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
+                                addPercentForLike(criteria.getCodePostal()),
+                                ObjectUtils.isEmpty(criteria.getCodePostal()),
+                                addPercentForLike(criteria.getLibelleCommune()),
+                                ObjectUtils.isEmpty(criteria.getLibelleCommune()),
+                                addPercentForLike(criteria.getLibellePays()),
+                                ObjectUtils.isEmpty(criteria.getLibellePays()),
+                                page.getPageSize(),
+                                page.getOffset()
+                            )
+                        )
+                        .stream()
+                        .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
+                        .collect(Collectors.toList())
+                );
+
+                result.setTotalRecords(
+                    addressLineRepository.findAllByCriteriaSiretCount(
+                        criteria.getSiretDestinataire(),
+                        ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
+                        addPercentForLike(criteria.getLibelleAdresse()),
+                        ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
+                        addPercentForLike(criteria.getCodePostal()),
+                        ObjectUtils.isEmpty(criteria.getCodePostal()),
+                        addPercentForLike(criteria.getLibelleCommune()),
+                        ObjectUtils.isEmpty(criteria.getLibelleCommune()),
+                        addPercentForLike(criteria.getLibellePays()),
+                        ObjectUtils.isEmpty(criteria.getLibellePays())
+                    )
+                );
+            } else {
+                result.setResultData(
+                    addressLineRepository
+                        .findAllById(
+                            addressLineRepository.findAllByCriteriaSiretAndOther(
+                                criteria.getSiretDestinataire(),
+                                ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
+                                addPercentForLike(criteria.getLibelleAdresse()),
+                                ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
+                                addPercentForLike(criteria.getCodePostal()),
+                                ObjectUtils.isEmpty(criteria.getCodePostal()),
+                                addPercentForLike(criteria.getLibelleCommune()),
+                                ObjectUtils.isEmpty(criteria.getLibelleCommune()),
+                                addPercentForLike(criteria.getLibellePays()),
+                                ObjectUtils.isEmpty(criteria.getLibellePays()),
+                                criteria.getSirenDestinataire(),
+                                ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
+                                addPercentForLike(criteria.getRaisonSocialeDestinataire()),
+                                ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
+                                criteria.getTypeEntiteDestinataireString(),
+                                ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire()),
+                                page.getPageSize(),
+                                page.getOffset()
+                            )
+                        )
+                        .stream()
+                        .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
+                        .collect(Collectors.toList())
+                );
+
+                result.setTotalRecords(
+                    addressLineRepository.findAllByCriteriaSiretAndOtherCount(
+                        criteria.getSiretDestinataire(),
+                        ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
+                        addPercentForLike(criteria.getLibelleAdresse()),
+                        ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
+                        addPercentForLike(criteria.getCodePostal()),
+                        ObjectUtils.isEmpty(criteria.getCodePostal()),
+                        addPercentForLike(criteria.getLibelleCommune()),
+                        ObjectUtils.isEmpty(criteria.getLibelleCommune()),
+                        addPercentForLike(criteria.getLibellePays()),
+                        ObjectUtils.isEmpty(criteria.getLibellePays()),
+                        criteria.getSirenDestinataire(),
+                        ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
+                        addPercentForLike(criteria.getRaisonSocialeDestinataire()),
+                        ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
+                        criteria.getTypeEntiteDestinataireString(),
+                        ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire())
+                    )
+                );
+            }
+            return result;
+        } else {
+            result.setResultData(
+                addressLineRepository
                     .findAllById(
-                        addressLineRepository.findAllByCriteriaSiret(
-                            criteria.getSiretDestinataire(),
-                            ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
-                            addPercentForLike(criteria.getLibelleAdresse()),
-                            ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
-                            addPercentForLike(criteria.getCodePostal()),
-                            ObjectUtils.isEmpty(criteria.getCodePostal()),
-                            addPercentForLike(criteria.getLibelleCommune()),
-                            ObjectUtils.isEmpty(criteria.getLibelleCommune()),
-                            addPercentForLike(criteria.getLibellePays()),
-                            ObjectUtils.isEmpty(criteria.getLibellePays()),
+                        addressLineRepository.findAllByCriteriaOnlySiren(
+                            criteria.getSirenDestinataire(),
+                            ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
+                            addPercentForLike(criteria.getRaisonSocialeDestinataire()),
+                            ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
+                            criteria.getTypeEntiteDestinataireString(),
+                            ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire()),
                             page.getPageSize(),
                             page.getOffset()
                         )
                     )
                     .stream()
                     .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
-                    .collect(Collectors.toList());
-            } else {
-                return addressLineRepository
+                    .collect(Collectors.toList())
+            );
+
+            result.setTotalRecords(
+                addressLineRepository.findAllByCriteriaOnlySirenCount(
+                    criteria.getSirenDestinataire(),
+                    ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
+                    addPercentForLike(criteria.getRaisonSocialeDestinataire()),
+                    ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
+                    criteria.getTypeEntiteDestinataireString(),
+                    ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire())
+                )
+            );
+        }
+        return result;
+    }
+
+    private AddressLineQueryResult getlistByRoutingCode(
+        CustomAddressLineCriteria criteria,
+        Pageable page,
+        boolean searchInTableSiren,
+        boolean searchInTableSiret
+    ) {
+        AddressLineQueryResult result = new AddressLineQueryResult();
+        if (!searchInTableSiren && !searchInTableSiret) {
+            result.setResultData(
+                addressLineRepository
                     .findAllById(
-                        addressLineRepository.findAllByCriteriaSiretAndOther(
+                        addressLineRepository.findAllByCriteriaRoutingCode(
+                            criteria.isStricteRecherche()
+                                ? criteria.getCodeRoutageDestinataire()
+                                : addPercentForLike(criteria.getCodeRoutageDestinataire()),
+                            ObjectUtils.isEmpty(criteria.getCodeRoutageDestinataire()),
+                            criteria.isStricteRecherche(),
+                            criteria.getLibelleCodeRoutageDestinataire(),
+                            ObjectUtils.isEmpty(criteria.getLibelleCodeRoutageDestinataire()),
+                            page.getPageSize(),
+                            page.getOffset()
+                        )
+                    )
+                    .stream()
+                    .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
+                    .collect(Collectors.toList())
+            );
+
+            result.setTotalRecords(
+                addressLineRepository.findAllByCriteriaRoutingCodeCount(
+                    criteria.isStricteRecherche()
+                        ? criteria.getCodeRoutageDestinataire()
+                        : addPercentForLike(criteria.getCodeRoutageDestinataire()),
+                    ObjectUtils.isEmpty(criteria.getCodeRoutageDestinataire()),
+                    criteria.isStricteRecherche(),
+                    criteria.getLibelleCodeRoutageDestinataire(),
+                    ObjectUtils.isEmpty(criteria.getLibelleCodeRoutageDestinataire())
+                )
+            );
+        } else {
+            result.setResultData(
+                addressLineRepository
+                    .findAllById(
+                        addressLineRepository.findAllByCriteriaRoutingCodeAndOther(
+                            criteria.isStricteRecherche()
+                                ? criteria.getCodeRoutageDestinataire()
+                                : addPercentForLike(criteria.getCodeRoutageDestinataire()),
+                            ObjectUtils.isEmpty(criteria.getCodeRoutageDestinataire()),
+                            criteria.isStricteRecherche(),
+                            criteria.getLibelleCodeRoutageDestinataire(),
+                            ObjectUtils.isEmpty(criteria.getLibelleCodeRoutageDestinataire()),
                             criteria.getSiretDestinataire(),
                             ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
                             addPercentForLike(criteria.getLibelleAdresse()),
@@ -117,87 +269,38 @@ public class CustomAddressLineQueryService extends QueryService<AddressLine> {
                     )
                     .stream()
                     .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
-                    .collect(Collectors.toList());
-            }
-        } else {
-            return addressLineRepository
-                .findAllById(
-                    addressLineRepository.findAllByCriteriaOnlySiren(
-                        criteria.getSirenDestinataire(),
-                        ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
-                        addPercentForLike(criteria.getRaisonSocialeDestinataire()),
-                        ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
-                        criteria.getTypeEntiteDestinataireString(),
-                        ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire()),
-                        page.getPageSize(),
-                        page.getOffset()
-                    )
-                )
-                .stream()
-                .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
-                .collect(Collectors.toList());
-        }
-    }
+                    .collect(Collectors.toList())
+            );
 
-    private List<CustomAddressLineDTO> getlistByRoutingCode(
-        CustomAddressLineCriteria criteria,
-        Pageable page,
-        boolean searchInTableSiren,
-        boolean searchInTableSiret
-    ) {
-        if (!searchInTableSiren && !searchInTableSiret) {
-            return addressLineRepository
-                .findAllById(
-                    addressLineRepository.findAllByCriteriaRoutingCode(
-                        criteria.isStricteRecherche()
-                            ? criteria.getCodeRoutageDestinataire()
-                            : addPercentForLike(criteria.getCodeRoutageDestinataire()),
-                        ObjectUtils.isEmpty(criteria.getCodeRoutageDestinataire()),
-                        criteria.isStricteRecherche(),
-                        criteria.getLibelleCodeRoutageDestinataire(),
-                        ObjectUtils.isEmpty(criteria.getLibelleCodeRoutageDestinataire()),
-                        page.getPageSize(),
-                        page.getOffset()
-                    )
+            result.setTotalRecords(
+                addressLineRepository.findAllByCriteriaRoutingCodeAndOtherCount(
+                    criteria.isStricteRecherche()
+                        ? criteria.getCodeRoutageDestinataire()
+                        : addPercentForLike(criteria.getCodeRoutageDestinataire()),
+                    ObjectUtils.isEmpty(criteria.getCodeRoutageDestinataire()),
+                    criteria.isStricteRecherche(),
+                    criteria.getLibelleCodeRoutageDestinataire(),
+                    ObjectUtils.isEmpty(criteria.getLibelleCodeRoutageDestinataire()),
+                    criteria.getSiretDestinataire(),
+                    ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
+                    addPercentForLike(criteria.getLibelleAdresse()),
+                    ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
+                    addPercentForLike(criteria.getCodePostal()),
+                    ObjectUtils.isEmpty(criteria.getCodePostal()),
+                    addPercentForLike(criteria.getLibelleCommune()),
+                    ObjectUtils.isEmpty(criteria.getLibelleCommune()),
+                    addPercentForLike(criteria.getLibellePays()),
+                    ObjectUtils.isEmpty(criteria.getLibellePays()),
+                    criteria.getSirenDestinataire(),
+                    ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
+                    addPercentForLike(criteria.getRaisonSocialeDestinataire()),
+                    ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
+                    criteria.getTypeEntiteDestinataireString(),
+                    ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire())
                 )
-                .stream()
-                .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
-                .collect(Collectors.toList());
-        } else {
-            return addressLineRepository
-                .findAllById(
-                    addressLineRepository.findAllByCriteriaRoutingCodeAndOther(
-                        criteria.isStricteRecherche()
-                            ? criteria.getCodeRoutageDestinataire()
-                            : addPercentForLike(criteria.getCodeRoutageDestinataire()),
-                        ObjectUtils.isEmpty(criteria.getCodeRoutageDestinataire()),
-                        criteria.isStricteRecherche(),
-                        criteria.getLibelleCodeRoutageDestinataire(),
-                        ObjectUtils.isEmpty(criteria.getLibelleCodeRoutageDestinataire()),
-                        criteria.getSiretDestinataire(),
-                        ObjectUtils.isEmpty(criteria.getSiretDestinataire()),
-                        addPercentForLike(criteria.getLibelleAdresse()),
-                        ObjectUtils.isEmpty(criteria.getLibelleAdresse()),
-                        addPercentForLike(criteria.getCodePostal()),
-                        ObjectUtils.isEmpty(criteria.getCodePostal()),
-                        addPercentForLike(criteria.getLibelleCommune()),
-                        ObjectUtils.isEmpty(criteria.getLibelleCommune()),
-                        addPercentForLike(criteria.getLibellePays()),
-                        ObjectUtils.isEmpty(criteria.getLibellePays()),
-                        criteria.getSirenDestinataire(),
-                        ObjectUtils.isEmpty(criteria.getSirenDestinataire()),
-                        addPercentForLike(criteria.getRaisonSocialeDestinataire()),
-                        ObjectUtils.isEmpty(criteria.getRaisonSocialeDestinataire()),
-                        criteria.getTypeEntiteDestinataireString(),
-                        ObjectUtils.isEmpty(criteria.getTypeEntiteDestinataire()),
-                        page.getPageSize(),
-                        page.getOffset()
-                    )
-                )
-                .stream()
-                .map(customAddressLineMapper::addressLineToCustomAddressLineDTO)
-                .collect(Collectors.toList());
+            );
         }
+        return result;
     }
 
     private boolean searchInTableSiren(CustomAddressLineCriteria criteria) {
