@@ -13,16 +13,14 @@ public class RealmConfig implements Serializable {
 
     private String urlbase;
     private String clientid;
-    private String clientsecret;
 
     public RealmConfig() {}
 
-    public RealmConfig(String realm, String url, String urlbase, String clientid, String clientsecret) {
+    public RealmConfig(String realm, String url, String urlbase, String clientid) {
         this.realm = realm;
         this.url = url;
         this.urlbase = urlbase;
         this.clientid = clientid;
-        this.clientsecret = clientsecret;
     }
 
     public String getRealm() {
@@ -47,14 +45,6 @@ public class RealmConfig implements Serializable {
 
     public void setClientid(String clientid) {
         this.clientid = clientid;
-    }
-
-    public String getClientsecret() {
-        return clientsecret;
-    }
-
-    public void setClientsecret(String clientsecret) {
-        this.clientsecret = clientsecret;
     }
 
     public String getUrlbase() {

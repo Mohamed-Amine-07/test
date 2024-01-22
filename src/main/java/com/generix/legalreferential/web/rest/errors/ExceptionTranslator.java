@@ -103,7 +103,20 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                 )
             )
             .collect(Collectors.toList());
-
+        if (result.getFieldErrors().isEmpty() && !result.getAllErrors().isEmpty()) {
+            fieldErrors =
+                result
+                    .getAllErrors()
+                    .stream()
+                    .map(f ->
+                        new FieldErrorVM(
+                            f.getObjectName().replaceFirst("DTO$", ""),
+                            f.getCode(),
+                            StringUtils.isNotBlank(f.getDefaultMessage()) ? f.getDefaultMessage() : f.getCode()
+                        )
+                    )
+                    .collect(Collectors.toList());
+        }
         Problem problem = Problem
             .builder()
             .withType(ErrorConstants.CONSTRAINT_VIOLATION_TYPE)

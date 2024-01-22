@@ -32,7 +32,6 @@ public class RestTemplateTokenRequester {
         map.add("client_id", realmConfig.getClientid());
         map.add("username", adminLogin);
         map.add("password", adminPassword);
-        map.add("client_secret", realmConfig.getClientsecret());
         map.add("grant_type", "password");
 
         HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
@@ -55,7 +54,6 @@ public class RestTemplateTokenRequester {
 
         MultiValueMap<String, String> map = new LinkedMultiValueMap<>();
         map.add("client_id", realmConfig.getClientid());
-        map.add("client_secret", realmConfig.getClientsecret());
         map.add("grant_type", "refresh_token");
         map.add("refresh_token", refreshToken);
 

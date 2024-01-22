@@ -90,6 +90,7 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @JsonIgnoreProperties(value = { "pkRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret" }, allowSetters = true)
     private Set<AddressLine> pkAddressLines = new HashSet<>();
 
+    @NotNull
     @ManyToOne
     @JsonIgnoreProperties(value = { "pkSirets", "pkAddressLines" }, allowSetters = true)
     private Siren fkSiretSiren;

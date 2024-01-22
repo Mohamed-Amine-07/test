@@ -1,7 +1,0 @@
-{
-  "realm": "jhipster",
-  "url": "http://localhost:9080/realms/jhipster",
-  "urlbase": "http://localhost:9080",
-  "clientid": "web_app",
-  "clientsecret": "web_app"
-}

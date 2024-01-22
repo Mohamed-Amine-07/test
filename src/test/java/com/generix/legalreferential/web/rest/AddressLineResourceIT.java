@@ -22,6 +22,7 @@ import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import com.generix.legalreferential.repository.AddressLineRepository;
+import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import java.time.Instant;
@@ -121,6 +122,9 @@ public class AddressLineResourceIT {
     private AddressLineRepository addressLineRepository;
 
     @Autowired
+    private SirenRepository sirenRepository;
+
+    @Autowired
     private AddressLineMapper addressLineMapper;
 
     @Autowired
@@ -196,6 +200,8 @@ public class AddressLineResourceIT {
     @BeforeEach
     public void initTest() {
         addressLine = createEntity(em);
+        Siren siren = this.sirenRepository.saveAndFlush(SirenResourceIT.createEntity(em));
+        addressLine.setFkAddressLineSiren(siren);
     }
 
     @Test
@@ -1536,7 +1542,11 @@ public class AddressLineResourceIT {
         RoutingCode pkRoutingCode;
         if (TestUtil.findAll(em, RoutingCode.class).isEmpty()) {
             addressLineRepository.saveAndFlush(addressLine);
+            Siret siret = SiretResourceIT.createEntity(em);
+            siret.setFkSiretSiren(addressLine.getFkAddressLineSiren());
+            em.persist(siret);
             pkRoutingCode = RoutingCodeResourceIT.createEntity(em);
+            pkRoutingCode.setFkRoutingCodeSiret(siret);
         } else {
             pkRoutingCode = TestUtil.findAll(em, RoutingCode.class).get(0);
         }
@@ -1583,6 +1593,7 @@ public class AddressLineResourceIT {
         if (TestUtil.findAll(em, Siret.class).isEmpty()) {
             addressLineRepository.saveAndFlush(addressLine);
             fkAddressLineSiret = SiretResourceIT.createEntity(em);
+            fkAddressLineSiret.setFkSiretSiren(addressLine.getFkAddressLineSiren());
         } else {
             fkAddressLineSiret = TestUtil.findAll(em, Siret.class).get(0);
         }

@@ -1,8 +1,8 @@
 package com.generix.legalreferential.config;
 
 import com.generix.legalreferential.security.AuthoritiesConstants;
-import com.generix.legalreferential.security.oauth2.AudienceValidator;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.generix.legalreferential.security.jwt.JWTConfigurer;
+import com.generix.legalreferential.security.jwt.TokenProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -11,9 +11,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 import org.zalando.problem.spring.web.advice.security.SecurityProblemSupport;
@@ -26,17 +23,27 @@ public class SecurityConfiguration {
 
     private final JHipsterProperties jHipsterProperties;
 
-    @Value("${spring.security.oauth2.client.provider.oidc.issuer-uri}")
-    private String issuerUri;
-
     private final SecurityProblemSupport problemSupport;
 
-    @Autowired
-    private CustomAuthenticationManagerResolver customAuthenticationManagerResolver;
+    private final TokenProvider tokenProvider;
 
-    public SecurityConfiguration(JHipsterProperties jHipsterProperties, SecurityProblemSupport problemSupport) {
+    @Value("${tokenvalidator.security.url_auth_server}")
+    private String urlBaseKeycloak;
+
+    @Value("${tokenvalidator.security.cache_token_delay}")
+    private int delayCachetoken;
+
+    @Value("${tokenvalidator.security.cache_certs_keys_delay}")
+    private int delayCacheCertsKeys;
+
+    public SecurityConfiguration(
+        JHipsterProperties jHipsterProperties,
+        SecurityProblemSupport problemSupport,
+        TokenProvider tokenProvider
+    ) {
         this.problemSupport = problemSupport;
         this.jHipsterProperties = jHipsterProperties;
+        this.tokenProvider = tokenProvider;
     }
 
     @Bean
@@ -67,24 +74,17 @@ public class SecurityConfiguration {
             .antMatchers("/management/prometheus").permitAll()
             .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
         .and()
-            .oauth2ResourceServer(oauth2 -> oauth2.authenticationManagerResolver(customAuthenticationManagerResolver))
-                .oauth2Client();
+            .httpBasic()
+        .and()
+            .apply(securityConfigurerAdapter());
+
         http.addFilterAfter(new CSPFilter(http), ChannelProcessingFilter.class);
+
         return http.build();
         // @formatter:on
     }
 
-    @Bean
-    JwtDecoder jwtDecoder() {
-        NimbusJwtDecoder jwtDecoder = JwtDecoders.fromOidcIssuerLocation(issuerUri);
-
-        OAuth2TokenValidator<Jwt> audienceValidator = new AudienceValidator(jHipsterProperties.getSecurity().getOauth2().getAudience());
-        OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(issuerUri);
-        OAuth2TokenValidator<Jwt> withAudience = new DelegatingOAuth2TokenValidator<>(withIssuer, audienceValidator);
-
-        jwtDecoder.setJwtValidator(withAudience);
-
-        return jwtDecoder;
+    private JWTConfigurer securityConfigurerAdapter() {
+        return new JWTConfigurer(tokenProvider, urlBaseKeycloak, delayCachetoken, delayCacheCertsKeys);
     }
-
 }

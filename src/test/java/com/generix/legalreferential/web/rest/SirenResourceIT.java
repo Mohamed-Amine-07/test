@@ -445,8 +445,9 @@ public class SirenResourceIT {
     void getAllSirensByPkSiretIsEqualToSomething() throws Exception {
         Siret pkSiret;
         if (TestUtil.findAll(em, Siret.class).isEmpty()) {
-            sirenRepository.saveAndFlush(siren);
+            Siren sirenTmp = sirenRepository.saveAndFlush(siren);
             pkSiret = SiretResourceIT.createEntity(em);
+            pkSiret.setFkSiretSiren(sirenTmp);
         } else {
             pkSiret = TestUtil.findAll(em, Siret.class).get(0);
         }
@@ -470,6 +471,12 @@ public class SirenResourceIT {
         if (TestUtil.findAll(em, AddressLine.class).isEmpty()) {
             sirenRepository.saveAndFlush(siren);
             pkAddressLine = AddressLineResourceIT.createEntity(em);
+            Siren siren = SirenResourceIT.createEntity(em);
+            em.persist(siren);
+            Siret siret = SiretResourceIT.createEntity(em);
+            siret.setFkSiretSiren(siren);
+            em.persist(siret);
+            pkAddressLine.setFkAddressLineSiret(siret);
         } else {
             pkAddressLine = TestUtil.findAll(em, AddressLine.class).get(0);
         }

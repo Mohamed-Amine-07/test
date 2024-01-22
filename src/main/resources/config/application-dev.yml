@@ -103,3 +103,8 @@ jhipster:
 # ===================================================================
 
 # application:
+tokenvalidator:
+  security:
+    url_auth_server: https://auth.staging.apps.generix.biz/auth
+    cache_token_delay: 60
+    cache_certs_keys_delay: 600
