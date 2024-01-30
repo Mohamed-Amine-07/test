@@ -1,5 +1,6 @@
 package com.generix.legalreferential.config;
 
+import java.util.Arrays;
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import org.slf4j.Logger;
@@ -48,8 +49,32 @@ public class WebConfigurer implements ServletContextInitializer {
             log.debug("Registering CORS filter");
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
-            source.registerCorsConfiguration("/v3/api-docs", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
+
+            /**
+             * this conf needed for bug in springdoc-api for disable cors filter
+             */
+            CorsConfiguration configuration = new CorsConfiguration();
+            //configuration.setAllowedOrigins(Arrays.asList("*")); // Add your front-end URL
+            configuration.setAllowedOriginPatterns(Arrays.asList("http://*", "https://*")); // Add your front-end URL
+            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+            configuration.setAllowedHeaders(
+                Arrays.asList(
+                    "Authorization",
+                    "Content-Type",
+                    "X-Requested-With",
+                    "accept",
+                    "Origin",
+                    "Access-Control-Request-Method",
+                    "Access-Control-Request-Headers",
+                    "Access-control-allow-origin",
+                    "tenant"
+                )
+            );
+            configuration.setExposedHeaders(Arrays.asList("Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"));
+            configuration.setAllowCredentials(true);
+            configuration.setMaxAge(3600L);
+            source.registerCorsConfiguration("/v3/api-docs/**", configuration);
         }
         return new CorsFilter(source);
     }
