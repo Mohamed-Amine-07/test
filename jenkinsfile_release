@@ -1,0 +1,196 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential'
+                sh '''
+                    git checkout ${BRANCH_NAME}
+                '''
+            }
+        }
+
+stage('Get Version from pom.xml') {
+    steps {
+        script {
+            if (DEPLOY_TYPE != "release") {
+                def pomContent = readFile('pom.xml')
+                def versionMatch = pomContent =~ /<version>(.*?)<\/version>/
+                 version = versionMatch ? versionMatch[0][1].trim() : null
+                 baseVersion = version?.endsWith('-SNAPSHOT') ? version.replaceAll('-SNAPSHOT', '') : version
+                def versionParts = baseVersion.split('\\.')
+                versionParts[1] = (versionParts[1] as Integer) + 1
+                 accumulatedVersion = versionParts.join('.')
+
+                echo "The accumulated version from pom.xml is: ${accumulatedVersion}"
+                echo "The original version from pom.xml is: ${baseVersion}"
+                  echo "The original version from pom.xml is: ${version}"
+            }
+        }
+    }
+}
+
+
+
+stage('Update Version Files') {
+    steps {
+        script {
+            if (DEPLOY_TYPE == "qualif") {
+                echo "Setting and committing the new version in pom.xml: ${baseVersion}"
+
+                // Update the version in the pom.xml file
+                sh "sed -i '0,/<version>/{s@<version>.*</version>@<version>${baseVersion}</version>@}' pom.xml"
+
+                // Git operations
+                sh 'git add pom.xml'
+                sh "git commit -m 'Update version to ${baseVersion}'"
+            }
+        }
+    }
+}
+
+         stage('Tag and Push') {
+            steps {
+                script {
+                    if (DEPLOY_TYPE == "qualif" || DEPLOY_TYPE == "snapshot") {
+                          withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+
+                               def tagVersion = DEPLOY_TYPE == "qualif" ? baseVersion : version
+
+                              def statusCmd = sh(returnStdout: true, script: "git tag -l Legel-ref-${tagVersion}").trim()
+                            if (statusCmd != "Legel-ref-${tagVersion}") {
+                                echo "Tag Legel-ref-${tagVersion} not exist"
+                            } else {
+                                echo "Tag Legel-ref-${tagVersion} exist delete it"
+                                sh """
+                                   git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
+                                git push --delete origin Legel-ref-${tagVersion}
+                                git tag --delete Legel-ref-${tagVersion}
+                                """
+                            }
+                            sh """
+                               git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
+                            git push origin ${BRANCH_NAME} --force
+                            git tag -a Legel-ref-${tagVersion} -m 'Version ${tagVersion}'
+                            git push origin Legel-ref-${tagVersion}
+                            """
+                        }
+                    }
+
+
+                  else if (DEPLOY_TYPE == "release") {
+                           withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                            sh """
+                               git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
+                            git tag -a qualif/${VERSION} Legel-ref-${VERSION} -m 'new release tag from qualif Legel-ref-${VERSION}'
+                            git push origin qualif/${VERSION}
+                            """
+                        }
+                    }
+                }
+            }
+        }
+
+
+         stage('Build , Package and push to nexus') {
+             tools {
+
+        maven 'Maven3.6.3'
+         }
+         steps {
+              script {
+                if(DEPLOY_TYPE != "release"){
+
+
+                   sh 'mvn clean deploy -s settings.xml -DskipTests=true -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -P ${DEPLOY_TYPE}'
+
+          }
+              }
+
+         }
+        }
+
+
+
+        stage('Update Version Again') {
+            steps {
+                  script {
+                if(DEPLOY_TYPE == "qualif"){
+
+                    sh "sed -i '0,/<version>/{s@<version>.*</version>@<version>${accumulatedVersion}-SNAPSHOT</version>@}' pom.xml"
+
+                // Git operations
+                sh 'git add pom.xml'
+
+                sh "git commit -m 'Update version to ${accumulatedVersion}-SNAPSHOT '"
+                sh "git push origin ${BRANCH_NAME}"
+            }
+        }
+        }
+        }
+
+
+              stage('Copy Qualif to Release') {
+                 tools {
+
+        maven 'Maven3.6.3'
+         }
+        steps {
+
+
+script {
+    if (DEPLOY_TYPE == "release") {
+        def groupId = 'com.generix'  // Use periods (.) as separators
+        def artifactId = 'legalreferential'
+        def packaging = 'zip'
+        def sourcePath = "${WORKSPACE}/${artifactId}-${VERSION}-distribution*.zip"
+
+        def targetRepositoryId = 'releasesLegalRef'
+        def targetRepositoryUrl = '$NEXUS_URL/$PATH_REPO_NEXUS/$RELEASE_REPO_LEGAL_REF'
+
+        def sourceUrl = "$NEXUS_URL/$PATH_REPO_NEXUS/$QUALIF_REPO_LEGEL_REF/${groupId.replace('.', '/')}/${artifactId}/legal-referential/${VERSION}/legal-referential-${VERSION}-distribution.zip"
+       withCredentials([usernamePassword(credentialsId: 'nexus-password', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+            sh """
+            wget --no-check-certificate --http-user="${USERNAME}" --http-password="${PASSWORD}" -O "${sourcePath}" "${sourceUrl}"
+                """
+
+
+            }
+
+        sh """
+              mvn --settings settings.xml -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true deploy:deploy-file -DgroupId="${groupId}" -DartifactId="${artifactId}" -Dversion="${VERSION}" -Dpackaging="${packaging}" -Dfile="$sourcePath" -DrepositoryId="${targetRepositoryId}" -Durl="$targetRepositoryUrl"
+              """
+}
+}
+}
+
+        }
+
+
+    }
+
+    post {
+       failure {
+                   script {
+                       echo 'Build failed, rolling back changes...'
+                       git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential'
+                        withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                           sh 'git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential'
+                           sh 'git fetch origin'
+                           sh 'git checkout ${BRANCH_NAME}'
+                           sh 'git reset --hard HEAD^'
+                           sh 'git push origin ${BRANCH_NAME} --force'
+
+               }
+                }
+
+               }
+        always {
+            deleteDir()
+        cleanWs()
+
+
+        }
+    }
+}
