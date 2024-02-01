@@ -4,6 +4,8 @@ import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.custom.CustomSiretDTO;
+import com.generix.legalreferential.service.mapper.CustomSiretMapper;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -26,9 +28,12 @@ public class SiretServiceImpl implements SiretService {
 
     private final SiretMapper siretMapper;
 
-    public SiretServiceImpl(SiretRepository siretRepository, SiretMapper siretMapper) {
+    private final CustomSiretMapper customSiretMapper;
+
+    public SiretServiceImpl(SiretRepository siretRepository, SiretMapper siretMapper, CustomSiretMapper customSiretMapper) {
         this.siretRepository = siretRepository;
         this.siretMapper = siretMapper;
+        this.customSiretMapper = customSiretMapper;
     }
 
     @Override
@@ -80,5 +85,11 @@ public class SiretServiceImpl implements SiretService {
     public void delete(Long id) {
         log.debug("Request to delete Siret : {}", id);
         siretRepository.deleteById(id);
+    }
+
+    @Override
+    public Optional<CustomSiretDTO> findBySiretNum(String siretNum) {
+        log.debug("Request to get Siren by sirenNum : {}", siretNum);
+        return siretRepository.findBySiretNum(siretNum).map(customSiretMapper::siretToCustomSiretDTO);
     }
 }
