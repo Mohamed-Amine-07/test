@@ -2,6 +2,7 @@ package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.Siren;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -20,4 +21,7 @@ public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecific
     @Modifying
     @Query(value = "DELETE FROM Siren adr WHERE adr.id in ?1")
     void dropAllFakeData(List<Long> ids);
+
+    @Query(value = "SELECT s.* FROM siren s WHERE s.siren_num = ?1", nativeQuery = true)
+    Optional<Siren> findBySirenNum(String sirenNum);
 }

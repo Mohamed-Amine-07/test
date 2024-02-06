@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.custom.CustomSiretDTO;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,4 +56,12 @@ public interface SiretService {
      * @param id the id of the entity.
      */
     void delete(Long id);
+
+    /**
+     * Find Siret By sirenNum
+     *
+     * @param siretNum sirenNum
+     * @return the entity
+     */
+    Optional<CustomSiretDTO> findBySiretNum(String siretNum);
 }
