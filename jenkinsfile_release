@@ -71,7 +71,7 @@ stage('Update Version Files') {
                             }
                             sh """
                                git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
-                            git push origin ${BRANCH_NAME} --force
+                            git push origin ${BRANCH_NAME}
                             git tag -a Legel-ref-${tagVersion} -m 'Version ${tagVersion}'
                             git push origin Legel-ref-${tagVersion}
                             """
@@ -80,7 +80,7 @@ stage('Update Version Files') {
 
 
                   else if (DEPLOY_TYPE == "release") {
-                           withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                           withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PA&SSWORD')]) {
                             sh """
                                git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
                             git tag -a qualif/${VERSION} Legel-ref-${VERSION} -m 'new release tag from qualif Legel-ref-${VERSION}'
@@ -101,9 +101,13 @@ stage('Update Version Files') {
          steps {
               script {
                 if(DEPLOY_TYPE != "release"){
-
-
-                   sh 'mvn clean deploy -s settings.xml -DskipTests=true -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -P ${DEPLOY_TYPE}'
+                 withCredentials([usernamePassword(credentialsId: 'nexus-password', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                  sh 'rm -f ../settings.xml'
+                  sh 'cp settings.xml ../settings.xml'
+                  sh 'sed -i s/%USER%/$USERNAME/g ../settings.xml'
+                  sh 'sed -i s/%PASSWORD%/$PASSWORD/g ../settings.xml'
+                  sh 'mvn clean deploy -s ../settings.xml -DskipTests=true -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -P ${DEPLOY_TYPE}'
+                 }
 
           }
               }
@@ -171,21 +175,6 @@ script {
     }
 
     post {
-       failure {
-                   script {
-                       echo 'Build failed, rolling back changes...'
-                       git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential'
-                        withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                           sh 'git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential'
-                           sh 'git fetch origin'
-                           sh 'git checkout ${BRANCH_NAME}'
-                           sh 'git reset --hard HEAD^'
-                           sh 'git push origin ${BRANCH_NAME} --force'
-
-               }
-                }
-
-               }
         always {
             deleteDir()
         cleanWs()
