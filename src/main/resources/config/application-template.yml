@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: %LR_DB_URL%
+    username: %LR_DB_USERNAME%
+    password: %LR_DB_PWD%
+tokenvalidator:
+  security:
+    url_auth_server: %TOKENVALIDATOR_URL_AUTH_SERVER%
+    cache_token_delay: %TOKENVALIDATOR_CACHE_TOKEN_DELAY%
+    cache_certs_keys_delay: %TOKENVALIDATOR_CACHE_CERT_DELAY%
