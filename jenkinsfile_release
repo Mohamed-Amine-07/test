@@ -80,7 +80,7 @@ stage('Update Version Files') {
 
 
                   else if (DEPLOY_TYPE == "release") {
-                           withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PA&SSWORD')]) {
+                           withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
                             sh """
                                git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
                             git tag -a qualif/${VERSION} Legel-ref-${VERSION} -m 'new release tag from qualif Legel-ref-${VERSION}'
@@ -158,12 +158,15 @@ script {
             sh """
             wget --no-check-certificate --http-user="${USERNAME}" --http-password="${PASSWORD}" -O "${sourcePath}" "${sourceUrl}"
                 """
-
+            sh 'rm -f ../settings.xml'
+            sh 'cp settings.xml ../settings.xml'
+            sh 'sed -i s/%USER%/$USERNAME/g ../settings.xml'
+            sh 'sed -i s/%PASSWORD%/$PASSWORD/g ../settings.xml'
 
             }
 
         sh """
-              mvn --settings settings.xml -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true deploy:deploy-file -DgroupId="${groupId}" -DartifactId="${artifactId}" -Dversion="${VERSION}" -Dpackaging="${packaging}" -Dfile="$sourcePath" -DrepositoryId="${targetRepositoryId}" -Durl="$targetRepositoryUrl"
+              mvn --settings ../settings.xml -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true deploy:deploy-file -DgroupId="${groupId}" -DartifactId="${artifactId}" -Dversion="${VERSION}" -Dpackaging="${packaging}" -Dfile="$sourcePath" -DrepositoryId="${targetRepositoryId}" -Durl="$targetRepositoryUrl"
               """
 }
 }
