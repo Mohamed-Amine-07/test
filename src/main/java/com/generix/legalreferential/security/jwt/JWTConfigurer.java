@@ -1,5 +1,6 @@
 package com.generix.legalreferential.security.jwt;
 
+import com.generix.legalreferential.config.JwtAuthenticationEntryPoint;
 import com.generix.tokenvalidator.check.config.TokenValidatorFilter;
 import org.springframework.security.config.annotation.SecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -22,7 +23,12 @@ public class JWTConfigurer extends SecurityConfigurerAdapter<DefaultSecurityFilt
 
     @Override
     public void configure(HttpSecurity http) {
-        TokenValidatorFilter tokenValidatorFilter = new TokenValidatorFilter(urlBaseKeycloak, delayCachetoken, delayCacheCertsKeys);
+        TokenValidatorFilter tokenValidatorFilter = new TokenValidatorFilter(
+            new JwtAuthenticationEntryPoint(),
+            urlBaseKeycloak,
+            delayCachetoken,
+            delayCacheCertsKeys
+        );
         http.addFilterBefore(tokenValidatorFilter, UsernamePasswordAuthenticationFilter.class);
 
         JWTFilter customFilter = new JWTFilter(tokenProvider);
