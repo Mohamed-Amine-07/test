@@ -79,6 +79,11 @@ public class AddressLineResource {
         if (addressLineDTO.getId() != null) {
             throw new BadRequestAlertException("A new addressLine cannot already have an ID", ENTITY_NAME, "idexists");
         }
+
+        if (addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) > 0) {
+            throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
+        }
+
         AddressLineDTO result = addressLineService.save(addressLineDTO);
         return ResponseEntity
             .created(new URI("/api/address-lines/" + result.getId()))
