@@ -118,6 +118,10 @@ public class AddressLineResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        if (addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) > 0) {
+            throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
+        }
+
         AddressLineDTO result = addressLineService.update(addressLineDTO);
         return ResponseEntity
             .ok()
@@ -151,6 +155,10 @@ public class AddressLineResource {
 
         if (!addressLineRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        if (addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) > 0) {
+            throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
         }
 
         Optional<AddressLineDTO> result = addressLineService.partialUpdate(addressLineDTO);
