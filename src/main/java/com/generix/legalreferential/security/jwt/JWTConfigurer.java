@@ -1,6 +1,5 @@
 package com.generix.legalreferential.security.jwt;
 
-import com.generix.legalreferential.config.JwtAuthenticationEntryPoint;
 import com.generix.tokenvalidator.check.config.TokenValidatorFilter;
 import org.springframework.security.config.annotation.SecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
