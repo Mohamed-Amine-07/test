@@ -210,4 +210,17 @@ public class SiretResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+
+    @GetMapping("/sirets/get-all-data")
+    public ResponseEntity<List<SiretDTO>> getAllSiren(
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable,
+        SiretCriteria criteria,
+        int  count
+    ) {
+        log.debug("REST request to get sirets ");
+        Page<SiretDTO> page = siretQueryService.findAllSiret(criteria, pageable ,count);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
 }
