@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.RoutingCodeQueryService;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
@@ -17,6 +18,7 @@ import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -79,7 +81,17 @@ public class RoutingCodeResource {
         if (routingCodeDTO.getId() != null) {
             throw new BadRequestAlertException("A new routingCode cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        RoutingCodeDTO result = routingCodeService.save(routingCodeDTO);
+
+        RoutingCodeDTO result;
+        try {
+            result = routingCodeService.save(routingCodeDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_routing_code")) throw new BadRequestAlertException(
+                "Routing Code already in use",
+                ENTITY_NAME,
+                "codeExists"
+            ); else throw e;
+        }
         return ResponseEntity
             .created(new URI("/api/routing-codes/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
@@ -113,7 +125,17 @@ public class RoutingCodeResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        RoutingCodeDTO result = routingCodeService.update(routingCodeDTO);
+        RoutingCodeDTO result;
+        try {
+            result = routingCodeService.update(routingCodeDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_routing_code")) throw new BadRequestAlertException(
+                "Routing Code already in use",
+                ENTITY_NAME,
+                "codeExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, routingCodeDTO.getId().toString()))
@@ -148,7 +170,16 @@ public class RoutingCodeResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<RoutingCodeDTO> result = routingCodeService.partialUpdate(routingCodeDTO);
+        Optional<RoutingCodeDTO> result;
+        try {
+            result = routingCodeService.partialUpdate(routingCodeDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_routing_code")) throw new BadRequestAlertException(
+                "Routing Code already in use",
+                ENTITY_NAME,
+                "codeExists"
+            ); else throw e;
+        }
 
         return ResponseUtil.wrapOrNotFound(
             result,

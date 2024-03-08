@@ -40,7 +40,7 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
 
     @NotNull
     @Size(max = 14)
-    @Column(name = "siret_num", length = 14, nullable = false)
+    @Column(name = "siret_num", length = 14, nullable = false, unique = true)
     private String siretNum;
 
     @NotNull
