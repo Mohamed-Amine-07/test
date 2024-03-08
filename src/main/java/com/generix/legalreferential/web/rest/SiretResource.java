@@ -17,6 +17,7 @@ import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -75,7 +76,18 @@ public class SiretResource {
         if (siretDTO.getId() != null) {
             throw new BadRequestAlertException("A new siret cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        SiretDTO result = siretService.save(siretDTO);
+
+        SiretDTO result;
+        try {
+            result = siretService.save(siretDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_siret_num")) throw new BadRequestAlertException(
+                "Siret Num already in use",
+                ENTITY_NAME,
+                "numExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .created(new URI("/api/sirets/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
@@ -109,7 +121,17 @@ public class SiretResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        SiretDTO result = siretService.update(siretDTO);
+        SiretDTO result;
+        try {
+            result = siretService.update(siretDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_siret_num")) throw new BadRequestAlertException(
+                "Siret Num already in use",
+                ENTITY_NAME,
+                "numExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, siretDTO.getId().toString()))
@@ -144,7 +166,16 @@ public class SiretResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<SiretDTO> result = siretService.partialUpdate(siretDTO);
+        Optional<SiretDTO> result;
+        try {
+            result = siretService.partialUpdate(siretDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_siret_num")) throw new BadRequestAlertException(
+                "Siret Num already in use",
+                ENTITY_NAME,
+                "numExists"
+            ); else throw e;
+        }
 
         return ResponseUtil.wrapOrNotFound(
             result,
