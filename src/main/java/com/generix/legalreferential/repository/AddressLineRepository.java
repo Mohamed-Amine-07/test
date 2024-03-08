@@ -1,8 +1,12 @@
 package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.AddressLine;
+import feign.Param;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -437,4 +441,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
     @Modifying
     @Query(value = "DELETE FROM AddressLine adr WHERE adr.id in ?1")
     void dropAllFakeData(List<Long> ids);
+
+    @Query(value = "SELECT adr FROM AddressLine adr " + "ORDER BY adr.id")
+    Slice<AddressLine> findAllAdresseLine(Pageable pageable);
 }

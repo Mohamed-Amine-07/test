@@ -31,4 +31,5 @@
     <include file="/config/liquibase/changelog/20231123098025_AIO-16231_add_index.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20231129091400_perf_sql_add_index.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20231205165165_perf_sql_add_index2.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240307102557_AIO-16996_added_entity_constraints.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

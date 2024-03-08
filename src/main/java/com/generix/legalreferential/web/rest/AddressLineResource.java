@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.AddressLineQueryService;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.criteria.AddressLineCriteria;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
@@ -17,6 +18,7 @@ import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -84,7 +86,17 @@ public class AddressLineResource {
             throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
         }
 
-        AddressLineDTO result = addressLineService.save(addressLineDTO);
+        AddressLineDTO result;
+        try {
+            result = addressLineService.save(addressLineDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_address_line_code")) throw new BadRequestAlertException(
+                "Address Line Code already in use",
+                ENTITY_NAME,
+                "codeExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .created(new URI("/api/address-lines/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
@@ -122,7 +134,17 @@ public class AddressLineResource {
             throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
         }
 
-        AddressLineDTO result = addressLineService.update(addressLineDTO);
+        AddressLineDTO result;
+        try {
+            result = addressLineService.update(addressLineDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_address_line_code")) throw new BadRequestAlertException(
+                "Address Line Code already in use",
+                ENTITY_NAME,
+                "codeExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, addressLineDTO.getId().toString()))
@@ -161,7 +183,16 @@ public class AddressLineResource {
             throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
         }
 
-        Optional<AddressLineDTO> result = addressLineService.partialUpdate(addressLineDTO);
+        Optional<AddressLineDTO> result;
+        try {
+            result = addressLineService.partialUpdate(addressLineDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_address_line_code")) throw new BadRequestAlertException(
+                "Address Line Code already in use",
+                ENTITY_NAME,
+                "codeExists"
+            ); else throw e;
+        }
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -226,5 +257,17 @@ public class AddressLineResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    @GetMapping("/address-lines/get-all-data")
+    public ResponseEntity<List<AddressLineDTO>> getAllAddressLines(
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable,
+        AddressLineCriteria criteria,
+        int count
+    ) {
+        log.debug("REST request to get AddressLines ");
+        Page<AddressLineDTO> page = addressLineQueryService.findAllAdresseLine(criteria, pageable, count);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 }

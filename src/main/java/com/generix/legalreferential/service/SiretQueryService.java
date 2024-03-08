@@ -14,6 +14,7 @@ import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -149,5 +150,16 @@ public class SiretQueryService extends QueryService<Siret> {
             }
         }
         return specification;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<SiretDTO> findAllSiret(SiretCriteria criteria, Pageable page, Integer count) {
+        final Specification<Siret> specification = createSpecification(criteria);
+        if (specification.equals(Specification.where(null))) {
+            List<SiretDTO> dtoList = siretMapper.toDto(siretRepository.findAllSirets(page).getContent());
+            return new PageImpl<>(dtoList, page, count);
+        } else {
+            return siretRepository.findAll(specification, page).map(siretMapper::toDto);
+        }
     }
 }

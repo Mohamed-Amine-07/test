@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20240307100057" author="Sofiene">
+        <addUniqueConstraint constraintName="unique_siren_num" tableName="siren" columnNames="siren_num" />
+        <addUniqueConstraint constraintName="unique_siret_num" tableName="siret" columnNames="siret_num" />
+        <addUniqueConstraint constraintName="unique_routing_code" tableName="routing_code" columnNames="routing_code" />
+        <addUniqueConstraint constraintName="unique_address_line_code" tableName="address_line" columnNames="address_line_code" />
+    </changeSet>
+
+</databaseChangeLog>

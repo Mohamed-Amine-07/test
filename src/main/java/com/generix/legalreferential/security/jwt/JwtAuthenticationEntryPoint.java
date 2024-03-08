@@ -1,4 +1,4 @@
-package com.generix.legalreferential.config;
+package com.generix.legalreferential.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.tokenvalidator.check.error.TokenValidatorException;

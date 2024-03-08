@@ -12,11 +12,13 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import javax.validation.ConstraintViolationException;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -75,7 +77,18 @@ public class SirenResource {
         if (sirenDTO.getId() != null) {
             throw new BadRequestAlertException("A new siren cannot already have an ID", ENTITY_NAME, "idexists");
         }
-        SirenDTO result = sirenService.save(sirenDTO);
+
+        SirenDTO result;
+        try {
+            result = sirenService.save(sirenDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_siren_num")) throw new BadRequestAlertException(
+                "Siren Num already in use",
+                ENTITY_NAME,
+                "numExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .created(new URI("/api/sirens/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
@@ -85,7 +98,7 @@ public class SirenResource {
     /**
      * {@code PUT  /sirens/:id} : Updates an existing siren.
      *
-     * @param id the id of the sirenDTO to save.
+     * @param id       the id of the sirenDTO to save.
      * @param sirenDTO the sirenDTO to update.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated sirenDTO,
      * or with status {@code 400 (Bad Request)} if the sirenDTO is not valid,
@@ -109,7 +122,17 @@ public class SirenResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        SirenDTO result = sirenService.update(sirenDTO);
+        SirenDTO result;
+        try {
+            result = sirenService.update(sirenDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_siren_num")) throw new BadRequestAlertException(
+                "Siren Num already in use",
+                ENTITY_NAME,
+                "numExists"
+            ); else throw e;
+        }
+
         return ResponseEntity
             .ok()
             .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, sirenDTO.getId().toString()))
@@ -119,7 +142,7 @@ public class SirenResource {
     /**
      * {@code PATCH  /sirens/:id} : Partial updates given fields of an existing siren, field will ignore if it is null
      *
-     * @param id the id of the sirenDTO to save.
+     * @param id       the id of the sirenDTO to save.
      * @param sirenDTO the sirenDTO to update.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated sirenDTO,
      * or with status {@code 400 (Bad Request)} if the sirenDTO is not valid,
@@ -144,7 +167,16 @@ public class SirenResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<SirenDTO> result = sirenService.partialUpdate(sirenDTO);
+        Optional<SirenDTO> result;
+        try {
+            result = sirenService.partialUpdate(sirenDTO);
+        } catch (DataIntegrityViolationException e) {
+            if (e.getRootCause().getMessage().contains("unique_siren_num")) throw new BadRequestAlertException(
+                "Siren Num already in use",
+                ENTITY_NAME,
+                "numExists"
+            ); else throw e;
+        }
 
         return ResponseUtil.wrapOrNotFound(
             result,
@@ -209,5 +241,17 @@ public class SirenResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    @GetMapping("/sirens/get-all-data")
+    public ResponseEntity<List<SirenDTO>> getAllSiren(
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable,
+        SirenCriteria criteria,
+        int count
+    ) {
+        log.debug("REST request to get sirens ");
+        Page<SirenDTO> page = sirenQueryService.findAllSiren(criteria, pageable, count);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 }
