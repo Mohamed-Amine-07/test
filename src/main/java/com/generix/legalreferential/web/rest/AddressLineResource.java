@@ -82,19 +82,15 @@ public class AddressLineResource {
             throw new BadRequestAlertException("A new addressLine cannot already have an ID", ENTITY_NAME, "idexists");
         }
 
-        if (addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) > 0) {
-            throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
-        }
-
         AddressLineDTO result;
         try {
             result = addressLineService.save(addressLineDTO);
         } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_address_line_code")) throw new BadRequestAlertException(
-                "Address Line Code already in use",
-                ENTITY_NAME,
-                "codeExists"
-            ); else throw e;
+            if (e.getRootCause().getMessage().contains("unique_address_line_code")) {
+                throw new BadRequestAlertException("Address Line Code already in use", ENTITY_NAME, "codeExists");
+            } else {
+                throw e;
+            }
         }
 
         return ResponseEntity
@@ -106,7 +102,7 @@ public class AddressLineResource {
     /**
      * {@code PUT  /address-lines/:id} : Updates an existing addressLine.
      *
-     * @param id the id of the addressLineDTO to save.
+     * @param id             the id of the addressLineDTO to save.
      * @param addressLineDTO the addressLineDTO to update.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated addressLineDTO,
      * or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid,
@@ -130,19 +126,15 @@ public class AddressLineResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        if (addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) > 0) {
-            throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
-        }
-
         AddressLineDTO result;
         try {
             result = addressLineService.update(addressLineDTO);
         } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_address_line_code")) throw new BadRequestAlertException(
-                "Address Line Code already in use",
-                ENTITY_NAME,
-                "codeExists"
-            ); else throw e;
+            if (e.getRootCause().getMessage().contains("unique_address_line_code")) {
+                throw new BadRequestAlertException("Address Line Code already in use", ENTITY_NAME, "codeExists");
+            } else {
+                throw e;
+            }
         }
 
         return ResponseEntity
@@ -154,7 +146,7 @@ public class AddressLineResource {
     /**
      * {@code PATCH  /address-lines/:id} : Partial updates given fields of an existing addressLine, field will ignore if it is null
      *
-     * @param id the id of the addressLineDTO to save.
+     * @param id             the id of the addressLineDTO to save.
      * @param addressLineDTO the addressLineDTO to update.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated addressLineDTO,
      * or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid,
@@ -179,19 +171,15 @@ public class AddressLineResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        if (addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) > 0) {
-            throw new BadRequestAlertException("Platform period start must be before Platform period end", ENTITY_NAME, "maxDateExceeded");
-        }
-
         Optional<AddressLineDTO> result;
         try {
             result = addressLineService.partialUpdate(addressLineDTO);
         } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_address_line_code")) throw new BadRequestAlertException(
-                "Address Line Code already in use",
-                ENTITY_NAME,
-                "codeExists"
-            ); else throw e;
+            if (e.getRootCause().getMessage().contains("unique_address_line_code")) {
+                throw new BadRequestAlertException("Address Line Code already in use", ENTITY_NAME, "codeExists");
+            } else {
+                throw e;
+            }
         }
 
         return ResponseUtil.wrapOrNotFound(
