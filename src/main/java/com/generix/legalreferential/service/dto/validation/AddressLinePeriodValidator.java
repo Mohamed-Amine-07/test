@@ -13,15 +13,13 @@ public class AddressLinePeriodValidator implements ConstraintValidator<AddressLi
 
     @Override
     public boolean isValid(Object obj, ConstraintValidatorContext constraintValidatorContext) {
-        if (obj != null) {
+        if (obj instanceof AddressLineDTO) {
             AddressLineDTO addressLineDTO = (AddressLineDTO) obj;
-            return (
-                addressLineDTO.getPlatformPeriodStart() != null &&
-                addressLineDTO.getPlatformPeriodEnd() != null &&
-                addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) < 0
-            );
+            if (addressLineDTO.getPlatformPeriodEnd() != null) {
+                return addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) < 0;
+            }
+            return true;
         }
-
         return true;
     }
 }

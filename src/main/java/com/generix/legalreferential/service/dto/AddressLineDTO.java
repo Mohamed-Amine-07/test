@@ -58,6 +58,7 @@ public class AddressLineDTO implements Serializable {
     @Size(max = 100)
     private String platformReceptionDataContact;
 
+    @NotNull
     private Instant platformPeriodStart;
 
     private Instant platformPeriodEnd;
