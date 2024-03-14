@@ -198,14 +198,19 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
         return specification;
     }
 
+
     @Transactional(readOnly = true)
-    public Page<AddressLineDTO> findAllAdresseLine(AddressLineCriteria criteria, Pageable page, Integer count) {
+    public Page<AddressLineDTO> findAllAdresseLine(AddressLineCriteria criteria, Pageable page , Integer count) {
         final Specification<AddressLine> specification = createSpecification(criteria);
-        if (specification.equals(Specification.where(null))) {
+        if(specification.equals(Specification.where(null))){
             List<AddressLineDTO> dtoList = addressLineMapper.toDto(addressLineRepository.findAllAdresseLine(page).getContent());
             return new PageImpl<>(dtoList, page, count);
-        } else {
+        }
+        else {
             return addressLineRepository.findAll(specification, page).map(addressLineMapper::toDto);
+
         }
     }
+
+
 }

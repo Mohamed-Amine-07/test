@@ -124,14 +124,18 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
         return specification;
     }
 
+
+
     @Transactional(readOnly = true)
-    public Page<RoutingCodeDTO> findAllRoutingCode(RoutingCodeCriteria criteria, Pageable page, Integer count) {
+    public Page<RoutingCodeDTO> findAllRoutingCode(RoutingCodeCriteria criteria , Pageable page , Integer count) {
         final Specification<RoutingCode> specification = createSpecification(criteria);
-        if (specification.equals(Specification.where(null))) {
+        if(specification.equals(Specification.where(null))) {
             List<RoutingCodeDTO> dtoList = routingCodeMapper.toDto(routingCodeRepository.findAllRoutingCode(page).getContent());
             return new PageImpl<>(dtoList, page, count);
-        } else {
+        }
+        else {
             return routingCodeRepository.findAll(specification, page).map(routingCodeMapper::toDto);
         }
+
     }
 }
