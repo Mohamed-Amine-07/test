@@ -152,14 +152,17 @@ public class SiretQueryService extends QueryService<Siret> {
         return specification;
     }
 
+
     @Transactional(readOnly = true)
-    public Page<SiretDTO> findAllSiret(SiretCriteria criteria, Pageable page, Integer count) {
+    public Page<SiretDTO> findAllSiret(SiretCriteria criteria , Pageable page , Integer count) {
         final Specification<Siret> specification = createSpecification(criteria);
-        if (specification.equals(Specification.where(null))) {
+        if(specification.equals(Specification.where(null))) {
             List<SiretDTO> dtoList = siretMapper.toDto(siretRepository.findAllSirets(page).getContent());
             return new PageImpl<>(dtoList, page, count);
-        } else {
+        }
+        else {
             return siretRepository.findAll(specification, page).map(siretMapper::toDto);
+
         }
     }
 }

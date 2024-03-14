@@ -246,14 +246,16 @@ public class RoutingCodeResource {
             .build();
     }
 
+
+
     @GetMapping("/routing-codes/get-all-data")
     public ResponseEntity<List<RoutingCodeDTO>> getAllRoutingCode(
         @org.springdoc.api.annotations.ParameterObject Pageable pageable,
         RoutingCodeCriteria criteria,
-        int count
+        int  count
     ) {
         log.debug("REST request to get RoutingCodes ");
-        Page<RoutingCodeDTO> page = routingCodeQueryService.findAllRoutingCode(criteria, pageable, count);
+        Page<RoutingCodeDTO> page = routingCodeQueryService.findAllRoutingCode(criteria, pageable ,count);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

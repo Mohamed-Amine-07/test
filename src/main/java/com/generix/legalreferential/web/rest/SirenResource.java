@@ -243,14 +243,15 @@ public class SirenResource {
             .build();
     }
 
+
     @GetMapping("/sirens/get-all-data")
     public ResponseEntity<List<SirenDTO>> getAllSiren(
         @org.springdoc.api.annotations.ParameterObject Pageable pageable,
         SirenCriteria criteria,
-        int count
+        int  count
     ) {
         log.debug("REST request to get sirens ");
-        Page<SirenDTO> page = sirenQueryService.findAllSiren(criteria, pageable, count);
+        Page<SirenDTO> page = sirenQueryService.findAllSiren( criteria , pageable ,count);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }

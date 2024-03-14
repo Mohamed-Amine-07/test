@@ -247,14 +247,16 @@ public class AddressLineResource {
             .build();
     }
 
+
+
     @GetMapping("/address-lines/get-all-data")
     public ResponseEntity<List<AddressLineDTO>> getAllAddressLines(
         @org.springdoc.api.annotations.ParameterObject Pageable pageable,
         AddressLineCriteria criteria,
-        int count
+        int  count
     ) {
         log.debug("REST request to get AddressLines ");
-        Page<AddressLineDTO> page = addressLineQueryService.findAllAdresseLine(criteria, pageable, count);
+        Page<AddressLineDTO> page = addressLineQueryService.findAllAdresseLine(criteria, pageable ,count);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
