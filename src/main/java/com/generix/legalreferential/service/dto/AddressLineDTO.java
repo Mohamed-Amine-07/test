@@ -5,6 +5,7 @@ import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import com.generix.legalreferential.service.dto.validation.AddressLineDTOConstraint;
+import com.generix.legalreferential.service.dto.validation.AddressLinePeriodConstraint;
 import java.io.Serializable;
 import java.time.Instant;
 import java.util.Objects;
@@ -16,6 +17,7 @@ import javax.validation.constraints.Size;
  */
 @SuppressWarnings("common-java:DuplicatedBlocks")
 @AddressLineDTOConstraint
+@AddressLinePeriodConstraint
 public class AddressLineDTO implements Serializable {
 
     private static final long serialVersionUID = -3364212115830653260L;
@@ -56,6 +58,7 @@ public class AddressLineDTO implements Serializable {
     @Size(max = 100)
     private String platformReceptionDataContact;
 
+    @NotNull
     private Instant platformPeriodStart;
 
     private Instant platformPeriodEnd;

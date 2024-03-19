@@ -93,7 +93,7 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @Column(name = "platform_reception_data_contact", length = 100)
     private String platformReceptionDataContact;
 
-    @Column(name = "platform_period_start")
+    @Column(name = "platform_period_start", nullable = false)
     private Instant platformPeriodStart;
 
     @Column(name = "platform_period_end")
