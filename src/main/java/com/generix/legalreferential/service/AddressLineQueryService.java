@@ -9,13 +9,18 @@ import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.criteria.AddressLineCriteria;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
+import java.math.BigInteger;
 import java.util.List;
+import java.util.stream.Collectors;
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
 import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,10 +41,16 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
     private final AddressLineRepository addressLineRepository;
 
     private final AddressLineMapper addressLineMapper;
+    private final EntityManager entityManager;
 
-    public AddressLineQueryService(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper) {
+    public AddressLineQueryService(
+        AddressLineRepository addressLineRepository,
+        AddressLineMapper addressLineMapper,
+        EntityManager entityManager
+    ) {
         this.addressLineRepository = addressLineRepository;
         this.addressLineMapper = addressLineMapper;
+        this.entityManager = entityManager;
     }
 
     /**
@@ -198,19 +209,225 @@ public class AddressLineQueryService extends QueryService<AddressLine> {
         return specification;
     }
 
+    void setQueryCriteria(StringBuilder sqlString, AddressLineCriteria criteria, Pageable page) {
+        if (criteria != null) {
+            if (criteria.getPkRoutingCodeId() != null) {
+                sqlString.append(" LEFT JOIN RoutingCode rc ON al.pk_routing_code_id = rc.id");
+            }
+            if (criteria.getFkAddressLineSirenId() != null) {
+                sqlString.append(" LEFT JOIN Siren sr ON al.fk_address_line_siren_id = sr.id");
+            }
+            if (criteria.getFkAddressLineSiretId() != null) {
+                sqlString.append(" LEFT JOIN Siret st ON al.fk_address_line_siret_id = st.id");
+            }
 
-    @Transactional(readOnly = true)
-    public Page<AddressLineDTO> findAllAdresseLine(AddressLineCriteria criteria, Pageable page , Integer count) {
-        final Specification<AddressLine> specification = createSpecification(criteria);
-        if(specification.equals(Specification.where(null))){
-            List<AddressLineDTO> dtoList = addressLineMapper.toDto(addressLineRepository.findAllAdresseLine(page).getContent());
-            return new PageImpl<>(dtoList, page, count);
+            sqlString.append(" WHERE 1=1 ");
+
+            if (criteria.getId() != null) {
+                sqlString.append(" AND id = :id");
+            }
+            if (criteria.getAddressLineCode() != null) {
+                sqlString.append(" AND address_line_code = :addressLineCode");
+            }
+            if (criteria.getApplicationDate() != null) {
+                sqlString.append(" AND application_date = :applicationDate");
+            }
+            if (criteria.getCodeTypeModification() != null) {
+                sqlString.append(" AND code_type_modification = :codeTypeModification");
+            }
+            if (criteria.getModificationId() != null) {
+                sqlString.append(" AND modification_id = :modificationId");
+            }
+            if (criteria.getEntityType() != null) {
+                sqlString.append(" AND entity_type = :entityType");
+            }
+            if (criteria.getInvoicingLineStatus() != null) {
+                sqlString.append(" AND invoicing_line_status = :invoicingLineStatus");
+            }
+            if (criteria.getPlatformType() != null) {
+                sqlString.append(" AND platform_type = :platformType");
+            }
+            if (criteria.getPlatformReceptionRegNumber() != null) {
+                sqlString.append(" AND platform_reception_reg_number = :platformReceptionRegNumber");
+            }
+            if (criteria.getPdpSocialRaison() != null) {
+                sqlString.append(" AND pdp_social_raison = :pdpSocialRaison");
+            }
+            if (criteria.getPdpCommercialName() != null) {
+                sqlString.append(" AND pdp_commercial_name = :pdpCommercialName");
+            }
+            if (criteria.getPlatformReceptionDataContact() != null) {
+                sqlString.append(" AND platform_reception_data_contact = :platformReceptionDataContact");
+            }
+            if (criteria.getPlatformPeriodStart() != null) {
+                sqlString.append(" AND platform_period_start = :platformPeriodStart");
+            }
+            if (criteria.getPlatformPeriodEnd() != null) {
+                sqlString.append(" AND platform_period_end = :platformPeriodEnd");
+            }
+            if (criteria.getPlatformReceptionState() != null) {
+                sqlString.append(" AND platform_reception_state = :platformReceptionState");
+            }
+            if (criteria.getManagementLegalEngagement() != null) {
+                sqlString.append(" AND management_legal_engagement = :managementLegalEngagement");
+            }
+            if (criteria.getManagementService() != null) {
+                sqlString.append(" AND management_service = :managementService");
+            }
+            if (criteria.getManagementServiceOrLegal() != null) {
+                sqlString.append(" AND management_service_or_legal = :managementServiceOrLegal");
+            }
+            if (criteria.getMoa() != null) {
+                sqlString.append(" AND moa = :moa");
+            }
+            if (criteria.getMoaOnly() != null) {
+                sqlString.append(" AND moa_only = :moaOnly");
+            }
+            if (criteria.getManagementStatePayment() != null) {
+                sqlString.append(" AND management_state_payment = :managementStatePayment");
+            }
         }
-        else {
-            return addressLineRepository.findAll(specification, page).map(addressLineMapper::toDto);
+        if (page != null) {
+            int pageNumber = page.getPageNumber();
+            int pageSize = page.getPageSize();
+            Sort sort = page.getSort();
 
+            if (pageNumber >= 0 && pageSize > 0) {
+                sqlString.append(
+                    " AND al.id > (SELECT MAX(z.id) FROM (SELECT x.id FROM address_line x ORDER BY x.id ASC LIMIT :offset) z) "
+                );
+            }
+
+            if (sort != null) {
+                sqlString
+                    .append(" order by ")
+                    .append(sort.get().map(order -> order.getProperty() + " " + order.getDirection()).collect(Collectors.joining(", ")));
+            }
+
+            if (pageSize > 0) {
+                sqlString.append(" limit :pageSize ");
+            }
         }
     }
 
+    void setQueryParameter(Query query, AddressLineCriteria criteria, Pageable page) {
+        if (criteria != null) {
+            if (criteria.getId() != null) {
+                query.setParameter("id", criteria.getId());
+            }
+            if (criteria.getAddressLineCode() != null) {
+                query.setParameter("addressLineCode", criteria.getAddressLineCode());
+            }
+            if (criteria.getApplicationDate() != null) {
+                query.setParameter("applicationDate", criteria.getApplicationDate());
+            }
+            if (criteria.getCodeTypeModification() != null) {
+                query.setParameter("codeTypeModification", criteria.getCodeTypeModification());
+            }
+            if (criteria.getModificationId() != null) {
+                query.setParameter("modificationId", criteria.getModificationId());
+            }
+            if (criteria.getEntityType() != null) {
+                query.setParameter("entityType", criteria.getEntityType());
+            }
+            if (criteria.getInvoicingLineStatus() != null) {
+                query.setParameter("invoicingLineStatus", criteria.getInvoicingLineStatus());
+            }
+            if (criteria.getPlatformType() != null) {
+                query.setParameter("platformType", criteria.getPlatformType());
+            }
+            if (criteria.getPlatformReceptionRegNumber() != null) {
+                query.setParameter("platformReceptionRegNumber", criteria.getPlatformReceptionRegNumber());
+            }
+            if (criteria.getPdpSocialRaison() != null) {
+                query.setParameter("pdpSocialRaison", criteria.getPdpSocialRaison());
+            }
+            if (criteria.getPdpCommercialName() != null) {
+                query.setParameter("pdpCommercialName", criteria.getPdpCommercialName());
+            }
+            if (criteria.getPlatformReceptionDataContact() != null) {
+                query.setParameter("platformReceptionDataContact", criteria.getPlatformReceptionDataContact());
+            }
+            if (criteria.getPlatformPeriodStart() != null) {
+                query.setParameter("platformPeriodStart", criteria.getPlatformPeriodStart());
+            }
+            if (criteria.getPlatformPeriodEnd() != null) {
+                query.setParameter("platformPeriodEnd", criteria.getPlatformPeriodEnd());
+            }
+            if (criteria.getPlatformReceptionState() != null) {
+                query.setParameter("platformReceptionState", criteria.getPlatformReceptionState());
+            }
+            if (criteria.getManagementLegalEngagement() != null) {
+                query.setParameter("managementLegalEngagement", criteria.getManagementLegalEngagement());
+            }
+            if (criteria.getManagementService() != null) {
+                query.setParameter("managementService", criteria.getManagementService());
+            }
+            if (criteria.getManagementServiceOrLegal() != null) {
+                query.setParameter("managementServiceOrLegal", criteria.getManagementServiceOrLegal());
+            }
+            if (criteria.getMoa() != null) {
+                query.setParameter("moa", criteria.getMoa());
+            }
+            if (criteria.getMoaOnly() != null) {
+                query.setParameter("moaOnly", criteria.getMoaOnly());
+            }
+            if (criteria.getManagementStatePayment() != null) {
+                query.setParameter("managementStatePayment", criteria.getManagementStatePayment());
+            }
+        }
 
+        if (page != null) {
+            int pageNumber = page.getPageNumber();
+            int pageSize = page.getPageSize();
+
+            if (pageNumber == 0) {
+                pageNumber = 1;
+            }
+
+            if (pageNumber > 0 && pageSize > 0) {
+                query.setParameter("offset", pageNumber * pageSize);
+            }
+
+            if (pageSize > 0) {
+                query.setParameter("pageSize", pageSize);
+            }
+        }
+    }
+
+    Query createSelectQuery(AddressLineCriteria criteria, Pageable page) {
+        StringBuilder sqlString = new StringBuilder("SELECT * FROM address_line al ");
+        setQueryCriteria(sqlString, criteria, page);
+        Query sqlQuery = entityManager.createNativeQuery(sqlString.toString(), AddressLine.class);
+        setQueryParameter(sqlQuery, criteria, page);
+        return sqlQuery;
+    }
+
+    Query createCountQuery(AddressLineCriteria criteria) {
+        StringBuilder sqlString = new StringBuilder("SELECT count(*) FROM address_line al ");
+        setQueryCriteria(sqlString, criteria, null);
+        Query sqlQuery = entityManager.createNativeQuery(sqlString.toString());
+        setQueryParameter(sqlQuery, criteria, null);
+        return sqlQuery;
+    }
+
+    public Page<AddressLineDTO> findByCriteriaNative(AddressLineCriteria criteria, Pageable page) {
+        try {
+            Query selectQuery = createSelectQuery(criteria, page);
+
+            List<AddressLine> resultList = (List<AddressLine>) selectQuery.getResultList();
+
+            List<AddressLineDTO> resultListDTO = resultList.stream().map(addressLineMapper::toDto).collect(Collectors.toList());
+
+            Query countQuery = createCountQuery(criteria);
+            BigInteger totalElements = (BigInteger) countQuery.getSingleResult();
+
+            return new PageImpl<>(resultListDTO, page, totalElements.longValueExact());
+        } catch (Exception e) {
+            log.error("Error in AddressLineQueryService/findByCriteriaNative, error:: " + e);
+            return Page.empty();
+        } finally {
+            entityManager.close();
+        }
+    }
 }

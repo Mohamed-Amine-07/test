@@ -242,17 +242,4 @@ public class SirenResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
-
-
-    @GetMapping("/sirens/get-all-data")
-    public ResponseEntity<List<SirenDTO>> getAllSiren(
-        @org.springdoc.api.annotations.ParameterObject Pageable pageable,
-        SirenCriteria criteria,
-        int  count
-    ) {
-        log.debug("REST request to get sirens ");
-        Page<SirenDTO> page = sirenQueryService.findAllSiren( criteria , pageable ,count);
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
-        return ResponseEntity.ok().headers(headers).body(page.getContent());
-    }
 }

@@ -207,6 +207,24 @@ public class AddressLineResource {
     }
 
     /**
+     * {@code GET  /address-lines} : get all the addressLines.
+     *
+     * @param pageable the pagination information.
+     * @param criteria the criteria which the requested entities should match.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of addressLines in body.
+     */
+    @GetMapping("/address-lines/native")
+    public ResponseEntity<List<AddressLineDTO>> getAllAddressLinesNative(
+        AddressLineCriteria criteria,
+        @org.springdoc.api.annotations.ParameterObject Pageable pageable
+    ) {
+        log.debug("REST request to get AddressLines by criteria: {}", criteria);
+        Page<AddressLineDTO> page = addressLineQueryService.findByCriteriaNative(criteria, pageable);
+        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+        return ResponseEntity.ok().headers(headers).body(page.getContent());
+    }
+
+    /**
      * {@code GET  /address-lines/count} : count all the addressLines.
      *
      * @param criteria the criteria which the requested entities should match.
@@ -245,19 +263,5 @@ public class AddressLineResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
-    }
-
-
-
-    @GetMapping("/address-lines/get-all-data")
-    public ResponseEntity<List<AddressLineDTO>> getAllAddressLines(
-        @org.springdoc.api.annotations.ParameterObject Pageable pageable,
-        AddressLineCriteria criteria,
-        int  count
-    ) {
-        log.debug("REST request to get AddressLines ");
-        Page<AddressLineDTO> page = addressLineQueryService.findAllAdresseLine(criteria, pageable ,count);
-        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
-        return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 }

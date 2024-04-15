@@ -13,7 +13,6 @@ import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -119,19 +118,5 @@ public class SirenQueryService extends QueryService<Siren> {
             }
         }
         return specification;
-    }
-
-
-    @Transactional(readOnly = true)
-    public Page<SirenDTO> findAllSiren(SirenCriteria criteria , Pageable page , Integer count) {
-        final Specification<Siren> specification = createSpecification(criteria);
-        if(specification.equals(Specification.where(null))) {
-            List<SirenDTO> dtoList = sirenMapper.toDto(sirenRepository.findAllSirens(page).getContent());
-            return new PageImpl<>(dtoList, page, count);
-        }
-        else {
-            return sirenRepository.findAll(specification, page).map(sirenMapper::toDto);
-        }
-
     }
 }
