@@ -13,7 +13,6 @@ import javax.persistence.criteria.JoinType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -122,20 +121,5 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
             }
         }
         return specification;
-    }
-
-
-
-    @Transactional(readOnly = true)
-    public Page<RoutingCodeDTO> findAllRoutingCode(RoutingCodeCriteria criteria , Pageable page , Integer count) {
-        final Specification<RoutingCode> specification = createSpecification(criteria);
-        if(specification.equals(Specification.where(null))) {
-            List<RoutingCodeDTO> dtoList = routingCodeMapper.toDto(routingCodeRepository.findAllRoutingCode(page).getContent());
-            return new PageImpl<>(dtoList, page, count);
-        }
-        else {
-            return routingCodeRepository.findAll(specification, page).map(routingCodeMapper::toDto);
-        }
-
     }
 }

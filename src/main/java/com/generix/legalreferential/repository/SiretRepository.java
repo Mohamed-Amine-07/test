@@ -1,12 +1,8 @@
 package com.generix.legalreferential.repository;
 
-import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import java.util.List;
 import java.util.Optional;
-
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -28,9 +24,4 @@ public interface SiretRepository extends JpaRepository<Siret, Long>, JpaSpecific
 
     @Query(value = "SELECT s.* FROM siret s WHERE s.siret_num = ?1", nativeQuery = true)
     Optional<Siret> findBySiretNum(String sirenNum);
-
-
-    @Query(value = "SELECT st FROM Siret st " +
-        "order by  st.id")
-    Slice<Siret> findAllSirets(Pageable pageable);
 }
