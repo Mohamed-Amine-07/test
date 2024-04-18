@@ -52,7 +52,7 @@ management:
   endpoint:
     health:
       show-details: when_authorized
-      roles: 'ROLE_ADMIN'
+      roles: 'LEGALREF_ADMIN'
       probes:
         enabled: true
       group:
@@ -308,3 +308,6 @@ jhipster:
 # ===================================================================
 
 # application:
+application:
+  csp:
+    url_auth_server: staging_url

@@ -115,3 +115,7 @@ tokenvalidator:
     url_auth_server: https://auth.staging.apps.generix.biz/auth
     cache_token_delay: 3600
     cache_certs_keys_delay: 7200
+
+application:
+  csp:
+    url_auth_server: staging_url

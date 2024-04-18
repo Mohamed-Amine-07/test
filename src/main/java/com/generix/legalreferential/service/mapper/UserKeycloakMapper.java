@@ -1,6 +1,6 @@
 package com.generix.legalreferential.service.mapper;
 
-import com.generix.legalreferential.security.AuthoritiesConstants;
+import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import com.generix.legalreferential.service.dto.custom.UserKeycloak;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
@@ -31,9 +31,11 @@ public class UserKeycloakMapper {
         } else {
             String role = ((String) obj.get("name"));
             if (
-                AuthoritiesConstants.ADMIN.equals(role) ||
-                AuthoritiesConstants.USER.equals(role) ||
-                AuthoritiesConstants.ANONYMOUS.equals(role)
+                AuthoritiesConstants.LEGALREF_ADMIN.name().equals(role) ||
+                AuthoritiesConstants.LEGALREF_BUSINESS.name().equals(role) ||
+                AuthoritiesConstants.LEGALREF_CUSTOMER.name().equals(role) ||
+                AuthoritiesConstants.LEGALREF_SYNCHRONIZER.name().equals(role) ||
+                AuthoritiesConstants.ANONYMOUS.name().equals(role)
             ) {
                 UserKeycloakRoles userRole = new UserKeycloakRoles();
                 userRole.setId((String) obj.get("id"));

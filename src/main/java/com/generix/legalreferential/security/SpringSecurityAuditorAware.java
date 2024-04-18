@@ -15,7 +15,7 @@ public class SpringSecurityAuditorAware implements AuditorAware<String> {
     public Optional<String> getCurrentAuditor() {
         Optional<String> optUser = SecurityUtils.getCurrentUserLogin();
         if (optUser.isPresent()) {
-            return Optional.of(SecurityUtils.getRealmCurrentUser() + "/" + optUser.get());
+            return Optional.of(SecurityUtils.getIssuerCurrentUser() + "/" + optUser.get());
         } else {
             return Optional.of(Constants.SYSTEM + "/" + Constants.SYSTEM);
         }

@@ -19,6 +19,7 @@ import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Type;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
+import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import java.time.Instant;
@@ -27,8 +28,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import javax.persistence.EntityManager;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -41,7 +46,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = { "LEGALREF_ADMIN" })
 public class RoutingCodeResourceIT {
 
     private static final String DEFAULT_ROUTING_CODE = "AAAAAAAAAA";
@@ -49,7 +54,9 @@ public class RoutingCodeResourceIT {
 
     private static final String DEFAULT_LABEL = "AAAAAAAAAA";
     private static final String UPDATED_LABEL = "BBBBBBBBBB";
-
+    private static final String DEFAULT_ISSUER = "https://auth.staging.apps.generix.biz/auth/realms/legalreferential2";
+    private static final String DEFAULT_CLIENTID = "legalref_client";
+    private static final String DEFAULT_OWNER = "legalref_admin";
     private static final Type DEFAULT_TYPE = Type.DUNS;
     private static final Type UPDATED_TYPE = Type.GLN;
 
@@ -57,10 +64,10 @@ public class RoutingCodeResourceIT {
     private static final Instant UPDATED_MODIFICATION_DATE = Instant.now().truncatedTo(ChronoUnit.MILLIS);
 
     private static final String ENTITY_API_URL = "/api/routing-codes";
-    private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
+    private static final String ENTITY_API_URL_ID = RoutingCodeResourceIT.ENTITY_API_URL + "/{id}";
 
     private static Random random = new Random();
-    private static AtomicLong count = new AtomicLong(random.nextInt() + (2 * Integer.MAX_VALUE));
+    private static AtomicLong count = new AtomicLong(RoutingCodeResourceIT.random.nextInt() + (2 * Integer.MAX_VALUE));
 
     @Autowired
     private RoutingCodeRepository routingCodeRepository;
@@ -76,48 +83,81 @@ public class RoutingCodeResourceIT {
 
     private RoutingCode routingCode;
 
+    public static MockedStatic<SecurityUtils> mockedStatic;
+
     /**
      * Create an entity for this test.
-     *
-     * This is a static method, as tests for other entities might also need it,
-     * if they test an entity which requires the current entity.
+     * <p>
+     * This is a static method, as tests for other entities might also need it, if they test an entity
+     * which requires the current entity.
      */
     public static RoutingCode createEntity(EntityManager em) {
-        RoutingCode routingCode = new RoutingCode().routingCode(DEFAULT_ROUTING_CODE).label(DEFAULT_LABEL).type(DEFAULT_TYPE);
+        RoutingCode routingCode = new RoutingCode()
+            .routingCode(RoutingCodeResourceIT.DEFAULT_ROUTING_CODE)
+            .label(RoutingCodeResourceIT.DEFAULT_LABEL)
+            .type(RoutingCodeResourceIT.DEFAULT_TYPE);
+        routingCode.setIssuer(RoutingCodeResourceIT.DEFAULT_ISSUER);
+        routingCode.setClientID(RoutingCodeResourceIT.DEFAULT_CLIENTID);
+        routingCode.setOwner(RoutingCodeResourceIT.DEFAULT_OWNER);
         return routingCode;
     }
 
     /**
      * Create an updated entity for this test.
-     *
-     * This is a static method, as tests for other entities might also need it,
-     * if they test an entity which requires the current entity.
+     * <p>
+     * This is a static method, as tests for other entities might also need it, if they test an entity
+     * which requires the current entity.
      */
     public static RoutingCode createUpdatedEntity(EntityManager em) {
-        RoutingCode routingCode = new RoutingCode().routingCode(UPDATED_ROUTING_CODE).label(UPDATED_LABEL).type(UPDATED_TYPE);
+        RoutingCode routingCode = new RoutingCode()
+            .routingCode(RoutingCodeResourceIT.UPDATED_ROUTING_CODE)
+            .label(RoutingCodeResourceIT.UPDATED_LABEL)
+            .type(RoutingCodeResourceIT.UPDATED_TYPE);
+        routingCode.setIssuer(RoutingCodeResourceIT.DEFAULT_ISSUER);
+        routingCode.setClientID(RoutingCodeResourceIT.DEFAULT_CLIENTID);
+        routingCode.setOwner(RoutingCodeResourceIT.DEFAULT_OWNER);
         return routingCode;
+    }
+
+    @AfterAll
+    public static void teardown() {
+        mockedStatic.close();
+    }
+
+    @BeforeAll
+    public static void initForAllTest() {
+        initStaticSecurityUtils();
+    }
+
+    private static void initStaticSecurityUtils() {
+        mockedStatic = Mockito.mockStatic(SecurityUtils.class);
+
+        mockedStatic
+            .when(() -> SecurityUtils.getIssuerCurrentUser())
+            .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
+        mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
+        mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
     }
 
     @BeforeEach
     public void initTest() {
-        routingCode = createEntity(em);
-        Siren siren = SirenResourceIT.createEntity(em);
-        em.persist(siren);
-        Siret siret = SiretResourceIT.createEntity(em);
+        this.routingCode = RoutingCodeResourceIT.createEntity(this.em);
+        Siren siren = SirenResourceIT.createEntity(this.em);
+        this.em.persist(siren);
+        Siret siret = SiretResourceIT.createEntity(this.em);
         siret.setFkSiretSiren(siren);
-        em.persist(siret);
-        routingCode.setFkRoutingCodeSiret(siret);
+        this.em.persist(siret);
+        this.routingCode.setFkRoutingCodeSiret(siret);
     }
 
     @Test
     @Transactional
     void createRoutingCode() throws Exception {
-        int databaseSizeBeforeCreate = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeCreate = this.routingCodeRepository.findAll().size();
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
-        restRoutingCodeMockMvc
-            .perform(
-                post(ENTITY_API_URL)
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
+        this.restRoutingCodeMockMvc.perform(
+                post(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -125,27 +165,26 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isCreated());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeCreate + 1);
         RoutingCode testRoutingCode = routingCodeList.get(routingCodeList.size() - 1);
-        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(DEFAULT_ROUTING_CODE);
-        assertThat(testRoutingCode.getLabel()).isEqualTo(DEFAULT_LABEL);
-        assertThat(testRoutingCode.getType()).isEqualTo(DEFAULT_TYPE);
+        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(RoutingCodeResourceIT.DEFAULT_ROUTING_CODE);
+        assertThat(testRoutingCode.getLabel()).isEqualTo(RoutingCodeResourceIT.DEFAULT_LABEL);
+        assertThat(testRoutingCode.getType()).isEqualTo(RoutingCodeResourceIT.DEFAULT_TYPE);
     }
 
     @Test
     @Transactional
     void createRoutingCodeWithExistingId() throws Exception {
         // Create the RoutingCode with an existing ID
-        routingCode.setId(1L);
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        this.routingCode.setId(1L);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
-        int databaseSizeBeforeCreate = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeCreate = this.routingCodeRepository.findAll().size();
 
         // An entity with an existing ID cannot be created, so this API call must fail
-        restRoutingCodeMockMvc
-            .perform(
-                post(ENTITY_API_URL)
+        this.restRoutingCodeMockMvc.perform(
+                post(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -153,76 +192,73 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isBadRequest());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeCreate);
     }
 
     @Test
     @Transactional
     void checkRoutingCodeIsRequired() throws Exception {
-        int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeTest = this.routingCodeRepository.findAll().size();
         // set the field null
-        routingCode.setRoutingCode(null);
+        this.routingCode.setRoutingCode(null);
 
         // Create the RoutingCode, which fails.
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
-        restRoutingCodeMockMvc
-            .perform(
-                post(ENTITY_API_URL)
+        this.restRoutingCodeMockMvc.perform(
+                post(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
             )
             .andExpect(status().isBadRequest());
 
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
     }
 
     @Test
     @Transactional
     void checkLabelIsRequired() throws Exception {
-        int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeTest = this.routingCodeRepository.findAll().size();
         // set the field null
-        routingCode.setLabel(null);
+        this.routingCode.setLabel(null);
 
         // Create the RoutingCode, which fails.
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
-        restRoutingCodeMockMvc
-            .perform(
-                post(ENTITY_API_URL)
+        this.restRoutingCodeMockMvc.perform(
+                post(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
             )
             .andExpect(status().isBadRequest());
 
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
     }
 
     @Test
     @Transactional
     void checkTypeIsRequired() throws Exception {
-        int databaseSizeBeforeTest = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeTest = this.routingCodeRepository.findAll().size();
         // set the field null
-        routingCode.setType(null);
+        this.routingCode.setType(null);
 
         // Create the RoutingCode, which fails.
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
-        restRoutingCodeMockMvc
-            .perform(
-                post(ENTITY_API_URL)
+        this.restRoutingCodeMockMvc.perform(
+                post(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
             )
             .andExpect(status().isBadRequest());
 
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
     }
 
@@ -230,43 +266,41 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getAllRoutingCodes() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList
-        restRoutingCodeMockMvc
-            .perform(get(ENTITY_API_URL + "?sort=id,desc"))
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL + "?sort=id,desc"))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.[*].id").value(hasItem(routingCode.getId().intValue())))
-            .andExpect(jsonPath("$.[*].routingCode").value(hasItem(DEFAULT_ROUTING_CODE)))
-            .andExpect(jsonPath("$.[*].label").value(hasItem(DEFAULT_LABEL)))
-            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())));
+            .andExpect(jsonPath("$.[*].id").value(hasItem(this.routingCode.getId().intValue())))
+            .andExpect(jsonPath("$.[*].routingCode").value(hasItem(RoutingCodeResourceIT.DEFAULT_ROUTING_CODE)))
+            .andExpect(jsonPath("$.[*].label").value(hasItem(RoutingCodeResourceIT.DEFAULT_LABEL)))
+            .andExpect(jsonPath("$.[*].type").value(hasItem(RoutingCodeResourceIT.DEFAULT_TYPE.toString())));
     }
 
     @Test
     @Transactional
     void getRoutingCode() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get the routingCode
-        restRoutingCodeMockMvc
-            .perform(get(ENTITY_API_URL_ID, routingCode.getId()))
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL_ID, this.routingCode.getId()))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.id").value(routingCode.getId().intValue()))
-            .andExpect(jsonPath("$.routingCode").value(DEFAULT_ROUTING_CODE))
-            .andExpect(jsonPath("$.label").value(DEFAULT_LABEL))
-            .andExpect(jsonPath("$.type").value(DEFAULT_TYPE.toString()));
+            .andExpect(jsonPath("$.id").value(this.routingCode.getId().intValue()))
+            .andExpect(jsonPath("$.routingCode").value(RoutingCodeResourceIT.DEFAULT_ROUTING_CODE))
+            .andExpect(jsonPath("$.label").value(RoutingCodeResourceIT.DEFAULT_LABEL))
+            .andExpect(jsonPath("$.type").value(RoutingCodeResourceIT.DEFAULT_TYPE.toString()));
     }
 
     @Test
     @Transactional
     void getRoutingCodesByIdFiltering() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
-        Long id = routingCode.getId();
+        Long id = this.routingCode.getId();
 
         defaultRoutingCodeShouldBeFound("id.equals=" + id);
         defaultRoutingCodeShouldNotBeFound("id.notEquals=" + id);
@@ -282,33 +316,35 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getAllRoutingCodesByRoutingCodeIsEqualToSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where routingCode equals to DEFAULT_ROUTING_CODE
-        defaultRoutingCodeShouldBeFound("routingCode.equals=" + DEFAULT_ROUTING_CODE);
+        defaultRoutingCodeShouldBeFound("routingCode.equals=" + RoutingCodeResourceIT.DEFAULT_ROUTING_CODE);
 
         // Get all the routingCodeList where routingCode equals to UPDATED_ROUTING_CODE
-        defaultRoutingCodeShouldNotBeFound("routingCode.equals=" + UPDATED_ROUTING_CODE);
+        defaultRoutingCodeShouldNotBeFound("routingCode.equals=" + RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByRoutingCodeIsInShouldWork() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where routingCode in DEFAULT_ROUTING_CODE or UPDATED_ROUTING_CODE
-        defaultRoutingCodeShouldBeFound("routingCode.in=" + DEFAULT_ROUTING_CODE + "," + UPDATED_ROUTING_CODE);
+        defaultRoutingCodeShouldBeFound(
+            "routingCode.in=" + RoutingCodeResourceIT.DEFAULT_ROUTING_CODE + "," + RoutingCodeResourceIT.UPDATED_ROUTING_CODE
+        );
 
         // Get all the routingCodeList where routingCode equals to UPDATED_ROUTING_CODE
-        defaultRoutingCodeShouldNotBeFound("routingCode.in=" + UPDATED_ROUTING_CODE);
+        defaultRoutingCodeShouldNotBeFound("routingCode.in=" + RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByRoutingCodeIsNullOrNotNull() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where routingCode is not null
         defaultRoutingCodeShouldBeFound("routingCode.specified=true");
@@ -321,59 +357,59 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getAllRoutingCodesByRoutingCodeContainsSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where routingCode contains DEFAULT_ROUTING_CODE
-        defaultRoutingCodeShouldBeFound("routingCode.contains=" + DEFAULT_ROUTING_CODE);
+        defaultRoutingCodeShouldBeFound("routingCode.contains=" + RoutingCodeResourceIT.DEFAULT_ROUTING_CODE);
 
         // Get all the routingCodeList where routingCode contains UPDATED_ROUTING_CODE
-        defaultRoutingCodeShouldNotBeFound("routingCode.contains=" + UPDATED_ROUTING_CODE);
+        defaultRoutingCodeShouldNotBeFound("routingCode.contains=" + RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByRoutingCodeNotContainsSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where routingCode does not contain DEFAULT_ROUTING_CODE
-        defaultRoutingCodeShouldNotBeFound("routingCode.doesNotContain=" + DEFAULT_ROUTING_CODE);
+        defaultRoutingCodeShouldNotBeFound("routingCode.doesNotContain=" + RoutingCodeResourceIT.DEFAULT_ROUTING_CODE);
 
         // Get all the routingCodeList where routingCode does not contain UPDATED_ROUTING_CODE
-        defaultRoutingCodeShouldBeFound("routingCode.doesNotContain=" + UPDATED_ROUTING_CODE);
+        defaultRoutingCodeShouldBeFound("routingCode.doesNotContain=" + RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByLabelIsEqualToSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where label equals to DEFAULT_LABEL
-        defaultRoutingCodeShouldBeFound("label.equals=" + DEFAULT_LABEL);
+        defaultRoutingCodeShouldBeFound("label.equals=" + RoutingCodeResourceIT.DEFAULT_LABEL);
 
         // Get all the routingCodeList where label equals to UPDATED_LABEL
-        defaultRoutingCodeShouldNotBeFound("label.equals=" + UPDATED_LABEL);
+        defaultRoutingCodeShouldNotBeFound("label.equals=" + RoutingCodeResourceIT.UPDATED_LABEL);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByLabelIsInShouldWork() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where label in DEFAULT_LABEL or UPDATED_LABEL
-        defaultRoutingCodeShouldBeFound("label.in=" + DEFAULT_LABEL + "," + UPDATED_LABEL);
+        defaultRoutingCodeShouldBeFound("label.in=" + RoutingCodeResourceIT.DEFAULT_LABEL + "," + RoutingCodeResourceIT.UPDATED_LABEL);
 
         // Get all the routingCodeList where label equals to UPDATED_LABEL
-        defaultRoutingCodeShouldNotBeFound("label.in=" + UPDATED_LABEL);
+        defaultRoutingCodeShouldNotBeFound("label.in=" + RoutingCodeResourceIT.UPDATED_LABEL);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByLabelIsNullOrNotNull() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where label is not null
         defaultRoutingCodeShouldBeFound("label.specified=true");
@@ -386,59 +422,59 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getAllRoutingCodesByLabelContainsSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where label contains DEFAULT_LABEL
-        defaultRoutingCodeShouldBeFound("label.contains=" + DEFAULT_LABEL);
+        defaultRoutingCodeShouldBeFound("label.contains=" + RoutingCodeResourceIT.DEFAULT_LABEL);
 
         // Get all the routingCodeList where label contains UPDATED_LABEL
-        defaultRoutingCodeShouldNotBeFound("label.contains=" + UPDATED_LABEL);
+        defaultRoutingCodeShouldNotBeFound("label.contains=" + RoutingCodeResourceIT.UPDATED_LABEL);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByLabelNotContainsSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where label does not contain DEFAULT_LABEL
-        defaultRoutingCodeShouldNotBeFound("label.doesNotContain=" + DEFAULT_LABEL);
+        defaultRoutingCodeShouldNotBeFound("label.doesNotContain=" + RoutingCodeResourceIT.DEFAULT_LABEL);
 
         // Get all the routingCodeList where label does not contain UPDATED_LABEL
-        defaultRoutingCodeShouldBeFound("label.doesNotContain=" + UPDATED_LABEL);
+        defaultRoutingCodeShouldBeFound("label.doesNotContain=" + RoutingCodeResourceIT.UPDATED_LABEL);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByTypeIsEqualToSomething() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where type equals to DEFAULT_TYPE
-        defaultRoutingCodeShouldBeFound("type.equals=" + DEFAULT_TYPE);
+        defaultRoutingCodeShouldBeFound("type.equals=" + RoutingCodeResourceIT.DEFAULT_TYPE);
 
         // Get all the routingCodeList where type equals to UPDATED_TYPE
-        defaultRoutingCodeShouldNotBeFound("type.equals=" + UPDATED_TYPE);
+        defaultRoutingCodeShouldNotBeFound("type.equals=" + RoutingCodeResourceIT.UPDATED_TYPE);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByTypeIsInShouldWork() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where type in DEFAULT_TYPE or UPDATED_TYPE
-        defaultRoutingCodeShouldBeFound("type.in=" + DEFAULT_TYPE + "," + UPDATED_TYPE);
+        defaultRoutingCodeShouldBeFound("type.in=" + RoutingCodeResourceIT.DEFAULT_TYPE + "," + RoutingCodeResourceIT.UPDATED_TYPE);
 
         // Get all the routingCodeList where type equals to UPDATED_TYPE
-        defaultRoutingCodeShouldNotBeFound("type.in=" + UPDATED_TYPE);
+        defaultRoutingCodeShouldNotBeFound("type.in=" + RoutingCodeResourceIT.UPDATED_TYPE);
     }
 
     @Test
     @Transactional
     void getAllRoutingCodesByTypeIsNullOrNotNull() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
         // Get all the routingCodeList where type is not null
         defaultRoutingCodeShouldBeFound("type.specified=true");
@@ -451,23 +487,25 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getAllRoutingCodesByFkRoutingCodeAddressLineIsEqualToSomething() throws Exception {
         AddressLine fkRoutingCodeAddressLine;
-        if (TestUtil.findAll(em, AddressLine.class).isEmpty()) {
-            routingCodeRepository.saveAndFlush(routingCode);
-            fkRoutingCodeAddressLine = AddressLineResourceIT.createEntity(em);
-            Siren siren = SirenResourceIT.createEntity(em);
-            em.persist(siren);
-            Siret siret = SiretResourceIT.createEntity(em);
+        if (TestUtil.findAll(this.em, AddressLine.class).isEmpty()) {
+            this.routingCodeRepository.saveAndFlush(this.routingCode);
+            fkRoutingCodeAddressLine = AddressLineResourceIT.createEntity(this.em);
+            Siren siren = SirenResourceIT.createEntity(this.em);
+            siren.setSirenNum("AAAAAAAA1");
+            this.em.persist(siren);
+            Siret siret = SiretResourceIT.createEntity(this.em);
+            siret.setSiretNum("AAAAAAAA2");
             siret.setFkSiretSiren(siren);
-            em.persist(siret);
+            this.em.persist(siret);
             fkRoutingCodeAddressLine.setFkAddressLineSiret(siret);
         } else {
-            fkRoutingCodeAddressLine = TestUtil.findAll(em, AddressLine.class).get(0);
+            fkRoutingCodeAddressLine = TestUtil.findAll(this.em, AddressLine.class).get(0);
         }
-        em.persist(fkRoutingCodeAddressLine);
-        em.flush();
-        routingCode.setFkRoutingCodeAddressLine(fkRoutingCodeAddressLine);
-        fkRoutingCodeAddressLine.setPkRoutingCode(routingCode);
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.em.persist(fkRoutingCodeAddressLine);
+        this.em.flush();
+        this.routingCode.setFkRoutingCodeAddressLine(fkRoutingCodeAddressLine);
+        fkRoutingCodeAddressLine.setPkRoutingCode(this.routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
         Long fkRoutingCodeAddressLineId = fkRoutingCodeAddressLine.getId();
 
         // Get all the routingCodeList where fkRoutingCodeAddressLine equals to fkRoutingCodeAddressLineId
@@ -481,16 +519,16 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getAllRoutingCodesByFkRoutingCodeSiretIsEqualToSomething() throws Exception {
         Siret fkRoutingCodeSiret;
-        if (TestUtil.findAll(em, Siret.class).isEmpty()) {
-            routingCodeRepository.saveAndFlush(routingCode);
-            fkRoutingCodeSiret = SiretResourceIT.createEntity(em);
+        if (TestUtil.findAll(this.em, Siret.class).isEmpty()) {
+            this.routingCodeRepository.saveAndFlush(this.routingCode);
+            fkRoutingCodeSiret = SiretResourceIT.createEntity(this.em);
         } else {
-            fkRoutingCodeSiret = TestUtil.findAll(em, Siret.class).get(0);
+            fkRoutingCodeSiret = TestUtil.findAll(this.em, Siret.class).get(0);
         }
-        em.persist(fkRoutingCodeSiret);
-        em.flush();
-        routingCode.setFkRoutingCodeSiret(fkRoutingCodeSiret);
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.em.persist(fkRoutingCodeSiret);
+        this.em.flush();
+        this.routingCode.setFkRoutingCodeSiret(fkRoutingCodeSiret);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
         Long fkRoutingCodeSiretId = fkRoutingCodeSiret.getId();
 
         // Get all the routingCodeList where fkRoutingCodeSiret equals to fkRoutingCodeSiretId
@@ -504,18 +542,16 @@ public class RoutingCodeResourceIT {
      * Executes the search, and checks that the default entity is returned.
      */
     private void defaultRoutingCodeShouldBeFound(String filter) throws Exception {
-        restRoutingCodeMockMvc
-            .perform(get(ENTITY_API_URL + "?sort=id,desc&" + filter))
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL + "?sort=id,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.[*].id").value(hasItem(routingCode.getId().intValue())))
-            .andExpect(jsonPath("$.[*].routingCode").value(hasItem(DEFAULT_ROUTING_CODE)))
-            .andExpect(jsonPath("$.[*].label").value(hasItem(DEFAULT_LABEL)))
-            .andExpect(jsonPath("$.[*].type").value(hasItem(DEFAULT_TYPE.toString())));
+            .andExpect(jsonPath("$.[*].id").value(hasItem(this.routingCode.getId().intValue())))
+            .andExpect(jsonPath("$.[*].routingCode").value(hasItem(RoutingCodeResourceIT.DEFAULT_ROUTING_CODE)))
+            .andExpect(jsonPath("$.[*].label").value(hasItem(RoutingCodeResourceIT.DEFAULT_LABEL)))
+            .andExpect(jsonPath("$.[*].type").value(hasItem(RoutingCodeResourceIT.DEFAULT_TYPE.toString())));
 
         // Check, that the count call also returns 1
-        restRoutingCodeMockMvc
-            .perform(get(ENTITY_API_URL + "/count?sort=id,desc&" + filter))
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL + "/count?sort=id,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(content().string("1"));
@@ -525,16 +561,14 @@ public class RoutingCodeResourceIT {
      * Executes the search, and checks that the default entity is not returned.
      */
     private void defaultRoutingCodeShouldNotBeFound(String filter) throws Exception {
-        restRoutingCodeMockMvc
-            .perform(get(ENTITY_API_URL + "?sort=id,desc&" + filter))
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL + "?sort=id,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$").isEmpty());
 
         // Check, that the count call also returns 0
-        restRoutingCodeMockMvc
-            .perform(get(ENTITY_API_URL + "/count?sort=id,desc&" + filter))
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL + "/count?sort=id,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(content().string("0"));
@@ -544,27 +578,29 @@ public class RoutingCodeResourceIT {
     @Transactional
     void getNonExistingRoutingCode() throws Exception {
         // Get the routingCode
-        restRoutingCodeMockMvc.perform(get(ENTITY_API_URL_ID, Long.MAX_VALUE)).andExpect(status().isNotFound());
+        this.restRoutingCodeMockMvc.perform(get(RoutingCodeResourceIT.ENTITY_API_URL_ID, Long.MAX_VALUE)).andExpect(status().isNotFound());
     }
 
     @Test
     @Transactional
     void putExistingRoutingCode() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
 
         // Update the routingCode
-        RoutingCode updatedRoutingCode = routingCodeRepository.findById(routingCode.getId()).get();
+        RoutingCode updatedRoutingCode = this.routingCodeRepository.findById(this.routingCode.getId()).get();
         // Disconnect from session so that the updates on updatedRoutingCode are not directly saved in db
-        em.detach(updatedRoutingCode);
-        updatedRoutingCode.routingCode(UPDATED_ROUTING_CODE).label(UPDATED_LABEL).type(UPDATED_TYPE);
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(updatedRoutingCode);
+        this.em.detach(updatedRoutingCode);
+        updatedRoutingCode
+            .routingCode(RoutingCodeResourceIT.UPDATED_ROUTING_CODE)
+            .label(RoutingCodeResourceIT.UPDATED_LABEL)
+            .type(RoutingCodeResourceIT.UPDATED_TYPE);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(updatedRoutingCode);
 
-        restRoutingCodeMockMvc
-            .perform(
-                put(ENTITY_API_URL_ID, routingCodeDTO.getId())
+        this.restRoutingCodeMockMvc.perform(
+                put(RoutingCodeResourceIT.ENTITY_API_URL_ID, routingCodeDTO.getId())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -572,27 +608,26 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isOk());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
         RoutingCode testRoutingCode = routingCodeList.get(routingCodeList.size() - 1);
-        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(UPDATED_ROUTING_CODE);
-        assertThat(testRoutingCode.getLabel()).isEqualTo(UPDATED_LABEL);
-        assertThat(testRoutingCode.getType()).isEqualTo(UPDATED_TYPE);
+        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
+        assertThat(testRoutingCode.getLabel()).isEqualTo(RoutingCodeResourceIT.UPDATED_LABEL);
+        assertThat(testRoutingCode.getType()).isEqualTo(RoutingCodeResourceIT.UPDATED_TYPE);
     }
 
     @Test
     @Transactional
     void putNonExistingRoutingCode() throws Exception {
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
-        routingCode.setId(count.incrementAndGet());
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
+        this.routingCode.setId(RoutingCodeResourceIT.count.incrementAndGet());
 
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
         // If the entity doesn't have an ID, it will throw BadRequestAlertException
-        restRoutingCodeMockMvc
-            .perform(
-                put(ENTITY_API_URL_ID, routingCodeDTO.getId())
+        this.restRoutingCodeMockMvc.perform(
+                put(RoutingCodeResourceIT.ENTITY_API_URL_ID, routingCodeDTO.getId())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -600,23 +635,22 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isBadRequest());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
     }
 
     @Test
     @Transactional
     void putWithIdMismatchRoutingCode() throws Exception {
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
-        routingCode.setId(count.incrementAndGet());
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
+        this.routingCode.setId(RoutingCodeResourceIT.count.incrementAndGet());
 
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
-        restRoutingCodeMockMvc
-            .perform(
-                put(ENTITY_API_URL_ID, count.incrementAndGet())
+        this.restRoutingCodeMockMvc.perform(
+                put(RoutingCodeResourceIT.ENTITY_API_URL_ID, RoutingCodeResourceIT.count.incrementAndGet())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -624,23 +658,22 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isBadRequest());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
     }
 
     @Test
     @Transactional
     void putWithMissingIdPathParamRoutingCode() throws Exception {
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
-        routingCode.setId(count.incrementAndGet());
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
+        this.routingCode.setId(RoutingCodeResourceIT.count.incrementAndGet());
 
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
-        restRoutingCodeMockMvc
-            .perform(
-                put(ENTITY_API_URL)
+        this.restRoutingCodeMockMvc.perform(
+                put(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -648,7 +681,7 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isMethodNotAllowed());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
     }
 
@@ -656,19 +689,18 @@ public class RoutingCodeResourceIT {
     @Transactional
     void partialUpdateRoutingCodeWithPatch() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
 
         // Update the routingCode using partial update
         RoutingCode partialUpdatedRoutingCode = new RoutingCode();
-        partialUpdatedRoutingCode.setId(routingCode.getId());
+        partialUpdatedRoutingCode.setId(this.routingCode.getId());
 
-        partialUpdatedRoutingCode.routingCode(UPDATED_ROUTING_CODE);
+        partialUpdatedRoutingCode.routingCode(RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
 
-        restRoutingCodeMockMvc
-            .perform(
-                patch(ENTITY_API_URL_ID, partialUpdatedRoutingCode.getId())
+        this.restRoutingCodeMockMvc.perform(
+                patch(RoutingCodeResourceIT.ENTITY_API_URL_ID, partialUpdatedRoutingCode.getId())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedRoutingCode))
@@ -676,31 +708,33 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isOk());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
         RoutingCode testRoutingCode = routingCodeList.get(routingCodeList.size() - 1);
-        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(UPDATED_ROUTING_CODE);
-        assertThat(testRoutingCode.getLabel()).isEqualTo(DEFAULT_LABEL);
-        assertThat(testRoutingCode.getType()).isEqualTo(DEFAULT_TYPE);
+        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
+        assertThat(testRoutingCode.getLabel()).isEqualTo(RoutingCodeResourceIT.DEFAULT_LABEL);
+        assertThat(testRoutingCode.getType()).isEqualTo(RoutingCodeResourceIT.DEFAULT_TYPE);
     }
 
     @Test
     @Transactional
     void fullUpdateRoutingCodeWithPatch() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
 
         // Update the routingCode using partial update
         RoutingCode partialUpdatedRoutingCode = new RoutingCode();
-        partialUpdatedRoutingCode.setId(routingCode.getId());
+        partialUpdatedRoutingCode.setId(this.routingCode.getId());
 
-        partialUpdatedRoutingCode.routingCode(UPDATED_ROUTING_CODE).label(UPDATED_LABEL).type(UPDATED_TYPE);
+        partialUpdatedRoutingCode
+            .routingCode(RoutingCodeResourceIT.UPDATED_ROUTING_CODE)
+            .label(RoutingCodeResourceIT.UPDATED_LABEL)
+            .type(RoutingCodeResourceIT.UPDATED_TYPE);
 
-        restRoutingCodeMockMvc
-            .perform(
-                patch(ENTITY_API_URL_ID, partialUpdatedRoutingCode.getId())
+        this.restRoutingCodeMockMvc.perform(
+                patch(RoutingCodeResourceIT.ENTITY_API_URL_ID, partialUpdatedRoutingCode.getId())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedRoutingCode))
@@ -708,27 +742,26 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isOk());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
         RoutingCode testRoutingCode = routingCodeList.get(routingCodeList.size() - 1);
-        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(UPDATED_ROUTING_CODE);
-        assertThat(testRoutingCode.getLabel()).isEqualTo(UPDATED_LABEL);
-        assertThat(testRoutingCode.getType()).isEqualTo(UPDATED_TYPE);
+        assertThat(testRoutingCode.getRoutingCode()).isEqualTo(RoutingCodeResourceIT.UPDATED_ROUTING_CODE);
+        assertThat(testRoutingCode.getLabel()).isEqualTo(RoutingCodeResourceIT.UPDATED_LABEL);
+        assertThat(testRoutingCode.getType()).isEqualTo(RoutingCodeResourceIT.UPDATED_TYPE);
     }
 
     @Test
     @Transactional
     void patchNonExistingRoutingCode() throws Exception {
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
-        routingCode.setId(count.incrementAndGet());
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
+        this.routingCode.setId(RoutingCodeResourceIT.count.incrementAndGet());
 
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
         // If the entity doesn't have an ID, it will throw BadRequestAlertException
-        restRoutingCodeMockMvc
-            .perform(
-                patch(ENTITY_API_URL_ID, routingCodeDTO.getId())
+        this.restRoutingCodeMockMvc.perform(
+                patch(RoutingCodeResourceIT.ENTITY_API_URL_ID, routingCodeDTO.getId())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -736,23 +769,22 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isBadRequest());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
     }
 
     @Test
     @Transactional
     void patchWithIdMismatchRoutingCode() throws Exception {
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
-        routingCode.setId(count.incrementAndGet());
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
+        this.routingCode.setId(RoutingCodeResourceIT.count.incrementAndGet());
 
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
-        restRoutingCodeMockMvc
-            .perform(
-                patch(ENTITY_API_URL_ID, count.incrementAndGet())
+        this.restRoutingCodeMockMvc.perform(
+                patch(RoutingCodeResourceIT.ENTITY_API_URL_ID, RoutingCodeResourceIT.count.incrementAndGet())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -760,23 +792,22 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isBadRequest());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
     }
 
     @Test
     @Transactional
     void patchWithMissingIdPathParamRoutingCode() throws Exception {
-        int databaseSizeBeforeUpdate = routingCodeRepository.findAll().size();
-        routingCode.setId(count.incrementAndGet());
+        int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
+        this.routingCode.setId(RoutingCodeResourceIT.count.incrementAndGet());
 
         // Create the RoutingCode
-        RoutingCodeDTO routingCodeDTO = routingCodeMapper.toDto(routingCode);
+        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
-        restRoutingCodeMockMvc
-            .perform(
-                patch(ENTITY_API_URL)
+        this.restRoutingCodeMockMvc.perform(
+                patch(RoutingCodeResourceIT.ENTITY_API_URL)
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
@@ -784,7 +815,7 @@ public class RoutingCodeResourceIT {
             .andExpect(status().isMethodNotAllowed());
 
         // Validate the RoutingCode in the database
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeUpdate);
     }
 
@@ -792,17 +823,18 @@ public class RoutingCodeResourceIT {
     @Transactional
     void deleteRoutingCode() throws Exception {
         // Initialize the database
-        routingCodeRepository.saveAndFlush(routingCode);
+        this.routingCodeRepository.saveAndFlush(this.routingCode);
 
-        int databaseSizeBeforeDelete = routingCodeRepository.findAll().size();
+        int databaseSizeBeforeDelete = this.routingCodeRepository.findAll().size();
 
         // Delete the routingCode
-        restRoutingCodeMockMvc
-            .perform(delete(ENTITY_API_URL_ID, routingCode.getId()).with(csrf()).accept(MediaType.APPLICATION_JSON))
+        this.restRoutingCodeMockMvc.perform(
+                delete(RoutingCodeResourceIT.ENTITY_API_URL_ID, this.routingCode.getId()).with(csrf()).accept(MediaType.APPLICATION_JSON)
+            )
             .andExpect(status().isNoContent());
 
         // Validate the database contains one less item
-        List<RoutingCode> routingCodeList = routingCodeRepository.findAll();
+        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
         assertThat(routingCodeList).hasSize(databaseSizeBeforeDelete - 1);
     }
 }

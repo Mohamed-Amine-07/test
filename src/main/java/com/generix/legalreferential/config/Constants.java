@@ -11,6 +11,7 @@ public final class Constants {
     public static final String DEFAULT_LANGUAGE = "fr";
     public static final String ORIGIN_INSERT_APP = "app";
     public static final String ORIGIN_INSERT_FAKE = "fake";
+    public static final String ORIGIN_INSERT_LIQUIBASE = "liquibase";
     public static final String ORIGIN_INSERT_OTHER = "other";
 
     private Constants() {}

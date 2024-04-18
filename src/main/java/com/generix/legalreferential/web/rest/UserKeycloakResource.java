@@ -1,6 +1,5 @@
 package com.generix.legalreferential.web.rest;
 
-import com.generix.legalreferential.security.AuthoritiesConstants;
 import com.generix.legalreferential.service.UserKeycloakService;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
 import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
@@ -36,8 +35,8 @@ import tech.jhipster.web.util.ResponseUtil;
  */
 @Hidden
 @RestController
-@RequestMapping("/api/keycloak/admin")
-@PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
+@RequestMapping("/api/authserv/admin")
+@PreAuthorize("hasAuthority('LEGALREF_ADMIN')")
 public class UserKeycloakResource {
 
     private final Logger log = LoggerFactory.getLogger(UserKeycloakResource.class);
@@ -56,16 +55,16 @@ public class UserKeycloakResource {
     @Hidden
     @GetMapping("/users/{id}")
     public ResponseEntity<UserKeycloakDTO> getUser(@PathVariable String id) {
-        log.debug("REST request to get userKeycloakDTO by Id : {}", id);
-        Optional<UserKeycloakDTO> userKeycloakDTO = userKeycloakService.getById(id);
+        this.log.debug("REST request to get userKeycloakDTO by Id : {}", id);
+        Optional<UserKeycloakDTO> userKeycloakDTO = this.userKeycloakService.getById(id);
         return ResponseUtil.wrapOrNotFound(userKeycloakDTO);
     }
 
     @Hidden
     @GetMapping("/authorities")
     public ResponseEntity<List<UserKeycloakRoles>> getAllRealmsRoles() {
-        log.debug("REST request to get All RealmsRoles");
-        List<UserKeycloakRoles> userKeycloakRoles = userKeycloakService.getAllKeycloakRoles();
+        this.log.debug("REST request to get All RealmsRoles");
+        List<UserKeycloakRoles> userKeycloakRoles = this.userKeycloakService.getAllKeycloakRoles();
         return new ResponseEntity<>(userKeycloakRoles, HttpStatus.OK);
     }
 
@@ -82,7 +81,7 @@ public class UserKeycloakResource {
         @PathVariable(value = "id", required = false) final String id,
         @Valid @RequestBody UserKeycloakDTO userKeycloakDTO
     ) {
-        log.debug("REST request to update userKeycloakDTO : {}, {}", id, userKeycloakDTO);
+        this.log.debug("REST request to update userKeycloakDTO : {}, {}", id, userKeycloakDTO);
         if (userKeycloakDTO.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
@@ -90,23 +89,23 @@ public class UserKeycloakResource {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        UserKeycloakDTO result = userKeycloakService.update(userKeycloakDTO);
+        UserKeycloakDTO result = this.userKeycloakService.update(userKeycloakDTO);
         return ResponseEntity
             .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, userKeycloakDTO.getId().toString()))
+            .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, userKeycloakDTO.getId().toString()))
             .body(result);
     }
 
     @Hidden
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Void> deleteUserKeycloak(@PathVariable(value = "id", required = false) final String id) {
-        log.debug("REST request to delete deleteUserKeycloak : {}", id);
+        this.log.debug("REST request to delete deleteUserKeycloak : {}", id);
 
-        userKeycloakService.deleteUser(id);
+        this.userKeycloakService.deleteUser(id);
 
         return ResponseEntity
             .noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
+            .headers(HeaderUtil.createEntityDeletionAlert(this.applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
 
@@ -114,15 +113,15 @@ public class UserKeycloakResource {
     @PostMapping("/users")
     public ResponseEntity<UserKeycloakDTO> createUserKeycloak(@Valid @RequestBody UserKeycloakDTO userKeycloakDTO)
         throws URISyntaxException {
-        log.debug("REST request to save userKeycloak : {}", userKeycloakDTO);
+        this.log.debug("REST request to save userKeycloak : {}", userKeycloakDTO);
 
         if (userKeycloakDTO.getId() != null) {
             throw new BadRequestAlertException("A new user cannot already have an id", "userKeycloakDTO", "id");
         } else {
-            UserKeycloakDTO newUser = userKeycloakService.createUser(userKeycloakDTO);
+            UserKeycloakDTO newUser = this.userKeycloakService.createUser(userKeycloakDTO);
             return ResponseEntity
                 .created(new URI("/api/admin/users/" + newUser.getUsername()))
-                .headers(HeaderUtil.createAlert(applicationName, "userManagement.created", newUser.getUsername()))
+                .headers(HeaderUtil.createAlert(this.applicationName, "userManagement.created", newUser.getUsername()))
                 .body(newUser);
         }
     }

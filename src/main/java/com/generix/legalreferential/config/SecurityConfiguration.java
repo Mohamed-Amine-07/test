@@ -1,6 +1,6 @@
 package com.generix.legalreferential.config;
 
-import com.generix.legalreferential.security.AuthoritiesConstants;
+import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import com.generix.legalreferential.security.jwt.JWTConfigurer;
 import com.generix.legalreferential.security.jwt.TokenProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,14 +36,21 @@ public class SecurityConfiguration {
     @Value("${tokenvalidator.security.cache_certs_keys_delay}")
     private int delayCacheCertsKeys;
 
+    @Value("${application.csp.url_auth_server}")
+    private String urlStaging;
+
+    private final ApplicationProperties applicationProperties;
+
     public SecurityConfiguration(
         JHipsterProperties jHipsterProperties,
         SecurityProblemSupport problemSupport,
-        TokenProvider tokenProvider
+        TokenProvider tokenProvider,
+        ApplicationProperties applicationProperties
     ) {
         this.problemSupport = problemSupport;
         this.jHipsterProperties = jHipsterProperties;
         this.tokenProvider = tokenProvider;
+        this.applicationProperties = applicationProperties;
     }
 
     @Bean
@@ -53,8 +60,8 @@ public class SecurityConfiguration {
             .csrf()
             .disable()
             .exceptionHandling()
-                .authenticationEntryPoint(problemSupport)
-                .accessDeniedHandler(problemSupport)
+                .authenticationEntryPoint(this.problemSupport)
+                .accessDeniedHandler(this.problemSupport)
         .and()
             .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
@@ -66,25 +73,25 @@ public class SecurityConfiguration {
             .antMatchers("/swagger-ui/**").permitAll()
             .antMatchers("/api/authenticate").permitAll()
             .antMatchers("/api/auth-info").permitAll()
-            .antMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.ADMIN)
+            .antMatchers("/api/authserv/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
+            .antMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
             .antMatchers("/api/**").authenticated()
             .antMatchers("/management/health").permitAll()
             .antMatchers("/management/health/**").permitAll()
             .antMatchers("/management/info").permitAll()
             .antMatchers("/management/prometheus").permitAll()
-            .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.ADMIN)
+            .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
         .and()
             .httpBasic()
         .and()
             .apply(securityConfigurerAdapter());
-
-        http.addFilterAfter(new CSPFilter(http), ChannelProcessingFilter.class);
+        http.addFilterAfter(new CSPFilter(http, this.applicationProperties), ChannelProcessingFilter.class);
 
         return http.build();
         // @formatter:on
     }
 
     private JWTConfigurer securityConfigurerAdapter() {
-        return new JWTConfigurer(tokenProvider, urlBaseKeycloak, delayCachetoken, delayCacheCertsKeys);
+        return new JWTConfigurer(this.tokenProvider, this.urlBaseKeycloak, this.delayCachetoken, this.delayCacheCertsKeys);
     }
 }

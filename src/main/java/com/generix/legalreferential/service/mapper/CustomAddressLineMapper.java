@@ -4,6 +4,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.CustomAddressLineDTO;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -11,12 +12,14 @@ import org.springframework.stereotype.Service;
 
 /**
  * Mapper for the entity {@link AddressLine} and its DTO called {@link CustomAddressLineDTO}.
- *
- * Normal mappers are generated using MapStruct, this one is hand-coded as MapStruct
- * support is still in beta, and requires a manual step with an IDE.
+ * <p>
+ * Normal mappers are generated using MapStruct, this one is hand-coded as MapStruct support is
+ * still in beta, and requires a manual step with an IDE.
  */
 @Service
 public class CustomAddressLineMapper {
+
+    private static final String RESTRICTED_VALUE = null;
 
     public CustomAddressLineDTO addressLineToCustomAddressLineDTO(AddressLine addressLine) {
         if (null != addressLine) {
@@ -28,6 +31,10 @@ public class CustomAddressLineMapper {
 
     private CustomAddressLineDTO elaborateCustomAdresseLine(AddressLine addressLine) {
         CustomAddressLineDTO customAddressLineDTO = initAddressLine(addressLine);
+        if (SecurityUtils.hasCurrentUserThisAuthority("LEGALREF_READ_RESTRICTED")) {
+            customAddressLineDTO = hideRestrictedData(addressLine, customAddressLineDTO);
+        }
+
         if (null != addressLine.getFkAddressLineSiren()) {
             Siren siren = addressLine.getFkAddressLineSiren();
             customAddressLineDTO.setSirenDestinataire(siren.getSirenNum());
@@ -71,6 +78,23 @@ public class CustomAddressLineMapper {
                     customAddressLineDTO.setTypeEntiteDestinataire(siren.getEntityType().name());
                 }
             }
+        }
+        return customAddressLineDTO;
+    }
+
+    private CustomAddressLineDTO hideRestrictedData(AddressLine addressLine, CustomAddressLineDTO customAddressLineDTO) {
+        if (
+            addressLine.getIssuer().equals(SecurityUtils.getIssuerCurrentUser()) &&
+            addressLine.getClientID().equals(SecurityUtils.getClientIDCurrentUser())
+        ) {
+            return customAddressLineDTO;
+        } else {
+            //hide restricted field, entity created by another user
+            customAddressLineDTO.setTypeDestinatairePlateforme(RESTRICTED_VALUE);
+            customAddressLineDTO.setIdentifiantDestinatairePlateforme(RESTRICTED_VALUE);
+            customAddressLineDTO.setRaisonSocialePlateforme(RESTRICTED_VALUE);
+            customAddressLineDTO.setDateDebutUtilisationPlateforme(RESTRICTED_VALUE);
+            customAddressLineDTO.setDateFinUtilisationPlateforme(RESTRICTED_VALUE);
         }
         return customAddressLineDTO;
     }

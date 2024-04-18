@@ -37,3 +37,6 @@ tokenvalidator:
     url-base-keycloak: https://auth.staging.apps.generix.biz/auth
     delay-cache-token: 7200
     delay-cache-certs-keys: 86400
+application:
+  csp:
+    url_auth_server: staging_url
