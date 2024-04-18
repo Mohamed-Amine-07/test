@@ -27,8 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -70,6 +69,7 @@ public class DirectoryResource {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json")),
         }
     )
+    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity<CustomAddressLineDTO> getAddressLine(
         @Parameter(description = "Correspond à l’id d’une ligne d’adressage.<br> Example: dcsc456sdcsdcs556") @PathVariable String id
     ) {
@@ -97,6 +97,7 @@ public class DirectoryResource {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(mediaType = "application/json")),
         }
     )
+    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity searchAddressDetails(
         @Parameter(
             description = "Correspond au format souhaité du fichier de retour contenant les résultats de recherche. Les valeurs possibles sont CSV, XML. Si le paramètre n’est pas défini, vide ou contient une valeur différentes des valeurs possibles indiquées ci-dessous, le résultat de recherche est retourné au format JSON.\n" +
@@ -169,8 +170,6 @@ public class DirectoryResource {
         if (bodyRequestAnnuaire == null) {
             bodyRequestAnnuaire = new BodyRequestAnnuaire();
         }
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        //SecurityUtils.
         OffsetBasedPageRequest pageable = new OffsetBasedPageRequest(bodyRequestAnnuaire.getOffset(), bodyRequestAnnuaire.getLimit());
 
         CustomAddressLineCriteria criteria = new CustomAddressLineCriteria(

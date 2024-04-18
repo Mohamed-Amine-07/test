@@ -32,7 +32,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorRouting")
-    @SequenceGenerator(name = "sequenceGeneratorRouting")
+    @SequenceGenerator(name = "sequenceGeneratorRouting", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 
@@ -157,7 +157,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
         if (!(o instanceof RoutingCode)) {
             return false;
         }
-        return id != null && id.equals(((RoutingCode) o).id);
+        return this.id != null && this.id.equals(((RoutingCode) o).id);
     }
 
     @Override

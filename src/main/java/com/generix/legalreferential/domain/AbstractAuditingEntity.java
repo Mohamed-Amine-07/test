@@ -2,14 +2,14 @@ package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.config.Constants;
+import com.generix.legalreferential.security.SecurityUtils;
 import java.io.Serializable;
 import java.time.Instant;
 import javax.persistence.Column;
 import javax.persistence.EntityListeners;
 import javax.persistence.MappedSuperclass;
-import org.springframework.data.annotation.CreatedBy;
+import javax.persistence.PrePersist;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -26,17 +26,18 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
 
     public abstract T getId();
 
-    @CreatedBy
-    @Column(name = "created_by", nullable = false, length = 50, updatable = false)
-    private String createdBy;
+    @Column(name = "issuer", nullable = false, length = 250, updatable = false)
+    private String issuer;
+
+    @Column(name = "client_id", nullable = false, length = 20, updatable = false)
+    private String clientID;
+
+    @Column(name = "owner", length = 20, updatable = false)
+    private String owner;
 
     @CreatedDate
     @Column(name = "created_date", updatable = false)
     private Instant createdDate = Instant.now();
-
-    @LastModifiedBy
-    @Column(name = "last_modified_by", length = 50)
-    private String lastModifiedBy;
 
     @LastModifiedDate
     @Column(name = "last_modified_date")
@@ -45,12 +46,35 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     @Column(name = "origin_insert", nullable = false, length = 30)
     private String originInsert = Constants.ORIGIN_INSERT_APP;
 
-    public String getCreatedBy() {
-        return createdBy;
+    @PrePersist
+    public void onPrePersist() {
+        this.setIssuer(SecurityUtils.getIssuerCurrentUser());
+        this.setClientID(SecurityUtils.getClientIDCurrentUser());
+        this.setOwner(SecurityUtils.getPreferredUsernameCurrentUser());
     }
 
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
+    public String getIssuer() {
+        return issuer;
+    }
+
+    public void setIssuer(String issuer) {
+        this.issuer = issuer;
+    }
+
+    public String getClientID() {
+        return clientID;
+    }
+
+    public void setClientID(String clientID) {
+        this.clientID = clientID;
+    }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public void setOwner(String owner) {
+        this.owner = owner;
     }
 
     public Instant getCreatedDate() {
@@ -59,14 +83,6 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
 
     public void setCreatedDate(Instant createdDate) {
         this.createdDate = createdDate;
-    }
-
-    public String getLastModifiedBy() {
-        return lastModifiedBy;
-    }
-
-    public void setLastModifiedBy(String lastModifiedBy) {
-        this.lastModifiedBy = lastModifiedBy;
     }
 
     public Instant getLastModifiedDate() {

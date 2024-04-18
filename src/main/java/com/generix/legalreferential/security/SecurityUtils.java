@@ -1,12 +1,7 @@
 package com.generix.legalreferential.security;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.security.core.Authentication;
@@ -70,7 +65,7 @@ public final class SecurityUtils {
      */
     public static boolean isAuthenticated() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && getAuthorities(authentication).noneMatch(AuthoritiesConstants.ANONYMOUS::equals);
+        return authentication != null && getAuthorities(authentication).noneMatch(AuthoritiesConstants.ANONYMOUS.name()::equals);
     }
 
     /**
@@ -126,10 +121,10 @@ public final class SecurityUtils {
     }
 
     private static List<GrantedAuthority> mapRolesToGrantedAuthorities(Collection<String> roles) {
-        return roles.stream().filter(role -> role.startsWith("ROLE_")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+        return roles.stream().filter(role -> role.startsWith("LEGALREF_")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());
     }
 
-    public static String getRealmCurrentUser() {
+    public static String getIssuerCurrentUser() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -140,12 +135,37 @@ public final class SecurityUtils {
                 : authentication instanceof BearerTokenAuthentication
                     ? ((BearerTokenAuthentication) authentication).getTokenAttributes()
                     : new HashMap<>();
-            String iss = (String) tokenAttributes.get("iss");
-            if (iss == null || iss.length() == 0 || iss.indexOf("/realms") == -1) {
-                return null;
-            } else {
-                return iss.substring(iss.indexOf("/realms") + 8);
-            }
+            return (String) tokenAttributes.get("iss");
+        }
+    }
+
+    public static String getClientIDCurrentUser() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        } else {
+            Map<String, Object> tokenAttributes = authentication instanceof JwtAuthenticationToken
+                ? ((JwtAuthenticationToken) authentication).getTokenAttributes()
+                : authentication instanceof BearerTokenAuthentication
+                    ? ((BearerTokenAuthentication) authentication).getTokenAttributes()
+                    : new HashMap<>();
+            return (String) tokenAttributes.get("azp");
+        }
+    }
+
+    public static String getPreferredUsernameCurrentUser() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return null;
+        } else {
+            Map<String, Object> tokenAttributes = authentication instanceof JwtAuthenticationToken
+                ? ((JwtAuthenticationToken) authentication).getTokenAttributes()
+                : authentication instanceof BearerTokenAuthentication
+                    ? ((BearerTokenAuthentication) authentication).getTokenAttributes()
+                    : new HashMap<>();
+            return (String) tokenAttributes.get("preferred_username");
         }
     }
 

@@ -5,7 +5,6 @@ import com.generix.legalreferential.service.AddressLineQueryService;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.criteria.AddressLineCriteria;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
@@ -23,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -43,6 +43,7 @@ import tech.jhipster.web.util.ResponseUtil;
 @Hidden
 @RestController
 @RequestMapping("/api")
+@PreAuthorize("hasAuthority('LEGALREF_ADMIN')")
 public class AddressLineResource {
 
     private final Logger log = LoggerFactory.getLogger(AddressLineResource.class);
@@ -72,7 +73,8 @@ public class AddressLineResource {
      * {@code POST  /address-lines} : Create a new addressLine.
      *
      * @param addressLineDTO the addressLineDTO to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new addressLineDTO, or with status {@code 400 (Bad Request)} if the addressLine has already an ID.
+     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new
+     * addressLineDTO, or with status {@code 400 (Bad Request)} if the addressLine has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("/address-lines")
@@ -104,9 +106,9 @@ public class AddressLineResource {
      *
      * @param id             the id of the addressLineDTO to save.
      * @param addressLineDTO the addressLineDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated addressLineDTO,
-     * or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
+     * addressLineDTO, or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid, or
+     * with status {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/address-lines/{id}")
@@ -144,14 +146,15 @@ public class AddressLineResource {
     }
 
     /**
-     * {@code PATCH  /address-lines/:id} : Partial updates given fields of an existing addressLine, field will ignore if it is null
+     * {@code PATCH  /address-lines/:id} : Partial updates given fields of an existing addressLine,
+     * field will ignore if it is null
      *
      * @param id             the id of the addressLineDTO to save.
      * @param addressLineDTO the addressLineDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated addressLineDTO,
-     * or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid,
-     * or with status {@code 404 (Not Found)} if the addressLineDTO is not found,
-     * or with status {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
+     * addressLineDTO, or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid, or
+     * with status {@code 404 (Not Found)} if the addressLineDTO is not found, or with status
+     * {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/address-lines/{id}", consumes = { "application/json", "application/merge-patch+json" })
@@ -193,7 +196,8 @@ public class AddressLineResource {
      *
      * @param pageable the pagination information.
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of addressLines in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of addressLines in
+     * body.
      */
     @GetMapping("/address-lines")
     public ResponseEntity<List<AddressLineDTO>> getAllAddressLines(
@@ -240,7 +244,8 @@ public class AddressLineResource {
      * {@code GET  /address-lines/:id} : get the "id" addressLine.
      *
      * @param id the id of the addressLineDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the addressLineDTO, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the
+     * addressLineDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/address-lines/{id}")
     public ResponseEntity<AddressLineDTO> getAddressLine(@PathVariable Long id) {

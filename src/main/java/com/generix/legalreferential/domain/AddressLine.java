@@ -39,7 +39,7 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorAddress")
-    @SequenceGenerator(name = "sequenceGeneratorAddress")
+    @SequenceGenerator(name = "sequenceGeneratorAddress", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 
@@ -460,7 +460,7 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
         if (!(o instanceof AddressLine)) {
             return false;
         }
-        return id != null && id.equals(((AddressLine) o).id);
+        return this.id != null && this.id.equals(((AddressLine) o).id);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.security.AuthoritiesConstants;
+import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import com.generix.legalreferential.security.RealmConfig;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.UserKeycloak;
@@ -181,7 +181,16 @@ public class UserKeycloakService {
         if (listRoles != null && !listRoles.isEmpty()) {
             return listRoles
                 .stream()
-                .filter(el -> Arrays.asList(AuthoritiesConstants.ADMIN, AuthoritiesConstants.USER).contains(el.get("name")))
+                .filter(el ->
+                    Arrays
+                        .asList(
+                            AuthoritiesConstants.LEGALREF_ADMIN.name(),
+                            AuthoritiesConstants.LEGALREF_BUSINESS.name(),
+                            AuthoritiesConstants.LEGALREF_CUSTOMER.name(),
+                            AuthoritiesConstants.LEGALREF_SYNCHRONIZER.name()
+                        )
+                        .contains(el.get("name"))
+                )
                 .map(UserKeycloakMapper::objectToUserRolesMapping)
                 .collect(Collectors.toList());
         } else {

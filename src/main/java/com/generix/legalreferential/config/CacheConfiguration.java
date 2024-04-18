@@ -1,7 +1,9 @@
 package com.generix.legalreferential.config;
 
 import java.time.Duration;
-import org.ehcache.config.builders.*;
+import org.ehcache.config.builders.CacheConfigurationBuilder;
+import org.ehcache.config.builders.ExpiryPolicyBuilder;
+import org.ehcache.config.builders.ResourcePoolsBuilder;
 import org.ehcache.jsr107.Eh107Configuration;
 import org.hibernate.cache.jcache.ConfigSettings;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +13,8 @@ import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.info.GitProperties;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.KeyGenerator;
-import org.springframework.context.annotation.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import tech.jhipster.config.JHipsterProperties;
 import tech.jhipster.config.cache.PrefixedKeyGenerator;
 
@@ -44,11 +47,7 @@ public class CacheConfiguration {
     public JCacheManagerCustomizer cacheManagerCustomizer() {
         return cm -> {
             createCache(cm, "oAuth2Authentication");
-            createCache(cm, com.generix.legalreferential.repository.UserRepository.USERS_BY_LOGIN_CACHE);
-            createCache(cm, com.generix.legalreferential.repository.UserRepository.USERS_BY_EMAIL_CACHE);
-            createCache(cm, com.generix.legalreferential.domain.User.class.getName());
-            createCache(cm, com.generix.legalreferential.domain.Authority.class.getName());
-            createCache(cm, com.generix.legalreferential.domain.User.class.getName() + ".authorities");
+            createCache(cm, com.generix.legalreferential.domain.PermissionsMatrix.class.getName());
             createCache(cm, com.generix.legalreferential.domain.Siren.class.getName());
             createCache(cm, com.generix.legalreferential.domain.Siren.class.getName() + ".pkSirets");
             createCache(cm, com.generix.legalreferential.domain.Siren.class.getName() + ".pkAddressLines");

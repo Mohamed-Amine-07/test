@@ -5,7 +5,16 @@ import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.OneToMany;
+import javax.persistence.SequenceGenerator;
+import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
@@ -17,14 +26,13 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Entity
 @Table(name = "siren")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-@SuppressWarnings("common-java:DuplicatedBlocks")
 public class Siren extends AbstractAuditingEntity implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = -2073513155898848986L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorSiren")
-    @SequenceGenerator(name = "sequenceGeneratorSiren")
+    @SequenceGenerator(name = "sequenceGeneratorSiren", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 
@@ -180,7 +188,7 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
         if (!(o instanceof Siren)) {
             return false;
         }
-        return id != null && id.equals(((Siren) o).id);
+        return this.id != null && this.id.equals(((Siren) o).id);
     }
 
     @Override
@@ -190,13 +198,13 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
     }
 
     // prettier-ignore
-    @Override
-    public String toString() {
-        return "Siren{" +
-            "id=" + getId() +
-            ", sirenNum='" + getSirenNum() + "'" +
-            ", companyName='" + getCompanyName() + "'" +
-            ", entityType='" + getEntityType() + "'" +
-            "}";
-    }
+  @Override
+  public String toString() {
+    return "Siren{" +
+        "id=" + getId() +
+        ", sirenNum='" + getSirenNum() + "'" +
+        ", companyName='" + getCompanyName() + "'" +
+        ", entityType='" + getEntityType() + "'" +
+        "}";
+  }
 }

@@ -12,7 +12,6 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import javax.validation.ConstraintViolationException;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
@@ -23,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -43,6 +43,7 @@ import tech.jhipster.web.util.ResponseUtil;
 @Hidden
 @RestController
 @RequestMapping("/api")
+@PreAuthorize("hasAuthority('LEGALREF_ADMIN')")
 public class SirenResource {
 
     private final Logger log = LoggerFactory.getLogger(SirenResource.class);
@@ -68,7 +69,8 @@ public class SirenResource {
      * {@code POST  /sirens} : Create a new siren.
      *
      * @param sirenDTO the sirenDTO to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new sirenDTO, or with status {@code 400 (Bad Request)} if the siren has already an ID.
+     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new
+     * sirenDTO, or with status {@code 400 (Bad Request)} if the siren has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("/sirens")
@@ -82,11 +84,11 @@ public class SirenResource {
         try {
             result = sirenService.save(sirenDTO);
         } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_siren_num")) throw new BadRequestAlertException(
-                "Siren Num already in use",
-                ENTITY_NAME,
-                "numExists"
-            ); else throw e;
+            if (e.getRootCause().getMessage().contains("unique_siren_num")) {
+                throw new BadRequestAlertException("Siren Num already in use", ENTITY_NAME, "numExists");
+            } else {
+                throw e;
+            }
         }
 
         return ResponseEntity
@@ -100,16 +102,16 @@ public class SirenResource {
      *
      * @param id       the id of the sirenDTO to save.
      * @param sirenDTO the sirenDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated sirenDTO,
-     * or with status {@code 400 (Bad Request)} if the sirenDTO is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the sirenDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
+     * sirenDTO, or with status {@code 400 (Bad Request)} if the sirenDTO is not valid, or with status
+     * {@code 500 (Internal Server Error)} if the sirenDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/sirens/{id}")
     public ResponseEntity<SirenDTO> updateSiren(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody SirenDTO sirenDTO
-    ) throws URISyntaxException {
+    ) {
         log.debug("REST request to update Siren : {}, {}", id, sirenDTO);
         if (sirenDTO.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -126,11 +128,11 @@ public class SirenResource {
         try {
             result = sirenService.update(sirenDTO);
         } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_siren_num")) throw new BadRequestAlertException(
-                "Siren Num already in use",
-                ENTITY_NAME,
-                "numExists"
-            ); else throw e;
+            if (e.getRootCause().getMessage().contains("unique_siren_num")) {
+                throw new BadRequestAlertException("Siren Num already in use", ENTITY_NAME, "numExists");
+            } else {
+                throw e;
+            }
         }
 
         return ResponseEntity
@@ -140,14 +142,15 @@ public class SirenResource {
     }
 
     /**
-     * {@code PATCH  /sirens/:id} : Partial updates given fields of an existing siren, field will ignore if it is null
+     * {@code PATCH  /sirens/:id} : Partial updates given fields of an existing siren, field will
+     * ignore if it is null
      *
      * @param id       the id of the sirenDTO to save.
      * @param sirenDTO the sirenDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated sirenDTO,
-     * or with status {@code 400 (Bad Request)} if the sirenDTO is not valid,
-     * or with status {@code 404 (Not Found)} if the sirenDTO is not found,
-     * or with status {@code 500 (Internal Server Error)} if the sirenDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
+     * sirenDTO, or with status {@code 400 (Bad Request)} if the sirenDTO is not valid, or with status
+     * {@code 404 (Not Found)} if the sirenDTO is not found, or with status
+     * {@code 500 (Internal Server Error)} if the sirenDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/sirens/{id}", consumes = { "application/json", "application/merge-patch+json" })
@@ -171,11 +174,11 @@ public class SirenResource {
         try {
             result = sirenService.partialUpdate(sirenDTO);
         } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_siren_num")) throw new BadRequestAlertException(
-                "Siren Num already in use",
-                ENTITY_NAME,
-                "numExists"
-            ); else throw e;
+            if (e.getRootCause().getMessage().contains("unique_siren_num")) {
+                throw new BadRequestAlertException("Siren Num already in use", ENTITY_NAME, "numExists");
+            } else {
+                throw e;
+            }
         }
 
         return ResponseUtil.wrapOrNotFound(
@@ -218,7 +221,8 @@ public class SirenResource {
      * {@code GET  /sirens/:id} : get the "id" siren.
      *
      * @param id the id of the sirenDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the sirenDTO, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the sirenDTO, or
+     * with status {@code 404 (Not Found)}.
      */
     @GetMapping("/sirens/{id}")
     public ResponseEntity<SirenDTO> getSiren(@PathVariable Long id) {

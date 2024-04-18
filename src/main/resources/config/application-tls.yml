@@ -17,3 +17,6 @@ server:
     enabled-protocols: TLSv1.2
   http2:
     enabled: true
+application:
+  csp:
+    url_auth_server: staging_url

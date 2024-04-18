@@ -34,7 +34,7 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorSiret")
-    @SequenceGenerator(name = "sequenceGeneratorSiret")
+    @SequenceGenerator(name = "sequenceGeneratorSiret", allocationSize = 1)
     @Column(name = "id")
     private Long id;
 
@@ -313,7 +313,7 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
         if (!(o instanceof Siret)) {
             return false;
         }
-        return id != null && id.equals(((Siret) o).id);
+        return this.id != null && this.id.equals(((Siret) o).id);
     }
 
     @Override

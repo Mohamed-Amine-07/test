@@ -3,8 +3,15 @@ package com.generix.legalreferential.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames.ID_TOKEN;
 
+import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,12 +49,12 @@ class SecurityUtilsUnitTest {
     void testGetCurrentUserLoginForOAuth2() {
         SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         Map<String, Object> claims = new HashMap<>();
-        claims.put("groups", AuthoritiesConstants.USER);
+        claims.put("groups", AuthoritiesConstants.LEGALREF_ADMIN.name());
         claims.put("sub", 123);
         claims.put("preferred_username", "admin");
         OidcIdToken idToken = new OidcIdToken(ID_TOKEN, Instant.now(), Instant.now().plusSeconds(60), claims);
         Collection<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.USER));
+        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_ADMIN.name()));
         OidcUser user = new DefaultOidcUser(authorities, idToken);
         OAuth2AuthenticationToken auth2AuthenticationToken = new OAuth2AuthenticationToken(user, authorities, "oidc");
         securityContext.setAuthentication(auth2AuthenticationToken);
@@ -61,31 +68,51 @@ class SecurityUtilsUnitTest {
     @Test
     void testExtractAuthorityFromClaims() {
         Map<String, Object> claims = new HashMap<>();
-        claims.put("groups", Arrays.asList(AuthoritiesConstants.ADMIN, AuthoritiesConstants.USER));
+        claims.put(
+            "groups",
+            Arrays.asList(
+                AuthoritiesConstants.LEGALREF_ADMIN.name(),
+                AuthoritiesConstants.LEGALREF_BUSINESS.name(),
+                AuthoritiesConstants.LEGALREF_CUSTOMER.name(),
+                AuthoritiesConstants.LEGALREF_SYNCHRONIZER.name()
+            )
+        );
 
         List<GrantedAuthority> expectedAuthorities = Arrays.asList(
-            new SimpleGrantedAuthority(AuthoritiesConstants.ADMIN),
-            new SimpleGrantedAuthority(AuthoritiesConstants.USER)
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_ADMIN.name()),
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_BUSINESS.name()),
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_CUSTOMER.name()),
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER.name())
         );
 
         List<GrantedAuthority> authorities = SecurityUtils.extractAuthorityFromClaims(claims);
 
-        assertThat(authorities).isNotNull().isNotEmpty().hasSize(2).containsAll(expectedAuthorities);
+        assertThat(authorities).isNotNull().isNotEmpty().hasSize(4).containsAll(expectedAuthorities);
     }
 
     @Test
     void testExtractAuthorityFromClaims_NamespacedRoles() {
         Map<String, Object> claims = new HashMap<>();
-        claims.put(SecurityUtils.CLAIMS_NAMESPACE + "roles", Arrays.asList(AuthoritiesConstants.ADMIN, AuthoritiesConstants.USER));
+        claims.put(
+            SecurityUtils.CLAIMS_NAMESPACE + "roles",
+            Arrays.asList(
+                AuthoritiesConstants.LEGALREF_ADMIN.name(),
+                AuthoritiesConstants.LEGALREF_BUSINESS.name(),
+                AuthoritiesConstants.LEGALREF_CUSTOMER.name(),
+                AuthoritiesConstants.LEGALREF_SYNCHRONIZER.name()
+            )
+        );
 
         List<GrantedAuthority> expectedAuthorities = Arrays.asList(
-            new SimpleGrantedAuthority(AuthoritiesConstants.ADMIN),
-            new SimpleGrantedAuthority(AuthoritiesConstants.USER)
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_ADMIN.name()),
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_BUSINESS.name()),
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_CUSTOMER.name()),
+            new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER.name())
         );
 
         List<GrantedAuthority> authorities = SecurityUtils.extractAuthorityFromClaims(claims);
 
-        assertThat(authorities).isNotNull().isNotEmpty().hasSize(2).containsAll(expectedAuthorities);
+        assertThat(authorities).isNotNull().isNotEmpty().hasSize(4).containsAll(expectedAuthorities);
     }
 
     @Test
@@ -101,7 +128,7 @@ class SecurityUtilsUnitTest {
     void testAnonymousIsNotAuthenticated() {
         SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         Collection<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.ANONYMOUS));
+        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.ANONYMOUS.name()));
         securityContext.setAuthentication(new UsernamePasswordAuthenticationToken("anonymous", "anonymous", authorities));
         SecurityContextHolder.setContext(securityContext);
         boolean isAuthenticated = SecurityUtils.isAuthenticated();
@@ -112,35 +139,56 @@ class SecurityUtilsUnitTest {
     void testHasCurrentUserThisAuthority() {
         SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         Collection<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.USER));
+        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_CUSTOMER.name()));
         securityContext.setAuthentication(new UsernamePasswordAuthenticationToken("user", "user", authorities));
         SecurityContextHolder.setContext(securityContext);
 
-        assertThat(SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.USER)).isTrue();
-        assertThat(SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.ADMIN)).isFalse();
+        assertThat(SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.LEGALREF_CUSTOMER.name())).isTrue();
+        assertThat(SecurityUtils.hasCurrentUserThisAuthority(AuthoritiesConstants.LEGALREF_ADMIN.name())).isFalse();
     }
 
     @Test
     void testHasCurrentUserAnyOfAuthorities() {
         SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         Collection<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.USER));
+        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_CUSTOMER.name()));
         securityContext.setAuthentication(new UsernamePasswordAuthenticationToken("user", "user", authorities));
         SecurityContextHolder.setContext(securityContext);
 
-        assertThat(SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN)).isTrue();
-        assertThat(SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ANONYMOUS, AuthoritiesConstants.ADMIN)).isFalse();
+        assertThat(
+            SecurityUtils.hasCurrentUserAnyOfAuthorities(
+                AuthoritiesConstants.LEGALREF_CUSTOMER.name(),
+                AuthoritiesConstants.LEGALREF_ADMIN.name()
+            )
+        )
+            .isTrue();
+        assertThat(
+            SecurityUtils.hasCurrentUserAnyOfAuthorities(AuthoritiesConstants.ANONYMOUS.name(), AuthoritiesConstants.LEGALREF_ADMIN.name())
+        )
+            .isFalse();
     }
 
     @Test
     void testHasCurrentUserNoneOfAuthorities() {
         SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         Collection<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.USER));
+        authorities.add(new SimpleGrantedAuthority(AuthoritiesConstants.LEGALREF_CUSTOMER.name()));
         securityContext.setAuthentication(new UsernamePasswordAuthenticationToken("user", "user", authorities));
         SecurityContextHolder.setContext(securityContext);
 
-        assertThat(SecurityUtils.hasCurrentUserNoneOfAuthorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN)).isFalse();
-        assertThat(SecurityUtils.hasCurrentUserNoneOfAuthorities(AuthoritiesConstants.ANONYMOUS, AuthoritiesConstants.ADMIN)).isTrue();
+        assertThat(
+            SecurityUtils.hasCurrentUserNoneOfAuthorities(
+                AuthoritiesConstants.LEGALREF_CUSTOMER.name(),
+                AuthoritiesConstants.LEGALREF_ADMIN.name()
+            )
+        )
+            .isFalse();
+        assertThat(
+            SecurityUtils.hasCurrentUserNoneOfAuthorities(
+                AuthoritiesConstants.ANONYMOUS.name(),
+                AuthoritiesConstants.LEGALREF_ADMIN.toString()
+            )
+        )
+            .isTrue();
     }
 }

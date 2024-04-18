@@ -34,19 +34,19 @@ public class WebConfigurer implements ServletContextInitializer {
 
     @Override
     public void onStartup(ServletContext servletContext) throws ServletException {
-        if (env.getActiveProfiles().length != 0) {
-            log.info("Web application configuration, using profiles: {}", (Object[]) env.getActiveProfiles());
+        if (this.env.getActiveProfiles().length != 0) {
+            this.log.info("Web application configuration, using profiles: {}", (Object[]) this.env.getActiveProfiles());
         }
 
-        log.info("Web application fully configured");
+        this.log.info("Web application fully configured");
     }
 
     @Bean
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        CorsConfiguration config = jHipsterProperties.getCors();
+        CorsConfiguration config = this.jHipsterProperties.getCors();
         if (!CollectionUtils.isEmpty(config.getAllowedOrigins()) || !CollectionUtils.isEmpty(config.getAllowedOriginPatterns())) {
-            log.debug("Registering CORS filter");
+            this.log.debug("Registering CORS filter");
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
@@ -75,6 +75,7 @@ public class WebConfigurer implements ServletContextInitializer {
             configuration.setAllowCredentials(true);
             configuration.setMaxAge(3600L);
             source.registerCorsConfiguration("/v3/api-docs/**", configuration);
+            //source.registerCorsConfiguration("/management/**", configuration);
         }
         return new CorsFilter(source);
     }

@@ -7,7 +7,7 @@
 
   <groupId>com.generix.legalreferential</groupId>
   <artifactId>legal-referential</artifactId>
-  <version>0.5.0-SNAPSHOT</version>
+  <version>1.0.0-SNAPSHOT</version>
   <packaging>jar</packaging>
   <name>Legal Referential</name>
   <description>Description for legalReferential</description>
@@ -104,9 +104,15 @@
 
   <dependencies>
     <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-inline</artifactId>
+      <version>4.5.1</version> <!-- or the latest version -->
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>com.generix.tokenvalidator</groupId>
       <artifactId>tokenvalidator</artifactId>
-      <version>0.3.0</version>
+      <version>0.8.0</version>
     </dependency>
     <dependency>
       <groupId>com.thoughtworks.xstream</groupId>
@@ -247,6 +253,12 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>org.mockito</groupId>
+          <artifactId>mockito-core</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
