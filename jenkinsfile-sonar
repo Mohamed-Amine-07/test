@@ -1,0 +1,19 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Git Checkout') {
+            steps {
+                sh "git checkout $BRANCH && git pull origin $BRANCH"       
+            }
+        }
+        stage("SonarQube Analysis") {
+            steps {
+              withSonarQubeEnv('') {
+                sh 'mvn clean package sonar:sonar -Dsonar.projectKey=generix_legal-referential_AY8vMV8jA1fmeBcZBccY'
+              }
+            }
+        }
+    }
+}
+
