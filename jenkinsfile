@@ -10,13 +10,14 @@ pipeline {
             steps {
                 script{
                     git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
-                    if (env.CHANGE_TARGET) {
-                        echo "Pipeline triggered by Gitlab event"
-                        sh 'git checkout ${env.CHANGE_BRANCH}'
-                    } else {
+                    if (params.BRANCH_NAME) {
                         echo "Pipeline triggered manually"
-                        echo "BRANCH_NAME: ${env.CHANGE_TARGET}"
                         sh 'git checkout ${BRANCH_NAME}'
+                    } else {
+                        echo "Pipeline triggered by gitlab event"
+                        def branchName = scm.branches[0].name
+                        sh "git checkout ${branchName}"
+                        sh 'git checkout ${branchName}'
                     }
                 }
             }
