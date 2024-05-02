@@ -17,7 +17,6 @@ pipeline {
                         echo "Pipeline triggered manually"
                         sh 'git checkout ${BRANCH_NAME}'
                     }
-                    
                 }
             }
         }
