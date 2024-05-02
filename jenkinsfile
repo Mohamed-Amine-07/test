@@ -13,7 +13,7 @@ pipeline {
                         echo "Pipeline triggered manually"
                         sh 'git checkout ${BRANCH_NAME}'
                     } else {
-                        echo "Pipeline triggered by gitlab event"
+                        echo "Pipeline triggered by gitlab event "
                         checkout scm
                     }
                 }
