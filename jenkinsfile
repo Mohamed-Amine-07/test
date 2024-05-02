@@ -15,7 +15,7 @@ pipeline {
                         sh 'git checkout ${BRANCH_NAME}'
                     } else {
                         echo "Pipeline triggered by gitlab event"
-                        def branchName = scm.branches[0].name
+                        def branchName = env.GIT_BRANCH.split('/')[-1]
                         sh 'git checkout ${branchName}'
                     }
                 }
