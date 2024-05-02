@@ -15,8 +15,7 @@ pipeline {
                         sh 'git checkout ${env.CHANGE_BRANCH}'
                     } else {
                         echo "Pipeline triggered manually"
-                        sh 'sh echo ${env.CHANGE_TARGET}'
-                        sh 'git checkout ${BRANCH_NAME}'
+                        sh 'git checkout ${env.BRANCH_NAME}'
                     }
                 }
             }
