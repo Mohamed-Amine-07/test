@@ -5,10 +5,17 @@ pipeline {
     stages {
          stage('Checkout') {
             steps {
-                git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
-                 sh '''
-                git checkout ${BRANCH_NAME} && git pull origin ${BRANCH_NAME}
-                '''
+                script{
+                    git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
+                    if (env.CHANGE_BRANCH) {
+                        echo "Pipeline triggered by Gitlab event"
+                        sh 'git checkout ${env.CHANGE_BRANCH} && git pull origin ${env.CHANGE_BRANCH}'
+                    } else {
+                        echo "Pipeline triggered manually"
+                        sh 'git checkout ${BRANCH_NAME} && git pull origin ${BRANCH_NAME}'
+                    }
+                    
+                }
             }
         }
         stage("SonarQube Analysis") {
