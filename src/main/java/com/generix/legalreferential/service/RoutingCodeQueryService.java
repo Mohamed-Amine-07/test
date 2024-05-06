@@ -9,15 +9,29 @@ import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import java.util.List;
+import java.util.stream.Collectors;
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
+import javax.persistence.TypedQuery;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.JoinType;
+import javax.persistence.criteria.Path;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+import org.hibernate.query.internal.QueryImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
+import tech.jhipster.service.filter.LongFilter;
 
 /**
  * Service for executing complex queries for {@link RoutingCode} entities in the database.
@@ -35,21 +49,25 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
 
     private final RoutingCodeMapper routingCodeMapper;
 
-    public RoutingCodeQueryService(RoutingCodeRepository routingCodeRepository, RoutingCodeMapper routingCodeMapper) {
+    private final EntityManager em;
+
+    public RoutingCodeQueryService(RoutingCodeRepository routingCodeRepository, RoutingCodeMapper routingCodeMapper, EntityManager em) {
         this.routingCodeRepository = routingCodeRepository;
         this.routingCodeMapper = routingCodeMapper;
+        this.em = em;
     }
 
     /**
      * Return a {@link List} of {@link RoutingCodeDTO} which matches the criteria from the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public List<RoutingCodeDTO> findByCriteria(RoutingCodeCriteria criteria) {
-        log.debug("find by criteria : {}", criteria);
+        this.log.debug("find by criteria : {}", criteria);
         final Specification<RoutingCode> specification = createSpecification(criteria);
-        return routingCodeMapper.toDto(routingCodeRepository.findAll(specification));
+        return this.routingCodeMapper.toDto(this.routingCodeRepository.findAll(specification));
     }
 
     /**
@@ -60,21 +78,55 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
      */
     @Transactional(readOnly = true)
     public Page<RoutingCodeDTO> findByCriteria(RoutingCodeCriteria criteria, Pageable page) {
-        log.debug("find by criteria : {}, page: {}", criteria, page);
+        this.log.debug("find by criteria : {}, page: {}", criteria, page);
         final Specification<RoutingCode> specification = createSpecification(criteria);
-        return routingCodeRepository.findAll(specification, page).map(routingCodeMapper::toDto);
+        Long totalRecords = this.countByCriteria(criteria);
+        RoutingCodeCriteria criteriaId = new RoutingCodeCriteria();
+        LongFilter longFilter = new LongFilter();
+        longFilter.setIn(getIDToInclude(specification, page));
+        criteriaId.setId(longFilter);
+        final Specification<RoutingCode> specificationID = createSpecification(criteriaId);
+        List resultList =
+            this.routingCodeRepository.findAll(specificationID).stream().map(this.routingCodeMapper::toDto).collect(Collectors.toList());
+
+        return new PageImpl<>(resultList, page, totalRecords);
+    }
+
+    private List<Long> getIDToInclude(Specification<RoutingCode> specification, Pageable page) {
+        CriteriaBuilder criteriaBuilder = this.em.getCriteriaBuilder();
+        CriteriaQuery<Long> criteriaBuilderQuery = criteriaBuilder.createQuery(Long.class);
+        Root<RoutingCode> root = criteriaBuilderQuery.from(RoutingCode.class);
+        criteriaBuilderQuery.select(root.get(RoutingCode_.id));
+        Sort.Order order = page.getSort().get().findFirst().orElse(null);
+        if (null != order && null != order.getProperty()) {
+            String property = order.getProperty();
+            String dir = order.getDirection().name();
+            Path path = root.get(property);
+            criteriaBuilderQuery.orderBy(Direction.ASC.name().equals(dir) ? criteriaBuilder.asc(path) : criteriaBuilder.desc(path));
+        }
+        Predicate predicate = specification.toPredicate(root, criteriaBuilderQuery, criteriaBuilder);
+        if (null != predicate) {
+            criteriaBuilderQuery.where(predicate);
+        }
+        TypedQuery<Long> sirenTypedQuery = this.em.createQuery(criteriaBuilderQuery);
+        QueryImpl<Long> query = (QueryImpl<Long>) sirenTypedQuery.unwrap(Query.class);
+        query.setFirstResult(page.getPageNumber() * page.getPageSize());
+        query.setMaxResults(page.getPageSize());
+
+        return query.list();
     }
 
     /**
      * Return the number of matching entities in the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
     public long countByCriteria(RoutingCodeCriteria criteria) {
-        log.debug("count by criteria : {}", criteria);
+        this.log.debug("count by criteria : {}", criteria);
         final Specification<RoutingCode> specification = createSpecification(criteria);
-        return routingCodeRepository.count(specification);
+        return this.routingCodeRepository.count(specification);
     }
 
     /**
