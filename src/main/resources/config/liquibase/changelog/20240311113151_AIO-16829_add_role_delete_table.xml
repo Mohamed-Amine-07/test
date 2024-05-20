@@ -42,17 +42,18 @@
   </changeSet>
 
   <changeSet id="20240311113151-5" author="asghaier">
+    <validCheckSum>ANY</validCheckSum>
     <sql dbms="postgresql">
-      INSERT INTO "public"."permissions_matrix" ("id", "role", "read", "create", "update", "delete", "owner")
+      INSERT INTO permissions_matrix ("id", "role", "read", "create", "update", "delete", "owner")
       VALUES (1, 'LEGALREF_BUSINESS', 'GRANTED', 'FORBIDDEN', 'FORBIDDEN', 'FORBIDDEN', 'FORBIDDEN');
 
-      INSERT INTO "public"."permissions_matrix" ("id", "role", "read", "create", "update", "delete", "owner")
+      INSERT INTO permissions_matrix ("id", "role", "read", "create", "update", "delete", "owner")
       VALUES (2, 'LEGALREF_CUSTOMER', 'RESTRICTED', 'GRANTED', 'RESTRICTED', 'FORBIDDEN', 'FORBIDDEN');
 
-      INSERT INTO "public"."permissions_matrix" ("id", "role", "read", "create", "update", "delete", "owner")
+      INSERT INTO permissions_matrix ("id", "role", "read", "create", "update", "delete", "owner")
       VALUES (3, 'LEGALREF_ADMIN', 'GRANTED', 'GRANTED', 'GRANTED', 'GRANTED', 'CRUD');
 
-      INSERT INTO "public"."permissions_matrix" ("id", "role", "read", "create", "update", "delete", "owner")
+      INSERT INTO permissions_matrix ("id", "role", "read", "create", "update", "delete", "owner")
       VALUES (4, 'LEGALREF_SYNCHRONIZER', 'FORBIDDEN', 'GRANTED', 'GRANTED', 'FORBIDDEN', 'FORBIDDEN');
     </sql>
   </changeSet>
