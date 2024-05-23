@@ -9,15 +9,29 @@ import com.generix.legalreferential.service.criteria.SirenCriteria;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import java.util.List;
+import java.util.stream.Collectors;
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
+import javax.persistence.TypedQuery;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.JoinType;
+import javax.persistence.criteria.Path;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+import org.hibernate.query.internal.QueryImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
+import tech.jhipster.service.filter.LongFilter;
 
 /**
  * Service for executing complex queries for {@link Siren} entities in the database.
@@ -35,21 +49,25 @@ public class SirenQueryService extends QueryService<Siren> {
 
     private final SirenMapper sirenMapper;
 
-    public SirenQueryService(SirenRepository sirenRepository, SirenMapper sirenMapper) {
+    private final EntityManager em;
+
+    public SirenQueryService(SirenRepository sirenRepository, SirenMapper sirenMapper, EntityManager em) {
         this.sirenRepository = sirenRepository;
         this.sirenMapper = sirenMapper;
+        this.em = em;
     }
 
     /**
      * Return a {@link List} of {@link SirenDTO} which matches the criteria from the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
     @Transactional(readOnly = true)
     public List<SirenDTO> findByCriteria(SirenCriteria criteria) {
-        log.debug("find by criteria : {}", criteria);
+        this.log.debug("find by criteria : {}", criteria);
         final Specification<Siren> specification = createSpecification(criteria);
-        return sirenMapper.toDto(sirenRepository.findAll(specification));
+        return this.sirenMapper.toDto(this.sirenRepository.findAll(specification));
     }
 
     /**
@@ -60,21 +78,54 @@ public class SirenQueryService extends QueryService<Siren> {
      */
     @Transactional(readOnly = true)
     public Page<SirenDTO> findByCriteria(SirenCriteria criteria, Pageable page) {
-        log.debug("find by criteria : {}, page: {}", criteria, page);
+        this.log.debug("find by criteria : {}, page: {}", criteria, page);
         final Specification<Siren> specification = createSpecification(criteria);
-        return sirenRepository.findAll(specification, page).map(sirenMapper::toDto);
+        Long totalRecords = this.countByCriteria(criteria);
+        SirenCriteria criteriaId = new SirenCriteria();
+        LongFilter longFilter = new LongFilter();
+        longFilter.setIn(getIDToInclude(specification, page));
+        criteriaId.setId(longFilter);
+        final Specification<Siren> specificationID = createSpecification(criteriaId);
+        List resultList = this.sirenRepository.findAll(specificationID).stream().map(this.sirenMapper::toDto).collect(Collectors.toList());
+
+        return new PageImpl<>(resultList, page, totalRecords);
+    }
+
+    private List<Long> getIDToInclude(Specification<Siren> specification, Pageable page) {
+        CriteriaBuilder criteriaBuilder = this.em.getCriteriaBuilder();
+        CriteriaQuery<Long> criteriaBuilderQuery = criteriaBuilder.createQuery(Long.class);
+        Root<Siren> root = criteriaBuilderQuery.from(Siren.class);
+        criteriaBuilderQuery.select(root.get(Siren_.id));
+        Sort.Order order = page.getSort().get().findFirst().orElse(null);
+        if (null != order && null != order.getProperty()) {
+            String property = order.getProperty();
+            String dir = order.getDirection().name();
+            Path path = root.get(property);
+            criteriaBuilderQuery.orderBy(Direction.ASC.name().equals(dir) ? criteriaBuilder.asc(path) : criteriaBuilder.desc(path));
+        }
+        Predicate predicate = specification.toPredicate(root, criteriaBuilderQuery, criteriaBuilder);
+        if (null != predicate) {
+            criteriaBuilderQuery.where(predicate);
+        }
+        TypedQuery<Long> sirenTypedQuery = this.em.createQuery(criteriaBuilderQuery);
+        QueryImpl<Long> query = (QueryImpl<Long>) sirenTypedQuery.unwrap(Query.class);
+        query.setFirstResult(page.getPageNumber() * page.getPageSize());
+        query.setMaxResults(page.getPageSize());
+
+        return query.list();
     }
 
     /**
      * Return the number of matching entities in the database.
+     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
     @Transactional(readOnly = true)
     public long countByCriteria(SirenCriteria criteria) {
-        log.debug("count by criteria : {}", criteria);
+        this.log.debug("count by criteria : {}", criteria);
         final Specification<Siren> specification = createSpecification(criteria);
-        return sirenRepository.count(specification);
+        return this.sirenRepository.count(specification);
     }
 
     /**
