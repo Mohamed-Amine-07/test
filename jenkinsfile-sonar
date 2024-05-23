@@ -9,7 +9,6 @@ pipeline {
                 checkout scm       
             }
         }
-        
         stage("SonarQube Analysis") {
             steps {
                 withSonarQubeEnv('Sonarqube') {
@@ -17,6 +16,7 @@ pipeline {
                 }
             }
         }
+
         stage("Quality gate") {
             steps {
                 waitForQualityGate abortPipeline: true
