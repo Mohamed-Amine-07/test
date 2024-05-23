@@ -1,9 +1,11 @@
 pipeline {
     agent any
 
-
+    tools {
+        maven 'Maven3.6.3'
+    }
     stages {
-         stage('Checkout') {
+        stage('Checkout') {
             steps {
                 git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
                  sh '''
@@ -11,7 +13,14 @@ pipeline {
                 '''
             }
         }
-
+        stage("SonarQube Analysis") {
+            steps {
+                withSonarQubeEnv('Sonarqube') {
+                    sh 'mvn clean package sonar:sonar -Dsonar.projectKey=generix_legal-referential_AY8vMV8jA1fmeBcZBccY'
+                }
+            }
+        }
+   
         stage('Build') {
             steps {
                 script {
@@ -20,7 +29,6 @@ pipeline {
                 }
             }
         }
-
        stage('Push') {
     steps {
         script {

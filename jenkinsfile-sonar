@@ -1,0 +1,27 @@
+pipeline {
+    agent any
+    tools {
+        maven 'Maven3.6.3'
+    }
+    stages {
+        stage('Git Checkout') {
+            steps {
+                checkout scm       
+            }
+        }
+        stage("SonarQube Analysis") {
+            steps {
+                withSonarQubeEnv('Sonarqube') {
+                    sh 'mvn clean package sonar:sonar -Dsonar.projectKey=generix_legal-referential_AY8vMV8jA1fmeBcZBccY'
+                }
+            }
+        }
+
+        stage("Quality gate") {
+            steps {
+                waitForQualityGate abortPipeline: true
+            }
+        }
+    }
+}
+
