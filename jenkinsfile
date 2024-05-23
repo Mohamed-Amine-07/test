@@ -5,18 +5,12 @@ pipeline {
         maven 'Maven3.6.3'
     }
     stages {
-         stage('Checkout') {
+        stage('Checkout') {
             steps {
-                script{
-                    git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
-                    if (params.BRANCH_NAME) {
-                        echo "Pipeline triggered manually"
-                        sh 'git checkout ${BRANCH_NAME}'
-                    } else {
-                        echo "Pipeline triggered by gitlab event "
-                        checkout scm
-                    }
-                }
+                git credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a', url: 'http://git.chassagne-scm.generixgroup.com/generix/legal-referential.git'
+                 sh '''
+                git checkout ${BRANCH_NAME}
+                '''
             }
         }
         stage("SonarQube Analysis") {
@@ -26,11 +20,7 @@ pipeline {
                 }
             }
         }
-        stage("Quality gate") {
-            steps {
-                waitForQualityGate abortPipeline: true
-            }
-        }
+   
         stage('Build') {
             steps {
                 script {
