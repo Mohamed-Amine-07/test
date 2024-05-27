@@ -16,11 +16,11 @@ pipeline {
         stage("SonarQube Analysis") {
             steps {
                 withSonarQubeEnv('Sonarqube') {
-                    sh 'mvn clean package sonar:sonar -Dsonar.projectKey=generix_legal-referential_AY8vMV8jA1fmeBcZBccY'
+                    sh 'mvn clean package sonar:sonar -Dsonar.projectKey=generix_legal-referential_AY-6y0Pj_UiVIgZPRs24'
                 }
             }
         }
-   
+
         stage('Build') {
             steps {
                 script {
