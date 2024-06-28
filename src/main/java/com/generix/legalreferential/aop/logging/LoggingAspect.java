@@ -1,9 +1,11 @@
 package com.generix.legalreferential.aop.logging;
 
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Date;
 
 import com.generix.legalreferential.security.SecurityUtils;
+import org.apache.logging.log4j.Level;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.AfterThrowing;
@@ -143,9 +145,7 @@ public class LoggingAspect {
         }
     }
 
-
     private void logDetails(ProceedingJoinPoint joinPoint, long executionTime, int status, String statusMessage) {
-
         String endpoint = joinPoint.getSignature().getDeclaringTypeName() + "." + joinPoint.getSignature().getName();
         String user ="";
         try{
@@ -153,25 +153,29 @@ public class LoggingAspect {
         }catch(Exception e){
             user = SecurityUtils.getClientIDCurrentUser();
         }
+
         String timestamp = new Date().toString();
         String method = request.getMethod();
+        String tenantName = request.getHeader("X-TenantID");
 
-        log.info("User: " + user);
-        log.info("Access Token: " + SecurityUtils.getClientIDCurrentUser());
-        log.info("User Name " + SecurityUtils.getPreferredUsernameCurrentUser());
-        log.info("Environement " +((StandardServletEnvironment) env).getSystemProperties().get("user.name"));
-        log.info("Endpoint: " + endpoint);
-        log.info("Timestamp: " + timestamp);
-        log.info("SystemiId: " + SecurityUtils.getClientIDCurrentUser());
-        log.info("ComponentID: TBD");
-        log.info("operationId: " + endpoint.split("\\.")[endpoint.split("\\.").length-1]);
-        log.info("CorrelationId: " + request.getParameter("requestId"));
-        log.info("insatnceId: " + request.getSession().getId());
-        log.info("HTTP Method: " + method);
-        log.info("Request URI: " + request.getRequestURL());
-        log.info("Starttime: " + executionTime + "ms");
-        log.info("Execution time: " + executionTime + "ms");
-        log.info("Status: " + status + " " + statusMessage);
-
+        long start = System.currentTimeMillis();
+        log.info("\"level\" : \""+ ((log.isDebugEnabled()) ? Level.DEBUG.name() : Level.INFO.name()));
+        log.info("\"timestamp\" : \""+(new Timestamp(start)).toString());
+        log.info("\"SystemId\" : \"" + SecurityUtils.getClientIDCurrentUser());
+        log.info("\"ComponentID\" : \"TBD\"");
+        log.info("\"operationId\" : \"" + endpoint.split("\\.")[endpoint.split("\\.").length-1]+"\"");
+        log.info("\"CorrelationId\" : \""+ request.getParameter("requestId")+"\"");
+        log.info("\"TenantId\" : \""+ tenantName+"\"");
+        log.info("\"insatnceId\" : \""+ request.getSession().getId()+"\"");
+        log.info("\"Starttime\" : \""+ start + "ms"+"\"");
+        log.info("\"Execution time\" : \""+ executionTime + "ms"+"\"");
+        log.info("\"message\" : \""+ statusMessage+"\"");
+        log.info("\"http method\" : \""+ method+"\"");
+        log.info("\"Status\" : \""+ status+"\"");
+        log.info("\"identity\" : \" {" +"\"");
+        log.info("               \"clientId\" :"+SecurityUtils.getClientIDCurrentUser()+"\"");
+        log.info("               \"realm\" : "+request.getHeader("Origin")+"\"");
+        log.info("               \"userId\" : "+user+"\"");
+        log.info("}"+"\"");
     }
 }
