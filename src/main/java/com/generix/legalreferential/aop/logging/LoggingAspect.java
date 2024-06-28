@@ -1,6 +1,9 @@
 package com.generix.legalreferential.aop.logging;
 
 import java.util.Arrays;
+import java.util.Date;
+
+import com.generix.legalreferential.security.SecurityUtils;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.AfterThrowing;
@@ -9,9 +12,22 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.context.support.StandardServletEnvironment;
 import tech.jhipster.config.JHipsterConstants;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.ws.rs.core.Response;
+
+import static org.slf4j.LoggerFactory.getLogger;
 
 /**
  * Aspect for logging execution of service and repository Spring components.
@@ -19,9 +35,16 @@ import tech.jhipster.config.JHipsterConstants;
  * By default, it only runs with the "dev" profile.
  */
 @Aspect
+@Component
+@Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)
 public class LoggingAspect {
 
     private final Environment env;
+
+    @Autowired(required = false)
+    protected HttpServletRequest request;
+
+    private static final Logger log = getLogger(LoggingAspect.class);
 
     public LoggingAspect(Environment env) {
         this.env = env;
@@ -96,20 +119,59 @@ public class LoggingAspect {
      * @throws Throwable throws {@link IllegalArgumentException}.
      */
     @Around("applicationPackagePointcut() && springBeanPointcut()")
+    @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
     public Object logAround(ProceedingJoinPoint joinPoint) throws Throwable {
         Logger log = logger(joinPoint);
-        if (log.isDebugEnabled()) {
-            log.debug("Enter: {}() with argument[s] = {}", joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
-        }
+        long start = System.currentTimeMillis();
+        Object proceed;
+        Response response = null;
+        log.debug("Enter: {}() with argument[s] = {}", joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
         try {
             Object result = joinPoint.proceed();
-            if (log.isDebugEnabled()) {
-                log.debug("Exit: {}() with result = {}", joinPoint.getSignature().getName(), result);
+            if (result instanceof Response) {
+                response = (Response) result;
             }
+            log.debug("Exit: {}() with result = {}", joinPoint.getSignature().getName(), result);
+            if(response!=null)
+                logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
             return result;
         } catch (IllegalArgumentException e) {
+            if(response!=null)
+                logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), e.getMessage());
             log.error("Illegal argument: {} in {}()", Arrays.toString(joinPoint.getArgs()), joinPoint.getSignature().getName());
             throw e;
         }
+    }
+
+
+    private void logDetails(ProceedingJoinPoint joinPoint, long executionTime, int status, String statusMessage) {
+
+        String endpoint = joinPoint.getSignature().getDeclaringTypeName() + "." + joinPoint.getSignature().getName();
+        String user ="";
+        try{
+            user = String.valueOf(SecurityUtils.getCurrentUserLogin());;
+        }catch(Exception e){
+            user = SecurityUtils.getClientIDCurrentUser();
+        }
+        String timestamp = new Date().toString();
+        String method = request.getMethod();
+
+        log.info("User: " + user);
+        log.info("Access Token: " + SecurityUtils.getClientIDCurrentUser());
+        log.info("User Name " + SecurityUtils.getPreferredUsernameCurrentUser());
+        log.info("Environement " +((StandardServletEnvironment) env).getSystemProperties().get("user.name"));
+        log.info("Endpoint: " + endpoint);
+        log.info("Timestamp: " + timestamp);
+        log.info("SystemiId: " + SecurityUtils.getClientIDCurrentUser());
+        log.info("ComponentID: TBD");
+        log.info("operationId: " + endpoint.split("\\.")[endpoint.split("\\.").length-1]);
+        log.info("CorrelationId: " + request.getParameter("requestId"));
+        log.info("insatnceId: " + request.getSession().getId());
+        log.info("HTTP Method: " + method);
+        log.info("Request URI: " + request.getRequestURL());
+        log.info("Starttime: " + executionTime + "ms");
+        log.info("Execution time: " + executionTime + "ms");
+        log.info("Status: " + status + " " + statusMessage);
+
     }
 }
