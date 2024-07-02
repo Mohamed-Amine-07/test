@@ -27,6 +27,7 @@ import org.springframework.web.context.support.StandardServletEnvironment;
 import tech.jhipster.config.JHipsterConstants;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 import javax.ws.rs.core.Response;
 
 import static org.slf4j.LoggerFactory.getLogger;
@@ -39,7 +40,7 @@ import static org.slf4j.LoggerFactory.getLogger;
 @Aspect
 @Component
 @Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)
-public class LoggingAspect {
+public class LoggingAspect extends ServletRequestAttributes {
 
     private final Environment env;
 
@@ -48,7 +49,8 @@ public class LoggingAspect {
 
     private static final Logger log = getLogger(LoggingAspect.class);
 
-    public LoggingAspect(Environment env) {
+    public LoggingAspect(Environment env, HttpServletRequest request) {
+        super(request);
         this.env = env;
     }
 
@@ -129,14 +131,17 @@ public class LoggingAspect {
         Response response = null;
         log.debug("Enter: {}() with argument[s] = {}", joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
         try {
-            Object result = joinPoint.proceed();
-            if (result instanceof Response) {
-                response = (Response) result;
+            if(RequestContextHolder.getRequestAttributes()!=null) {
+                Object result = joinPoint.proceed();
+                if (result instanceof Response) {
+                    response = (Response) result;
+                }
+                log.debug("Exit: {}() with result = {}", joinPoint.getSignature().getName(), result);
+                if (response != null)
+                    logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+                return result;
             }
-            log.debug("Exit: {}() with result = {}", joinPoint.getSignature().getName(), result);
-            if(response!=null)
-                logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
-            return result;
+            return null;
         } catch (IllegalArgumentException e) {
             if(response!=null)
                 logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), e.getMessage());
@@ -178,4 +183,20 @@ public class LoggingAspect {
         log.info("               \"userId\" : "+user+"\"");
         log.info("}"+"\"");
     }
+
+
+    @Override
+    public void setAttribute(String name, Object value, int scope) {
+        if (scope == SCOPE_REQUEST) {
+            if (!isRequestActive()) {
+                return;
+            }
+            this.request.setAttribute(name, value);
+        }
+        else {
+            HttpSession session = super.getSession(true);
+            session.setAttribute(name, value);
+        }
+    }
+
 }
