@@ -152,6 +152,7 @@ public class LoggingAspect extends ServletRequestAttributes {
     }
 
     private void logDetails(ProceedingJoinPoint joinPoint, long executionTime, int status, String statusMessage) {
+        String logToShow = "";
         String endpoint = "";
         String method = null;
         String tenantName = null;
@@ -171,30 +172,41 @@ public class LoggingAspect extends ServletRequestAttributes {
         }
 
         long start = System.currentTimeMillis();
-        log.info("\"level\" : \""+ ((log.isDebugEnabled()) ? Level.DEBUG.name() : Level.INFO.name()));
-        log.info("\"timestamp\" : \""+(new Timestamp(start)).toString());
-        log.info("\"SystemId\" : \"" + SecurityUtils.getClientIDCurrentUser());
-        log.info("\"ComponentID\" : \"TBD\"");
+        logToShow+=("\"level\" : \""+ ((log.isDebugEnabled()) ? Level.DEBUG.name() : Level.INFO.name()) + "\", ");
+        logToShow+=("\"timestamp\" : \""+(new Timestamp(start)).toString() + "\", ");
+        logToShow+=("\"SystemId\" : \"" + SecurityUtils.getClientIDCurrentUser() + "\", ");
+        logToShow+=("\"ComponentID\" : \"TBD\", ");
         if(StringUtils.isNotBlank(endpoint))
-            log.info("\"operationId\" : \"" + endpoint.split("\\.")[endpoint.split("\\.").length-1]+"\"");
+            logToShow+=("\"operationId\" : \"" + endpoint.split("\\.")[endpoint.split("\\.").length-1]+"\", ");
+        else
+            logToShow+=("\"operationId\" : \"Undefined\", ");
         if(request != null)
-            log.info("\"CorrelationId\" : \""+ request.getParameter("requestId")+"\"");
+            logToShow+=("\"CorrelationId\" : \""+ request.getParameter("requestId")+"\", ");
+        else
+            logToShow+=("\"CorrelationId\" : \"Undefined\", ");
         if(tenantName != null)
-            log.info("\"TenantId\" : \""+ tenantName+"\"");
+            logToShow+=("\"TenantId\" : \""+ tenantName+"\", ");
+        else
+            logToShow+=("\"TenantId\" : \"Undefined\", ");
         if(request != null)
-            log.info("\"insatnceId\" : \""+ request.getSession().getId()+"\"");
-        log.info("\"Starttime\" : \""+ start + "ms"+"\"");
-        log.info("\"Execution time\" : \""+ executionTime + "ms"+"\"");
-        log.info("\"message\" : \""+ statusMessage+"\"");
+            logToShow+=("\"insatnceId\" : \""+ request.getSession().getId()+"\", ");
+        else
+            logToShow+=("\"insatnceId\" : \"Undefined\", ");
+        logToShow+=("\"Starttime\" : \""+ start + "ms"+"\", ");
+        logToShow+=("\"Execution time\" : \""+ executionTime + "ms"+"\", ");
+        logToShow+=("\"message\" : \""+ statusMessage+"\", ");
         if(tenantName != null)
-            log.info("\"http method\" : \""+ method+"\"");
-        log.info("\"Status\" : \""+ status+"\"");
-        log.info("\"identity\" : \" {" +"\"");
-        log.info("               \"clientId\" :"+SecurityUtils.getClientIDCurrentUser()+"\"");
+            logToShow+=("\"http method\" : \""+ method+"\", ");
+        else
+            logToShow+=("\"http method\" : \"Undefined\", ");
+        logToShow+=("\"Status\" : \""+ status+"\", ");
+        logToShow+=("\"clientId\" :"+SecurityUtils.getClientIDCurrentUser()+"\", ");
         if(request != null)
-            log.info("               \"realm\" : "+request.getHeader("Origin")+"\"");
-        log.info("               \"userId\" : "+user+"\"");
-        log.info("}"+"\"");
+            logToShow+=("\"realm\" : "+request.getHeader("Origin")+"\", ");
+        else
+            logToShow+=("\"realm\" : "+request.getHeader("Origin")+"\", ");
+        logToShow+=("\"userId\" : "+user+"\"");
+        log.info(logToShow);
     }
 
 
