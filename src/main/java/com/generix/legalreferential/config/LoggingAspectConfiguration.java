@@ -3,6 +3,8 @@ package com.generix.legalreferential.config;
 import com.generix.legalreferential.aop.logging.LoggingAspect;
 import org.springframework.context.annotation.*;
 import org.springframework.core.env.Environment;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import tech.jhipster.config.JHipsterConstants;
 
 @Configuration
@@ -12,6 +14,6 @@ public class LoggingAspectConfiguration {
     @Bean
     @Profile(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT)
     public LoggingAspect loggingAspect(Environment env) {
-        return new LoggingAspect(env);
+        return new LoggingAspect(env,((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest());
     }
 }
