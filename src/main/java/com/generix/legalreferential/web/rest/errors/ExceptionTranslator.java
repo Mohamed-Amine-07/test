@@ -1,6 +1,7 @@
 package com.generix.legalreferential.web.rest.errors;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -30,19 +31,21 @@ import org.zalando.problem.spring.web.advice.ProblemHandling;
 import org.zalando.problem.spring.web.advice.security.SecurityAdviceTrait;
 import org.zalando.problem.violations.ConstraintViolationProblem;
 import tech.jhipster.config.JHipsterConstants;
-import tech.jhipster.web.util.HeaderUtil;
 
 /**
- * Controller advice to translate the server side exceptions to client-friendly json structures.
- * The error response follows RFC7807 - Problem Details for HTTP APIs (https://tools.ietf.org/html/rfc7807).
+ * Controller advice to translate the server side exceptions to client-friendly json structures. The
+ * error response follows RFC7807 - Problem Details for HTTP APIs
+ * (https://tools.ietf.org/html/rfc7807).
  */
 @ControllerAdvice
 public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait {
 
     private static final String FIELD_ERRORS_KEY = "fieldErrors";
-    private static final String MESSAGE_KEY = "message";
-    private static final String PATH_KEY = "path";
+    private static final String STATUS_KEY = "statut";
+    private static final String TITRE_KEY = "titre";
     private static final String VIOLATIONS_KEY = "violations";
+
+    private static final String DETAIL_KEY = "detail";
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
@@ -62,29 +65,37 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
             return null;
         }
         Problem problem = entity.getBody();
-        if (!(problem instanceof ConstraintViolationProblem || problem instanceof DefaultProblem)) {
+        if (
+            !(
+                problem instanceof ConstraintViolationProblem ||
+                problem instanceof DefaultProblem ||
+                problem instanceof BadRequestAlertException
+            )
+        ) {
             return entity;
         }
 
         HttpServletRequest nativeRequest = request.getNativeRequest(HttpServletRequest.class);
         String requestUri = nativeRequest != null ? nativeRequest.getRequestURI() : StringUtils.EMPTY;
-        ProblemBuilder builder = Problem
-            .builder()
-            .withType(Problem.DEFAULT_TYPE.equals(problem.getType()) ? ErrorConstants.DEFAULT_TYPE : problem.getType())
-            .withStatus(problem.getStatus())
-            .withTitle(problem.getTitle())
-            .with(PATH_KEY, requestUri);
+        ProblemBuilder builder = null;
+        try {
+            builder =
+                Problem
+                    .builder()
+                    .withType(Problem.DEFAULT_TYPE.equals(problem.getType()) ? ErrorConstants.DEFAULT_TYPE : problem.getType())
+                    .with(STATUS_KEY, problem.getStatus())
+                    .with(TITRE_KEY, problem.getTitle())
+                    .withDetail(problem.getTitle())
+                    .withInstance(new URI(requestUri));
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
 
         if (problem instanceof ConstraintViolationProblem) {
-            builder
-                .with(VIOLATIONS_KEY, ((ConstraintViolationProblem) problem).getViolations())
-                .with(MESSAGE_KEY, ErrorConstants.ERR_VALIDATION);
-        } else {
-            builder.withCause(((DefaultProblem) problem).getCause()).withDetail(problem.getDetail()).withInstance(problem.getInstance());
+            builder.with(VIOLATIONS_KEY, ((ConstraintViolationProblem) problem).getViolations()).withDetail(ErrorConstants.ERR_VALIDATION);
+        } else if (!(problem instanceof BadRequestAlertException)) {
+            builder.withCause(((DefaultProblem) problem).getCause()).withDetail(problem.getDetail());
             problem.getParameters().forEach(builder::with);
-            if (!problem.getParameters().containsKey(MESSAGE_KEY) && problem.getStatus() != null) {
-                builder.with(MESSAGE_KEY, "error.http." + problem.getStatus().getStatusCode());
-            }
         }
         return new ResponseEntity<>(builder.build(), entity.getHeaders(), entity.getStatusCode());
     }
@@ -120,9 +131,9 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
         Problem problem = Problem
             .builder()
             .withType(ErrorConstants.CONSTRAINT_VIOLATION_TYPE)
-            .withTitle("Method argument not valid")
+            .with(TITRE_KEY, "Method argument not valid")
             .withStatus(defaultConstraintViolationStatus())
-            .with(MESSAGE_KEY, ErrorConstants.ERR_VALIDATION)
+            .with(STATUS_KEY, defaultConstraintViolationStatus())
             .with(FIELD_ERRORS_KEY, fieldErrors)
             .build();
         return create(ex, problem, request);
@@ -130,30 +141,26 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
 
     @ExceptionHandler
     public ResponseEntity<Problem> handleBadRequestAlertException(BadRequestAlertException ex, NativeWebRequest request) {
-        return create(
-            ex,
-            request,
-            HeaderUtil.createFailureAlert(applicationName, true, ex.getEntityName(), ex.getErrorKey(), ex.getMessage())
-        );
+        return create(ex, request);
     }
 
     @ExceptionHandler
     public ResponseEntity<Problem> handleConcurrencyFailure(ConcurrencyFailureException ex, NativeWebRequest request) {
-        Problem problem = Problem.builder().withStatus(Status.CONFLICT).with(MESSAGE_KEY, ErrorConstants.ERR_CONCURRENCY_FAILURE).build();
+        Problem problem = Problem.builder().with(STATUS_KEY, Status.CONFLICT).build();
         return create(ex, problem, request);
     }
 
     @Override
     public ProblemBuilder prepare(final Throwable throwable, final StatusType status, final URI type) {
-        Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
+        Collection<String> activeProfiles = Arrays.asList(this.env.getActiveProfiles());
 
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (throwable instanceof HttpMessageConversionException) {
                 return Problem
                     .builder()
                     .withType(type)
-                    .withTitle(status.getReasonPhrase())
-                    .withStatus(status)
+                    .with(TITRE_KEY, status.getReasonPhrase())
+                    .with(STATUS_KEY, status)
                     .withDetail("Unable to convert http message")
                     .withCause(
                         Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
@@ -163,8 +170,8 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                 return Problem
                     .builder()
                     .withType(type)
-                    .withTitle(status.getReasonPhrase())
-                    .withStatus(status)
+                    .with(TITRE_KEY, status.getReasonPhrase())
+                    .with(STATUS_KEY, status)
                     .withDetail("Failure during data access")
                     .withCause(
                         Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
@@ -174,8 +181,8 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                 return Problem
                     .builder()
                     .withType(type)
-                    .withTitle(status.getReasonPhrase())
-                    .withStatus(status)
+                    .with(TITRE_KEY, status.getReasonPhrase())
+                    .with(STATUS_KEY, status)
                     .withDetail("Unexpected runtime exception")
                     .withCause(
                         Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)
@@ -186,8 +193,9 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
         return Problem
             .builder()
             .withType(type)
-            .withTitle(status.getReasonPhrase())
+            .with(TITRE_KEY, status.getReasonPhrase())
             .withStatus(status)
+            .with(STATUS_KEY, status)
             .withDetail(throwable.getMessage())
             .withCause(
                 Optional.ofNullable(throwable.getCause()).filter(cause -> isCausalChainsEnabled()).map(this::toProblem).orElse(null)

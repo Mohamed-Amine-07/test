@@ -15,7 +15,7 @@
     "enableHibernateCache": true,
     "enableSwaggerCodegen": true,
     "enableTranslation": true,
-    "entities": ["Siren", "Siret", "RoutingCode", "AddressLine"],
+    "entities": ["Siren", "Siret", "RoutingCode", "AddressLine", "Platform"],
     "entitySuffix": "",
     "jhiPrefix": "jhi",
     "jhipsterVersion": "7.9.3",

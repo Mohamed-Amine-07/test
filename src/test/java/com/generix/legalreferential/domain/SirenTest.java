@@ -11,13 +11,13 @@ class SirenTest {
     void equalsVerifier() throws Exception {
         TestUtil.equalsVerifier(Siren.class);
         Siren siren1 = new Siren();
-        siren1.setId(1L);
+        siren1.setInstanceID(1L);
         Siren siren2 = new Siren();
-        siren2.setId(siren1.getId());
+        siren2.setInstanceID(siren1.getInstanceID());
         assertThat(siren1).isEqualTo(siren2);
-        siren2.setId(2L);
+        siren2.setInstanceID(2L);
         assertThat(siren1).isNotEqualTo(siren2);
-        siren1.setId(null);
+        siren1.setInstanceID(null);
         assertThat(siren1).isNotEqualTo(siren2);
     }
 }

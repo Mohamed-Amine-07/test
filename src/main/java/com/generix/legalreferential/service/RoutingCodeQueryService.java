@@ -9,29 +9,15 @@ import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import java.util.List;
-import java.util.stream.Collectors;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.JoinType;
-import javax.persistence.criteria.Path;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
-import org.hibernate.query.internal.QueryImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
-import tech.jhipster.service.filter.LongFilter;
 
 /**
  * Service for executing complex queries for {@link RoutingCode} entities in the database.
@@ -49,17 +35,13 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
 
     private final RoutingCodeMapper routingCodeMapper;
 
-    private final EntityManager em;
-
-    public RoutingCodeQueryService(RoutingCodeRepository routingCodeRepository, RoutingCodeMapper routingCodeMapper, EntityManager em) {
+    public RoutingCodeQueryService(RoutingCodeRepository routingCodeRepository, RoutingCodeMapper routingCodeMapper) {
         this.routingCodeRepository = routingCodeRepository;
         this.routingCodeMapper = routingCodeMapper;
-        this.em = em;
     }
 
     /**
      * Return a {@link List} of {@link RoutingCodeDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
@@ -80,45 +62,11 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
     public Page<RoutingCodeDTO> findByCriteria(RoutingCodeCriteria criteria, Pageable page) {
         this.log.debug("find by criteria : {}, page: {}", criteria, page);
         final Specification<RoutingCode> specification = createSpecification(criteria);
-        Long totalRecords = this.countByCriteria(criteria);
-        RoutingCodeCriteria criteriaId = new RoutingCodeCriteria();
-        LongFilter longFilter = new LongFilter();
-        longFilter.setIn(getIDToInclude(specification, page));
-        criteriaId.setId(longFilter);
-        final Specification<RoutingCode> specificationID = createSpecification(criteriaId);
-        List resultList =
-            this.routingCodeRepository.findAll(specificationID).stream().map(this.routingCodeMapper::toDto).collect(Collectors.toList());
-
-        return new PageImpl<>(resultList, page, totalRecords);
-    }
-
-    private List<Long> getIDToInclude(Specification<RoutingCode> specification, Pageable page) {
-        CriteriaBuilder criteriaBuilder = this.em.getCriteriaBuilder();
-        CriteriaQuery<Long> criteriaBuilderQuery = criteriaBuilder.createQuery(Long.class);
-        Root<RoutingCode> root = criteriaBuilderQuery.from(RoutingCode.class);
-        criteriaBuilderQuery.select(root.get(RoutingCode_.id));
-        Sort.Order order = page.getSort().get().findFirst().orElse(null);
-        if (null != order && null != order.getProperty()) {
-            String property = order.getProperty();
-            String dir = order.getDirection().name();
-            Path path = root.get(property);
-            criteriaBuilderQuery.orderBy(Direction.ASC.name().equals(dir) ? criteriaBuilder.asc(path) : criteriaBuilder.desc(path));
-        }
-        Predicate predicate = specification.toPredicate(root, criteriaBuilderQuery, criteriaBuilder);
-        if (null != predicate) {
-            criteriaBuilderQuery.where(predicate);
-        }
-        TypedQuery<Long> sirenTypedQuery = this.em.createQuery(criteriaBuilderQuery);
-        QueryImpl<Long> query = (QueryImpl<Long>) sirenTypedQuery.unwrap(Query.class);
-        query.setFirstResult(page.getPageNumber() * page.getPageSize());
-        query.setMaxResults(page.getPageSize());
-
-        return query.list();
+        return this.routingCodeRepository.findAll(specification, page).map(this.routingCodeMapper::toDto);
     }
 
     /**
      * Return the number of matching entities in the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
@@ -141,24 +89,65 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
             if (criteria.getDistinct() != null) {
                 specification = specification.and(distinct(criteria.getDistinct()));
             }
-            if (criteria.getId() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getId(), RoutingCode_.id));
+            if (criteria.getInstanceID() != null) {
+                specification = specification.and(buildRangeSpecification(criteria.getInstanceID(), RoutingCode_.instanceID));
             }
-            if (criteria.getRoutingCode() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getRoutingCode(), RoutingCode_.routingCode));
+            if (criteria.getRoutingCodeID() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getRoutingCodeID(), RoutingCode_.routingCodeID));
             }
-            if (criteria.getLabel() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getLabel(), RoutingCode_.label));
+            if (criteria.getStatus() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatus(), RoutingCode_.status));
             }
-            if (criteria.getType() != null) {
-                specification = specification.and(buildSpecification(criteria.getType(), RoutingCode_.type));
+            if (criteria.getRoutingCodeLabel() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getRoutingCodeLabel(), RoutingCode_.routingCodeLabel));
             }
-            if (criteria.getFkRoutingCodeAddressLineId() != null) {
+            if (criteria.getRoutingCodeType() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getRoutingCodeType(), RoutingCode_.routingCodeType));
+            }
+            if (criteria.getAdministrativeStatus() != null) {
+                specification =
+                    specification.and(buildStringSpecification(criteria.getAdministrativeStatus(), RoutingCode_.administrativeStatus));
+            }
+            if (criteria.getLegalEngagementManagement() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getLegalEngagementManagement(), RoutingCode_.legalEngagementManagement));
+            }
+            if (criteria.getAddressLine1() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLine1(), RoutingCode_.addressLine1));
+            }
+            if (criteria.getAddressLine2() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLine2(), RoutingCode_.addressLine2));
+            }
+            if (criteria.getAddressLine3() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLine3(), RoutingCode_.addressLine3));
+            }
+            if (criteria.getAddressPostalCode() != null) {
+                specification =
+                    specification.and(buildStringSpecification(criteria.getAddressPostalCode(), RoutingCode_.addressPostalCode));
+            }
+            if (criteria.getAddressCity() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressCity(), RoutingCode_.addressCity));
+            }
+            if (criteria.getAddressCountrySubdivision() != null) {
+                specification =
+                    specification.and(
+                        buildStringSpecification(criteria.getAddressCountrySubdivision(), RoutingCode_.addressCountrySubdivision)
+                    );
+            }
+            if (criteria.getAddressCountryCode() != null) {
+                specification =
+                    specification.and(buildStringSpecification(criteria.getAddressCountryCode(), RoutingCode_.addressCountryCode));
+            }
+            if (criteria.getAddressCountryLabel() != null) {
+                specification =
+                    specification.and(buildStringSpecification(criteria.getAddressCountryLabel(), RoutingCode_.addressCountryLabel));
+            }
+            if (criteria.getPkAddressLineId() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
-                            criteria.getFkRoutingCodeAddressLineId(),
-                            root -> root.join(RoutingCode_.fkRoutingCodeAddressLine, JoinType.LEFT).get(AddressLine_.id)
+                            criteria.getPkAddressLineId(),
+                            root -> root.join(RoutingCode_.pkAddressLines, JoinType.LEFT).get(AddressLine_.instanceID)
                         )
                     );
             }
@@ -167,7 +156,7 @@ public class RoutingCodeQueryService extends QueryService<RoutingCode> {
                     specification.and(
                         buildSpecification(
                             criteria.getFkRoutingCodeSiretId(),
-                            root -> root.join(RoutingCode_.fkRoutingCodeSiret, JoinType.LEFT).get(Siret_.id)
+                            root -> root.join(RoutingCode_.fkRoutingCodeSiret, JoinType.LEFT).get(Siret_.instanceID)
                         )
                     );
             }

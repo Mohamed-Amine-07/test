@@ -18,7 +18,7 @@ public class AddressLineDTOValidator implements ConstraintValidator<AddressLineD
         }
         if (obj instanceof AddressLineDTO) {
             AddressLineDTO adr = (AddressLineDTO) obj;
-            return adr.getFkAddressLineSiren() != null || adr.getFkAddressLineSiret() != null || adr.getPkRoutingCode() != null
+            return adr.getFkAddressLineSiren() != null || adr.getFkAddressLineSiret() != null || adr.getFkAddressLineRoutingCode() != null
                 ? true
                 : false;
         } else {

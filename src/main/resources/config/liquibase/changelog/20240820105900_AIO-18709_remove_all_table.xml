@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+
+    <changeSet id="20240826140200-1" author="asghaier">
+        <dropSequence sequenceName="sequence_generator"/>
+        <dropSequence sequenceName="sequence_generator_siret"/>
+        <dropSequence sequenceName="sequence_generator_siren"/>
+        <dropSequence sequenceName="sequence_generator_routing"/>
+        <dropSequence sequenceName="sequence_generator_address"/>
+        <dropTable tableName="address_line"/>
+        <dropTable tableName="routing_code"/>
+        <dropTable tableName="siret"/>
+        <dropTable tableName="siren"/>
+        <createSequence sequenceName="sequence_generator" startValue="1050" incrementBy="50"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,7 +1,8 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.generix.legalreferential.domain.enumeration.TypeEntity;
+import com.generix.legalreferential.domain.enumeration.EstablishmentType;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
@@ -9,12 +10,9 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -27,70 +25,109 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Entity
 @Table(name = "siret")
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-@SuppressWarnings("common-java:DuplicatedBlocks")
 public class Siret extends AbstractAuditingEntity implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 6150961694400078460L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorSiret")
-    @SequenceGenerator(name = "sequenceGeneratorSiret", allocationSize = 1)
-    @Column(name = "id")
-    private Long id;
+    @Column(name = "instance_id")
+    private Long instanceID;
 
     @NotNull
     @Size(max = 14)
-    @Column(name = "siret_num", length = 14, nullable = false, unique = true)
-    private String siretNum;
+    @Column(name = "siret", length = 14, nullable = false)
+    private String siret;
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "principal_establishment", nullable = false)
-    private TypeEntity principalEstablishment;
+    @Column(name = "status", nullable = false)
+    private Statut status;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "establishment_type", nullable = false)
+    private EstablishmentType establishmentType;
 
     @NotNull
     @Size(max = 100)
-    @Column(name = "label", length = 100, nullable = false)
-    private String label;
+    @Column(name = "denomination", length = 100, nullable = false)
+    private String denomination;
 
     @NotNull
-    @Size(max = 109)
-    @Column(name = "address_ligne_1", length = 109, nullable = false)
-    private String addressLigne1;
-
-    @Size(max = 38)
-    @Column(name = "address_ligne_2", length = 38)
-    private String addressLigne2;
-
-    @Size(max = 26)
-    @Column(name = "address_ligne_3", length = 26)
-    private String addressLigne3;
+    @Size(max = 255)
+    @Column(name = "address_line_1", length = 255, nullable = false)
+    private String addressLine1;
 
     @NotNull
-    @Size(max = 100)
-    @Column(name = "town", length = 100, nullable = false)
-    private String town;
+    @Size(max = 255)
+    @Column(name = "address_line_2", length = 255, nullable = false)
+    private String addressLine2;
 
     @NotNull
-    @Column(name = "postal_code", nullable = false)
-    private Integer postalCode;
+    @Size(max = 255)
+    @Column(name = "address_line_3", length = 255, nullable = false)
+    private String addressLine3;
 
     @NotNull
-    @Size(max = 100)
-    @Column(name = "country", length = 100, nullable = false)
-    private String country;
+    @Size(max = 255)
+    @Column(name = "address_city", length = 255, nullable = false)
+    private String addressCity;
+
+    @NotNull
+    @Size(max = 255)
+    @Column(name = "address_country_subdivision", length = 255, nullable = false)
+    private String addressCountrySubdivision;
+
+    @NotNull
+    @Size(max = 10)
+    @Column(name = "address_country_code", length = 10, nullable = false)
+    private String addressCountryCode;
+
+    @NotNull
+    @Size(max = 2)
+    @Column(name = "address_country_label", length = 2, nullable = false)
+    private String addressCountryLabel;
+
+    @Column(name = "b_2_g_moa")
+    private Boolean b2gMoa;
+
+    @Column(name = "b_2_g_moa_only")
+    private Boolean b2gMoaOnly;
+
+    @Column(name = "b_2_g_payment_status_management")
+    private Boolean b2gPaymentStatusManagement;
+
+    @Column(name = "b_2_g_legal_engagement_management")
+    private Boolean b2gLegalEngagementManagement;
+
+    @Column(name = "b_2_g_legal_or_service_engagement_management")
+    private Boolean b2gLegalOrServiceEngagementManagement;
+
+    @Column(name = "b_2_g_service_code_management")
+    private Boolean b2gServiceCodeManagement;
+
+    @NotNull
+    @Column(name = "diffusible", nullable = false)
+    private Boolean diffusible;
+
+    @NotNull
+    @Size(min = 2, max = 5)
+    @Column(name = "address_postal_code", length = 5, nullable = false)
+    private String addressPostalCode;
 
     @OneToMany(mappedBy = "fkRoutingCodeSiret")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "fkRoutingCodeAddressLine", "fkRoutingCodeSiret" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "pkAddressLines", "fkRoutingCodeSiret" }, allowSetters = true)
     private Set<RoutingCode> pkRoutingCodes = new HashSet<>();
 
     @OneToMany(mappedBy = "fkAddressLineSiret")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "pkRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret" }, allowSetters = true)
+    @JsonIgnoreProperties(
+        value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },
+        allowSetters = true
+    )
     private Set<AddressLine> pkAddressLines = new HashSet<>();
 
-    @NotNull
     @ManyToOne
     @JsonIgnoreProperties(value = { "pkSirets", "pkAddressLines" }, allowSetters = true)
     private Siren fkSiretSiren;
@@ -98,134 +135,264 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     @Override
-    public Long getId() {
-        return this.id;
+    public Long getInstanceID() {
+        return this.instanceID;
     }
 
-    public Siret id(Long id) {
-        this.setId(id);
+    public Siret instanceID(Long id) {
+        this.setInstanceID(id);
         return this;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setInstanceID(Long id) {
+        this.instanceID = id;
     }
 
-    public String getSiretNum() {
-        return this.siretNum;
+    public String getSiret() {
+        return this.siret;
     }
 
-    public Siret siretNum(String siretNum) {
-        this.setSiretNum(siretNum);
+    public Siret siret(String siret) {
+        this.setSiret(siret);
         return this;
     }
 
-    public void setSiretNum(String siretNum) {
-        this.siretNum = siretNum;
+    public void setSiret(String siret) {
+        this.siret = siret;
     }
 
-    public TypeEntity getPrincipalEstablishment() {
-        return this.principalEstablishment;
+    public Statut getStatus() {
+        return this.status;
     }
 
-    public Siret principalEstablishment(TypeEntity principalEstablishment) {
-        this.setPrincipalEstablishment(principalEstablishment);
+    public Siret status(Statut status) {
+        this.setStatus(status);
         return this;
     }
 
-    public void setPrincipalEstablishment(TypeEntity principalEstablishment) {
-        this.principalEstablishment = principalEstablishment;
+    public void setStatus(Statut status) {
+        this.status = status;
     }
 
-    public String getLabel() {
-        return this.label;
+    public EstablishmentType getEstablishmentType() {
+        return this.establishmentType;
     }
 
-    public Siret label(String label) {
-        this.setLabel(label);
+    public Siret establishmentType(EstablishmentType establishmentType) {
+        this.setEstablishmentType(establishmentType);
         return this;
     }
 
-    public void setLabel(String label) {
-        this.label = label;
+    public void setEstablishmentType(EstablishmentType establishmentType) {
+        this.establishmentType = establishmentType;
     }
 
-    public String getAddressLigne1() {
-        return this.addressLigne1;
+    public String getDenomination() {
+        return this.denomination;
     }
 
-    public Siret addressLigne1(String addressLigne1) {
-        this.setAddressLigne1(addressLigne1);
+    public Siret denomination(String denomination) {
+        this.setDenomination(denomination);
         return this;
     }
 
-    public void setAddressLigne1(String addressLigne1) {
-        this.addressLigne1 = addressLigne1;
+    public void setDenomination(String denomination) {
+        this.denomination = denomination;
     }
 
-    public String getAddressLigne2() {
-        return this.addressLigne2;
+    public String getAddressLine1() {
+        return this.addressLine1;
     }
 
-    public Siret addressLigne2(String addressLigne2) {
-        this.setAddressLigne2(addressLigne2);
+    public Siret addressLine1(String addressLine1) {
+        this.setAddressLine1(addressLine1);
         return this;
     }
 
-    public void setAddressLigne2(String addressLigne2) {
-        this.addressLigne2 = addressLigne2;
+    public void setAddressLine1(String addressLine1) {
+        this.addressLine1 = addressLine1;
     }
 
-    public String getAddressLigne3() {
-        return this.addressLigne3;
+    public String getAddressLine2() {
+        return this.addressLine2;
     }
 
-    public Siret addressLigne3(String addressLigne3) {
-        this.setAddressLigne3(addressLigne3);
+    public Siret addressLine2(String addressLine2) {
+        this.setAddressLine2(addressLine2);
         return this;
     }
 
-    public void setAddressLigne3(String addressLigne3) {
-        this.addressLigne3 = addressLigne3;
+    public void setAddressLine2(String addressLine2) {
+        this.addressLine2 = addressLine2;
     }
 
-    public String getTown() {
-        return this.town;
+    public String getAddressLine3() {
+        return this.addressLine3;
     }
 
-    public Siret town(String town) {
-        this.setTown(town);
+    public Siret addressLine3(String addressLine3) {
+        this.setAddressLine3(addressLine3);
         return this;
     }
 
-    public void setTown(String town) {
-        this.town = town;
+    public void setAddressLine3(String addressLine3) {
+        this.addressLine3 = addressLine3;
     }
 
-    public Integer getPostalCode() {
-        return this.postalCode;
+    public String getAddressCity() {
+        return this.addressCity;
     }
 
-    public Siret postalCode(Integer postalCode) {
-        this.setPostalCode(postalCode);
+    public Siret addressCity(String addressCity) {
+        this.setAddressCity(addressCity);
         return this;
     }
 
-    public void setPostalCode(Integer postalCode) {
-        this.postalCode = postalCode;
+    public void setAddressCity(String addressCity) {
+        this.addressCity = addressCity;
     }
 
-    public String getCountry() {
-        return this.country;
+    public String getAddressCountrySubdivision() {
+        return this.addressCountrySubdivision;
     }
 
-    public Siret country(String country) {
-        this.setCountry(country);
+    public Siret addressCountrySubdivision(String addressCountrySubdivision) {
+        this.setAddressCountrySubdivision(addressCountrySubdivision);
         return this;
     }
 
-    public void setCountry(String country) {
-        this.country = country;
+    public void setAddressCountrySubdivision(String addressCountrySubdivision) {
+        this.addressCountrySubdivision = addressCountrySubdivision;
+    }
+
+    public String getAddressCountryCode() {
+        return this.addressCountryCode;
+    }
+
+    public Siret addressCountryCode(String addressCountryCode) {
+        this.setAddressCountryCode(addressCountryCode);
+        return this;
+    }
+
+    public void setAddressCountryCode(String addressCountryCode) {
+        this.addressCountryCode = addressCountryCode;
+    }
+
+    public String getAddressCountryLabel() {
+        return this.addressCountryLabel;
+    }
+
+    public Siret addressCountryLabel(String addressCountryLabel) {
+        this.setAddressCountryLabel(addressCountryLabel);
+        return this;
+    }
+
+    public void setAddressCountryLabel(String addressCountryLabel) {
+        this.addressCountryLabel = addressCountryLabel;
+    }
+
+    public Boolean getB2gMoa() {
+        return this.b2gMoa;
+    }
+
+    public Siret b2gMoa(Boolean b2gMoa) {
+        this.setB2gMoa(b2gMoa);
+        return this;
+    }
+
+    public void setB2gMoa(Boolean b2gMoa) {
+        this.b2gMoa = b2gMoa;
+    }
+
+    public Boolean getB2gMoaOnly() {
+        return this.b2gMoaOnly;
+    }
+
+    public Siret b2gMoaOnly(Boolean b2gMoaOnly) {
+        this.setB2gMoaOnly(b2gMoaOnly);
+        return this;
+    }
+
+    public void setB2gMoaOnly(Boolean b2gMoaOnly) {
+        this.b2gMoaOnly = b2gMoaOnly;
+    }
+
+    public Boolean getB2gPaymentStatusManagement() {
+        return this.b2gPaymentStatusManagement;
+    }
+
+    public Siret b2gPaymentStatusManagement(Boolean b2gPaymentStatusManagement) {
+        this.setB2gPaymentStatusManagement(b2gPaymentStatusManagement);
+        return this;
+    }
+
+    public void setB2gPaymentStatusManagement(Boolean b2gPaymentStatusManagement) {
+        this.b2gPaymentStatusManagement = b2gPaymentStatusManagement;
+    }
+
+    public Boolean getB2gLegalEngagementManagement() {
+        return this.b2gLegalEngagementManagement;
+    }
+
+    public Siret b2gLegalEngagementManagement(Boolean b2gLegalEngagementManagement) {
+        this.setB2gLegalEngagementManagement(b2gLegalEngagementManagement);
+        return this;
+    }
+
+    public void setB2gLegalEngagementManagement(Boolean b2gLegalEngagementManagement) {
+        this.b2gLegalEngagementManagement = b2gLegalEngagementManagement;
+    }
+
+    public Boolean getB2gLegalOrServiceEngagementManagement() {
+        return this.b2gLegalOrServiceEngagementManagement;
+    }
+
+    public Siret b2gLegalOrServiceEngagementManagement(Boolean b2gLegalOrServiceEngagementManagement) {
+        this.setB2gLegalOrServiceEngagementManagement(b2gLegalOrServiceEngagementManagement);
+        return this;
+    }
+
+    public void setB2gLegalOrServiceEngagementManagement(Boolean b2gLegalOrServiceEngagementManagement) {
+        this.b2gLegalOrServiceEngagementManagement = b2gLegalOrServiceEngagementManagement;
+    }
+
+    public Boolean getB2gServiceCodeManagement() {
+        return this.b2gServiceCodeManagement;
+    }
+
+    public Siret b2gServiceCodeManagement(Boolean b2gServiceCodeManagement) {
+        this.setB2gServiceCodeManagement(b2gServiceCodeManagement);
+        return this;
+    }
+
+    public void setB2gServiceCodeManagement(Boolean b2gServiceCodeManagement) {
+        this.b2gServiceCodeManagement = b2gServiceCodeManagement;
+    }
+
+    public Boolean getDiffusible() {
+        return this.diffusible;
+    }
+
+    public Siret diffusible(Boolean diffusible) {
+        this.setDiffusible(diffusible);
+        return this;
+    }
+
+    public void setDiffusible(Boolean diffusible) {
+        this.diffusible = diffusible;
+    }
+
+    public String getAddressPostalCode() {
+        return this.addressPostalCode;
+    }
+
+    public Siret addressPostalCode(String addressPostalCode) {
+        this.setAddressPostalCode(addressPostalCode);
+        return this;
+    }
+
+    public void setAddressPostalCode(String addressPostalCode) {
+        this.addressPostalCode = addressPostalCode;
     }
 
     public Set<RoutingCode> getPkRoutingCodes() {
@@ -313,7 +480,7 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
         if (!(o instanceof Siret)) {
             return false;
         }
-        return this.id != null && this.id.equals(((Siret) o).id);
+        return this.instanceID != null && this.instanceID.equals(((Siret) o).instanceID);
     }
 
     @Override
@@ -326,16 +493,27 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @Override
     public String toString() {
         return "Siret{" +
-            "id=" + getId() +
-            ", siretNum='" + getSiretNum() + "'" +
-            ", principalEstablishment='" + getPrincipalEstablishment() + "'" +
-            ", label='" + getLabel() + "'" +
-            ", addressLigne1='" + getAddressLigne1() + "'" +
-            ", addressLigne2='" + getAddressLigne2() + "'" +
-            ", addressLigne3='" + getAddressLigne3() + "'" +
-            ", town='" + getTown() + "'" +
-            ", postalCode=" + getPostalCode() +
-            ", country='" + getCountry() + "'" +
+            "id=" + getInstanceID() +
+            ", siret='" + getSiret() + "'" +
+            ", status='" + getStatus() + "'" +
+            ", establishmentType='" + getEstablishmentType() + "'" +
+            ", denomination='" + getDenomination() + "'" +
+            ", addressLine1='" + getAddressLine1() + "'" +
+            ", addressLine2='" + getAddressLine2() + "'" +
+            ", addressLine3='" + getAddressLine3() + "'" +
+            ", addressCity='" + getAddressCity() + "'" +
+            ", addressCountrySubdivision='" + getAddressCountrySubdivision() + "'" +
+            ", addressCountryCode='" + getAddressCountryCode() + "'" +
+            ", addressCountryLabel='" + getAddressCountryLabel() + "'" +
+            ", b2gMoa='" + getB2gMoa() + "'" +
+            ", b2gMoaOnly='" + getB2gMoaOnly() + "'" +
+            ", b2gPaymentStatusManagement='" + getB2gPaymentStatusManagement() + "'" +
+            ", b2gLegalEngagementManagement='" + getB2gLegalEngagementManagement() + "'" +
+            ", b2gLegalOrServiceEngagementManagement='" + getB2gLegalOrServiceEngagementManagement()
+            + "'" +
+            ", b2gServiceCodeManagement='" + getB2gServiceCodeManagement() + "'" +
+            ", diffusible='" + getDiffusible() + "'" +
+            ", addressPostalCode='" + getAddressPostalCode() + "'" +
             "}";
     }
 }

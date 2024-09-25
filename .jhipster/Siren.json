@@ -1,6 +1,6 @@
 {
   "applications": "*",
-  "changelogDate": "20230928091020",
+  "changelogDate": "20240820105901",
   "clientRootFolder": "legalReferential",
   "databaseType": "sql",
   "dto": "mapstruct",
@@ -8,7 +8,7 @@
   "entityTableName": "siren",
   "fields": [
     {
-      "fieldName": "sirenNum",
+      "fieldName": "siren",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "9"
@@ -26,9 +26,10 @@
       "fieldValues": "PUBLIQUE,ASSUJETTI"
     },
     {
-      "fieldName": "modificationDate",
-      "fieldType": "Instant",
-      "fieldValidateRules": ["required"]
+      "fieldName": "status",
+      "fieldType": "Statut",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "A (ACTIF),I (INACTIF)"
     }
   ],
   "fluentMethods": true,

@@ -1,440 +1,390 @@
 package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.AddressLine;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 /**
  * Spring Data JPA repository for the AddressLine entity.
  */
-@SuppressWarnings("unused")
 @Repository
 public interface AddressLineRepository extends JpaRepository<AddressLine, Long>, JpaSpecificationExecutor<AddressLine> {
     @Query(
-        value = "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
+        value = "SELECT adr1.instance_id " +
+        "FROM address_line adr1 " +
         "WHERE " +
-        "( (true = ?2) OR ( ( (true = ?3) AND (r.routing_code = ?1) )  OR ( (false = ?3) AND (upper(r.routing_code) LIKE upper(?1) ) )  ) ) " +
-        "AND ( (true = ?5) OR ( upper(r.label) = upper(?4)) ) " +
-        "ORDER BY adr.id LIMIT ?6 OFFSET ?7",
+        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) " +
+        "ORDER BY adr1.instance_id LIMIT ?4 OFFSET ?5",
         nativeQuery = true
     )
-    List<Long> findAllByCriteriaRoutingCode(
-        String codeRoutageDestinataire,
-        boolean codeRoutageDestinataireEmpty,
-        boolean stricteRoutingCode,
-        String libelleCodeRoutageDestinataire,
-        boolean libelleCodeRoutageDestinataireEmpty,
-        int limit,
-        long offset
+    List<Long> findAllIdByJustFields(
+        boolean emptySuffixeAdressage,
+        boolean suffixeAdressageOperator,
+        String suffixeAdressage,
+        Long limite,
+        Long ignorer
     );
 
     @Query(
-        value = "SELECT COUNT(adr.id) " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
+        value = "SELECT count(adr1.instance_id) " +
+        "FROM address_line adr1 " +
         "WHERE " +
-        "( (true = ?2) OR ( ( (true = ?3) AND (r.routing_code = ?1) )  OR ( (false = ?3) AND (upper(r.routing_code) LIKE upper(?1) ) )  ) ) " +
-        "AND ( (true = ?5) OR ( upper(r.label) = upper(?4)) ) ",
+        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) ",
         nativeQuery = true
     )
-    Long findAllByCriteriaRoutingCodeCount(
-        String codeRoutageDestinataire,
-        boolean codeRoutageDestinataireEmpty,
-        boolean stricteRoutingCode,
-        String libelleCodeRoutageDestinataire,
-        boolean libelleCodeRoutageDestinataireEmpty
-    );
+    Long findAllIdByJustFieldsCount(boolean emptySuffixeAdressage, boolean suffixeAdressageOperator, String suffixeAdressage);
 
     @Query(
-        value = "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "LEFT JOIN siren sr3 ON st2.fk_siret_siren_id = sr3.id  " +
+        value = "SELECT adr1.instance_id " +
+        "FROM address_line adr1 " +
+        "LEFT JOIN siren sn1 ON sn1.instance_id = adr1.fk_address_line_siren_instance_id " +
+        "LEFT JOIN platform pl ON pl.instance_id = adr1.fk_address_line_platform_instance_id " +
+        "LEFT JOIN siret st1 ON st1.instance_id = adr1.fk_address_line_siret_instance_id " +
+        "LEFT JOIN siren sn2 ON sn2.instance_id = st1.fk_siret_siren_instance_id " +
+        "LEFT JOIN routing_code rt ON rt.instance_id = adr1.fk_address_line_routing_code_instance_id " +
+        "LEFT JOIN siret st2 ON st2.instance_id = rt.fk_routing_code_siret_instance_id " +
+        "LEFT JOIN siren sn3 ON sn3.instance_id = st2.fk_siret_siren_instance_id " +
         "WHERE " +
-        "( (true = ?2) OR ( ( (true = ?3) AND (r.routing_code = ?1) )  OR ( (false = ?3) AND (upper(r.routing_code) LIKE upper(?1) ) )  ) ) " +
-        "AND ( (true = ?5) OR ( upper(r.label) = upper(?4)) ) " +
-        "AND ( (true = ?7) OR ( st2.siret_num = ?6 ) ) " +
-        "AND ( (true = ?9) OR ( (upper(st2.address_ligne_1) LIKE upper(?8)) OR (upper(st2.address_ligne_2) LIKE upper(?8)) OR (upper(st2.address_ligne_3) LIKE upper(?8)) ) ) " +
-        "AND ( (true = ?11) OR ( upper(CAST(st2.postal_code as varchar(255))) LIKE upper(?10)) ) " +
-        "AND ( (true = ?13) OR ( upper(st2.town) LIKE upper(?12)) ) " +
-        "AND ( (true = ?15) OR ( upper(st2.country) LIKE upper(?14)) ) " +
-        "AND ( (true = ?17) OR ( sr3.siren_num = ?16) ) " +
-        "AND ( (true = ?19) OR ( upper(sr3.company_name) LIKE upper(?18) ) ) " +
-        "AND ( (true = ?21) OR ( upper(sr3.entity_type) = upper(?20)) ) " +
-        "ORDER BY adr.id LIMIT ?22 OFFSET ?23",
-        nativeQuery = true
-    )
-    List<Long> findAllByCriteriaRoutingCodeAndOther(
-        String codeRoutageDestinataire,
-        boolean codeRoutageDestinataireEmpty,
-        boolean stricteRoutingCode,
-        String libelleCodeRoutageDestinataire,
-        boolean libelleCodeRoutageDestinataireEmpty,
-        String siretDestinataire,
-        boolean siretDestinataireEmpty,
-        String libelleAdresse,
-        boolean libelleAdresseEmpty,
-        String codePostal,
-        boolean codePostalEmpty,
-        String libelleCommune,
-        boolean libelleCommuneEmpty,
-        String libellePays,
-        boolean libellePaysEmpty,
-        String sirenDestinataire,
-        boolean sirenDestinataireEmpty,
-        String raisonSocialeDestinataire,
-        boolean raisonSocialeDestinataireEmpty,
-        String typeEntiteDestinataire,
-        boolean typeEntiteDestinataireEmpty,
-        int limit,
-        long offset
-    );
-
-    @Query(
-        value = "SELECT COUNT(adr.id) " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "LEFT JOIN siren sr3 ON st2.fk_siret_siren_id = sr3.id  " +
-        "WHERE " +
-        "( (true = ?2) OR ( ( (true = ?3) AND (r.routing_code = ?1) )  OR ( (false = ?3) AND (upper(r.routing_code) LIKE upper(?1) ) )  ) ) " +
-        "AND ( (true = ?5) OR ( upper(r.label) = upper(?4)) ) " +
-        "AND ( (true = ?7) OR ( st2.siret_num = ?6 ) ) " +
-        "AND ( (true = ?9) OR ( (upper(st2.address_ligne_1) LIKE upper(?8)) OR (upper(st2.address_ligne_2) LIKE upper(?8)) OR (upper(st2.address_ligne_3) LIKE upper(?8)) ) ) " +
-        "AND ( (true = ?11) OR ( upper(CAST(st2.postal_code as varchar(255))) LIKE upper(?10)) ) " +
-        "AND ( (true = ?13) OR ( upper(st2.town) LIKE upper(?12)) ) " +
-        "AND ( (true = ?15) OR ( upper(st2.country) LIKE upper(?14)) ) " +
-        "AND ( (true = ?17) OR ( sr3.siren_num = ?16) ) " +
-        "AND ( (true = ?19) OR ( upper(sr3.company_name) LIKE upper(?18) ) ) " +
-        "AND ( (true = ?21) OR ( upper(sr3.entity_type) = upper(?20)) ) ",
-        nativeQuery = true
-    )
-    Long findAllByCriteriaRoutingCodeAndOtherCount(
-        String codeRoutageDestinataire,
-        boolean codeRoutageDestinataireEmpty,
-        boolean stricteRoutingCode,
-        String libelleCodeRoutageDestinataire,
-        boolean libelleCodeRoutageDestinataireEmpty,
-        String siretDestinataire,
-        boolean siretDestinataireEmpty,
-        String libelleAdresse,
-        boolean libelleAdresseEmpty,
-        String codePostal,
-        boolean codePostalEmpty,
-        String libelleCommune,
-        boolean libelleCommuneEmpty,
-        String libellePays,
-        boolean libellePaysEmpty,
-        String sirenDestinataire,
-        boolean sirenDestinataireEmpty,
-        String raisonSocialeDestinataire,
-        boolean raisonSocialeDestinataireEmpty,
-        String typeEntiteDestinataire,
-        boolean typeEntiteDestinataireEmpty
-    );
-
-    @Query(
-        value = "SELECT res.id FROM " +
+        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) " +
+        "AND " +
+        "( (true = ?4 ) OR ( (true = ?5) AND (pl.platform_type = ?6)) OR ( (false = ?5) AND ( upper(pl.platform_type) LIKE upper(?6) ) ) ) " +
+        "AND " +
+        "( (true = ?7 ) OR ( (true = ?8) AND (pl.platform_id = ?9)) OR ( (false = ?8) AND ( upper(pl.platform_id) LIKE upper(?9) ) ) ) " +
+        "AND " +
+        "( (true = ?10 ) OR ( (true = ?11) AND (pl.platform_company_name = ?12)) OR ( (false = ?11) AND ( upper(pl.platform_company_name) LIKE upper(?12) ) ) ) " +
+        "AND " +
+        "( (true = ?13 ) OR ( (true = ?14) AND (pl.platform_commercial_name = ?15)) OR ( (false = ?14) AND ( upper(pl.platform_commercial_name) LIKE upper(?15) ) ) ) " +
+        "AND " +
+        "( (true = ?16 ) OR ( (true = ?17) AND (rt.routing_code_label = ?18)) OR ( (false = ?17) AND ( upper(rt.routing_code_label) LIKE upper(?18) ) ) ) " +
+        "AND " +
+        "( (true = ?19 ) OR ( (true = ?20) AND (rt.routing_code_id = ?21)) OR ( (false = ?20) AND ( upper(rt.routing_code_id) LIKE upper(?21) ) ) ) " +
+        "AND " +
         "( " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siret st1 ON adr.fk_address_line_siret_id = st1.id " +
-        "WHERE " +
-        "( (true = ?2) OR  (st1.siret_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_1) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_2) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_3) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st1.postal_code as varchar(255))) LIKE upper(?5) ) ) " +
-        "AND ( (true = ?8) OR ( upper(st1.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st1.country) LIKE upper(?9)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "WHERE " +
-        "( (true = ?2) OR ( st2.siret_num = ?1 ) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_1) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_2) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_3) LIKE upper(?3)) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st2.postal_code as varchar(255))) LIKE upper(?5)) ) " +
-        "AND ( (true = ?8) OR ( upper(st2.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st2.country) LIKE upper(?9)) ) " +
-        ") AS res ORDER BY res.id LIMIT ?11 OFFSET ?12",
+        "( (true = ?22 ) OR ( (true = ?23) AND (rt.address_line_1 = ?24)) OR ( (false = ?23) AND ( upper(rt.address_line_1) LIKE upper(?24) ) ) ) " +
+        "OR " +
+        "( (true = ?22 ) OR ( (true = ?23) AND (rt.address_line_2 = ?24)) OR ( (false = ?23) AND ( upper(rt.address_line_2) LIKE upper(?24) ) ) ) " +
+        "OR " +
+        "( (true = ?22 ) OR ( (true = ?23) AND (rt.address_line_3 = ?24)) OR ( (false = ?23) AND ( upper(rt.address_line_3) LIKE upper(?24) ) ) ) " +
+        ") " +
+        "AND " +
+        "( (true = ?25 ) OR ( (true = ?26) AND (rt.address_postal_code = ?27)) OR ( (false = ?26) AND ( upper(rt.address_postal_code) LIKE upper(?27) ) ) ) " +
+        "AND " +
+        "( (true = ?28 ) OR ( (true = ?29) AND (rt.address_city = ?30)) OR ( (false = ?29) AND ( upper(rt.address_city) LIKE upper(?30) ) ) ) " +
+        "AND " +
+        "( (true = ?31 ) OR ( (true = ?32) AND (rt.address_country_code = ?33)) OR ( (false = ?32) AND ( upper(rt.address_country_code) LIKE upper(?33) ) ) ) " +
+        "AND " +
+        "( " +
+        "( (true = ?34 ) OR ( (true = ?35) AND (st1.siret = ?36)) OR ( (false = ?35) AND ( upper(st1.siret) LIKE upper(?36) ) ) ) " +
+        "OR " +
+        "( (true = ?34 ) OR ( (true = ?35) AND (st2.siret = ?36)) OR ( (false = ?35) AND ( upper(st2.siret) LIKE upper(?36) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?37 ) OR ( (true = ?38) AND (st1.denomination = ?39)) OR ( (false = ?38) AND ( upper(st1.denomination) LIKE upper(?39) ) ) ) " +
+        "OR " +
+        "( (true = ?37 ) OR ( (true = ?38) AND (st2.denomination = ?39)) OR ( (false = ?38) AND ( upper(st2.denomination) LIKE upper(?39) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( " +
+        "( " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st1.address_line_1 = ?42)) OR ( (false = ?41) AND ( upper(st1.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st1.address_line_2 = ?42)) OR ( (false = ?41) AND ( upper(st1.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st1.address_line_3 = ?42)) OR ( (false = ?41) AND ( upper(st1.address_line_1) LIKE upper(?42) ) ) ) " +
+        ") " +
+        ") " +
+        "OR " +
+        "( " +
+        "( " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st2.address_line_1 = ?42)) OR ( (false = ?41) AND ( upper(st2.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st2.address_line_2 = ?42)) OR ( (false = ?41) AND ( upper(st2.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st2.address_line_3 = ?42)) OR ( (false = ?41) AND ( upper(st2.address_line_1) LIKE upper(?42) ) ) ) " +
+        ") " +
+        ") " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?43 ) OR ( (true = ?44) AND (st1.address_postal_code = ?45)) OR ( (false = ?44) AND ( upper(st1.address_postal_code) LIKE upper(?45) ) ) ) " +
+        "OR " +
+        "( (true = ?43 ) OR ( (true = ?44) AND (st2.address_postal_code = ?45)) OR ( (false = ?44) AND ( upper(st2.address_postal_code) LIKE upper(?45) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?46 ) OR ( (true = ?47) AND (st1.address_city = ?48)) OR ( (false = ?47) AND ( upper(st1.address_city) LIKE upper(?48) ) ) ) " +
+        "OR " +
+        "( (true = ?46 ) OR ( (true = ?47) AND (st2.address_city = ?48)) OR ( (false = ?47) AND ( upper(st2.address_city) LIKE upper(?48) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?49 ) OR ( (true = ?50) AND (st1.address_country_code = ?51)) OR ( (false = ?50) AND ( upper(st1.address_country_code) LIKE upper(?51) ) ) ) " +
+        "OR " +
+        "( (true = ?49 ) OR ( (true = ?50) AND (st2.address_country_code = ?51)) OR ( (false = ?50) AND ( upper(st2.address_country_code) LIKE upper(?51) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?52 ) OR ( (true = ?53) AND (sn1.siren = ?54)) OR ( (false = ?53) AND ( upper(sn1.siren) LIKE upper(?54) ) ) ) " +
+        "OR " +
+        "( (true = ?52 ) OR ( (true = ?53) AND (sn2.siren = ?54)) OR ( (false = ?53) AND ( upper(sn2.siren) LIKE upper(?54) ) ) ) " +
+        "OR " +
+        "( (true = ?52 ) OR ( (true = ?53) AND (sn3.siren = ?54)) OR ( (false = ?53) AND ( upper(sn3.siren) LIKE upper(?54) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?55 ) OR ( (true = ?56) AND (sn1.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn1.entity_type) LIKE upper(?57) ) ) ) " +
+        "OR " +
+        "( (true = ?55 ) OR ( (true = ?56) AND (sn2.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn2.entity_type) LIKE upper(?57) ) ) ) " +
+        "OR " +
+        "( (true = ?55 ) OR ( (true = ?56) AND (sn3.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn3.entity_type) LIKE upper(?57) ) ) ) " +
+        ") ",
         nativeQuery = true
     )
-    List<Long> findAllByCriteriaSiret(
-        String siretDestinataire,
-        boolean siretDestinataireEmpty,
-        String libelleAdresse,
-        boolean libelleAdresseEmpty,
-        String codePostal,
-        boolean codePostalEmpty,
-        String libelleCommune,
-        boolean libelleCommuneEmpty,
-        String libellePays,
-        boolean libellePaysEmpty,
-        int limit,
-        long offset
+    List<Long> findAllIdsByAllFilters(
+        boolean suffixeAdressageEmpty,
+        boolean suffixeAdressageOperatorStrict,
+        String suffixeAdressageValue,
+        boolean typePlateformeEmpty,
+        boolean typePlateformeOperatorStrict,
+        String typePlateformeValue,
+        boolean matriculePlateformeEmpty,
+        boolean matriculePlateformeOperatorStrict,
+        String matriculePlateformeValue,
+        boolean raisonSocialeEmpty,
+        boolean raisonSocialeOperatorStrict,
+        String raisonSocialeValue,
+        boolean nomCommercialEmpty,
+        boolean nomCommercialOperatorStrict,
+        String nomCommercialValue,
+        boolean codeRoutageLibelleEmpty,
+        boolean codeRoutageLibelleOperatorStrict,
+        String codeRoutageLibelleValue,
+        boolean codeRoutageIdentEmpty,
+        boolean codeRoutageIdentOperatorStrict,
+        String codeRoutageIdentValue,
+        boolean codeRoutageAdrEmpty,
+        boolean codeRoutageAdrOperatorStrict,
+        String codeRoutageAdrValue,
+        boolean codeRoutagePostCodeEmpty,
+        boolean codeRoutagePostCodeOperatorStrict,
+        String codeRoutagePostCodeValue,
+        boolean codeRoutageLocaliteEmpty,
+        boolean codeRoutageLocaliteOperatorStrict,
+        String codeRoutageLocaliteValue,
+        boolean codeRoutageCodePaysEmpty,
+        boolean codeRoutageCodePaysOperatorStrict,
+        String codeRoutageCodePaysValue,
+        boolean etablissementSiretEmpty,
+        boolean etablissementSiretOperatorStrict,
+        String etablissementSiretValue,
+        boolean etablissementDenomEmpty,
+        boolean etablissementDenomOperatorStrict,
+        String etablissementDenomValue,
+        boolean etablissementAdrEmpty,
+        boolean etablissementAdrOperatorStrict,
+        String etablissementAdrValue,
+        boolean etablissementPostCodeEmpty,
+        boolean etablissementPostCodeOperatorStrict,
+        String etablissementPostCodeValue,
+        boolean etablissementLocaliteEmpty,
+        boolean etablissementLocaliteOperatorStrict,
+        String etablissementLocaliteValue,
+        boolean etablissementCodePaysEmpty,
+        boolean etablissementCodePaysOperatorStrict,
+        String etablissementCodePaysValue,
+        boolean uniteLegaleSirenEmpty,
+        boolean uniteLegaleSirenOperatorStrict,
+        String uniteLegaleSirenValue,
+        boolean uniteLegaleTypeEntiteEmpty,
+        boolean uniteLegaleTypeEntiteOperatorStrict,
+        String uniteLegaleTypeEntiteValue,
+        Pageable pageable
     );
 
     @Query(
-        value = "SELECT COUNT(res.id) FROM " +
+        value = "SELECT count(adr1.instance_id) " +
+        "FROM address_line adr1 " +
+        "LEFT JOIN siren sn1 ON sn1.instance_id = adr1.fk_address_line_siren_instance_id " +
+        "LEFT JOIN platform pl ON pl.instance_id = adr1.fk_address_line_platform_instance_id " +
+        "LEFT JOIN siret st1 ON st1.instance_id = adr1.fk_address_line_siret_instance_id " +
+        "LEFT JOIN siren sn2 ON sn2.instance_id = st1.fk_siret_siren_instance_id " +
+        "LEFT JOIN routing_code rt ON rt.instance_id = adr1.fk_address_line_routing_code_instance_id " +
+        "LEFT JOIN siret st2 ON st2.instance_id = rt.fk_routing_code_siret_instance_id " +
+        "LEFT JOIN siren sn3 ON sn3.instance_id = st2.fk_siret_siren_instance_id " +
+        "WHERE " +
+        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) " +
+        "AND " +
+        "( (true = ?4 ) OR ( (true = ?5) AND (pl.platform_type = ?6)) OR ( (false = ?5) AND ( upper(pl.platform_type) LIKE upper(?6) ) ) ) " +
+        "AND " +
+        "( (true = ?7 ) OR ( (true = ?8) AND (pl.platform_id = ?9)) OR ( (false = ?8) AND ( upper(pl.platform_id) LIKE upper(?9) ) ) ) " +
+        "AND " +
+        "( (true = ?10 ) OR ( (true = ?11) AND (pl.platform_company_name = ?12)) OR ( (false = ?11) AND ( upper(pl.platform_company_name) LIKE upper(?12) ) ) ) " +
+        "AND " +
+        "( (true = ?13 ) OR ( (true = ?14) AND (pl.platform_commercial_name = ?15)) OR ( (false = ?14) AND ( upper(pl.platform_commercial_name) LIKE upper(?15) ) ) ) " +
+        "AND " +
+        "( (true = ?16 ) OR ( (true = ?17) AND (rt.routing_code_label = ?18)) OR ( (false = ?17) AND ( upper(rt.routing_code_label) LIKE upper(?18) ) ) ) " +
+        "AND " +
+        "( (true = ?19 ) OR ( (true = ?20) AND (rt.routing_code_id = ?21)) OR ( (false = ?20) AND ( upper(rt.routing_code_id) LIKE upper(?21) ) ) ) " +
+        "AND " +
         "( " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siret st1 ON adr.fk_address_line_siret_id = st1.id " +
-        "WHERE " +
-        "( (true = ?2) OR  (st1.siret_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_1) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_2) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_3) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st1.postal_code as varchar(255))) LIKE upper(?5) ) ) " +
-        "AND ( (true = ?8) OR ( upper(st1.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st1.country) LIKE upper(?9)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "WHERE " +
-        "( (true = ?2) OR ( st2.siret_num = ?1 ) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_1) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_2) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_3) LIKE upper(?3)) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st2.postal_code as varchar(255))) LIKE upper(?5)) ) " +
-        "AND ( (true = ?8) OR ( upper(st2.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st2.country) LIKE upper(?9)) ) " +
-        ") AS res ",
+        "( (true = ?22 ) OR ( (true = ?23) AND (rt.address_line_1 = ?24)) OR ( (false = ?23) AND ( upper(rt.address_line_1) LIKE upper(?24) ) ) ) " +
+        "OR " +
+        "( (true = ?22 ) OR ( (true = ?23) AND (rt.address_line_2 = ?24)) OR ( (false = ?23) AND ( upper(rt.address_line_2) LIKE upper(?24) ) ) ) " +
+        "OR " +
+        "( (true = ?22 ) OR ( (true = ?23) AND (rt.address_line_3 = ?24)) OR ( (false = ?23) AND ( upper(rt.address_line_3) LIKE upper(?24) ) ) ) " +
+        ") " +
+        "AND " +
+        "( (true = ?25 ) OR ( (true = ?26) AND (rt.address_postal_code = ?27)) OR ( (false = ?26) AND ( upper(rt.address_postal_code) LIKE upper(?27) ) ) ) " +
+        "AND " +
+        "( (true = ?28 ) OR ( (true = ?29) AND (rt.address_city = ?30)) OR ( (false = ?29) AND ( upper(rt.address_city) LIKE upper(?30) ) ) ) " +
+        "AND " +
+        "( (true = ?31 ) OR ( (true = ?32) AND (rt.address_country_code = ?33)) OR ( (false = ?32) AND ( upper(rt.address_country_code) LIKE upper(?33) ) ) ) " +
+        "AND " +
+        "( " +
+        "( (true = ?34 ) OR ( (true = ?35) AND (st1.siret = ?36)) OR ( (false = ?35) AND ( upper(st1.siret) LIKE upper(?36) ) ) ) " +
+        "OR " +
+        "( (true = ?34 ) OR ( (true = ?35) AND (st2.siret = ?36)) OR ( (false = ?35) AND ( upper(st2.siret) LIKE upper(?36) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?37 ) OR ( (true = ?38) AND (st1.denomination = ?39)) OR ( (false = ?38) AND ( upper(st1.denomination) LIKE upper(?39) ) ) ) " +
+        "OR " +
+        "( (true = ?37 ) OR ( (true = ?38) AND (st2.denomination = ?39)) OR ( (false = ?38) AND ( upper(st2.denomination) LIKE upper(?39) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( " +
+        "( " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st1.address_line_1 = ?42)) OR ( (false = ?41) AND ( upper(st1.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st1.address_line_2 = ?42)) OR ( (false = ?41) AND ( upper(st1.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st1.address_line_3 = ?42)) OR ( (false = ?41) AND ( upper(st1.address_line_1) LIKE upper(?42) ) ) ) " +
+        ") " +
+        ") " +
+        "OR " +
+        "( " +
+        "( " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st2.address_line_1 = ?42)) OR ( (false = ?41) AND ( upper(st2.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st2.address_line_2 = ?42)) OR ( (false = ?41) AND ( upper(st2.address_line_1) LIKE upper(?42) ) ) ) " +
+        "OR " +
+        "( (true = ?40 ) OR ( (true = ?41) AND (st2.address_line_3 = ?42)) OR ( (false = ?41) AND ( upper(st2.address_line_1) LIKE upper(?42) ) ) ) " +
+        ") " +
+        ") " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?43 ) OR ( (true = ?44) AND (st1.address_postal_code = ?45)) OR ( (false = ?44) AND ( upper(st1.address_postal_code) LIKE upper(?45) ) ) ) " +
+        "OR " +
+        "( (true = ?43 ) OR ( (true = ?44) AND (st2.address_postal_code = ?45)) OR ( (false = ?44) AND ( upper(st2.address_postal_code) LIKE upper(?45) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?46 ) OR ( (true = ?47) AND (st1.address_city = ?48)) OR ( (false = ?47) AND ( upper(st1.address_city) LIKE upper(?48) ) ) ) " +
+        "OR " +
+        "( (true = ?46 ) OR ( (true = ?47) AND (st2.address_city = ?48)) OR ( (false = ?47) AND ( upper(st2.address_city) LIKE upper(?48) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?49 ) OR ( (true = ?50) AND (st1.address_country_code = ?51)) OR ( (false = ?50) AND ( upper(st1.address_country_code) LIKE upper(?51) ) ) ) " +
+        "OR " +
+        "( (true = ?49 ) OR ( (true = ?50) AND (st2.address_country_code = ?51)) OR ( (false = ?50) AND ( upper(st2.address_country_code) LIKE upper(?51) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?52 ) OR ( (true = ?53) AND (sn1.siren = ?54)) OR ( (false = ?53) AND ( upper(sn1.siren) LIKE upper(?54) ) ) ) " +
+        "OR " +
+        "( (true = ?52 ) OR ( (true = ?53) AND (sn2.siren = ?54)) OR ( (false = ?53) AND ( upper(sn2.siren) LIKE upper(?54) ) ) ) " +
+        "OR " +
+        "( (true = ?52 ) OR ( (true = ?53) AND (sn3.siren = ?54)) OR ( (false = ?53) AND ( upper(sn3.siren) LIKE upper(?54) ) ) ) " +
+        ") " +
+        "AND " +
+        "( " +
+        "( (true = ?55 ) OR ( (true = ?56) AND (sn1.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn1.entity_type) LIKE upper(?57) ) ) ) " +
+        "OR " +
+        "( (true = ?55 ) OR ( (true = ?56) AND (sn2.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn2.entity_type) LIKE upper(?57) ) ) ) " +
+        "OR " +
+        "( (true = ?55 ) OR ( (true = ?56) AND (sn3.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn3.entity_type) LIKE upper(?57) ) ) ) " +
+        ") ",
         nativeQuery = true
     )
-    Long findAllByCriteriaSiretCount(
-        String siretDestinataire,
-        boolean siretDestinataireEmpty,
-        String libelleAdresse,
-        boolean libelleAdresseEmpty,
-        String codePostal,
-        boolean codePostalEmpty,
-        String libelleCommune,
-        boolean libelleCommuneEmpty,
-        String libellePays,
-        boolean libellePaysEmpty
+    Long findAllIdsByAllFiltersCount(
+        boolean suffixeAdressageEmpty,
+        boolean suffixeAdressageOperatorStrict,
+        String suffixeAdressageValue,
+        boolean typePlateformeEmpty,
+        boolean typePlateformeOperatorStrict,
+        String typePlateformeValue,
+        boolean matriculePlateformeEmpty,
+        boolean matriculePlateformeOperatorStrict,
+        String matriculePlateformeValue,
+        boolean raisonSocialeEmpty,
+        boolean raisonSocialeOperatorStrict,
+        String raisonSocialeValue,
+        boolean nomCommercialEmpty,
+        boolean nomCommercialOperatorStrict,
+        String nomCommercialValue,
+        boolean codeRoutageLibelleEmpty,
+        boolean codeRoutageLibelleOperatorStrict,
+        String codeRoutageLibelleValue,
+        boolean codeRoutageIdentEmpty,
+        boolean codeRoutageIdentOperatorStrict,
+        String codeRoutageIdentValue,
+        boolean codeRoutageAdrEmpty,
+        boolean codeRoutageAdrOperatorStrict,
+        String codeRoutageAdrValue,
+        boolean codeRoutagePostCodeEmpty,
+        boolean codeRoutagePostCodeOperatorStrict,
+        String codeRoutagePostCodeValue,
+        boolean codeRoutageLocaliteEmpty,
+        boolean codeRoutageLocaliteOperatorStrict,
+        String codeRoutageLocaliteValue,
+        boolean codeRoutageCodePaysEmpty,
+        boolean codeRoutageCodePaysOperatorStrict,
+        String codeRoutageCodePaysValue,
+        boolean etablissementSiretEmpty,
+        boolean etablissementSiretOperatorStrict,
+        String etablissementSiretValue,
+        boolean etablissementDenomEmpty,
+        boolean etablissementDenomOperatorStrict,
+        String etablissementDenomValue,
+        boolean etablissementAdrEmpty,
+        boolean etablissementAdrOperatorStrict,
+        String etablissementAdrValue,
+        boolean etablissementPostCodeEmpty,
+        boolean etablissementPostCodeOperatorStrict,
+        String etablissementPostCodeValue,
+        boolean etablissementLocaliteEmpty,
+        boolean etablissementLocaliteOperatorStrict,
+        String etablissementLocaliteValue,
+        boolean etablissementCodePaysEmpty,
+        boolean etablissementCodePaysOperatorStrict,
+        String etablissementCodePaysValue,
+        boolean uniteLegaleSirenEmpty,
+        boolean uniteLegaleSirenOperatorStrict,
+        String uniteLegaleSirenValue,
+        boolean uniteLegaleTypeEntiteEmpty,
+        boolean uniteLegaleTypeEntiteOperatorStrict,
+        String uniteLegaleTypeEntiteValue
     );
 
     @Query(
-        value = "SELECT res.id FROM " +
-        "( " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siret st1 ON adr.fk_address_line_siret_id = st1.id " +
-        "LEFT JOIN siren sr2 ON st1.fk_siret_siren_id = sr2.id " +
+        value = "SELECT adr1.* " +
+        "FROM address_line adr1 " +
         "WHERE " +
-        "( (true = ?2) OR  (st1.siret_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_1) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_2) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_3) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st1.postal_code as varchar(255))) LIKE upper(?5) ) ) " +
-        "AND ( (true = ?8) OR ( upper(st1.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st1.country) LIKE upper(?9)) ) " +
-        "AND ( (true = ?12) OR ( sr2.siren_num = ?11) ) " +
-        "AND ( (true = ?14) OR ( upper(sr2.company_name) LIKE upper(?13) ) ) " +
-        "AND ( (true = ?16) OR ( upper(sr2.entity_type) = upper(?15)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "LEFT JOIN siren sr3 ON st2.fk_siret_siren_id = sr3.id  " +
-        "WHERE " +
-        "( (true = ?2) OR ( st2.siret_num = ?1 ) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_1) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_2) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_3) LIKE upper(?3)) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st2.postal_code as varchar(255))) LIKE upper(?5)) ) " +
-        "AND ( (true = ?8) OR ( upper(st2.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st2.country) LIKE upper(?9)) ) " +
-        "AND ( (true = ?12) OR ( sr3.siren_num = ?11) ) " +
-        "AND ( (true = ?14) OR ( upper(sr3.company_name) LIKE upper(?13) ) ) " +
-        "AND ( (true = ?16) OR ( upper(sr3.entity_type) = upper(?15)) ) " +
-        ") AS res ORDER BY res.id LIMIT ?17 OFFSET ?18",
+        "adr1.address_line_id = ?1 " +
+        "and " +
+        "(adr1.effect_begin_date < ?2 AND (adr1.effect_end_date IS NULL OR  adr1.effect_end_date > ?2 )) ",
         nativeQuery = true
     )
-    List<Long> findAllByCriteriaSiretAndOther(
-        String siretDestinataire,
-        boolean siretDestinataireEmpty,
-        String libelleAdresse,
-        boolean libelleAdresseEmpty,
-        String codePostal,
-        boolean codePostalEmpty,
-        String libelleCommune,
-        boolean libelleCommuneEmpty,
-        String libellePays,
-        boolean libellePaysEmpty,
-        String sirenDestinataire,
-        boolean sirenDestinataireEmpty,
-        String raisonSocialeDestinataire,
-        boolean raisonSocialeDestinataireEmpty,
-        String typeEntiteDestinataire,
-        boolean typeEntiteDestinataireEmpty,
-        int limit,
-        long offset
-    );
-
-    @Query(
-        value = "SELECT COUNT(res.id) FROM " +
-        "( " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siret st1 ON adr.fk_address_line_siret_id = st1.id " +
-        "LEFT JOIN siren sr2 ON st1.fk_siret_siren_id = sr2.id " +
-        "WHERE " +
-        "( (true = ?2) OR  (st1.siret_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_1) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_2) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?4) OR ( upper(st1.address_ligne_3) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st1.postal_code as varchar(255))) LIKE upper(?5) ) ) " +
-        "AND ( (true = ?8) OR ( upper(st1.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st1.country) LIKE upper(?9)) ) " +
-        "AND ( (true = ?12) OR ( sr2.siren_num = ?11) ) " +
-        "AND ( (true = ?14) OR ( upper(sr2.company_name) LIKE upper(?13) ) ) " +
-        "AND ( (true = ?16) OR ( upper(sr2.entity_type) = upper(?15)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "LEFT JOIN siren sr3 ON st2.fk_siret_siren_id = sr3.id  " +
-        "WHERE " +
-        "( (true = ?2) OR ( st2.siret_num = ?1 ) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_1) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_2) LIKE upper(?3)) ) " +
-        "AND ( (true = ?4) OR ( upper(st2.address_ligne_3) LIKE upper(?3)) ) " +
-        "AND ( (true = ?6) OR ( upper(CAST(st2.postal_code as varchar(255))) LIKE upper(?5)) ) " +
-        "AND ( (true = ?8) OR ( upper(st2.town) LIKE upper(?7)) ) " +
-        "AND ( (true = ?10) OR ( upper(st2.country) LIKE upper(?9)) ) " +
-        "AND ( (true = ?12) OR ( sr3.siren_num = ?11) ) " +
-        "AND ( (true = ?14) OR ( upper(sr3.company_name) LIKE upper(?13) ) ) " +
-        "AND ( (true = ?16) OR ( upper(sr3.entity_type) = upper(?15)) ) " +
-        ") AS res ",
-        nativeQuery = true
-    )
-    Long findAllByCriteriaSiretAndOtherCount(
-        String siretDestinataire,
-        boolean siretDestinataireEmpty,
-        String libelleAdresse,
-        boolean libelleAdresseEmpty,
-        String codePostal,
-        boolean codePostalEmpty,
-        String libelleCommune,
-        boolean libelleCommuneEmpty,
-        String libellePays,
-        boolean libellePaysEmpty,
-        String sirenDestinataire,
-        boolean sirenDestinataireEmpty,
-        String raisonSocialeDestinataire,
-        boolean raisonSocialeDestinataireEmpty,
-        String typeEntiteDestinataire,
-        boolean typeEntiteDestinataireEmpty
-    );
-
-    @Query(
-        value = "SELECT res.id FROM " +
-        "( " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siren sr1 ON adr.fk_address_line_siren_id = sr1.id " +
-        "WHERE " +
-        "( (true = ?2) OR ( sr1.siren_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(sr1.company_name) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(sr1.entity_type) = upper(?5)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siret st1 ON adr.fk_address_line_siret_id = st1.id " +
-        "LEFT JOIN siren sr2 ON st1.fk_siret_siren_id = sr2.id " +
-        "WHERE " +
-        "( (true = ?2) OR ( sr2.siren_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(sr2.company_name) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(sr2.entity_type) = upper(?5)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "LEFT JOIN siren sr3 ON st2.fk_siret_siren_id = sr3.id  " +
-        "WHERE " +
-        "( (true = ?2) OR ( sr3.siren_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(sr3.company_name) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(sr3.entity_type) = upper(?5)) ) " +
-        ") AS res ORDER BY res.id LIMIT ?7 OFFSET ?8",
-        nativeQuery = true
-    )
-    List<Long> findAllByCriteriaOnlySiren(
-        String sirenDestinataire,
-        boolean sirenDestinataireEmpty,
-        String raisonSocialeDestinataire,
-        boolean raisonSocialeDestinataireEmpty,
-        String typeEntiteDestinataire,
-        boolean typeEntiteDestinataireEmpty,
-        int limit,
-        long offset
-    );
-
-    @Query(
-        value = "SELECT COUNT(res.id) FROM " +
-        "( " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siren sr1 ON adr.fk_address_line_siren_id = sr1.id " +
-        "WHERE " +
-        "( (true = ?2) OR ( sr1.siren_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(sr1.company_name) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(sr1.entity_type) = upper(?5)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN siret st1 ON adr.fk_address_line_siret_id = st1.id " +
-        "LEFT JOIN siren sr2 ON st1.fk_siret_siren_id = sr2.id " +
-        "WHERE " +
-        "( (true = ?2) OR ( sr2.siren_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(sr2.company_name) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(sr2.entity_type) = upper(?5)) ) " +
-        "UNION " +
-        "SELECT adr.id " +
-        "FROM address_line adr " +
-        "LEFT JOIN routing_code r ON adr.pk_routing_code_id = r.id " +
-        "LEFT JOIN siret st2 ON r.fk_routing_code_siret_id = st2.id " +
-        "LEFT JOIN siren sr3 ON st2.fk_siret_siren_id = sr3.id  " +
-        "WHERE " +
-        "( (true = ?2) OR ( sr3.siren_num = ?1) ) " +
-        "AND ( (true = ?4) OR ( upper(sr3.company_name) LIKE upper(?3) ) ) " +
-        "AND ( (true = ?6) OR ( upper(sr3.entity_type) = upper(?5)) ) " +
-        ") AS res ",
-        nativeQuery = true
-    )
-    Long findAllByCriteriaOnlySirenCount(
-        String sirenDestinataire,
-        boolean sirenDestinataireEmpty,
-        String raisonSocialeDestinataire,
-        boolean raisonSocialeDestinataireEmpty,
-        String typeEntiteDestinataire,
-        boolean typeEntiteDestinataireEmpty
-    );
-
-    Optional<AddressLine> findByAddressLineCode(String addressCode);
-
-    @Query(value = "select adr.id FROM address_line adr WHERE adr.origin_insert = 'fake'", nativeQuery = true)
-    List<Long> findAllFakeData();
-
-    @Modifying
-    @Query(value = "DELETE FROM AddressLine adr WHERE adr.id in ?1")
-    void dropAllFakeData(List<Long> ids);
+    Optional<AddressLine> findByIdentifiantAdressage(String identifiantAdressage, LocalDate dateObservation);
 }

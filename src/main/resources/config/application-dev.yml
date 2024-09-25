@@ -44,7 +44,7 @@ spring:
     hikari:
       poolName: Hikari
       auto-commit: false
-      schema: legalReferential
+      schema: public
   jpa:
     database-platform: tech.jhipster.domain.util.FixedPostgreSQL10Dialect
   liquibase:

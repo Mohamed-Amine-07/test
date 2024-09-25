@@ -1,6 +1,6 @@
 {
   "applications": "*",
-  "changelogDate": "20230928091021",
+  "changelogDate": "20240820105902",
   "clientRootFolder": "legalReferential",
   "databaseType": "sql",
   "dto": "mapstruct",
@@ -8,62 +8,106 @@
   "entityTableName": "siret",
   "fields": [
     {
-      "fieldName": "siretNum",
+      "fieldName": "siret",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "14"
     },
     {
-      "fieldName": "principalEstablishment",
-      "fieldType": "TypeEntity",
+      "fieldName": "status",
+      "fieldType": "Statut",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "A (ACTIF),I (INACTIF)"
+    },
+    {
+      "fieldName": "establishmentType",
+      "fieldType": "EstablishmentType",
       "fieldValidateRules": ["required"],
       "fieldValues": "P,S"
     },
     {
-      "fieldName": "label",
+      "fieldName": "denomination",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "100"
     },
     {
-      "fieldName": "addressLigne1",
+      "fieldName": "addressLine1",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "109"
+      "fieldValidateRulesMaxlength": "255"
     },
     {
-      "fieldName": "addressLigne2",
+      "fieldName": "addressLine2",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "38"
+      "fieldValidateRulesMaxlength": "255"
     },
     {
-      "fieldName": "addressLigne3",
+      "fieldName": "addressLine3",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "26"
+      "fieldValidateRulesMaxlength": "255"
     },
     {
-      "fieldName": "town",
+      "fieldName": "addressCity",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "100"
+      "fieldValidateRulesMaxlength": "255"
     },
     {
-      "fieldName": "postalCode",
-      "fieldType": "Integer",
+      "fieldName": "addressCountrySubdivision",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "addressCountryCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "10"
+    },
+    {
+      "fieldName": "addressCountryLabel",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "2"
+    },
+    {
+      "fieldName": "b2gMoa",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "b2gMoaOnly",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "b2gPaymentStatusManagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "b2gLegalEngagementManagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "b2gLegalOrServiceEngagementManagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "b2gServiceCodeManagement",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "diffusible",
+      "fieldType": "Boolean",
       "fieldValidateRules": ["required"]
     },
     {
-      "fieldName": "country",
+      "fieldName": "addressPostalCode",
       "fieldType": "String",
-      "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "100"
-    },
-    {
-      "fieldName": "modificationDate",
-      "fieldType": "Instant",
-      "fieldValidateRules": ["required"]
+      "fieldValidateRules": ["required", "minlength", "maxlength"],
+      "fieldValidateRulesMaxlength": "5",
+      "fieldValidateRulesMinlength": "2"
     }
   ],
   "fluentMethods": true,

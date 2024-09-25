@@ -5,11 +5,7 @@ import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -56,7 +52,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         log.debug("Request to partially update RoutingCode : {}", routingCodeDTO);
 
         return routingCodeRepository
-            .findById(routingCodeDTO.getId())
+            .findById(routingCodeDTO.getInstanceID())
             .map(existingRoutingCode -> {
                 routingCodeMapper.partialUpdate(existingRoutingCode, routingCodeDTO);
 
@@ -71,20 +67,6 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public Page<RoutingCodeDTO> findAll(Pageable pageable) {
         log.debug("Request to get all RoutingCodes");
         return routingCodeRepository.findAll(pageable).map(routingCodeMapper::toDto);
-    }
-
-    /**
-     *  Get all the routingCodes where FkRoutingCodeAddressLine is {@code null}.
-     *  @return the list of entities.
-     */
-    @Transactional(readOnly = true)
-    public List<RoutingCodeDTO> findAllWhereFkRoutingCodeAddressLineIsNull() {
-        log.debug("Request to get all routingCodes where FkRoutingCodeAddressLine is null");
-        return StreamSupport
-            .stream(routingCodeRepository.findAll().spliterator(), false)
-            .filter(routingCode -> routingCode.getFkRoutingCodeAddressLine() == null)
-            .map(routingCodeMapper::toDto)
-            .collect(Collectors.toCollection(LinkedList::new));
     }
 
     @Override

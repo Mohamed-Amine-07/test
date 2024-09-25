@@ -1,11 +1,14 @@
 package com.generix.legalreferential.service.criteria;
 
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
-import tech.jhipster.service.filter.*;
+import tech.jhipster.service.filter.Filter;
+import tech.jhipster.service.filter.LongFilter;
+import tech.jhipster.service.filter.StringFilter;
 
 /**
  * Criteria class for the {@link com.generix.legalreferential.domain.Siren} entity. This class is used
@@ -17,13 +20,14 @@ import tech.jhipster.service.filter.*;
  * fix type specific filters.
  */
 @ParameterObject
-@SuppressWarnings("common-java:DuplicatedBlocks")
 public class SirenCriteria implements Serializable, Criteria {
 
     /**
      * Class for filtering TypeEntiteDestinataire
      */
     public static class TypeEntiteDestinataireFilter extends Filter<TypeEntiteDestinataire> {
+
+        private static final long serialVersionUID = -3735253698015117010L;
 
         public TypeEntiteDestinataireFilter() {}
 
@@ -37,17 +41,36 @@ public class SirenCriteria implements Serializable, Criteria {
         }
     }
 
-    private static final long serialVersionUID = 1L;
+    /**
+     * Class for filtering Statut
+     */
+    public static class StatutFilter extends Filter<Statut> {
 
-    private LongFilter id;
+        private static final long serialVersionUID = -7093003180517157250L;
 
-    private StringFilter sirenNum;
+        public StatutFilter() {}
+
+        public StatutFilter(StatutFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public StatutFilter copy() {
+            return new StatutFilter(this);
+        }
+    }
+
+    private static final long serialVersionUID = -6814579247237296508L;
+
+    private LongFilter instanceID;
+
+    private StringFilter siren;
 
     private StringFilter companyName;
 
     private TypeEntiteDestinataireFilter entityType;
 
-    private InstantFilter modificationDate;
+    private StatutFilter status;
 
     private LongFilter pkSiretId;
 
@@ -58,11 +81,11 @@ public class SirenCriteria implements Serializable, Criteria {
     public SirenCriteria() {}
 
     public SirenCriteria(SirenCriteria other) {
-        this.id = other.id == null ? null : other.id.copy();
-        this.sirenNum = other.sirenNum == null ? null : other.sirenNum.copy();
+        this.instanceID = other.instanceID == null ? null : other.instanceID.copy();
+        this.siren = other.siren == null ? null : other.siren.copy();
         this.companyName = other.companyName == null ? null : other.companyName.copy();
         this.entityType = other.entityType == null ? null : other.entityType.copy();
-        this.modificationDate = other.modificationDate == null ? null : other.modificationDate.copy();
+        this.status = other.status == null ? null : other.status.copy();
         this.pkSiretId = other.pkSiretId == null ? null : other.pkSiretId.copy();
         this.pkAddressLineId = other.pkAddressLineId == null ? null : other.pkAddressLineId.copy();
         this.distinct = other.distinct;
@@ -73,45 +96,45 @@ public class SirenCriteria implements Serializable, Criteria {
         return new SirenCriteria(this);
     }
 
-    public LongFilter getId() {
-        return id;
+    public LongFilter getInstanceID() {
+        return this.instanceID;
     }
 
-    public LongFilter id() {
-        if (id == null) {
-            id = new LongFilter();
+    public LongFilter instanceID() {
+        if (this.instanceID == null) {
+            this.instanceID = new LongFilter();
         }
-        return id;
+        return this.instanceID;
     }
 
-    public void setId(LongFilter id) {
-        this.id = id;
+    public void setInstanceID(LongFilter instanceID) {
+        this.instanceID = instanceID;
     }
 
-    public StringFilter getSirenNum() {
-        return sirenNum;
+    public StringFilter getSiren() {
+        return this.siren;
     }
 
-    public StringFilter sirenNum() {
-        if (sirenNum == null) {
-            sirenNum = new StringFilter();
+    public StringFilter siren() {
+        if (this.siren == null) {
+            this.siren = new StringFilter();
         }
-        return sirenNum;
+        return this.siren;
     }
 
-    public void setSirenNum(StringFilter sirenNum) {
-        this.sirenNum = sirenNum;
+    public void setSiren(StringFilter siren) {
+        this.siren = siren;
     }
 
     public StringFilter getCompanyName() {
-        return companyName;
+        return this.companyName;
     }
 
     public StringFilter companyName() {
-        if (companyName == null) {
-            companyName = new StringFilter();
+        if (this.companyName == null) {
+            this.companyName = new StringFilter();
         }
-        return companyName;
+        return this.companyName;
     }
 
     public void setCompanyName(StringFilter companyName) {
@@ -119,44 +142,44 @@ public class SirenCriteria implements Serializable, Criteria {
     }
 
     public TypeEntiteDestinataireFilter getEntityType() {
-        return entityType;
+        return this.entityType;
     }
 
     public TypeEntiteDestinataireFilter entityType() {
-        if (entityType == null) {
-            entityType = new TypeEntiteDestinataireFilter();
+        if (this.entityType == null) {
+            this.entityType = new TypeEntiteDestinataireFilter();
         }
-        return entityType;
+        return this.entityType;
     }
 
     public void setEntityType(TypeEntiteDestinataireFilter entityType) {
         this.entityType = entityType;
     }
 
-    public InstantFilter getModificationDate() {
-        return modificationDate;
+    public StatutFilter getStatus() {
+        return this.status;
     }
 
-    public InstantFilter modificationDate() {
-        if (modificationDate == null) {
-            modificationDate = new InstantFilter();
+    public StatutFilter status() {
+        if (this.status == null) {
+            this.status = new StatutFilter();
         }
-        return modificationDate;
+        return this.status;
     }
 
-    public void setModificationDate(InstantFilter modificationDate) {
-        this.modificationDate = modificationDate;
+    public void setStatus(StatutFilter status) {
+        this.status = status;
     }
 
     public LongFilter getPkSiretId() {
-        return pkSiretId;
+        return this.pkSiretId;
     }
 
     public LongFilter pkSiretId() {
-        if (pkSiretId == null) {
-            pkSiretId = new LongFilter();
+        if (this.pkSiretId == null) {
+            this.pkSiretId = new LongFilter();
         }
-        return pkSiretId;
+        return this.pkSiretId;
     }
 
     public void setPkSiretId(LongFilter pkSiretId) {
@@ -164,14 +187,14 @@ public class SirenCriteria implements Serializable, Criteria {
     }
 
     public LongFilter getPkAddressLineId() {
-        return pkAddressLineId;
+        return this.pkAddressLineId;
     }
 
     public LongFilter pkAddressLineId() {
-        if (pkAddressLineId == null) {
-            pkAddressLineId = new LongFilter();
+        if (this.pkAddressLineId == null) {
+            this.pkAddressLineId = new LongFilter();
         }
-        return pkAddressLineId;
+        return this.pkAddressLineId;
     }
 
     public void setPkAddressLineId(LongFilter pkAddressLineId) {
@@ -179,7 +202,7 @@ public class SirenCriteria implements Serializable, Criteria {
     }
 
     public Boolean getDistinct() {
-        return distinct;
+        return this.distinct;
     }
 
     public void setDistinct(Boolean distinct) {
@@ -196,34 +219,43 @@ public class SirenCriteria implements Serializable, Criteria {
         }
         final SirenCriteria that = (SirenCriteria) o;
         return (
-            Objects.equals(id, that.id) &&
-            Objects.equals(sirenNum, that.sirenNum) &&
-            Objects.equals(companyName, that.companyName) &&
-            Objects.equals(entityType, that.entityType) &&
-            Objects.equals(modificationDate, that.modificationDate) &&
-            Objects.equals(pkSiretId, that.pkSiretId) &&
-            Objects.equals(pkAddressLineId, that.pkAddressLineId) &&
-            Objects.equals(distinct, that.distinct)
+            Objects.equals(this.instanceID, that.instanceID) &&
+            Objects.equals(this.siren, that.siren) &&
+            Objects.equals(this.companyName, that.companyName) &&
+            Objects.equals(this.entityType, that.entityType) &&
+            Objects.equals(this.status, that.status) &&
+            Objects.equals(this.pkSiretId, that.pkSiretId) &&
+            Objects.equals(this.pkAddressLineId, that.pkAddressLineId) &&
+            Objects.equals(this.distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, sirenNum, companyName, entityType, modificationDate, pkSiretId, pkAddressLineId, distinct);
+        return Objects.hash(
+            this.instanceID,
+            this.siren,
+            this.companyName,
+            this.entityType,
+            this.status,
+            this.pkSiretId,
+            this.pkAddressLineId,
+            this.distinct
+        );
     }
 
     // prettier-ignore
     @Override
     public String toString() {
         return "SirenCriteria{" +
-            (id != null ? "id=" + id + ", " : "") +
-            (sirenNum != null ? "sirenNum=" + sirenNum + ", " : "") +
-            (companyName != null ? "companyName=" + companyName + ", " : "") +
-            (entityType != null ? "entityType=" + entityType + ", " : "") +
-            (modificationDate != null ? "modificationDate=" + modificationDate + ", " : "") +
-            (pkSiretId != null ? "pkSiretId=" + pkSiretId + ", " : "") +
-            (pkAddressLineId != null ? "pkAddressLineId=" + pkAddressLineId + ", " : "") +
-            (distinct != null ? "distinct=" + distinct + ", " : "") +
+            (this.instanceID != null ? "id=" + this.instanceID + ", " : "") +
+            (this.siren != null ? "siren=" + this.siren + ", " : "") +
+            (this.companyName != null ? "companyName=" + this.companyName + ", " : "") +
+            (this.entityType != null ? "entityType=" + this.entityType + ", " : "") +
+            (this.status != null ? "status=" + this.status + ", " : "") +
+            (this.pkSiretId != null ? "pkSiretId=" + this.pkSiretId + ", " : "") +
+            (this.pkAddressLineId != null ? "pkAddressLineId=" + this.pkAddressLineId + ", " : "") +
+            (this.distinct != null ? "distinct=" + this.distinct + ", " : "") +
             "}";
     }
 }

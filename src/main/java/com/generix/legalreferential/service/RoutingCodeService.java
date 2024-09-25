@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -41,12 +40,6 @@ public interface RoutingCodeService {
      * @return the list of entities.
      */
     Page<RoutingCodeDTO> findAll(Pageable pageable);
-    /**
-     * Get all the RoutingCodeDTO where FkRoutingCodeAddressLine is {@code null}.
-     *
-     * @return the {@link List} of entities.
-     */
-    List<RoutingCodeDTO> findAllWhereFkRoutingCodeAddressLineIsNull();
 
     /**
      * Get the "id" routingCode.

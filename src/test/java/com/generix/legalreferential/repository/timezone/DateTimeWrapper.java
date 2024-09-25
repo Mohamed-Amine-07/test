@@ -37,7 +37,7 @@ public class DateTimeWrapper implements Serializable {
     @Column(name = "local_date")
     private LocalDate localDate;
 
-    public Long getId() {
+    public Long getInstanceID() {
         return id;
     }
 
@@ -111,12 +111,15 @@ public class DateTimeWrapper implements Serializable {
         }
 
         DateTimeWrapper dateTimeWrapper = (DateTimeWrapper) o;
-        return !(dateTimeWrapper.getId() == null || getId() == null) && Objects.equals(getId(), dateTimeWrapper.getId());
+        return (
+            !(dateTimeWrapper.getInstanceID() == null || getInstanceID() == null) &&
+            Objects.equals(getInstanceID(), dateTimeWrapper.getInstanceID())
+        );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(getId());
+        return Objects.hashCode(getInstanceID());
     }
 
     // prettier-ignore

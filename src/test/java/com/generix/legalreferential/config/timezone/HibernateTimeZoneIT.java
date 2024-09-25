@@ -59,7 +59,7 @@ class HibernateTimeZoneIT {
     void storeInstantWithZoneIdConfigShouldBeStoredOnGMTTimeZone() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("instant", dateTimeWrapper.getId());
+        String request = generateSqlRequest("instant", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeFormatter.format(dateTimeWrapper.getInstant());
 
@@ -71,7 +71,7 @@ class HibernateTimeZoneIT {
     void storeLocalDateTimeWithZoneIdConfigShouldBeStoredOnGMTTimeZone() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("local_date_time", dateTimeWrapper.getId());
+        String request = generateSqlRequest("local_date_time", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeWrapper.getLocalDateTime().atZone(ZoneId.systemDefault()).format(dateTimeFormatter);
 
@@ -83,7 +83,7 @@ class HibernateTimeZoneIT {
     void storeOffsetDateTimeWithZoneIdConfigShouldBeStoredOnGMTTimeZone() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("offset_date_time", dateTimeWrapper.getId());
+        String request = generateSqlRequest("offset_date_time", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeWrapper.getOffsetDateTime().format(dateTimeFormatter);
 
@@ -95,7 +95,7 @@ class HibernateTimeZoneIT {
     void storeZoneDateTimeWithZoneIdConfigShouldBeStoredOnGMTTimeZone() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("zoned_date_time", dateTimeWrapper.getId());
+        String request = generateSqlRequest("zoned_date_time", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeWrapper.getZonedDateTime().format(dateTimeFormatter);
 
@@ -107,7 +107,7 @@ class HibernateTimeZoneIT {
     void storeLocalTimeWithZoneIdConfigShouldBeStoredOnGMTTimeZoneAccordingToHis1stJan1970Value() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("local_time", dateTimeWrapper.getId());
+        String request = generateSqlRequest("local_time", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeWrapper
             .getLocalTime()
@@ -123,7 +123,7 @@ class HibernateTimeZoneIT {
     void storeOffsetTimeWithZoneIdConfigShouldBeStoredOnGMTTimeZoneAccordingToHis1stJan1970Value() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("offset_time", dateTimeWrapper.getId());
+        String request = generateSqlRequest("offset_time", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeWrapper
             .getOffsetTime()
@@ -140,7 +140,7 @@ class HibernateTimeZoneIT {
     void storeLocalDateWithZoneIdConfigShouldBeStoredWithoutTransformation() {
         dateTimeWrapperRepository.saveAndFlush(dateTimeWrapper);
 
-        String request = generateSqlRequest("local_date", dateTimeWrapper.getId());
+        String request = generateSqlRequest("local_date", dateTimeWrapper.getInstanceID());
         SqlRowSet resultSet = jdbcTemplate.queryForRowSet(request);
         String expectedValue = dateTimeWrapper.getLocalDate().format(dateFormatter);
 

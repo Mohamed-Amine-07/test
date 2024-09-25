@@ -1,0 +1,169 @@
+package com.generix.legalreferential.service.dto;
+
+import com.generix.legalreferential.domain.enumeration.PlatformType;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.util.Objects;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
+/**
+ * A DTO for the {@link com.generix.legalreferential.domain.Platform} entity.
+ */
+@SuppressWarnings("common-java:DuplicatedBlocks")
+public class PlatformDTO implements Serializable {
+
+    private static final long serialVersionUID = -5284722942851843183L;
+    private Long instanceID;
+
+    @NotNull
+    @Size(max = 100)
+    private String platformID;
+
+    @NotNull
+    private PlatformType platformType;
+
+    @NotNull
+    @Size(max = 100)
+    private String platformStatus;
+
+    @NotNull
+    @Size(max = 100)
+    private String platformSiren;
+
+    @NotNull
+    @Size(max = 100)
+    private String platformCompanyName;
+
+    @NotNull
+    @Size(max = 100)
+    private String platformCommercialName;
+
+    @NotNull
+    @Size(max = 255)
+    private String platformContactOrUrl;
+
+    @NotNull
+    private LocalDate registrationBeginDate;
+
+    @NotNull
+    private LocalDate registrationEndDate;
+
+    public Long getInstanceID() {
+        return this.instanceID;
+    }
+
+    public void setInstanceID(Long instanceID) {
+        this.instanceID = instanceID;
+    }
+
+    public String getPlatformID() {
+        return this.platformID;
+    }
+
+    public void setPlatformID(String platformID) {
+        this.platformID = platformID;
+    }
+
+    public PlatformType getPlatformType() {
+        return this.platformType;
+    }
+
+    public void setPlatformType(PlatformType platformType) {
+        this.platformType = platformType;
+    }
+
+    public String getPlatformStatus() {
+        return this.platformStatus;
+    }
+
+    public void setPlatformStatus(String platformStatus) {
+        this.platformStatus = platformStatus;
+    }
+
+    public String getPlatformSiren() {
+        return this.platformSiren;
+    }
+
+    public void setPlatformSiren(String platformSiren) {
+        this.platformSiren = platformSiren;
+    }
+
+    public String getPlatformCompanyName() {
+        return this.platformCompanyName;
+    }
+
+    public void setPlatformCompanyName(String platformCompanyName) {
+        this.platformCompanyName = platformCompanyName;
+    }
+
+    public String getPlatformCommercialName() {
+        return this.platformCommercialName;
+    }
+
+    public void setPlatformCommercialName(String platformCommercialName) {
+        this.platformCommercialName = platformCommercialName;
+    }
+
+    public String getPlatformContactOrUrl() {
+        return this.platformContactOrUrl;
+    }
+
+    public void setPlatformContactOrUrl(String platformContactOrUrl) {
+        this.platformContactOrUrl = platformContactOrUrl;
+    }
+
+    public LocalDate getRegistrationBeginDate() {
+        return this.registrationBeginDate;
+    }
+
+    public void setRegistrationBeginDate(LocalDate registrationBeginDate) {
+        this.registrationBeginDate = registrationBeginDate;
+    }
+
+    public LocalDate getRegistrationEndDate() {
+        return this.registrationEndDate;
+    }
+
+    public void setRegistrationEndDate(LocalDate registrationEndDate) {
+        this.registrationEndDate = registrationEndDate;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof PlatformDTO)) {
+            return false;
+        }
+
+        PlatformDTO platformDTO = (PlatformDTO) o;
+        if (this.instanceID == null) {
+            return false;
+        }
+        return Objects.equals(this.instanceID, platformDTO.instanceID);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.instanceID);
+    }
+
+    // prettier-ignore
+    @Override
+    public String toString() {
+        return "PlatformDTO{" +
+            "id=" + getInstanceID() +
+            ", platformID='" + getPlatformID() + "'" +
+            ", platformType='" + getPlatformType() + "'" +
+            ", platformStatus='" + getPlatformStatus() + "'" +
+            ", platformSiren='" + getPlatformSiren() + "'" +
+            ", platformCompanyName='" + getPlatformCompanyName() + "'" +
+            ", platformCommercialName='" + getPlatformCommercialName() + "'" +
+            ", platformContactOrUrl='" + getPlatformContactOrUrl() + "'" +
+            ", registrationBeginDate='" + getRegistrationBeginDate() + "'" +
+            ", registrationEndDate='" + getRegistrationEndDate() + "'" +
+            "}";
+    }
+}

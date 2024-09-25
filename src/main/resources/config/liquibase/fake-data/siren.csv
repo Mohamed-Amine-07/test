@@ -1,11 +1,11 @@
-id;siren_num;company_name;entity_type;modification_date
-1;one-to-on;Avon;PUBLIQUE;2023-07-21T04:42:42
-2;connect;world-class Centre;PUBLIQUE;2023-07-21T11:32:11
-3;Unbranded;Expanded;ASSUJETTI;2023-07-21T07:46:40
-4;ROI;project;PUBLIQUE;2023-07-20T18:25:07
-5;Games Fre;sexy Auvergne Borders;ASSUJETTI;2023-07-21T08:37:19
-6;Loan;Coordinateur Fish program;ASSUJETTI;2023-07-21T09:43:51
-7;Champagne;initiatives bypass Rustic;PUBLIQUE;2023-07-21T00:05:56
-8;c hierarc;Rustic;PUBLIQUE;2023-07-21T13:01:29
-9;Profit-fo;JBOD;PUBLIQUE;2023-07-21T04:55:41
-10;Corse SMS;gold Chips;PUBLIQUE;2023-07-20T15:23:33
+instance_id;siren;company_name;entity_type;status;issuer;client_id;owner;created_date;last_modified_date;origin_insert
+1;one-to-on;Avon;PUBLIQUE;A;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+2;Borders w;Ergonomic;ASSUJETTI;I;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+3;homogeneo;Shirt;PUBLIQUE;A;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+4;web-enabl;Account;ASSUJETTI;A;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+5;Auvergne;Azerbaïdjan purple;ASSUJETTI;I;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+6;optimize ;Towels;PUBLIQUE;I;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+7;optimizin;Rustic;PUBLIQUE;I;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+8;b des Rus;Electronics;ASSUJETTI;I;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+9;Assistant;Rubber quantifying Executif;ASSUJETTI;A;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+10;Assistant;a generating;ASSUJETTI;I;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app

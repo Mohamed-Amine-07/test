@@ -11,14 +11,14 @@ class AddressLineDTOTest {
     void dtoEqualsVerifier() throws Exception {
         TestUtil.equalsVerifier(AddressLineDTO.class);
         AddressLineDTO addressLineDTO1 = new AddressLineDTO();
-        addressLineDTO1.setId(1L);
+        addressLineDTO1.setInstanceID(1L);
         AddressLineDTO addressLineDTO2 = new AddressLineDTO();
         assertThat(addressLineDTO1).isNotEqualTo(addressLineDTO2);
-        addressLineDTO2.setId(addressLineDTO1.getId());
+        addressLineDTO2.setInstanceID(addressLineDTO1.getInstanceID());
         assertThat(addressLineDTO1).isEqualTo(addressLineDTO2);
-        addressLineDTO2.setId(2L);
+        addressLineDTO2.setInstanceID(2L);
         assertThat(addressLineDTO1).isNotEqualTo(addressLineDTO2);
-        addressLineDTO1.setId(null);
+        addressLineDTO1.setInstanceID(null);
         assertThat(addressLineDTO1).isNotEqualTo(addressLineDTO2);
     }
 }

@@ -1,6 +1,6 @@
 {
   "applications": "*",
-  "changelogDate": "20230928091023",
+  "changelogDate": "20240820105904",
   "clientRootFolder": "legalReferential",
   "databaseType": "sql",
   "dto": "mapstruct",
@@ -8,110 +8,48 @@
   "entityTableName": "address_line",
   "fields": [
     {
-      "fieldName": "addressLineCode",
+      "fieldName": "addressLineID",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "125"
     },
     {
-      "fieldName": "applicationDate",
-      "fieldType": "Instant"
+      "fieldName": "addressSuffix",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
     },
     {
-      "fieldName": "codeTypeModification",
-      "fieldType": "TypeModificationCode",
-      "fieldValidateRules": ["required"],
-      "fieldValues": "A,M,I"
+      "fieldName": "effectBeginDate",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
     },
     {
-      "fieldName": "modificationId",
+      "fieldName": "effectEndDate",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "creationDate",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "creationBy",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "50"
     },
     {
-      "fieldName": "entityType",
-      "fieldType": "TypeEntiteDestinataire",
-      "fieldValidateRules": ["required"],
-      "fieldValues": "PUBLIQUE,ASSUJETTI"
-    },
-    {
-      "fieldName": "invoicingLineStatus",
-      "fieldType": "Statut",
-      "fieldValidateRules": ["required"],
-      "fieldValues": "ACTIF,INACTIF"
-    },
-    {
-      "fieldName": "platformType",
-      "fieldType": "PlatformType",
-      "fieldValidateRules": ["required"],
-      "fieldValues": "PPF,PDP"
-    },
-    {
-      "fieldName": "platformReceptionRegNumber",
-      "fieldType": "Integer",
-      "fieldValidateRules": ["required"]
-    },
-    {
-      "fieldName": "pdpSocialRaison",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "100"
-    },
-    {
-      "fieldName": "pdpCommercialName",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "100"
-    },
-    {
-      "fieldName": "platformReceptionDataContact",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength"],
-      "fieldValidateRulesMaxlength": "100"
-    },
-    {
-      "fieldName": "platformPeriodStart",
-      "fieldType": "Instant"
-    },
-    {
-      "fieldName": "platformPeriodEnd",
-      "fieldType": "Instant"
-    },
-    {
-      "fieldName": "platformReceptionState",
-      "fieldType": "Statut",
-      "fieldValidateRules": ["required"],
-      "fieldValues": "ACTIF,INACTIF"
-    },
-    {
-      "fieldName": "managementLegalEngagement",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "managementService",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "managementServiceOrLegal",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "moa",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "moaOnly",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "managementStatePayment",
-      "fieldType": "Boolean"
-    },
-    {
-      "fieldName": "modificationDate",
+      "fieldName": "lastModificationDate",
       "fieldType": "Instant",
       "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "modifiedBy",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "50"
     }
   ],
   "fluentMethods": true,
@@ -123,10 +61,9 @@
   "relationships": [
     {
       "otherEntityName": "routingCode",
-      "otherEntityRelationshipName": "fkRoutingCodeAddressLine",
-      "ownerSide": true,
-      "relationshipName": "pkRoutingCode",
-      "relationshipType": "one-to-one"
+      "otherEntityRelationshipName": "pkAddressLine",
+      "relationshipName": "fkAddressLineRoutingCode",
+      "relationshipType": "many-to-one"
     },
     {
       "otherEntityName": "siren",
@@ -138,6 +75,12 @@
       "otherEntityName": "siret",
       "otherEntityRelationshipName": "pkAddressLine",
       "relationshipName": "fkAddressLineSiret",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "platform",
+      "otherEntityRelationshipName": "pkAddressLine",
+      "relationshipName": "fkAddressLinePlatform",
       "relationshipType": "many-to-one"
     }
   ],

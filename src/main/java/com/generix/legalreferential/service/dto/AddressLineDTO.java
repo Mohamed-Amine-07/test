@@ -1,267 +1,143 @@
 package com.generix.legalreferential.service.dto;
 
-import com.generix.legalreferential.domain.enumeration.PlatformType;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
-import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
-import com.generix.legalreferential.service.dto.validation.AddressLineDTOConstraint;
-import com.generix.legalreferential.service.dto.validation.AddressLinePeriodConstraint;
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.AddressLine} entity.
  */
 @SuppressWarnings("common-java:DuplicatedBlocks")
-@AddressLineDTOConstraint
-@AddressLinePeriodConstraint
 public class AddressLineDTO implements Serializable {
 
-    private static final long serialVersionUID = -3364212115830653260L;
-    private Long id;
+    private static final long serialVersionUID = -4837840473001919937L;
+    private Long instanceID;
 
     @NotNull
     @Size(max = 125)
-    private String addressLineCode;
-
-    private Instant applicationDate;
+    private String addressLineID;
 
     @NotNull
-    private TypeModificationCode codeTypeModification;
+    @Size(max = 100)
+    private String addressSuffix;
+
+    @NotNull
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectBeginDate;
+
+    @NotNull
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectEndDate;
+
+    @NotNull
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate creationDate;
 
     @NotNull
     @Size(max = 50)
-    private String modificationId;
+    private String creationBy;
 
     @NotNull
-    private TypeEntiteDestinataire entityType;
+    private Instant lastModificationDate;
 
     @NotNull
-    private Statut invoicingLineStatus;
+    @Size(max = 50)
+    private String modifiedBy;
 
-    @NotNull
-    private PlatformType platformType;
-
-    @NotNull
-    private Integer platformReceptionRegNumber;
-
-    @NotNull
-    @Size(max = 100)
-    private String pdpSocialRaison;
-
-    @Size(max = 100)
-    private String pdpCommercialName;
-
-    @Size(max = 100)
-    private String platformReceptionDataContact;
-
-    @NotNull
-    private Instant platformPeriodStart;
-
-    private Instant platformPeriodEnd;
-
-    @NotNull
-    private Statut platformReceptionState;
-
-    private Boolean managementLegalEngagement;
-
-    private Boolean managementService;
-
-    private Boolean managementServiceOrLegal;
-
-    private Boolean moa;
-
-    private Boolean moaOnly;
-
-    private Boolean managementStatePayment;
-
-    private RoutingCodeDTO pkRoutingCode;
+    private RoutingCodeDTO fkAddressLineRoutingCode;
 
     private SirenDTO fkAddressLineSiren;
 
     private SiretDTO fkAddressLineSiret;
 
-    public Long getId() {
-        return id;
+    private PlatformDTO fkAddressLinePlatform;
+
+    public Long getInstanceID() {
+        return this.instanceID;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setInstanceID(Long instanceID) {
+        this.instanceID = instanceID;
     }
 
-    public String getAddressLineCode() {
-        return addressLineCode;
+    public String getAddressLineID() {
+        return this.addressLineID;
     }
 
-    public void setAddressLineCode(String addressLineCode) {
-        this.addressLineCode = addressLineCode;
+    public void setAddressLineID(String addressLineID) {
+        this.addressLineID = addressLineID;
     }
 
-    public Instant getApplicationDate() {
-        return applicationDate;
+    public String getAddressSuffix() {
+        return this.addressSuffix;
     }
 
-    public void setApplicationDate(Instant applicationDate) {
-        this.applicationDate = applicationDate;
+    public void setAddressSuffix(String addressSuffix) {
+        this.addressSuffix = addressSuffix;
     }
 
-    public TypeModificationCode getCodeTypeModification() {
-        return codeTypeModification;
+    public LocalDate getEffectBeginDate() {
+        return this.effectBeginDate;
     }
 
-    public void setCodeTypeModification(TypeModificationCode codeTypeModification) {
-        this.codeTypeModification = codeTypeModification;
+    public void setEffectBeginDate(LocalDate effectBeginDate) {
+        this.effectBeginDate = effectBeginDate;
     }
 
-    public String getModificationId() {
-        return modificationId;
+    public LocalDate getEffectEndDate() {
+        return this.effectEndDate;
     }
 
-    public void setModificationId(String modificationId) {
-        this.modificationId = modificationId;
+    public void setEffectEndDate(LocalDate effectEndDate) {
+        this.effectEndDate = effectEndDate;
     }
 
-    public TypeEntiteDestinataire getEntityType() {
-        return entityType;
+    public LocalDate getCreationDate() {
+        return this.creationDate;
     }
 
-    public void setEntityType(TypeEntiteDestinataire entityType) {
-        this.entityType = entityType;
+    public void setCreationDate(LocalDate creationDate) {
+        this.creationDate = creationDate;
     }
 
-    public Statut getInvoicingLineStatus() {
-        return invoicingLineStatus;
+    public String getCreationBy() {
+        return this.creationBy;
     }
 
-    public void setInvoicingLineStatus(Statut invoicingLineStatus) {
-        this.invoicingLineStatus = invoicingLineStatus;
+    public void setCreationBy(String creationBy) {
+        this.creationBy = creationBy;
     }
 
-    public PlatformType getPlatformType() {
-        return platformType;
+    public Instant getLastModificationDate() {
+        return this.lastModificationDate;
     }
 
-    public void setPlatformType(PlatformType platformType) {
-        this.platformType = platformType;
+    public void setLastModificationDate(Instant lastModificationDate) {
+        this.lastModificationDate = lastModificationDate;
     }
 
-    public Integer getPlatformReceptionRegNumber() {
-        return platformReceptionRegNumber;
+    public String getModifiedBy() {
+        return this.modifiedBy;
     }
 
-    public void setPlatformReceptionRegNumber(Integer platformReceptionRegNumber) {
-        this.platformReceptionRegNumber = platformReceptionRegNumber;
+    public void setModifiedBy(String modifiedBy) {
+        this.modifiedBy = modifiedBy;
     }
 
-    public String getPdpSocialRaison() {
-        return pdpSocialRaison;
+    public RoutingCodeDTO getFkAddressLineRoutingCode() {
+        return this.fkAddressLineRoutingCode;
     }
 
-    public void setPdpSocialRaison(String pdpSocialRaison) {
-        this.pdpSocialRaison = pdpSocialRaison;
-    }
-
-    public String getPdpCommercialName() {
-        return pdpCommercialName;
-    }
-
-    public void setPdpCommercialName(String pdpCommercialName) {
-        this.pdpCommercialName = pdpCommercialName;
-    }
-
-    public String getPlatformReceptionDataContact() {
-        return platformReceptionDataContact;
-    }
-
-    public void setPlatformReceptionDataContact(String platformReceptionDataContact) {
-        this.platformReceptionDataContact = platformReceptionDataContact;
-    }
-
-    public Instant getPlatformPeriodStart() {
-        return platformPeriodStart;
-    }
-
-    public void setPlatformPeriodStart(Instant platformPeriodStart) {
-        this.platformPeriodStart = platformPeriodStart;
-    }
-
-    public Instant getPlatformPeriodEnd() {
-        return platformPeriodEnd;
-    }
-
-    public void setPlatformPeriodEnd(Instant platformPeriodEnd) {
-        this.platformPeriodEnd = platformPeriodEnd;
-    }
-
-    public Statut getPlatformReceptionState() {
-        return platformReceptionState;
-    }
-
-    public void setPlatformReceptionState(Statut platformReceptionState) {
-        this.platformReceptionState = platformReceptionState;
-    }
-
-    public Boolean getManagementLegalEngagement() {
-        return managementLegalEngagement;
-    }
-
-    public void setManagementLegalEngagement(Boolean managementLegalEngagement) {
-        this.managementLegalEngagement = managementLegalEngagement;
-    }
-
-    public Boolean getManagementService() {
-        return managementService;
-    }
-
-    public void setManagementService(Boolean managementService) {
-        this.managementService = managementService;
-    }
-
-    public Boolean getManagementServiceOrLegal() {
-        return managementServiceOrLegal;
-    }
-
-    public void setManagementServiceOrLegal(Boolean managementServiceOrLegal) {
-        this.managementServiceOrLegal = managementServiceOrLegal;
-    }
-
-    public Boolean getMoa() {
-        return moa;
-    }
-
-    public void setMoa(Boolean moa) {
-        this.moa = moa;
-    }
-
-    public Boolean getMoaOnly() {
-        return moaOnly;
-    }
-
-    public void setMoaOnly(Boolean moaOnly) {
-        this.moaOnly = moaOnly;
-    }
-
-    public Boolean getManagementStatePayment() {
-        return managementStatePayment;
-    }
-
-    public void setManagementStatePayment(Boolean managementStatePayment) {
-        this.managementStatePayment = managementStatePayment;
-    }
-
-    public RoutingCodeDTO getPkRoutingCode() {
-        return pkRoutingCode;
-    }
-
-    public void setPkRoutingCode(RoutingCodeDTO pkRoutingCode) {
-        this.pkRoutingCode = pkRoutingCode;
+    public void setFkAddressLineRoutingCode(RoutingCodeDTO fkAddressLineRoutingCode) {
+        this.fkAddressLineRoutingCode = fkAddressLineRoutingCode;
     }
 
     public SirenDTO getFkAddressLineSiren() {
-        return fkAddressLineSiren;
+        return this.fkAddressLineSiren;
     }
 
     public void setFkAddressLineSiren(SirenDTO fkAddressLineSiren) {
@@ -269,11 +145,19 @@ public class AddressLineDTO implements Serializable {
     }
 
     public SiretDTO getFkAddressLineSiret() {
-        return fkAddressLineSiret;
+        return this.fkAddressLineSiret;
     }
 
     public void setFkAddressLineSiret(SiretDTO fkAddressLineSiret) {
         this.fkAddressLineSiret = fkAddressLineSiret;
+    }
+
+    public PlatformDTO getFkAddressLinePlatform() {
+        return this.fkAddressLinePlatform;
+    }
+
+    public void setFkAddressLinePlatform(PlatformDTO fkAddressLinePlatform) {
+        this.fkAddressLinePlatform = fkAddressLinePlatform;
     }
 
     @Override
@@ -286,45 +170,34 @@ public class AddressLineDTO implements Serializable {
         }
 
         AddressLineDTO addressLineDTO = (AddressLineDTO) o;
-        if (this.id == null) {
+        if (this.instanceID == null) {
             return false;
         }
-        return Objects.equals(this.id, addressLineDTO.id);
+        return Objects.equals(this.instanceID, addressLineDTO.instanceID);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id);
+        return Objects.hash(this.instanceID);
     }
 
     // prettier-ignore
     @Override
     public String toString() {
         return "AddressLineDTO{" +
-            "id=" + getId() +
-            ", addressLineCode='" + getAddressLineCode() + "'" +
-            ", applicationDate='" + getApplicationDate() + "'" +
-            ", codeTypeModification='" + getCodeTypeModification() + "'" +
-            ", modificationId='" + getModificationId() + "'" +
-            ", entityType='" + getEntityType() + "'" +
-            ", invoicingLineStatus='" + getInvoicingLineStatus() + "'" +
-            ", platformType='" + getPlatformType() + "'" +
-            ", platformReceptionRegNumber=" + getPlatformReceptionRegNumber() +
-            ", pdpSocialRaison='" + getPdpSocialRaison() + "'" +
-            ", pdpCommercialName='" + getPdpCommercialName() + "'" +
-            ", platformReceptionDataContact='" + getPlatformReceptionDataContact() + "'" +
-            ", platformPeriodStart='" + getPlatformPeriodStart() + "'" +
-            ", platformPeriodEnd='" + getPlatformPeriodEnd() + "'" +
-            ", platformReceptionState='" + getPlatformReceptionState() + "'" +
-            ", managementLegalEngagement='" + getManagementLegalEngagement() + "'" +
-            ", managementService='" + getManagementService() + "'" +
-            ", managementServiceOrLegal='" + getManagementServiceOrLegal() + "'" +
-            ", moa='" + getMoa() + "'" +
-            ", moaOnly='" + getMoaOnly() + "'" +
-            ", managementStatePayment='" + getManagementStatePayment() + "'" +
-            ", pkRoutingCode=" + getPkRoutingCode() +
+            "id=" + getInstanceID() +
+            ", addressLineID='" + getAddressLineID() + "'" +
+            ", addressSuffix='" + getAddressSuffix() + "'" +
+            ", effectBeginDate='" + getEffectBeginDate() + "'" +
+            ", effectEndDate='" + getEffectEndDate() + "'" +
+            ", creationDate='" + getCreationDate() + "'" +
+            ", creationBy='" + getCreationBy() + "'" +
+            ", lastModificationDate='" + getLastModificationDate() + "'" +
+            ", modifiedBy='" + getModifiedBy() + "'" +
+            ", fkAddressLineRoutingCode=" + getFkAddressLineRoutingCode() +
             ", fkAddressLineSiren=" + getFkAddressLineSiren() +
             ", fkAddressLineSiret=" + getFkAddressLineSiret() +
+            ", fkAddressLinePlatform=" + getFkAddressLinePlatform() +
             "}";
     }
 }

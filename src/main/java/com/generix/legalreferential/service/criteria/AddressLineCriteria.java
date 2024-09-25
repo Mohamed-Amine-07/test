@@ -1,15 +1,14 @@
 package com.generix.legalreferential.service.criteria;
 
-import com.generix.legalreferential.domain.enumeration.PlatformType;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
-import com.generix.legalreferential.domain.enumeration.TypeModificationCode;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
-import tech.jhipster.service.filter.*;
+import tech.jhipster.service.filter.Filter;
+import tech.jhipster.service.filter.InstantFilter;
+import tech.jhipster.service.filter.LocalDateFilter;
+import tech.jhipster.service.filter.LongFilter;
+import tech.jhipster.service.filter.StringFilter;
 
 /**
  * Criteria class for the {@link com.generix.legalreferential.domain.AddressLine} entity. This class is used
@@ -21,159 +20,54 @@ import tech.jhipster.service.filter.*;
  * fix type specific filters.
  */
 @ParameterObject
-@SuppressWarnings("common-java:DuplicatedBlocks")
 public class AddressLineCriteria implements Serializable, Criteria {
 
-    /**
-     * Class for filtering TypeModificationCode
-     */
-    public static class TypeModificationCodeFilter extends Filter<TypeModificationCode> {
+    private static final long serialVersionUID = -8321265278399755732L;
 
-        public TypeModificationCodeFilter() {}
+    private LongFilter instanceID;
 
-        public TypeModificationCodeFilter(TypeModificationCodeFilter filter) {
-            super(filter);
-        }
+    private StringFilter addressLineID;
 
-        @Override
-        public TypeModificationCodeFilter copy() {
-            return new TypeModificationCodeFilter(this);
-        }
-    }
+    private StringFilter addressSuffix;
 
-    /**
-     * Class for filtering TypeEntiteDestinataire
-     */
-    public static class TypeEntiteDestinataireFilter extends Filter<TypeEntiteDestinataire> {
+    private LocalDateFilter effectBeginDate;
 
-        public TypeEntiteDestinataireFilter() {}
+    private LocalDateFilter effectEndDate;
 
-        public TypeEntiteDestinataireFilter(TypeEntiteDestinataireFilter filter) {
-            super(filter);
-        }
+    private LocalDateFilter creationDate;
 
-        @Override
-        public TypeEntiteDestinataireFilter copy() {
-            return new TypeEntiteDestinataireFilter(this);
-        }
-    }
+    private StringFilter creationBy;
 
-    /**
-     * Class for filtering Statut
-     */
-    public static class StatutFilter extends Filter<Statut> {
+    private InstantFilter lastModificationDate;
 
-        public StatutFilter() {}
+    private StringFilter modifiedBy;
 
-        public StatutFilter(StatutFilter filter) {
-            super(filter);
-        }
-
-        @Override
-        public StatutFilter copy() {
-            return new StatutFilter(this);
-        }
-    }
-
-    /**
-     * Class for filtering PlatformType
-     */
-    public static class PlatformTypeFilter extends Filter<PlatformType> {
-
-        public PlatformTypeFilter() {}
-
-        public PlatformTypeFilter(PlatformTypeFilter filter) {
-            super(filter);
-        }
-
-        @Override
-        public PlatformTypeFilter copy() {
-            return new PlatformTypeFilter(this);
-        }
-    }
-
-    private static final long serialVersionUID = 1L;
-
-    private LongFilter id;
-
-    private StringFilter addressLineCode;
-
-    private InstantFilter applicationDate;
-
-    private TypeModificationCodeFilter codeTypeModification;
-
-    private StringFilter modificationId;
-
-    private TypeEntiteDestinataireFilter entityType;
-
-    private StatutFilter invoicingLineStatus;
-
-    private PlatformTypeFilter platformType;
-
-    private IntegerFilter platformReceptionRegNumber;
-
-    private StringFilter pdpSocialRaison;
-
-    private StringFilter pdpCommercialName;
-
-    private StringFilter platformReceptionDataContact;
-
-    private InstantFilter platformPeriodStart;
-
-    private InstantFilter platformPeriodEnd;
-
-    private StatutFilter platformReceptionState;
-
-    private BooleanFilter managementLegalEngagement;
-
-    private BooleanFilter managementService;
-
-    private BooleanFilter managementServiceOrLegal;
-
-    private BooleanFilter moa;
-
-    private BooleanFilter moaOnly;
-
-    private BooleanFilter managementStatePayment;
-
-    private InstantFilter modificationDate;
-
-    private LongFilter pkRoutingCodeId;
+    private LongFilter fkAddressLineRoutingCodeId;
 
     private LongFilter fkAddressLineSirenId;
 
     private LongFilter fkAddressLineSiretId;
+
+    private LongFilter fkAddressLinePlatformId;
 
     private Boolean distinct;
 
     public AddressLineCriteria() {}
 
     public AddressLineCriteria(AddressLineCriteria other) {
-        this.id = other.id == null ? null : other.id.copy();
-        this.addressLineCode = other.addressLineCode == null ? null : other.addressLineCode.copy();
-        this.applicationDate = other.applicationDate == null ? null : other.applicationDate.copy();
-        this.codeTypeModification = other.codeTypeModification == null ? null : other.codeTypeModification.copy();
-        this.modificationId = other.modificationId == null ? null : other.modificationId.copy();
-        this.entityType = other.entityType == null ? null : other.entityType.copy();
-        this.invoicingLineStatus = other.invoicingLineStatus == null ? null : other.invoicingLineStatus.copy();
-        this.platformType = other.platformType == null ? null : other.platformType.copy();
-        this.platformReceptionRegNumber = other.platformReceptionRegNumber == null ? null : other.platformReceptionRegNumber.copy();
-        this.pdpSocialRaison = other.pdpSocialRaison == null ? null : other.pdpSocialRaison.copy();
-        this.pdpCommercialName = other.pdpCommercialName == null ? null : other.pdpCommercialName.copy();
-        this.platformReceptionDataContact = other.platformReceptionDataContact == null ? null : other.platformReceptionDataContact.copy();
-        this.platformPeriodStart = other.platformPeriodStart == null ? null : other.platformPeriodStart.copy();
-        this.platformPeriodEnd = other.platformPeriodEnd == null ? null : other.platformPeriodEnd.copy();
-        this.platformReceptionState = other.platformReceptionState == null ? null : other.platformReceptionState.copy();
-        this.managementLegalEngagement = other.managementLegalEngagement == null ? null : other.managementLegalEngagement.copy();
-        this.managementService = other.managementService == null ? null : other.managementService.copy();
-        this.managementServiceOrLegal = other.managementServiceOrLegal == null ? null : other.managementServiceOrLegal.copy();
-        this.moa = other.moa == null ? null : other.moa.copy();
-        this.moaOnly = other.moaOnly == null ? null : other.moaOnly.copy();
-        this.managementStatePayment = other.managementStatePayment == null ? null : other.managementStatePayment.copy();
-        this.modificationDate = other.modificationDate == null ? null : other.modificationDate.copy();
-        this.pkRoutingCodeId = other.pkRoutingCodeId == null ? null : other.pkRoutingCodeId.copy();
+        this.instanceID = other.instanceID == null ? null : other.instanceID.copy();
+        this.addressLineID = other.addressLineID == null ? null : other.addressLineID.copy();
+        this.addressSuffix = other.addressSuffix == null ? null : other.addressSuffix.copy();
+        this.effectBeginDate = other.effectBeginDate == null ? null : other.effectBeginDate.copy();
+        this.effectEndDate = other.effectEndDate == null ? null : other.effectEndDate.copy();
+        this.creationDate = other.creationDate == null ? null : other.creationDate.copy();
+        this.creationBy = other.creationBy == null ? null : other.creationBy.copy();
+        this.lastModificationDate = other.lastModificationDate == null ? null : other.lastModificationDate.copy();
+        this.modifiedBy = other.modifiedBy == null ? null : other.modifiedBy.copy();
+        this.fkAddressLineRoutingCodeId = other.fkAddressLineRoutingCodeId == null ? null : other.fkAddressLineRoutingCodeId.copy();
         this.fkAddressLineSirenId = other.fkAddressLineSirenId == null ? null : other.fkAddressLineSirenId.copy();
         this.fkAddressLineSiretId = other.fkAddressLineSiretId == null ? null : other.fkAddressLineSiretId.copy();
+        this.fkAddressLinePlatformId = other.fkAddressLinePlatformId == null ? null : other.fkAddressLinePlatformId.copy();
         this.distinct = other.distinct;
     }
 
@@ -182,360 +76,165 @@ public class AddressLineCriteria implements Serializable, Criteria {
         return new AddressLineCriteria(this);
     }
 
-    public LongFilter getId() {
-        return id;
+    public LongFilter getInstanceID() {
+        return this.instanceID;
     }
 
-    public LongFilter id() {
-        if (id == null) {
-            id = new LongFilter();
+    public LongFilter instanceID() {
+        if (this.instanceID == null) {
+            this.instanceID = new LongFilter();
         }
-        return id;
+        return this.instanceID;
     }
 
-    public void setId(LongFilter id) {
-        this.id = id;
+    public void setInstanceID(LongFilter instanceID) {
+        this.instanceID = instanceID;
     }
 
-    public StringFilter getAddressLineCode() {
-        return addressLineCode;
+    public StringFilter getAddressLineID() {
+        return this.addressLineID;
     }
 
-    public StringFilter addressLineCode() {
-        if (addressLineCode == null) {
-            addressLineCode = new StringFilter();
+    public StringFilter addressLineID() {
+        if (this.addressLineID == null) {
+            this.addressLineID = new StringFilter();
         }
-        return addressLineCode;
+        return this.addressLineID;
     }
 
-    public void setAddressLineCode(StringFilter addressLineCode) {
-        this.addressLineCode = addressLineCode;
+    public void setAddressLineID(StringFilter addressLineID) {
+        this.addressLineID = addressLineID;
     }
 
-    public InstantFilter getApplicationDate() {
-        return applicationDate;
+    public StringFilter getAddressSuffix() {
+        return this.addressSuffix;
     }
 
-    public InstantFilter applicationDate() {
-        if (applicationDate == null) {
-            applicationDate = new InstantFilter();
+    public StringFilter addressSuffix() {
+        if (this.addressSuffix == null) {
+            this.addressSuffix = new StringFilter();
         }
-        return applicationDate;
+        return this.addressSuffix;
     }
 
-    public void setApplicationDate(InstantFilter applicationDate) {
-        this.applicationDate = applicationDate;
+    public void setAddressSuffix(StringFilter addressSuffix) {
+        this.addressSuffix = addressSuffix;
     }
 
-    public TypeModificationCodeFilter getCodeTypeModification() {
-        return codeTypeModification;
+    public LocalDateFilter getEffectBeginDate() {
+        return this.effectBeginDate;
     }
 
-    public TypeModificationCodeFilter codeTypeModification() {
-        if (codeTypeModification == null) {
-            codeTypeModification = new TypeModificationCodeFilter();
+    public LocalDateFilter effectBeginDate() {
+        if (this.effectBeginDate == null) {
+            this.effectBeginDate = new LocalDateFilter();
         }
-        return codeTypeModification;
+        return this.effectBeginDate;
     }
 
-    public void setCodeTypeModification(TypeModificationCodeFilter codeTypeModification) {
-        this.codeTypeModification = codeTypeModification;
+    public void setEffectBeginDate(LocalDateFilter effectBeginDate) {
+        this.effectBeginDate = effectBeginDate;
     }
 
-    public StringFilter getModificationId() {
-        return modificationId;
+    public LocalDateFilter getEffectEndDate() {
+        return this.effectEndDate;
     }
 
-    public StringFilter modificationId() {
-        if (modificationId == null) {
-            modificationId = new StringFilter();
+    public LocalDateFilter effectEndDate() {
+        if (this.effectEndDate == null) {
+            this.effectEndDate = new LocalDateFilter();
         }
-        return modificationId;
+        return this.effectEndDate;
     }
 
-    public void setModificationId(StringFilter modificationId) {
-        this.modificationId = modificationId;
+    public void setEffectEndDate(LocalDateFilter effectEndDate) {
+        this.effectEndDate = effectEndDate;
     }
 
-    public TypeEntiteDestinataireFilter getEntityType() {
-        return entityType;
+    public LocalDateFilter getCreationDate() {
+        return this.creationDate;
     }
 
-    public TypeEntiteDestinataireFilter entityType() {
-        if (entityType == null) {
-            entityType = new TypeEntiteDestinataireFilter();
+    public LocalDateFilter creationDate() {
+        if (this.creationDate == null) {
+            this.creationDate = new LocalDateFilter();
         }
-        return entityType;
+        return this.creationDate;
     }
 
-    public void setEntityType(TypeEntiteDestinataireFilter entityType) {
-        this.entityType = entityType;
+    public void setCreationDate(LocalDateFilter creationDate) {
+        this.creationDate = creationDate;
     }
 
-    public StatutFilter getInvoicingLineStatus() {
-        return invoicingLineStatus;
+    public StringFilter getCreationBy() {
+        return this.creationBy;
     }
 
-    public StatutFilter invoicingLineStatus() {
-        if (invoicingLineStatus == null) {
-            invoicingLineStatus = new StatutFilter();
+    public StringFilter creationBy() {
+        if (this.creationBy == null) {
+            this.creationBy = new StringFilter();
         }
-        return invoicingLineStatus;
+        return this.creationBy;
     }
 
-    public void setInvoicingLineStatus(StatutFilter invoicingLineStatus) {
-        this.invoicingLineStatus = invoicingLineStatus;
+    public void setCreationBy(StringFilter creationBy) {
+        this.creationBy = creationBy;
     }
 
-    public PlatformTypeFilter getPlatformType() {
-        return platformType;
+    public InstantFilter getLastModificationDate() {
+        return this.lastModificationDate;
     }
 
-    public PlatformTypeFilter platformType() {
-        if (platformType == null) {
-            platformType = new PlatformTypeFilter();
+    public InstantFilter lastModificationDate() {
+        if (this.lastModificationDate == null) {
+            this.lastModificationDate = new InstantFilter();
         }
-        return platformType;
+        return this.lastModificationDate;
     }
 
-    public void setPlatformType(PlatformTypeFilter platformType) {
-        this.platformType = platformType;
+    public void setLastModificationDate(InstantFilter lastModificationDate) {
+        this.lastModificationDate = lastModificationDate;
     }
 
-    public IntegerFilter getPlatformReceptionRegNumber() {
-        return platformReceptionRegNumber;
+    public StringFilter getModifiedBy() {
+        return this.modifiedBy;
     }
 
-    public IntegerFilter platformReceptionRegNumber() {
-        if (platformReceptionRegNumber == null) {
-            platformReceptionRegNumber = new IntegerFilter();
+    public StringFilter modifiedBy() {
+        if (this.modifiedBy == null) {
+            this.modifiedBy = new StringFilter();
         }
-        return platformReceptionRegNumber;
+        return this.modifiedBy;
     }
 
-    public void setPlatformReceptionRegNumber(IntegerFilter platformReceptionRegNumber) {
-        this.platformReceptionRegNumber = platformReceptionRegNumber;
+    public void setModifiedBy(StringFilter modifiedBy) {
+        this.modifiedBy = modifiedBy;
     }
 
-    public StringFilter getPdpSocialRaison() {
-        return pdpSocialRaison;
+    public LongFilter getFkAddressLineRoutingCodeId() {
+        return this.fkAddressLineRoutingCodeId;
     }
 
-    public StringFilter pdpSocialRaison() {
-        if (pdpSocialRaison == null) {
-            pdpSocialRaison = new StringFilter();
+    public LongFilter fkAddressLineRoutingCodeId() {
+        if (this.fkAddressLineRoutingCodeId == null) {
+            this.fkAddressLineRoutingCodeId = new LongFilter();
         }
-        return pdpSocialRaison;
+        return this.fkAddressLineRoutingCodeId;
     }
 
-    public void setPdpSocialRaison(StringFilter pdpSocialRaison) {
-        this.pdpSocialRaison = pdpSocialRaison;
-    }
-
-    public StringFilter getPdpCommercialName() {
-        return pdpCommercialName;
-    }
-
-    public StringFilter pdpCommercialName() {
-        if (pdpCommercialName == null) {
-            pdpCommercialName = new StringFilter();
-        }
-        return pdpCommercialName;
-    }
-
-    public void setPdpCommercialName(StringFilter pdpCommercialName) {
-        this.pdpCommercialName = pdpCommercialName;
-    }
-
-    public StringFilter getPlatformReceptionDataContact() {
-        return platformReceptionDataContact;
-    }
-
-    public StringFilter platformReceptionDataContact() {
-        if (platformReceptionDataContact == null) {
-            platformReceptionDataContact = new StringFilter();
-        }
-        return platformReceptionDataContact;
-    }
-
-    public void setPlatformReceptionDataContact(StringFilter platformReceptionDataContact) {
-        this.platformReceptionDataContact = platformReceptionDataContact;
-    }
-
-    public InstantFilter getPlatformPeriodStart() {
-        return platformPeriodStart;
-    }
-
-    public InstantFilter platformPeriodStart() {
-        if (platformPeriodStart == null) {
-            platformPeriodStart = new InstantFilter();
-        }
-        return platformPeriodStart;
-    }
-
-    public void setPlatformPeriodStart(InstantFilter platformPeriodStart) {
-        this.platformPeriodStart = platformPeriodStart;
-    }
-
-    public InstantFilter getPlatformPeriodEnd() {
-        return platformPeriodEnd;
-    }
-
-    public InstantFilter platformPeriodEnd() {
-        if (platformPeriodEnd == null) {
-            platformPeriodEnd = new InstantFilter();
-        }
-        return platformPeriodEnd;
-    }
-
-    public void setPlatformPeriodEnd(InstantFilter platformPeriodEnd) {
-        this.platformPeriodEnd = platformPeriodEnd;
-    }
-
-    public StatutFilter getPlatformReceptionState() {
-        return platformReceptionState;
-    }
-
-    public StatutFilter platformReceptionState() {
-        if (platformReceptionState == null) {
-            platformReceptionState = new StatutFilter();
-        }
-        return platformReceptionState;
-    }
-
-    public void setPlatformReceptionState(StatutFilter platformReceptionState) {
-        this.platformReceptionState = platformReceptionState;
-    }
-
-    public BooleanFilter getManagementLegalEngagement() {
-        return managementLegalEngagement;
-    }
-
-    public BooleanFilter managementLegalEngagement() {
-        if (managementLegalEngagement == null) {
-            managementLegalEngagement = new BooleanFilter();
-        }
-        return managementLegalEngagement;
-    }
-
-    public void setManagementLegalEngagement(BooleanFilter managementLegalEngagement) {
-        this.managementLegalEngagement = managementLegalEngagement;
-    }
-
-    public BooleanFilter getManagementService() {
-        return managementService;
-    }
-
-    public BooleanFilter managementService() {
-        if (managementService == null) {
-            managementService = new BooleanFilter();
-        }
-        return managementService;
-    }
-
-    public void setManagementService(BooleanFilter managementService) {
-        this.managementService = managementService;
-    }
-
-    public BooleanFilter getManagementServiceOrLegal() {
-        return managementServiceOrLegal;
-    }
-
-    public BooleanFilter managementServiceOrLegal() {
-        if (managementServiceOrLegal == null) {
-            managementServiceOrLegal = new BooleanFilter();
-        }
-        return managementServiceOrLegal;
-    }
-
-    public void setManagementServiceOrLegal(BooleanFilter managementServiceOrLegal) {
-        this.managementServiceOrLegal = managementServiceOrLegal;
-    }
-
-    public BooleanFilter getMoa() {
-        return moa;
-    }
-
-    public BooleanFilter moa() {
-        if (moa == null) {
-            moa = new BooleanFilter();
-        }
-        return moa;
-    }
-
-    public void setMoa(BooleanFilter moa) {
-        this.moa = moa;
-    }
-
-    public BooleanFilter getMoaOnly() {
-        return moaOnly;
-    }
-
-    public BooleanFilter moaOnly() {
-        if (moaOnly == null) {
-            moaOnly = new BooleanFilter();
-        }
-        return moaOnly;
-    }
-
-    public void setMoaOnly(BooleanFilter moaOnly) {
-        this.moaOnly = moaOnly;
-    }
-
-    public BooleanFilter getManagementStatePayment() {
-        return managementStatePayment;
-    }
-
-    public BooleanFilter managementStatePayment() {
-        if (managementStatePayment == null) {
-            managementStatePayment = new BooleanFilter();
-        }
-        return managementStatePayment;
-    }
-
-    public void setManagementStatePayment(BooleanFilter managementStatePayment) {
-        this.managementStatePayment = managementStatePayment;
-    }
-
-    public InstantFilter getModificationDate() {
-        return modificationDate;
-    }
-
-    public InstantFilter modificationDate() {
-        if (modificationDate == null) {
-            modificationDate = new InstantFilter();
-        }
-        return modificationDate;
-    }
-
-    public void setModificationDate(InstantFilter modificationDate) {
-        this.modificationDate = modificationDate;
-    }
-
-    public LongFilter getPkRoutingCodeId() {
-        return pkRoutingCodeId;
-    }
-
-    public LongFilter pkRoutingCodeId() {
-        if (pkRoutingCodeId == null) {
-            pkRoutingCodeId = new LongFilter();
-        }
-        return pkRoutingCodeId;
-    }
-
-    public void setPkRoutingCodeId(LongFilter pkRoutingCodeId) {
-        this.pkRoutingCodeId = pkRoutingCodeId;
+    public void setFkAddressLineRoutingCodeId(LongFilter fkAddressLineRoutingCodeId) {
+        this.fkAddressLineRoutingCodeId = fkAddressLineRoutingCodeId;
     }
 
     public LongFilter getFkAddressLineSirenId() {
-        return fkAddressLineSirenId;
+        return this.fkAddressLineSirenId;
     }
 
     public LongFilter fkAddressLineSirenId() {
-        if (fkAddressLineSirenId == null) {
-            fkAddressLineSirenId = new LongFilter();
+        if (this.fkAddressLineSirenId == null) {
+            this.fkAddressLineSirenId = new LongFilter();
         }
-        return fkAddressLineSirenId;
+        return this.fkAddressLineSirenId;
     }
 
     public void setFkAddressLineSirenId(LongFilter fkAddressLineSirenId) {
@@ -543,22 +242,37 @@ public class AddressLineCriteria implements Serializable, Criteria {
     }
 
     public LongFilter getFkAddressLineSiretId() {
-        return fkAddressLineSiretId;
+        return this.fkAddressLineSiretId;
     }
 
     public LongFilter fkAddressLineSiretId() {
-        if (fkAddressLineSiretId == null) {
-            fkAddressLineSiretId = new LongFilter();
+        if (this.fkAddressLineSiretId == null) {
+            this.fkAddressLineSiretId = new LongFilter();
         }
-        return fkAddressLineSiretId;
+        return this.fkAddressLineSiretId;
     }
 
     public void setFkAddressLineSiretId(LongFilter fkAddressLineSiretId) {
         this.fkAddressLineSiretId = fkAddressLineSiretId;
     }
 
+    public LongFilter getFkAddressLinePlatformId() {
+        return this.fkAddressLinePlatformId;
+    }
+
+    public LongFilter fkAddressLinePlatformId() {
+        if (this.fkAddressLinePlatformId == null) {
+            this.fkAddressLinePlatformId = new LongFilter();
+        }
+        return this.fkAddressLinePlatformId;
+    }
+
+    public void setFkAddressLinePlatformId(LongFilter fkAddressLinePlatformId) {
+        this.fkAddressLinePlatformId = fkAddressLinePlatformId;
+    }
+
     public Boolean getDistinct() {
-        return distinct;
+        return this.distinct;
     }
 
     public void setDistinct(Boolean distinct) {
@@ -575,64 +289,40 @@ public class AddressLineCriteria implements Serializable, Criteria {
         }
         final AddressLineCriteria that = (AddressLineCriteria) o;
         return (
-            Objects.equals(id, that.id) &&
-            Objects.equals(addressLineCode, that.addressLineCode) &&
-            Objects.equals(applicationDate, that.applicationDate) &&
-            Objects.equals(codeTypeModification, that.codeTypeModification) &&
-            Objects.equals(modificationId, that.modificationId) &&
-            Objects.equals(entityType, that.entityType) &&
-            Objects.equals(invoicingLineStatus, that.invoicingLineStatus) &&
-            Objects.equals(platformType, that.platformType) &&
-            Objects.equals(platformReceptionRegNumber, that.platformReceptionRegNumber) &&
-            Objects.equals(pdpSocialRaison, that.pdpSocialRaison) &&
-            Objects.equals(pdpCommercialName, that.pdpCommercialName) &&
-            Objects.equals(platformReceptionDataContact, that.platformReceptionDataContact) &&
-            Objects.equals(platformPeriodStart, that.platformPeriodStart) &&
-            Objects.equals(platformPeriodEnd, that.platformPeriodEnd) &&
-            Objects.equals(platformReceptionState, that.platformReceptionState) &&
-            Objects.equals(managementLegalEngagement, that.managementLegalEngagement) &&
-            Objects.equals(managementService, that.managementService) &&
-            Objects.equals(managementServiceOrLegal, that.managementServiceOrLegal) &&
-            Objects.equals(moa, that.moa) &&
-            Objects.equals(moaOnly, that.moaOnly) &&
-            Objects.equals(managementStatePayment, that.managementStatePayment) &&
-            Objects.equals(modificationDate, that.modificationDate) &&
-            Objects.equals(pkRoutingCodeId, that.pkRoutingCodeId) &&
-            Objects.equals(fkAddressLineSirenId, that.fkAddressLineSirenId) &&
-            Objects.equals(fkAddressLineSiretId, that.fkAddressLineSiretId) &&
-            Objects.equals(distinct, that.distinct)
+            Objects.equals(this.instanceID, that.instanceID) &&
+            Objects.equals(this.addressLineID, that.addressLineID) &&
+            Objects.equals(this.addressSuffix, that.addressSuffix) &&
+            Objects.equals(this.effectBeginDate, that.effectBeginDate) &&
+            Objects.equals(this.effectEndDate, that.effectEndDate) &&
+            Objects.equals(this.creationDate, that.creationDate) &&
+            Objects.equals(this.creationBy, that.creationBy) &&
+            Objects.equals(this.lastModificationDate, that.lastModificationDate) &&
+            Objects.equals(this.modifiedBy, that.modifiedBy) &&
+            Objects.equals(this.fkAddressLineRoutingCodeId, that.fkAddressLineRoutingCodeId) &&
+            Objects.equals(this.fkAddressLineSirenId, that.fkAddressLineSirenId) &&
+            Objects.equals(this.fkAddressLineSiretId, that.fkAddressLineSiretId) &&
+            Objects.equals(this.fkAddressLinePlatformId, that.fkAddressLinePlatformId) &&
+            Objects.equals(this.distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-            id,
-            addressLineCode,
-            applicationDate,
-            codeTypeModification,
-            modificationId,
-            entityType,
-            invoicingLineStatus,
-            platformType,
-            platformReceptionRegNumber,
-            pdpSocialRaison,
-            pdpCommercialName,
-            platformReceptionDataContact,
-            platformPeriodStart,
-            platformPeriodEnd,
-            platformReceptionState,
-            managementLegalEngagement,
-            managementService,
-            managementServiceOrLegal,
-            moa,
-            moaOnly,
-            managementStatePayment,
-            modificationDate,
-            pkRoutingCodeId,
-            fkAddressLineSirenId,
-            fkAddressLineSiretId,
-            distinct
+            this.instanceID,
+            this.addressLineID,
+            this.addressSuffix,
+            this.effectBeginDate,
+            this.effectEndDate,
+            this.creationDate,
+            this.creationBy,
+            this.lastModificationDate,
+            this.modifiedBy,
+            this.fkAddressLineRoutingCodeId,
+            this.fkAddressLineSirenId,
+            this.fkAddressLineSiretId,
+            this.fkAddressLinePlatformId,
+            this.distinct
         );
     }
 
@@ -640,32 +330,27 @@ public class AddressLineCriteria implements Serializable, Criteria {
     @Override
     public String toString() {
         return "AddressLineCriteria{" +
-            (id != null ? "id=" + id + ", " : "") +
-            (addressLineCode != null ? "addressLineCode=" + addressLineCode + ", " : "") +
-            (applicationDate != null ? "applicationDate=" + applicationDate + ", " : "") +
-            (codeTypeModification != null ? "codeTypeModification=" + codeTypeModification + ", " : "") +
-            (modificationId != null ? "modificationId=" + modificationId + ", " : "") +
-            (entityType != null ? "entityType=" + entityType + ", " : "") +
-            (invoicingLineStatus != null ? "invoicingLineStatus=" + invoicingLineStatus + ", " : "") +
-            (platformType != null ? "platformType=" + platformType + ", " : "") +
-            (platformReceptionRegNumber != null ? "platformReceptionRegNumber=" + platformReceptionRegNumber + ", " : "") +
-            (pdpSocialRaison != null ? "pdpSocialRaison=" + pdpSocialRaison + ", " : "") +
-            (pdpCommercialName != null ? "pdpCommercialName=" + pdpCommercialName + ", " : "") +
-            (platformReceptionDataContact != null ? "platformReceptionDataContact=" + platformReceptionDataContact + ", " : "") +
-            (platformPeriodStart != null ? "platformPeriodStart=" + platformPeriodStart + ", " : "") +
-            (platformPeriodEnd != null ? "platformPeriodEnd=" + platformPeriodEnd + ", " : "") +
-            (platformReceptionState != null ? "platformReceptionState=" + platformReceptionState + ", " : "") +
-            (managementLegalEngagement != null ? "managementLegalEngagement=" + managementLegalEngagement + ", " : "") +
-            (managementService != null ? "managementService=" + managementService + ", " : "") +
-            (managementServiceOrLegal != null ? "managementServiceOrLegal=" + managementServiceOrLegal + ", " : "") +
-            (moa != null ? "moa=" + moa + ", " : "") +
-            (moaOnly != null ? "moaOnly=" + moaOnly + ", " : "") +
-            (managementStatePayment != null ? "managementStatePayment=" + managementStatePayment + ", " : "") +
-            (modificationDate != null ? "modificationDate=" + modificationDate + ", " : "") +
-            (pkRoutingCodeId != null ? "pkRoutingCodeId=" + pkRoutingCodeId + ", " : "") +
-            (fkAddressLineSirenId != null ? "fkAddressLineSirenId=" + fkAddressLineSirenId + ", " : "") +
-            (fkAddressLineSiretId != null ? "fkAddressLineSiretId=" + fkAddressLineSiretId + ", " : "") +
-            (distinct != null ? "distinct=" + distinct + ", " : "") +
+            (this.instanceID != null ? "id=" + this.instanceID + ", " : "") +
+            (this.addressLineID != null ? "addressLineID=" + this.addressLineID + ", " : "") +
+            (this.addressSuffix != null ? "addressSuffix=" + this.addressSuffix + ", " : "") +
+            (this.effectBeginDate != null ? "effectBeginDate=" + this.effectBeginDate + ", " : "") +
+            (this.effectEndDate != null ? "effectEndDate=" + this.effectEndDate + ", " : "") +
+            (this.creationDate != null ? "creationDate=" + this.creationDate + ", " : "") +
+            (this.creationBy != null ? "creationBy=" + this.creationBy + ", " : "") +
+            (this.lastModificationDate != null ? "lastModificationDate=" + this.lastModificationDate
+                + ", "
+                : "") +
+            (this.modifiedBy != null ? "modifiedBy=" + this.modifiedBy + ", " : "") +
+            (this.fkAddressLineRoutingCodeId != null ? "fkAddressLineRoutingCodeId="
+                + this.fkAddressLineRoutingCodeId + ", " : "") +
+            (this.fkAddressLineSirenId != null ? "fkAddressLineSirenId=" + this.fkAddressLineSirenId
+                + ", "
+                : "") +
+            (this.fkAddressLineSiretId != null ? "fkAddressLineSiretId=" + this.fkAddressLineSiretId
+                + ", " : "") +
+            (this.fkAddressLinePlatformId
+                != null ? "fkAddressLinePlatformId=" + this.fkAddressLinePlatformId + ", " : "") +
+            (this.distinct != null ? "distinct=" + this.distinct + ", " : "") +
             "}";
     }
 }

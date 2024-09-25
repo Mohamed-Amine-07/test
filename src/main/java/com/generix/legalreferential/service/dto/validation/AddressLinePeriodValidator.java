@@ -15,8 +15,8 @@ public class AddressLinePeriodValidator implements ConstraintValidator<AddressLi
     public boolean isValid(Object obj, ConstraintValidatorContext constraintValidatorContext) {
         if (obj instanceof AddressLineDTO) {
             AddressLineDTO addressLineDTO = (AddressLineDTO) obj;
-            if (addressLineDTO.getPlatformPeriodEnd() != null) {
-                return addressLineDTO.getPlatformPeriodStart().compareTo(addressLineDTO.getPlatformPeriodEnd()) < 0;
+            if (addressLineDTO.getEffectEndDate() != null) {
+                return addressLineDTO.getEffectBeginDate().compareTo(addressLineDTO.getEffectEndDate()) < 0;
             }
             return true;
         }

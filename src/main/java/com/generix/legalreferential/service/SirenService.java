@@ -1,7 +1,9 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.custom.CustomSirenDTO;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -58,10 +60,18 @@ public interface SirenService {
     void delete(Long id);
 
     /**
-     * Find Siren By sirenNum
+     * Find Siren By siren
      *
-     * @param sirenNum sirenNum
+     * @param siren sirenNum
      * @return the entity
      */
-    Optional<CustomSirenDTO> findBySirenNum(String sirenNum);
+    Optional<AnnuaireSirenResponse> findByCodeInseeAndEnvigueur(String siren, LocalDate dateObservation, List<String> champs);
+
+    /**
+     * Find Siren By idInstance
+     *
+     * @param siren sirenNum
+     * @return the entity
+     */
+    Optional<AnnuaireSirenResponse> findByIdInstance(Long siren, List<String> champs);
 }
