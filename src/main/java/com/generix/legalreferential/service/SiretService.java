@@ -1,7 +1,10 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.CustomSiretDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -58,10 +61,27 @@ public interface SiretService {
     void delete(Long id);
 
     /**
-     * Find Siret By sirenNum
+     * Find Siret By instanceID
      *
-     * @param siretNum sirenNum
+     * @param instanceID instanceID
+     * @param champs     list of field to be set
      * @return the entity
      */
-    Optional<CustomSiretDTO> findBySiretNum(String siretNum);
+    Optional<AnnuaireSiretResponse> findByIdInstance(Long instanceID, List<String> champs);
+
+    /**
+     * Find Siret By codeInsee
+     *
+     * @param codeInsee       instanceID
+     * @param dateObservation observation date
+     * @param champs          list of field to be set
+     * @param inclure         list of object to be set
+     * @return the entity
+     */
+    Optional<AnnuaireSiretWithSirenDTO> findByCodeInseeAndEnvigueur(
+        String codeInsee,
+        LocalDate dateObservation,
+        List<String> champs,
+        List<String> inclure
+    );
 }

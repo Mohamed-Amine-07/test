@@ -18,7 +18,7 @@ public class AddressLineValidator implements ConstraintValidator<AddressLineCons
         }
         if (obj instanceof AddressLine) {
             AddressLine adr = (AddressLine) obj;
-            return adr.getFkAddressLineSiren() != null || adr.getFkAddressLineSiret() != null || adr.getPkRoutingCode() != null
+            return adr.getFkAddressLineSiren() != null || adr.getFkAddressLineSiret() != null || adr.getFkAddressLineRoutingCode() != null
                 ? true
                 : false;
         } else {

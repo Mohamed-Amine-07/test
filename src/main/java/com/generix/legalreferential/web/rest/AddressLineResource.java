@@ -17,7 +17,6 @@ import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -78,116 +77,88 @@ public class AddressLineResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("/address-lines")
+    @Hidden
     public ResponseEntity<AddressLineDTO> createAddressLine(@Valid @RequestBody AddressLineDTO addressLineDTO) throws URISyntaxException {
-        log.debug("REST request to save AddressLine : {}", addressLineDTO);
-        if (addressLineDTO.getId() != null) {
-            throw new BadRequestAlertException("A new addressLine cannot already have an ID", ENTITY_NAME, "idexists");
+        this.log.debug("REST request to save AddressLine : {}", addressLineDTO);
+        if (addressLineDTO.getInstanceID() == null) {
+            throw new BadRequestAlertException("A new addressLine cannot have not an ID", ENTITY_NAME, "idexists");
         }
-
-        AddressLineDTO result;
-        try {
-            result = addressLineService.save(addressLineDTO);
-        } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_address_line_code")) {
-                throw new BadRequestAlertException("Address Line Code already in use", ENTITY_NAME, "codeExists");
-            } else {
-                throw e;
-            }
-        }
-
+        AddressLineDTO result = this.addressLineService.save(addressLineDTO);
         return ResponseEntity
-            .created(new URI("/api/address-lines/" + result.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
+            .created(new URI("/api/address-lines/" + result.getInstanceID()))
+            .headers(HeaderUtil.createEntityCreationAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
             .body(result);
     }
 
     /**
      * {@code PUT  /address-lines/:id} : Updates an existing addressLine.
      *
-     * @param id             the id of the addressLineDTO to save.
+     * @param id the id of the addressLineDTO to save.
      * @param addressLineDTO the addressLineDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
-     * addressLineDTO, or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid, or
-     * with status {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated addressLineDTO,
+     * or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid,
+     * or with status {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/address-lines/{id}")
+    @Hidden
     public ResponseEntity<AddressLineDTO> updateAddressLine(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody AddressLineDTO addressLineDTO
     ) throws URISyntaxException {
-        log.debug("REST request to update AddressLine : {}, {}", id, addressLineDTO);
-        if (addressLineDTO.getId() == null) {
+        this.log.debug("REST request to update AddressLine : {}, {}", id, addressLineDTO);
+        if (addressLineDTO.getInstanceID() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
-        if (!Objects.equals(id, addressLineDTO.getId())) {
+        if (!Objects.equals(id, addressLineDTO.getInstanceID())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!addressLineRepository.existsById(id)) {
+        if (!this.addressLineRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        AddressLineDTO result;
-        try {
-            result = addressLineService.update(addressLineDTO);
-        } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_address_line_code")) {
-                throw new BadRequestAlertException("Address Line Code already in use", ENTITY_NAME, "codeExists");
-            } else {
-                throw e;
-            }
-        }
-
+        AddressLineDTO result = this.addressLineService.update(addressLineDTO);
         return ResponseEntity
             .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, addressLineDTO.getId().toString()))
+            .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, addressLineDTO.getInstanceID().toString()))
             .body(result);
     }
 
     /**
-     * {@code PATCH  /address-lines/:id} : Partial updates given fields of an existing addressLine,
-     * field will ignore if it is null
+     * {@code PATCH  /address-lines/:id} : Partial updates given fields of an existing addressLine, field will ignore if it is null
      *
-     * @param id             the id of the addressLineDTO to save.
+     * @param id the id of the addressLineDTO to save.
      * @param addressLineDTO the addressLineDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
-     * addressLineDTO, or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid, or
-     * with status {@code 404 (Not Found)} if the addressLineDTO is not found, or with status
-     * {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated addressLineDTO,
+     * or with status {@code 400 (Bad Request)} if the addressLineDTO is not valid,
+     * or with status {@code 404 (Not Found)} if the addressLineDTO is not found,
+     * or with status {@code 500 (Internal Server Error)} if the addressLineDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/address-lines/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @Hidden
     public ResponseEntity<AddressLineDTO> partialUpdateAddressLine(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody AddressLineDTO addressLineDTO
     ) throws URISyntaxException {
-        log.debug("REST request to partial update AddressLine partially : {}, {}", id, addressLineDTO);
-        if (addressLineDTO.getId() == null) {
+        this.log.debug("REST request to partial update AddressLine partially : {}, {}", id, addressLineDTO);
+        if (addressLineDTO.getInstanceID() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
-        if (!Objects.equals(id, addressLineDTO.getId())) {
+        if (!Objects.equals(id, addressLineDTO.getInstanceID())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!addressLineRepository.existsById(id)) {
+        if (!this.addressLineRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<AddressLineDTO> result;
-        try {
-            result = addressLineService.partialUpdate(addressLineDTO);
-        } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_address_line_code")) {
-                throw new BadRequestAlertException("Address Line Code already in use", ENTITY_NAME, "codeExists");
-            } else {
-                throw e;
-            }
-        }
+        Optional<AddressLineDTO> result = this.addressLineService.partialUpdate(addressLineDTO);
 
         return ResponseUtil.wrapOrNotFound(
             result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, addressLineDTO.getId().toString())
+            HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, addressLineDTO.getInstanceID().toString())
         );
     }
 
@@ -196,16 +167,16 @@ public class AddressLineResource {
      *
      * @param pageable the pagination information.
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of addressLines in
-     * body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of addressLines in body.
      */
     @GetMapping("/address-lines")
+    @Hidden
     public ResponseEntity<List<AddressLineDTO>> getAllAddressLines(
         AddressLineCriteria criteria,
         @org.springdoc.api.annotations.ParameterObject Pageable pageable
     ) {
-        log.debug("REST request to get AddressLines by criteria: {}", criteria);
-        Page<AddressLineDTO> page = addressLineQueryService.findByCriteria(criteria, pageable);
+        this.log.debug("REST request to get AddressLines by criteria: {}", criteria);
+        Page<AddressLineDTO> page = this.addressLineQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
@@ -217,22 +188,23 @@ public class AddressLineResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/address-lines/count")
+    @Hidden
     public ResponseEntity<Long> countAddressLines(AddressLineCriteria criteria) {
-        log.debug("REST request to count AddressLines by criteria: {}", criteria);
-        return ResponseEntity.ok().body(addressLineQueryService.countByCriteria(criteria));
+        this.log.debug("REST request to count AddressLines by criteria: {}", criteria);
+        return ResponseEntity.ok().body(this.addressLineQueryService.countByCriteria(criteria));
     }
 
     /**
      * {@code GET  /address-lines/:id} : get the "id" addressLine.
      *
      * @param id the id of the addressLineDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the
-     * addressLineDTO, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the addressLineDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/address-lines/{id}")
+    @Hidden
     public ResponseEntity<AddressLineDTO> getAddressLine(@PathVariable Long id) {
-        log.debug("REST request to get AddressLine : {}", id);
-        Optional<AddressLineDTO> addressLineDTO = addressLineService.findOne(id);
+        this.log.debug("REST request to get AddressLine : {}", id);
+        Optional<AddressLineDTO> addressLineDTO = this.addressLineService.findOne(id);
         return ResponseUtil.wrapOrNotFound(addressLineDTO);
     }
 
@@ -243,12 +215,13 @@ public class AddressLineResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/address-lines/{id}")
+    @Hidden
     public ResponseEntity<Void> deleteAddressLine(@PathVariable Long id) {
-        log.debug("REST request to delete AddressLine : {}", id);
-        addressLineService.delete(id);
+        this.log.debug("REST request to delete AddressLine : {}", id);
+        this.addressLineService.delete(id);
         return ResponseEntity
             .noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
+            .headers(HeaderUtil.createEntityDeletionAlert(this.applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
 }

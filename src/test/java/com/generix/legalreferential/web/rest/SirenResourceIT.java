@@ -16,13 +16,12 @@ import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.mapper.SirenMapper;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
@@ -46,10 +45,10 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @AutoConfigureMockMvc
 @WithMockUser(authorities = { "LEGALREF_ADMIN" })
-public class SirenResourceIT {
+class SirenResourceIT {
 
-    private static final String DEFAULT_SIREN_NUM = "AAAAAAAAA";
-    private static final String UPDATED_SIREN_NUM = "BBBBBBBBB";
+    private static final String DEFAULT_SIREN = "AAAAAAAAA";
+    private static final String UPDATED_SIREN = "BBBBBBBBB";
 
     private static final String DEFAULT_COMPANY_NAME = "AAAAAAAAAA";
     private static final String UPDATED_COMPANY_NAME = "BBBBBBBBBB";
@@ -60,14 +59,14 @@ public class SirenResourceIT {
     private static final TypeEntiteDestinataire DEFAULT_ENTITY_TYPE = TypeEntiteDestinataire.PUBLIQUE;
     private static final TypeEntiteDestinataire UPDATED_ENTITY_TYPE = TypeEntiteDestinataire.ASSUJETTI;
 
-    private static final Instant DEFAULT_MODIFICATION_DATE = Instant.ofEpochMilli(0L);
-    private static final Instant UPDATED_MODIFICATION_DATE = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+    private static final Statut DEFAULT_STATUS = Statut.A;
+    private static final Statut UPDATED_STATUS = Statut.I;
 
     private static final String ENTITY_API_URL = "/api/sirens";
-    private static final String ENTITY_API_URL_ID = SirenResourceIT.ENTITY_API_URL + "/{id}";
+    private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
     private static Random random = new Random();
-    private static AtomicLong count = new AtomicLong(SirenResourceIT.random.nextInt() + (2 * Integer.MAX_VALUE));
+    private static AtomicLong count = new AtomicLong(random.nextInt() + (2 * Integer.MAX_VALUE));
 
     @Autowired
     private SirenRepository sirenRepository;
@@ -93,12 +92,14 @@ public class SirenResourceIT {
      */
     public static Siren createEntity(EntityManager em) {
         Siren siren = new Siren()
-            .sirenNum(SirenResourceIT.DEFAULT_SIREN_NUM)
-            .companyName(SirenResourceIT.DEFAULT_COMPANY_NAME)
-            .entityType(SirenResourceIT.DEFAULT_ENTITY_TYPE);
+            .siren(DEFAULT_SIREN)
+            .companyName(DEFAULT_COMPANY_NAME)
+            .entityType(DEFAULT_ENTITY_TYPE)
+            .status(DEFAULT_STATUS);
         siren.setIssuer(SirenResourceIT.DEFAULT_ISSUER);
         siren.setClientID(SirenResourceIT.DEFAULT_CLIENTID);
         siren.setOwner(SirenResourceIT.DEFAULT_OWNER);
+        siren.setInstanceID(100L);
         return siren;
     }
 
@@ -110,12 +111,10 @@ public class SirenResourceIT {
      */
     public static Siren createUpdatedEntity(EntityManager em) {
         Siren siren = new Siren()
-            .sirenNum(SirenResourceIT.UPDATED_SIREN_NUM)
-            .companyName(SirenResourceIT.UPDATED_COMPANY_NAME)
-            .entityType(SirenResourceIT.UPDATED_ENTITY_TYPE);
-        siren.setIssuer(SirenResourceIT.DEFAULT_ISSUER);
-        siren.setClientID(SirenResourceIT.DEFAULT_CLIENTID);
-        siren.setOwner(SirenResourceIT.DEFAULT_OWNER);
+            .siren(UPDATED_SIREN)
+            .companyName(UPDATED_COMPANY_NAME)
+            .entityType(UPDATED_ENTITY_TYPE)
+            .status(UPDATED_STATUS);
         return siren;
     }
 
@@ -131,7 +130,7 @@ public class SirenResourceIT {
 
     @BeforeEach
     public void initTest() {
-        this.siren = SirenResourceIT.createEntity(this.em);
+        this.siren = createEntity(this.em);
     }
 
     private static void initStaticSecurityUtils() {
@@ -151,7 +150,7 @@ public class SirenResourceIT {
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
         this.restSirenMockMvc.perform(
-                post(SirenResourceIT.ENTITY_API_URL)
+                post(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -162,23 +161,24 @@ public class SirenResourceIT {
         List<Siren> sirenList = this.sirenRepository.findAll();
         assertThat(sirenList).hasSize(databaseSizeBeforeCreate + 1);
         Siren testSiren = sirenList.get(sirenList.size() - 1);
-        assertThat(testSiren.getSirenNum()).isEqualTo(SirenResourceIT.DEFAULT_SIREN_NUM);
-        assertThat(testSiren.getCompanyName()).isEqualTo(SirenResourceIT.DEFAULT_COMPANY_NAME);
-        assertThat(testSiren.getEntityType()).isEqualTo(SirenResourceIT.DEFAULT_ENTITY_TYPE);
+        assertThat(testSiren.getSiren()).isEqualTo(DEFAULT_SIREN);
+        assertThat(testSiren.getCompanyName()).isEqualTo(DEFAULT_COMPANY_NAME);
+        assertThat(testSiren.getEntityType()).isEqualTo(DEFAULT_ENTITY_TYPE);
+        assertThat(testSiren.getStatus()).isEqualTo(DEFAULT_STATUS);
     }
 
     @Test
     @Transactional
     void createSirenWithExistingId() throws Exception {
         // Create the Siren with an existing ID
-        this.siren.setId(1L);
+        this.siren.setInstanceID(null);
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         int databaseSizeBeforeCreate = this.sirenRepository.findAll().size();
 
         // An entity with an existing ID cannot be created, so this API call must fail
         this.restSirenMockMvc.perform(
-                post(SirenResourceIT.ENTITY_API_URL)
+                post(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -192,16 +192,16 @@ public class SirenResourceIT {
 
     @Test
     @Transactional
-    void checkSirenNumIsRequired() throws Exception {
+    void checkSirenIsRequired() throws Exception {
         int databaseSizeBeforeTest = this.sirenRepository.findAll().size();
         // set the field null
-        this.siren.setSirenNum(null);
+        this.siren.setSiren(null);
 
         // Create the Siren, which fails.
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         this.restSirenMockMvc.perform(
-                post(SirenResourceIT.ENTITY_API_URL)
+                post(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -223,7 +223,7 @@ public class SirenResourceIT {
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         this.restSirenMockMvc.perform(
-                post(SirenResourceIT.ENTITY_API_URL)
+                post(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -245,7 +245,29 @@ public class SirenResourceIT {
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         this.restSirenMockMvc.perform(
-                post(SirenResourceIT.ENTITY_API_URL)
+                post(ENTITY_API_URL)
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
+            )
+            .andExpect(status().isBadRequest());
+
+        List<Siren> sirenList = this.sirenRepository.findAll();
+        assertThat(sirenList).hasSize(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
+    void checkStatusIsRequired() throws Exception {
+        int databaseSizeBeforeTest = this.sirenRepository.findAll().size();
+        // set the field null
+        this.siren.setStatus(null);
+
+        // Create the Siren, which fails.
+        SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
+
+        this.restSirenMockMvc.perform(
+                post(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -263,13 +285,14 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL + "?sort=id,desc"))
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL + "?sort=instanceID,desc"))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.[*].id").value(hasItem(this.siren.getId().intValue())))
-            .andExpect(jsonPath("$.[*].sirenNum").value(hasItem(SirenResourceIT.DEFAULT_SIREN_NUM)))
-            .andExpect(jsonPath("$.[*].companyName").value(hasItem(SirenResourceIT.DEFAULT_COMPANY_NAME)))
-            .andExpect(jsonPath("$.[*].entityType").value(hasItem(SirenResourceIT.DEFAULT_ENTITY_TYPE.toString())));
+            .andExpect(jsonPath("$.[*].instanceID").value(hasItem(this.siren.getInstanceID().intValue())))
+            .andExpect(jsonPath("$.[*].siren").value(hasItem(DEFAULT_SIREN)))
+            .andExpect(jsonPath("$.[*].companyName").value(hasItem(DEFAULT_COMPANY_NAME)))
+            .andExpect(jsonPath("$.[*].entityType").value(hasItem(DEFAULT_ENTITY_TYPE.toString())))
+            .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS.toString())));
     }
 
     @Test
@@ -279,13 +302,14 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get the siren
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL_ID, this.siren.getId()))
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL_ID, this.siren.getInstanceID()))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.id").value(this.siren.getId().intValue()))
-            .andExpect(jsonPath("$.sirenNum").value(SirenResourceIT.DEFAULT_SIREN_NUM))
-            .andExpect(jsonPath("$.companyName").value(SirenResourceIT.DEFAULT_COMPANY_NAME))
-            .andExpect(jsonPath("$.entityType").value(SirenResourceIT.DEFAULT_ENTITY_TYPE.toString()));
+            .andExpect(jsonPath("$.instanceID").value(this.siren.getInstanceID().intValue()))
+            .andExpect(jsonPath("$.siren").value(DEFAULT_SIREN))
+            .andExpect(jsonPath("$.companyName").value(DEFAULT_COMPANY_NAME))
+            .andExpect(jsonPath("$.entityType").value(DEFAULT_ENTITY_TYPE.toString()))
+            .andExpect(jsonPath("$.status").value(DEFAULT_STATUS.toString()));
     }
 
     @Test
@@ -294,81 +318,81 @@ public class SirenResourceIT {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
 
-        Long id = this.siren.getId();
+        Long id = this.siren.getInstanceID();
 
-        defaultSirenShouldBeFound("id.equals=" + id);
-        defaultSirenShouldNotBeFound("id.notEquals=" + id);
+        defaultSirenShouldBeFound("instanceID.equals=" + id);
+        defaultSirenShouldNotBeFound("instanceID.notEquals=" + id);
 
-        defaultSirenShouldBeFound("id.greaterThanOrEqual=" + id);
-        defaultSirenShouldNotBeFound("id.greaterThan=" + id);
+        defaultSirenShouldBeFound("instanceID.greaterThanOrEqual=" + id);
+        defaultSirenShouldNotBeFound("instanceID.greaterThan=" + id);
 
-        defaultSirenShouldBeFound("id.lessThanOrEqual=" + id);
-        defaultSirenShouldNotBeFound("id.lessThan=" + id);
+        defaultSirenShouldBeFound("instanceID.lessThanOrEqual=" + id);
+        defaultSirenShouldNotBeFound("instanceID.lessThan=" + id);
     }
 
     @Test
     @Transactional
-    void getAllSirensBySirenNumIsEqualToSomething() throws Exception {
+    void getAllSirensBySirenIsEqualToSomething() throws Exception {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
 
-        // Get all the sirenList where sirenNum equals to DEFAULT_SIREN_NUM
-        defaultSirenShouldBeFound("sirenNum.equals=" + SirenResourceIT.DEFAULT_SIREN_NUM);
+        // Get all the sirenList where siren equals to DEFAULT_SIREN
+        defaultSirenShouldBeFound("siren.equals=" + DEFAULT_SIREN);
 
-        // Get all the sirenList where sirenNum equals to UPDATED_SIREN_NUM
-        defaultSirenShouldNotBeFound("sirenNum.equals=" + SirenResourceIT.UPDATED_SIREN_NUM);
+        // Get all the sirenList where siren equals to UPDATED_SIREN
+        defaultSirenShouldNotBeFound("siren.equals=" + UPDATED_SIREN);
     }
 
     @Test
     @Transactional
-    void getAllSirensBySirenNumIsInShouldWork() throws Exception {
+    void getAllSirensBySirenIsInShouldWork() throws Exception {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
 
-        // Get all the sirenList where sirenNum in DEFAULT_SIREN_NUM or UPDATED_SIREN_NUM
-        defaultSirenShouldBeFound("sirenNum.in=" + SirenResourceIT.DEFAULT_SIREN_NUM + "," + SirenResourceIT.UPDATED_SIREN_NUM);
+        // Get all the sirenList where siren in DEFAULT_SIREN or UPDATED_SIREN
+        defaultSirenShouldBeFound("siren.in=" + DEFAULT_SIREN + "," + UPDATED_SIREN);
 
-        // Get all the sirenList where sirenNum equals to UPDATED_SIREN_NUM
-        defaultSirenShouldNotBeFound("sirenNum.in=" + SirenResourceIT.UPDATED_SIREN_NUM);
+        // Get all the sirenList where siren equals to UPDATED_SIREN
+        defaultSirenShouldNotBeFound("siren.in=" + UPDATED_SIREN);
     }
 
     @Test
     @Transactional
-    void getAllSirensBySirenNumIsNullOrNotNull() throws Exception {
+    void getAllSirensBySirenIsNullOrNotNull() throws Exception {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
 
-        // Get all the sirenList where sirenNum is not null
-        defaultSirenShouldBeFound("sirenNum.specified=true");
+        // Get all the sirenList where siren is not null
+        defaultSirenShouldBeFound("siren.specified=true");
 
-        // Get all the sirenList where sirenNum is null
-        defaultSirenShouldNotBeFound("sirenNum.specified=false");
+        // Get all the sirenList where siren is null
+        defaultSirenShouldNotBeFound("siren.specified=false");
     }
 
     @Test
     @Transactional
-    void getAllSirensBySirenNumContainsSomething() throws Exception {
+    void getAllSirensBySirenContainsSomething() throws Exception {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
 
-        // Get all the sirenList where sirenNum contains DEFAULT_SIREN_NUM
-        defaultSirenShouldBeFound("sirenNum.contains=" + SirenResourceIT.DEFAULT_SIREN_NUM);
+        // Get all the sirenList where siren contains DEFAULT_SIREN
+        defaultSirenShouldBeFound("siren.contains=" + DEFAULT_SIREN);
 
-        // Get all the sirenList where sirenNum contains UPDATED_SIREN_NUM
-        defaultSirenShouldNotBeFound("sirenNum.contains=" + SirenResourceIT.UPDATED_SIREN_NUM);
+        // Get all the sirenList where siren contains UPDATED_SIREN
+        defaultSirenShouldNotBeFound("siren.contains=" + UPDATED_SIREN);
     }
 
     @Test
     @Transactional
-    void getAllSirensBySirenNumNotContainsSomething() throws Exception {
+    void getAllSirensBySirenNotContainsSomething() throws Exception {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
 
-        // Get all the sirenList where sirenNum does not contain DEFAULT_SIREN_NUM
-        defaultSirenShouldNotBeFound("sirenNum.doesNotContain=" + SirenResourceIT.DEFAULT_SIREN_NUM);
+        // Get all the sirenList where siren does not contain DEFAULT_SIREN
+        defaultSirenShouldNotBeFound("siren.doesNotContain=" + DEFAULT_SIREN);
 
-        // Get all the sirenList where sirenNum does not contain UPDATED_SIREN_NUM
-        defaultSirenShouldBeFound("sirenNum.doesNotContain=" + SirenResourceIT.UPDATED_SIREN_NUM);
+        // Get all the sirenList where siren does not contain UPDATED_SIREN
+        defaultSirenShouldBeFound("siren.doesNotContain=" + UPDATED_SIREN);
     }
 
     @Test
@@ -378,10 +402,10 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList where companyName equals to DEFAULT_COMPANY_NAME
-        defaultSirenShouldBeFound("companyName.equals=" + SirenResourceIT.DEFAULT_COMPANY_NAME);
+        defaultSirenShouldBeFound("companyName.equals=" + DEFAULT_COMPANY_NAME);
 
         // Get all the sirenList where companyName equals to UPDATED_COMPANY_NAME
-        defaultSirenShouldNotBeFound("companyName.equals=" + SirenResourceIT.UPDATED_COMPANY_NAME);
+        defaultSirenShouldNotBeFound("companyName.equals=" + UPDATED_COMPANY_NAME);
     }
 
     @Test
@@ -391,10 +415,10 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList where companyName in DEFAULT_COMPANY_NAME or UPDATED_COMPANY_NAME
-        defaultSirenShouldBeFound("companyName.in=" + SirenResourceIT.DEFAULT_COMPANY_NAME + "," + SirenResourceIT.UPDATED_COMPANY_NAME);
+        defaultSirenShouldBeFound("companyName.in=" + DEFAULT_COMPANY_NAME + "," + UPDATED_COMPANY_NAME);
 
         // Get all the sirenList where companyName equals to UPDATED_COMPANY_NAME
-        defaultSirenShouldNotBeFound("companyName.in=" + SirenResourceIT.UPDATED_COMPANY_NAME);
+        defaultSirenShouldNotBeFound("companyName.in=" + UPDATED_COMPANY_NAME);
     }
 
     @Test
@@ -417,10 +441,10 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList where companyName contains DEFAULT_COMPANY_NAME
-        defaultSirenShouldBeFound("companyName.contains=" + SirenResourceIT.DEFAULT_COMPANY_NAME);
+        defaultSirenShouldBeFound("companyName.contains=" + DEFAULT_COMPANY_NAME);
 
         // Get all the sirenList where companyName contains UPDATED_COMPANY_NAME
-        defaultSirenShouldNotBeFound("companyName.contains=" + SirenResourceIT.UPDATED_COMPANY_NAME);
+        defaultSirenShouldNotBeFound("companyName.contains=" + UPDATED_COMPANY_NAME);
     }
 
     @Test
@@ -430,10 +454,10 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList where companyName does not contain DEFAULT_COMPANY_NAME
-        defaultSirenShouldNotBeFound("companyName.doesNotContain=" + SirenResourceIT.DEFAULT_COMPANY_NAME);
+        defaultSirenShouldNotBeFound("companyName.doesNotContain=" + DEFAULT_COMPANY_NAME);
 
         // Get all the sirenList where companyName does not contain UPDATED_COMPANY_NAME
-        defaultSirenShouldBeFound("companyName.doesNotContain=" + SirenResourceIT.UPDATED_COMPANY_NAME);
+        defaultSirenShouldBeFound("companyName.doesNotContain=" + UPDATED_COMPANY_NAME);
     }
 
     @Test
@@ -443,10 +467,10 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList where entityType equals to DEFAULT_ENTITY_TYPE
-        defaultSirenShouldBeFound("entityType.equals=" + SirenResourceIT.DEFAULT_ENTITY_TYPE);
+        defaultSirenShouldBeFound("entityType.equals=" + DEFAULT_ENTITY_TYPE);
 
         // Get all the sirenList where entityType equals to UPDATED_ENTITY_TYPE
-        defaultSirenShouldNotBeFound("entityType.equals=" + SirenResourceIT.UPDATED_ENTITY_TYPE);
+        defaultSirenShouldNotBeFound("entityType.equals=" + UPDATED_ENTITY_TYPE);
     }
 
     @Test
@@ -456,10 +480,10 @@ public class SirenResourceIT {
         this.sirenRepository.saveAndFlush(this.siren);
 
         // Get all the sirenList where entityType in DEFAULT_ENTITY_TYPE or UPDATED_ENTITY_TYPE
-        defaultSirenShouldBeFound("entityType.in=" + SirenResourceIT.DEFAULT_ENTITY_TYPE + "," + SirenResourceIT.UPDATED_ENTITY_TYPE);
+        defaultSirenShouldBeFound("entityType.in=" + DEFAULT_ENTITY_TYPE + "," + UPDATED_ENTITY_TYPE);
 
         // Get all the sirenList where entityType equals to UPDATED_ENTITY_TYPE
-        defaultSirenShouldNotBeFound("entityType.in=" + SirenResourceIT.UPDATED_ENTITY_TYPE);
+        defaultSirenShouldNotBeFound("entityType.in=" + UPDATED_ENTITY_TYPE);
     }
 
     @Test
@@ -477,12 +501,50 @@ public class SirenResourceIT {
 
     @Test
     @Transactional
+    void getAllSirensByStatusIsEqualToSomething() throws Exception {
+        // Initialize the database
+        this.sirenRepository.saveAndFlush(this.siren);
+
+        // Get all the sirenList where status equals to DEFAULT_STATUS
+        defaultSirenShouldBeFound("status.equals=" + DEFAULT_STATUS);
+
+        // Get all the sirenList where status equals to UPDATED_STATUS
+        defaultSirenShouldNotBeFound("status.equals=" + UPDATED_STATUS);
+    }
+
+    @Test
+    @Transactional
+    void getAllSirensByStatusIsInShouldWork() throws Exception {
+        // Initialize the database
+        this.sirenRepository.saveAndFlush(this.siren);
+
+        // Get all the sirenList where status in DEFAULT_STATUS or UPDATED_STATUS
+        defaultSirenShouldBeFound("status.in=" + DEFAULT_STATUS + "," + UPDATED_STATUS);
+
+        // Get all the sirenList where status equals to UPDATED_STATUS
+        defaultSirenShouldNotBeFound("status.in=" + UPDATED_STATUS);
+    }
+
+    @Test
+    @Transactional
+    void getAllSirensByStatusIsNullOrNotNull() throws Exception {
+        // Initialize the database
+        this.sirenRepository.saveAndFlush(this.siren);
+
+        // Get all the sirenList where status is not null
+        defaultSirenShouldBeFound("status.specified=true");
+
+        // Get all the sirenList where status is null
+        defaultSirenShouldNotBeFound("status.specified=false");
+    }
+
+    @Test
+    @Transactional
     void getAllSirensByPkSiretIsEqualToSomething() throws Exception {
         Siret pkSiret;
         if (TestUtil.findAll(this.em, Siret.class).isEmpty()) {
-            Siren sirenTmp = this.sirenRepository.saveAndFlush(this.siren);
+            this.sirenRepository.saveAndFlush(this.siren);
             pkSiret = SiretResourceIT.createEntity(this.em);
-            pkSiret.setFkSiretSiren(sirenTmp);
         } else {
             pkSiret = TestUtil.findAll(this.em, Siret.class).get(0);
         }
@@ -490,7 +552,7 @@ public class SirenResourceIT {
         this.em.flush();
         this.siren.addPkSiret(pkSiret);
         this.sirenRepository.saveAndFlush(this.siren);
-        Long pkSiretId = pkSiret.getId();
+        Long pkSiretId = pkSiret.getInstanceID();
 
         // Get all the sirenList where pkSiret equals to pkSiretId
         defaultSirenShouldBeFound("pkSiretId.equals=" + pkSiretId);
@@ -507,11 +569,13 @@ public class SirenResourceIT {
             this.sirenRepository.saveAndFlush(this.siren);
             pkAddressLine = AddressLineResourceIT.createEntity(this.em);
             Siren siren = SirenResourceIT.createEntity(this.em);
-            siren.setSirenNum("AAAAAAAA1");
+            siren.setSiren("AAAAAAAA1");
+            siren.setInstanceID(101L);
             this.em.persist(siren);
             Siret siret = SiretResourceIT.createEntity(this.em);
-            siret.setSiretNum("AAAAAAAA2");
+            siret.setSiret("AAAAAAAA2");
             siret.setFkSiretSiren(siren);
+            siret.setInstanceID(101L);
             this.em.persist(siret);
             pkAddressLine.setFkAddressLineSiret(siret);
         } else {
@@ -521,7 +585,7 @@ public class SirenResourceIT {
         this.em.flush();
         this.siren.addPkAddressLine(pkAddressLine);
         this.sirenRepository.saveAndFlush(this.siren);
-        Long pkAddressLineId = pkAddressLine.getId();
+        Long pkAddressLineId = pkAddressLine.getInstanceID();
 
         // Get all the sirenList where pkAddressLine equals to pkAddressLineId
         defaultSirenShouldBeFound("pkAddressLineId.equals=" + pkAddressLineId);
@@ -534,16 +598,17 @@ public class SirenResourceIT {
      * Executes the search, and checks that the default entity is returned.
      */
     private void defaultSirenShouldBeFound(String filter) throws Exception {
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL + "?sort=id,desc&" + filter))
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL + "?sort=instanceID,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
-            .andExpect(jsonPath("$.[*].id").value(hasItem(this.siren.getId().intValue())))
-            .andExpect(jsonPath("$.[*].sirenNum").value(hasItem(SirenResourceIT.DEFAULT_SIREN_NUM)))
-            .andExpect(jsonPath("$.[*].companyName").value(hasItem(SirenResourceIT.DEFAULT_COMPANY_NAME)))
-            .andExpect(jsonPath("$.[*].entityType").value(hasItem(SirenResourceIT.DEFAULT_ENTITY_TYPE.toString())));
+            .andExpect(jsonPath("$.[*].instanceID").value(hasItem(this.siren.getInstanceID().intValue())))
+            .andExpect(jsonPath("$.[*].siren").value(hasItem(DEFAULT_SIREN)))
+            .andExpect(jsonPath("$.[*].companyName").value(hasItem(DEFAULT_COMPANY_NAME)))
+            .andExpect(jsonPath("$.[*].entityType").value(hasItem(DEFAULT_ENTITY_TYPE.toString())))
+            .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS.toString())));
 
         // Check, that the count call also returns 1
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL + "/count?sort=id,desc&" + filter))
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL + "/count?sort=instanceID,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(content().string("1"));
@@ -553,14 +618,14 @@ public class SirenResourceIT {
      * Executes the search, and checks that the default entity is not returned.
      */
     private void defaultSirenShouldNotBeFound(String filter) throws Exception {
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL + "?sort=id,desc&" + filter))
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL + "?sort=instanceID,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$").isEmpty());
 
         // Check, that the count call also returns 0
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL + "/count?sort=id,desc&" + filter))
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL + "/count?sort=instanceID,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(content().string("0"));
@@ -570,7 +635,7 @@ public class SirenResourceIT {
     @Transactional
     void getNonExistingSiren() throws Exception {
         // Get the siren
-        this.restSirenMockMvc.perform(get(SirenResourceIT.ENTITY_API_URL_ID, Long.MAX_VALUE)).andExpect(status().isNotFound());
+        this.restSirenMockMvc.perform(get(ENTITY_API_URL_ID, Long.MAX_VALUE)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -582,17 +647,14 @@ public class SirenResourceIT {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
 
         // Update the siren
-        Siren updatedSiren = this.sirenRepository.findById(this.siren.getId()).get();
+        Siren updatedSiren = this.sirenRepository.findById(this.siren.getInstanceID()).get();
         // Disconnect from session so that the updates on updatedSiren are not directly saved in db
         this.em.detach(updatedSiren);
-        updatedSiren
-            .sirenNum(SirenResourceIT.UPDATED_SIREN_NUM)
-            .companyName(SirenResourceIT.UPDATED_COMPANY_NAME)
-            .entityType(SirenResourceIT.UPDATED_ENTITY_TYPE);
+        updatedSiren.siren(UPDATED_SIREN).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE).status(UPDATED_STATUS);
         SirenDTO sirenDTO = this.sirenMapper.toDto(updatedSiren);
 
         this.restSirenMockMvc.perform(
-                put(SirenResourceIT.ENTITY_API_URL_ID, sirenDTO.getId())
+                put(ENTITY_API_URL_ID, sirenDTO.getInstanceID())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -603,23 +665,24 @@ public class SirenResourceIT {
         List<Siren> sirenList = this.sirenRepository.findAll();
         assertThat(sirenList).hasSize(databaseSizeBeforeUpdate);
         Siren testSiren = sirenList.get(sirenList.size() - 1);
-        assertThat(testSiren.getSirenNum()).isEqualTo(SirenResourceIT.UPDATED_SIREN_NUM);
-        assertThat(testSiren.getCompanyName()).isEqualTo(SirenResourceIT.UPDATED_COMPANY_NAME);
-        assertThat(testSiren.getEntityType()).isEqualTo(SirenResourceIT.UPDATED_ENTITY_TYPE);
+        assertThat(testSiren.getSiren()).isEqualTo(UPDATED_SIREN);
+        assertThat(testSiren.getCompanyName()).isEqualTo(UPDATED_COMPANY_NAME);
+        assertThat(testSiren.getEntityType()).isEqualTo(UPDATED_ENTITY_TYPE);
+        assertThat(testSiren.getStatus()).isEqualTo(UPDATED_STATUS);
     }
 
     @Test
     @Transactional
     void putNonExistingSiren() throws Exception {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
-        this.siren.setId(SirenResourceIT.count.incrementAndGet());
+        this.siren.setInstanceID(count.incrementAndGet());
 
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         // If the entity doesn't have an ID, it will throw BadRequestAlertException
         this.restSirenMockMvc.perform(
-                put(SirenResourceIT.ENTITY_API_URL_ID, sirenDTO.getId())
+                put(ENTITY_API_URL_ID, sirenDTO.getInstanceID())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -635,14 +698,14 @@ public class SirenResourceIT {
     @Transactional
     void putWithIdMismatchSiren() throws Exception {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
-        this.siren.setId(SirenResourceIT.count.incrementAndGet());
+        this.siren.setInstanceID(count.incrementAndGet());
 
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
         this.restSirenMockMvc.perform(
-                put(SirenResourceIT.ENTITY_API_URL_ID, SirenResourceIT.count.incrementAndGet())
+                put(ENTITY_API_URL_ID, count.incrementAndGet())
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -658,14 +721,14 @@ public class SirenResourceIT {
     @Transactional
     void putWithMissingIdPathParamSiren() throws Exception {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
-        this.siren.setId(SirenResourceIT.count.incrementAndGet());
+        this.siren.setInstanceID(count.incrementAndGet());
 
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
         this.restSirenMockMvc.perform(
-                put(SirenResourceIT.ENTITY_API_URL)
+                put(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -687,15 +750,12 @@ public class SirenResourceIT {
 
         // Update the siren using partial update
         Siren partialUpdatedSiren = new Siren();
-        partialUpdatedSiren.setId(this.siren.getId());
+        partialUpdatedSiren.setInstanceID(this.siren.getInstanceID());
 
-        partialUpdatedSiren
-            .sirenNum(SirenResourceIT.UPDATED_SIREN_NUM)
-            .companyName(SirenResourceIT.UPDATED_COMPANY_NAME)
-            .entityType(SirenResourceIT.UPDATED_ENTITY_TYPE);
+        partialUpdatedSiren.siren(UPDATED_SIREN).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE).status(UPDATED_STATUS);
 
         this.restSirenMockMvc.perform(
-                patch(SirenResourceIT.ENTITY_API_URL_ID, partialUpdatedSiren.getId())
+                patch(ENTITY_API_URL_ID, partialUpdatedSiren.getInstanceID())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedSiren))
@@ -706,9 +766,10 @@ public class SirenResourceIT {
         List<Siren> sirenList = this.sirenRepository.findAll();
         assertThat(sirenList).hasSize(databaseSizeBeforeUpdate);
         Siren testSiren = sirenList.get(sirenList.size() - 1);
-        assertThat(testSiren.getSirenNum()).isEqualTo(SirenResourceIT.UPDATED_SIREN_NUM);
-        assertThat(testSiren.getCompanyName()).isEqualTo(SirenResourceIT.UPDATED_COMPANY_NAME);
-        assertThat(testSiren.getEntityType()).isEqualTo(SirenResourceIT.UPDATED_ENTITY_TYPE);
+        assertThat(testSiren.getSiren()).isEqualTo(UPDATED_SIREN);
+        assertThat(testSiren.getCompanyName()).isEqualTo(UPDATED_COMPANY_NAME);
+        assertThat(testSiren.getEntityType()).isEqualTo(UPDATED_ENTITY_TYPE);
+        assertThat(testSiren.getStatus()).isEqualTo(UPDATED_STATUS);
     }
 
     @Test
@@ -721,15 +782,12 @@ public class SirenResourceIT {
 
         // Update the siren using partial update
         Siren partialUpdatedSiren = new Siren();
-        partialUpdatedSiren.setId(this.siren.getId());
+        partialUpdatedSiren.setInstanceID(this.siren.getInstanceID());
 
-        partialUpdatedSiren
-            .sirenNum(SirenResourceIT.UPDATED_SIREN_NUM)
-            .companyName(SirenResourceIT.UPDATED_COMPANY_NAME)
-            .entityType(SirenResourceIT.UPDATED_ENTITY_TYPE);
+        partialUpdatedSiren.siren(UPDATED_SIREN).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE).status(UPDATED_STATUS);
 
         this.restSirenMockMvc.perform(
-                patch(SirenResourceIT.ENTITY_API_URL_ID, partialUpdatedSiren.getId())
+                patch(ENTITY_API_URL_ID, partialUpdatedSiren.getInstanceID())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedSiren))
@@ -740,23 +798,24 @@ public class SirenResourceIT {
         List<Siren> sirenList = this.sirenRepository.findAll();
         assertThat(sirenList).hasSize(databaseSizeBeforeUpdate);
         Siren testSiren = sirenList.get(sirenList.size() - 1);
-        assertThat(testSiren.getSirenNum()).isEqualTo(SirenResourceIT.UPDATED_SIREN_NUM);
-        assertThat(testSiren.getCompanyName()).isEqualTo(SirenResourceIT.UPDATED_COMPANY_NAME);
-        assertThat(testSiren.getEntityType()).isEqualTo(SirenResourceIT.UPDATED_ENTITY_TYPE);
+        assertThat(testSiren.getSiren()).isEqualTo(UPDATED_SIREN);
+        assertThat(testSiren.getCompanyName()).isEqualTo(UPDATED_COMPANY_NAME);
+        assertThat(testSiren.getEntityType()).isEqualTo(UPDATED_ENTITY_TYPE);
+        assertThat(testSiren.getStatus()).isEqualTo(UPDATED_STATUS);
     }
 
     @Test
     @Transactional
     void patchNonExistingSiren() throws Exception {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
-        this.siren.setId(SirenResourceIT.count.incrementAndGet());
+        this.siren.setInstanceID(count.incrementAndGet());
 
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         // If the entity doesn't have an ID, it will throw BadRequestAlertException
         this.restSirenMockMvc.perform(
-                patch(SirenResourceIT.ENTITY_API_URL_ID, sirenDTO.getId())
+                patch(ENTITY_API_URL_ID, sirenDTO.getInstanceID())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -772,14 +831,14 @@ public class SirenResourceIT {
     @Transactional
     void patchWithIdMismatchSiren() throws Exception {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
-        this.siren.setId(SirenResourceIT.count.incrementAndGet());
+        this.siren.setInstanceID(count.incrementAndGet());
 
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
         this.restSirenMockMvc.perform(
-                patch(SirenResourceIT.ENTITY_API_URL_ID, SirenResourceIT.count.incrementAndGet())
+                patch(ENTITY_API_URL_ID, count.incrementAndGet())
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -795,14 +854,14 @@ public class SirenResourceIT {
     @Transactional
     void patchWithMissingIdPathParamSiren() throws Exception {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
-        this.siren.setId(SirenResourceIT.count.incrementAndGet());
+        this.siren.setInstanceID(count.incrementAndGet());
 
         // Create the Siren
         SirenDTO sirenDTO = this.sirenMapper.toDto(this.siren);
 
         // If url ID doesn't match entity ID, it will throw BadRequestAlertException
         this.restSirenMockMvc.perform(
-                patch(SirenResourceIT.ENTITY_API_URL)
+                patch(ENTITY_API_URL)
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(sirenDTO))
@@ -823,9 +882,7 @@ public class SirenResourceIT {
         int databaseSizeBeforeDelete = this.sirenRepository.findAll().size();
 
         // Delete the siren
-        this.restSirenMockMvc.perform(
-                delete(SirenResourceIT.ENTITY_API_URL_ID, this.siren.getId()).with(csrf()).accept(MediaType.APPLICATION_JSON)
-            )
+        this.restSirenMockMvc.perform(delete(ENTITY_API_URL_ID, this.siren.getInstanceID()).with(csrf()).accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNoContent());
 
         // Validate the database contains one less item

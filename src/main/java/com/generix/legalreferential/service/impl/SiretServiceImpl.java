@@ -4,9 +4,12 @@ import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.CustomSiretDTO;
-import com.generix.legalreferential.service.mapper.CustomSiretMapper;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
 import com.generix.legalreferential.service.mapper.SiretMapper;
+import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,68 +31,95 @@ public class SiretServiceImpl implements SiretService {
 
     private final SiretMapper siretMapper;
 
-    private final CustomSiretMapper customSiretMapper;
+    private final AnnuaireSiretMapper annuaireSiretMapper;
 
-    public SiretServiceImpl(SiretRepository siretRepository, SiretMapper siretMapper, CustomSiretMapper customSiretMapper) {
+    public SiretServiceImpl(SiretRepository siretRepository, SiretMapper siretMapper, AnnuaireSiretMapper annuaireSiretMapper) {
         this.siretRepository = siretRepository;
         this.siretMapper = siretMapper;
-        this.customSiretMapper = customSiretMapper;
+        this.annuaireSiretMapper = annuaireSiretMapper;
     }
 
     @Override
     public SiretDTO save(SiretDTO siretDTO) {
-        log.debug("Request to save Siret : {}", siretDTO);
-        Siret siret = siretMapper.toEntity(siretDTO);
-        siret = siretRepository.save(siret);
-        return siretMapper.toDto(siret);
+        this.log.debug("Request to save Siret : {}", siretDTO);
+        Siret siret = this.siretMapper.toEntity(siretDTO);
+        siret = this.siretRepository.save(siret);
+        return this.siretMapper.toDto(siret);
     }
 
     @Override
     public SiretDTO update(SiretDTO siretDTO) {
-        log.debug("Request to update Siret : {}", siretDTO);
-        Siret siret = siretMapper.toEntity(siretDTO);
-        siret = siretRepository.save(siret);
-        return siretMapper.toDto(siret);
+        this.log.debug("Request to update Siret : {}", siretDTO);
+        Siret siret = this.siretMapper.toEntity(siretDTO);
+        siret = this.siretRepository.save(siret);
+        return this.siretMapper.toDto(siret);
     }
 
     @Override
     public Optional<SiretDTO> partialUpdate(SiretDTO siretDTO) {
-        log.debug("Request to partially update Siret : {}", siretDTO);
+        this.log.debug("Request to partially update Siret : {}", siretDTO);
 
-        return siretRepository
-            .findById(siretDTO.getId())
+        return this.siretRepository.findById(siretDTO.getInstanceID())
             .map(existingSiret -> {
-                siretMapper.partialUpdate(existingSiret, siretDTO);
+                this.siretMapper.partialUpdate(existingSiret, siretDTO);
 
                 return existingSiret;
             })
-            .map(siretRepository::save)
-            .map(siretMapper::toDto);
+            .map(this.siretRepository::save)
+            .map(this.siretMapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<SiretDTO> findAll(Pageable pageable) {
-        log.debug("Request to get all Sirets");
-        return siretRepository.findAll(pageable).map(siretMapper::toDto);
+        this.log.debug("Request to get all Sirets");
+        return this.siretRepository.findAll(pageable).map(this.siretMapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<SiretDTO> findOne(Long id) {
-        log.debug("Request to get Siret : {}", id);
-        return siretRepository.findById(id).map(siretMapper::toDto);
+        this.log.debug("Request to get Siret : {}", id);
+        return this.siretRepository.findById(id).map(this.siretMapper::toDto);
     }
 
     @Override
     public void delete(Long id) {
-        log.debug("Request to delete Siret : {}", id);
-        siretRepository.deleteById(id);
+        this.log.debug("Request to delete Siret : {}", id);
+        this.siretRepository.deleteById(id);
+    }
+
+    /**
+     * Find Siret By instanceID
+     *
+     * @param instanceID siretNum
+     * @param champs
+     * @return the entity
+     */
+    @Override
+    public Optional<AnnuaireSiretResponse> findByIdInstance(Long instanceID, List<String> champs) {
+        this.log.debug("Request to get Siret by idInstance : {},[{}]", instanceID, champs);
+        if (champs != null && !champs.isEmpty()) {
+            return this.siretRepository.findById(instanceID).map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs));
+        } else {
+            return this.siretRepository.findById(instanceID).map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el));
+        }
     }
 
     @Override
-    public Optional<CustomSiretDTO> findBySiretNum(String siretNum) {
-        log.debug("Request to get Siren by sirenNum : {}", siretNum);
-        return siretRepository.findBySiretNum(siretNum).map(customSiretMapper::siretToCustomSiretDTO);
+    public Optional<AnnuaireSiretWithSirenDTO> findByCodeInseeAndEnvigueur(
+        String codeInsee,
+        LocalDate dateObservation,
+        List<String> champs,
+        List<String> inclure
+    ) {
+        this.log.debug("Request to get Siret by codeInsee : {}, {}, [{}], [{}]", codeInsee, dateObservation, champs, inclure);
+        if (champs != null && !champs.isEmpty()) {
+            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation)
+                .map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs, inclure));
+        } else {
+            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation)
+                .map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(el));
+        }
     }
 }

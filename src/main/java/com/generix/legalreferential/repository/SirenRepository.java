@@ -1,27 +1,36 @@
 package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.Siren;
-import java.util.List;
+import java.time.LocalDate;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 /**
  * Spring Data JPA repository for the Siren entity.
  */
-@SuppressWarnings("unused")
 @Repository
 public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecificationExecutor<Siren> {
-    @Query(value = "SELECT s.* FROM siren s WHERE s.origin_insert = 'fake'", nativeQuery = true)
-    List<Long> findAllFakeData();
-
-    @Modifying
-    @Query(value = "DELETE FROM Siren adr WHERE adr.id in ?1")
-    void dropAllFakeData(List<Long> ids);
-
-    @Query(value = "SELECT s.* FROM siren s WHERE s.siren_num = ?1", nativeQuery = true)
-    Optional<Siren> findBySirenNum(String sirenNum);
+    @Query(
+        value = "SELECT sn.* FROM siren sn " +
+        "LEFT JOIN address_line ad1 ON ad1.fk_address_line_siren_instance_id = sn.instance_id " +
+        "LEFT JOIN siret st1 ON st1.fk_siret_siren_instance_id = sn.instance_id " +
+        "LEFT JOIN address_line ad2 ON ad2.fk_address_line_siret_instance_id = st1.instance_id " +
+        "LEFT JOIN siret st2 ON st2.fk_siret_siren_instance_id = sn.instance_id " +
+        "LEFT JOIN routing_code rt1 ON rt1.fk_routing_code_siret_instance_id = st2.instance_id " +
+        "LEFT JOIN address_line ad3 ON ad3.fk_address_line_routing_code_instance_id = rt1.instance_id " +
+        "WHERE " +
+        "sn.siren = ?1 " +
+        "and ( " +
+        "(ad1.effect_begin_date < ?2 AND (ad1.effect_end_date IS NULL OR  ad1.effect_end_date > ?2 )) " +
+        "OR " +
+        "(ad2.effect_begin_date < ?2 AND (ad2.effect_end_date IS NULL OR  ad2.effect_end_date > ?2 )) " +
+        "OR " +
+        "(ad3.effect_begin_date < ?2 AND (ad3.effect_end_date IS NULL OR  ad3.effect_end_date > ?2 )) " +
+        ") ",
+        nativeQuery = true
+    )
+    Optional<Siren> findByCodeInseeAndEnvigueur(String sirenNum, LocalDate dateObservation);
 }

@@ -11,14 +11,14 @@ class SiretDTOTest {
     void dtoEqualsVerifier() throws Exception {
         TestUtil.equalsVerifier(SiretDTO.class);
         SiretDTO siretDTO1 = new SiretDTO();
-        siretDTO1.setId(1L);
+        siretDTO1.setInstanceID(1L);
         SiretDTO siretDTO2 = new SiretDTO();
         assertThat(siretDTO1).isNotEqualTo(siretDTO2);
-        siretDTO2.setId(siretDTO1.getId());
+        siretDTO2.setInstanceID(siretDTO1.getInstanceID());
         assertThat(siretDTO1).isEqualTo(siretDTO2);
-        siretDTO2.setId(2L);
+        siretDTO2.setInstanceID(2L);
         assertThat(siretDTO1).isNotEqualTo(siretDTO2);
-        siretDTO1.setId(null);
+        siretDTO1.setInstanceID(null);
         assertThat(siretDTO1).isNotEqualTo(siretDTO2);
     }
 }

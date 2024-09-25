@@ -1,11 +1,11 @@
-id;routing_code;label;type;modification_date
-1;HTTP Salvador;Shoes;DUNS;2023-07-21T00:24:04
-2;modular Cross-platform;synthesize;ODETTE;2023-07-20T15:41:24
-3;Account de;Lilangeni d'Azur a;GLN;2023-07-21T05:59:53
-4;Champagne-Ardenne Avon;deposit;DUNS;2023-07-20T21:44:04
-5;Soft ubiquitous Luxembourg;Franche-Comté;GLN;2023-07-20T23:03:59
-6;virtual Saint-Jacques;Small Lesotho;GLN;2023-07-21T11:55:06
-7;b relationships Cotton;demand-driven b Borders;GLN;2023-07-20T16:34:07
-8;Antigua-et-Barbuda plug-and-play;Money;GLN;2023-07-20T18:45:19
-9;invoice;facilitate Zimbabwe transmitting;CODESERVICE;2023-07-21T09:45:56
-10;Incredible;relationships invoice;ODETTE;2023-07-20T23:18:13
+instance_id;routing_code_id;status;routing_code_label;routing_code_type;administrative_status;legal_engagement_management;address_line_1;address_line_2;address_line_3;address_postal_code;address_city;address_country_subdivision;address_country_code;address_country_label;issuer;client_id;owner;created_date;last_modified_date;origin_insert
+1;HTTP Salvador;A;bypass;incentivize Money;Implemented Account;false;c system;calculate c Automotive;Moldavie;Avon Progr;Soft ubiquitous Luxembourg;Franche-Comté;Account in;Ma;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+2;b Keyboard;I;demand-driven b Borders;COM;b;true;Money;hack up;interactive Executif;SCSI blue ;olive firewall;THX;Account;De;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+3;Customer-focused Pastourelle definition;A;program parsing;back-end Account;compressing Adaptive invoice;false;array;Agent Customer-focused;Automotive;neural-net;generation Metal;AGP indexing Auvergne;b Avon inv;pa;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+4;Future-proofed users best-of-breed;I;bypassing b b;invoice Superviseur;c;false;Slovaquie;Rubber Unbranded;connecting payment c;c;real-time;pixel Luxembourg Executif;Table Loan;sy;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+5;User-centric;I;instruction Computer Sri;Administrateur;Licensed unleash policy;true;disintermediate quantify Garden;Steel driver Account;Wooden;b dedicate;Bike;5th a Compatible;paradigms ;Au;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+6;Intelligent Handcrafted Intelligent;I;migration Rubber maroon;Concrete;Computer Keyboard enterprise;false;target Money Polarised;incentivize Manager Salad;PCI b;customized;Incredible coherent;compelling users;full-range;Gl;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+7;program b;A;Gloves experiences;mobile synergy;Computer enable a;true;bricks-and-clicks open;Tools;synergies;synthesize;Triple-buffered b;Vision-oriented Soft;c b Clothi;mi;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+8;overriding;A;optimal hacking b;synthesizing reciprocal Cambridgeshire;a a;false;SMS Cuban;leverage;wireless;navigate B;Arménie Lorraine c;functionalities;defect;la;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+9;Picardie Rubber c;I;homogeneous Ingenieur;c;Pastourelle Organic Cedi;true;services Hryvnia;a;application protocol;interactiv;Kwanza;Bedfordshire;Automotive;JB;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app
+10;benchmark;A;installation back-end Licensed;Technicien;payment Bedfordshire Malagasy;true;Avon Charlemagne USB;connect Small Soft;Somalie Soft;c bypassin;Oberkampf Grocery Franche-Comté;Balanced;Picardie F;co;https://auth.staging.apps.generix.biz/auth/realms/legalreferential2;legalref_client;legalref_admin;2024-08-19T20:54:02;2024-08-19T20:54:02;app

@@ -1,6 +1,11 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,4 +60,19 @@ public interface AddressLineService {
      * @param id the id of the entity.
      */
     void delete(Long id);
+
+    /**
+     * Search by Criteria
+     *
+     * @param addressLineRequest
+     * @return
+     */
+    AnnuaireAddressLineResponse searchByCriteria(AnnuaireAddressLineRequest addressLineRequest);
+
+    Optional<AnnuaireAddressLineDTO> findByIdentifiantAdressage(
+        String identifiantAdressage,
+        LocalDate dateObservation,
+        List<String> champs,
+        List<String> inclure
+    );
 }

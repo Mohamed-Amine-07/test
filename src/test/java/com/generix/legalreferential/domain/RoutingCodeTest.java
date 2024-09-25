@@ -11,13 +11,13 @@ class RoutingCodeTest {
     void equalsVerifier() throws Exception {
         TestUtil.equalsVerifier(RoutingCode.class);
         RoutingCode routingCode1 = new RoutingCode();
-        routingCode1.setId(1L);
+        routingCode1.setInstanceID(1L);
         RoutingCode routingCode2 = new RoutingCode();
-        routingCode2.setId(routingCode1.getId());
+        routingCode2.setInstanceID(routingCode1.getInstanceID());
         assertThat(routingCode1).isEqualTo(routingCode2);
-        routingCode2.setId(2L);
+        routingCode2.setInstanceID(2L);
         assertThat(routingCode1).isNotEqualTo(routingCode2);
-        routingCode1.setId(null);
+        routingCode1.setInstanceID(null);
         assertThat(routingCode1).isNotEqualTo(routingCode2);
     }
 }

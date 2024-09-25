@@ -1,11 +1,14 @@
 package com.generix.legalreferential.aop.logging;
 
+import static org.slf4j.LoggerFactory.getLogger;
+
+import com.generix.legalreferential.security.SecurityUtils;
 import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Date;
-
-import com.generix.legalreferential.security.SecurityUtils;
-import org.apache.commons.lang3.StringUtils;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import javax.ws.rs.core.Response;
 import org.apache.logging.log4j.Level;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -20,22 +23,14 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.context.support.StandardServletEnvironment;
 import tech.jhipster.config.JHipsterConstants;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.ws.rs.core.Response;
-
-import static org.slf4j.LoggerFactory.getLogger;
 
 /**
  * Aspect for logging execution of service and repository Spring components.
- *
+ * <p>
  * By default, it only runs with the "dev" profile.
  */
 @Aspect
@@ -93,11 +88,11 @@ public class LoggingAspect extends ServletRequestAttributes {
      * Advice that logs methods throwing exceptions.
      *
      * @param joinPoint join point for advice.
-     * @param e exception.
+     * @param e         exception.
      */
     @AfterThrowing(pointcut = "applicationPackagePointcut() && springBeanPointcut()", throwing = "e")
     public void logAfterThrowing(JoinPoint joinPoint, Throwable e) {
-        if (env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
+        if (this.env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
             logger(joinPoint)
                 .error(
                     "Exception in {}() with cause = '{}' and exception = '{}'",
@@ -132,83 +127,65 @@ public class LoggingAspect extends ServletRequestAttributes {
         Response response = null;
         log.debug("Enter: {}() with argument[s] = {}", joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
         try {
-            if(RequestContextHolder.getRequestAttributes()!=null) {
+            if (RequestContextHolder.getRequestAttributes() != null) {
                 Object result = joinPoint.proceed();
                 if (result instanceof Response) {
                     response = (Response) result;
                 }
                 log.debug("Exit: {}() with result = {}", joinPoint.getSignature().getName(), result);
-                if (response != null)
-                    logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), response.getStatusInfo().getReasonPhrase());
+                if (response != null) {
+                    logDetails(
+                        joinPoint,
+                        System.currentTimeMillis() - start,
+                        response.getStatusInfo().getStatusCode(),
+                        response.getStatusInfo().getReasonPhrase()
+                    );
+                }
                 return result;
             }
             return null;
         } catch (IllegalArgumentException e) {
-            if(response!=null)
+            if (response != null) {
                 logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), e.getMessage());
+            }
             log.error("Illegal argument: {} in {}()", Arrays.toString(joinPoint.getArgs()), joinPoint.getSignature().getName());
             throw e;
         }
     }
 
     private void logDetails(ProceedingJoinPoint joinPoint, long executionTime, int status, String statusMessage) {
-        String logToShow = "";
-        String endpoint = "";
-        String method = null;
-        String tenantName = null;
-        if(joinPoint != null && joinPoint.getSignature() != null) {
-            endpoint = joinPoint.getSignature().getDeclaringTypeName() + "." + joinPoint.getSignature().getName();
-        }
-        String user ="";
-        try{
-            user = String.valueOf(SecurityUtils.getCurrentUserLogin());;
-        }catch(Exception e){
+        String endpoint = joinPoint.getSignature().getDeclaringTypeName() + "." + joinPoint.getSignature().getName();
+        String user = "";
+        try {
+            user = String.valueOf(SecurityUtils.getCurrentUserLogin());
+        } catch (Exception e) {
             user = SecurityUtils.getClientIDCurrentUser();
         }
 
-        if(request != null) {
-            method = request.getMethod();
-            tenantName = request.getHeader("X-TenantID");
-        }
+        String timestamp = new Date().toString();
+        String method = this.request.getMethod();
+        String tenantName = this.request.getHeader("X-TenantID");
 
         long start = System.currentTimeMillis();
-        logToShow+=("\"level\" : \""+ ((log.isDebugEnabled()) ? Level.DEBUG.name() : Level.INFO.name()) + "\", ");
-        logToShow+=("\"timestamp\" : \""+(new Timestamp(start)).toString() + "\", ");
-        logToShow+=("\"SystemId\" : \"" + SecurityUtils.getClientIDCurrentUser() + "\", ");
-        logToShow+=("\"ComponentID\" : \"TBD\", ");
-        if(StringUtils.isNotBlank(endpoint))
-            logToShow+=("\"operationId\" : \"" + endpoint.split("\\.")[endpoint.split("\\.").length-1]+"\", ");
-        else
-            logToShow+=("\"operationId\" : \"Undefined\", ");
-        if(request != null)
-            logToShow+=("\"CorrelationId\" : \""+ request.getParameter("requestId")+"\", ");
-        else
-            logToShow+=("\"CorrelationId\" : \"Undefined\", ");
-        if(tenantName != null)
-            logToShow+=("\"TenantId\" : \""+ tenantName+"\", ");
-        else
-            logToShow+=("\"TenantId\" : \"Undefined\", ");
-        if(request != null)
-            logToShow+=("\"insatnceId\" : \""+ request.getSession().getId()+"\", ");
-        else
-            logToShow+=("\"insatnceId\" : \"Undefined\", ");
-        logToShow+=("\"Starttime\" : \""+ start + "ms"+"\", ");
-        logToShow+=("\"Execution time\" : \""+ executionTime + "ms"+"\", ");
-        logToShow+=("\"message\" : \""+ statusMessage+"\", ");
-        if(tenantName != null)
-            logToShow+=("\"http method\" : \""+ method+"\", ");
-        else
-            logToShow+=("\"http method\" : \"Undefined\", ");
-        logToShow+=("\"Status\" : \""+ status+"\", ");
-        logToShow+=("\"clientId\" :"+SecurityUtils.getClientIDCurrentUser()+"\", ");
-        if(request != null)
-            logToShow+=("\"realm\" : "+request.getHeader("Origin")+"\", ");
-        else
-            logToShow+=("\"realm\" : "+request.getHeader("Origin")+"\", ");
-        logToShow+=("\"userId\" : "+user+"\"");
-        log.info(logToShow);
+        log.info("\"level\" : \"" + ((log.isDebugEnabled()) ? Level.DEBUG.name() : Level.INFO.name()));
+        log.info("\"timestamp\" : \"" + (new Timestamp(start)).toString());
+        log.info("\"SystemId\" : \"" + SecurityUtils.getClientIDCurrentUser());
+        log.info("\"ComponentID\" : \"TBD\"");
+        log.info("\"operationId\" : \"" + endpoint.split("\\.")[endpoint.split("\\.").length - 1] + "\"");
+        log.info("\"CorrelationId\" : \"" + this.request.getParameter("requestId") + "\"");
+        log.info("\"TenantId\" : \"" + tenantName + "\"");
+        log.info("\"insatnceId\" : \"" + this.request.getSession().getId() + "\"");
+        log.info("\"Starttime\" : \"" + start + "ms" + "\"");
+        log.info("\"Execution time\" : \"" + executionTime + "ms" + "\"");
+        log.info("\"message\" : \"" + statusMessage + "\"");
+        log.info("\"http method\" : \"" + method + "\"");
+        log.info("\"Status\" : \"" + status + "\"");
+        log.info("\"identity\" : \" {" + "\"");
+        log.info("               \"clientId\" :" + SecurityUtils.getClientIDCurrentUser() + "\"");
+        log.info("               \"realm\" : " + this.request.getHeader("Origin") + "\"");
+        log.info("               \"userId\" : " + user + "\"");
+        log.info("}" + "\"");
     }
-
 
     @Override
     public void setAttribute(String name, Object value, int scope) {
@@ -217,11 +194,9 @@ public class LoggingAspect extends ServletRequestAttributes {
                 return;
             }
             this.request.setAttribute(name, value);
-        }
-        else {
+        } else {
             HttpSession session = super.getSession(true);
             session.setAttribute(name, value);
         }
     }
-
 }

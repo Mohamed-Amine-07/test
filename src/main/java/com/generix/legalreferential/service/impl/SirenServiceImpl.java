@@ -4,9 +4,11 @@ import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.custom.CustomSirenDTO;
-import com.generix.legalreferential.service.mapper.CustomSirenMapper;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import com.generix.legalreferential.service.mapper.SirenMapper;
+import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSirenMapper;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,68 +30,83 @@ public class SirenServiceImpl implements SirenService {
 
     private final SirenMapper sirenMapper;
 
-    private final CustomSirenMapper customSirenMapper;
+    private final AnnuaireSirenMapper annuaireSirenMapper;
 
-    public SirenServiceImpl(SirenRepository sirenRepository, SirenMapper sirenMapper, CustomSirenMapper customSirenMapper) {
+    public SirenServiceImpl(SirenRepository sirenRepository, SirenMapper sirenMapper, AnnuaireSirenMapper annuaireSirenMapper) {
         this.sirenRepository = sirenRepository;
         this.sirenMapper = sirenMapper;
-        this.customSirenMapper = customSirenMapper;
+        this.annuaireSirenMapper = annuaireSirenMapper;
     }
 
     @Override
     public SirenDTO save(SirenDTO sirenDTO) {
-        log.debug("Request to save Siren : {}", sirenDTO);
-        Siren siren = sirenMapper.toEntity(sirenDTO);
-        siren = sirenRepository.save(siren);
-        return sirenMapper.toDto(siren);
+        this.log.debug("Request to save Siren : {}", sirenDTO);
+        Siren siren = this.sirenMapper.toEntity(sirenDTO);
+        siren = this.sirenRepository.save(siren);
+        return this.sirenMapper.toDto(siren);
     }
 
     @Override
     public SirenDTO update(SirenDTO sirenDTO) {
-        log.debug("Request to update Siren : {}", sirenDTO);
-        Siren siren = sirenMapper.toEntity(sirenDTO);
-        siren = sirenRepository.save(siren);
-        return sirenMapper.toDto(siren);
+        this.log.debug("Request to update Siren : {}", sirenDTO);
+        Siren siren = this.sirenMapper.toEntity(sirenDTO);
+        siren = this.sirenRepository.save(siren);
+        return this.sirenMapper.toDto(siren);
     }
 
     @Override
     public Optional<SirenDTO> partialUpdate(SirenDTO sirenDTO) {
-        log.debug("Request to partially update Siren : {}", sirenDTO);
+        this.log.debug("Request to partially update Siren : {}", sirenDTO);
 
-        return sirenRepository
-            .findById(sirenDTO.getId())
+        return this.sirenRepository.findById(sirenDTO.getInstanceID())
             .map(existingSiren -> {
-                sirenMapper.partialUpdate(existingSiren, sirenDTO);
+                this.sirenMapper.partialUpdate(existingSiren, sirenDTO);
 
                 return existingSiren;
             })
-            .map(sirenRepository::save)
-            .map(sirenMapper::toDto);
+            .map(this.sirenRepository::save)
+            .map(this.sirenMapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<SirenDTO> findAll(Pageable pageable) {
-        log.debug("Request to get all Sirens");
-        return sirenRepository.findAll(pageable).map(sirenMapper::toDto);
+        this.log.debug("Request to get all Sirens");
+        return this.sirenRepository.findAll(pageable).map(this.sirenMapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<SirenDTO> findOne(Long id) {
-        log.debug("Request to get Siren : {}", id);
-        return sirenRepository.findById(id).map(sirenMapper::toDto);
+        this.log.debug("Request to get Siren : {}", id);
+        return this.sirenRepository.findById(id).map(this.sirenMapper::toDto);
     }
 
     @Override
     public void delete(Long id) {
-        log.debug("Request to delete Siren : {}", id);
-        sirenRepository.deleteById(id);
+        this.log.debug("Request to delete Siren : {}", id);
+        this.sirenRepository.deleteById(id);
     }
 
     @Override
-    public Optional<CustomSirenDTO> findBySirenNum(String sirenNum) {
-        log.debug("Request to get Siren by sirenNum : {}", sirenNum);
-        return sirenRepository.findBySirenNum(sirenNum).map(customSirenMapper::sirenToCustomSirenDTO);
+    public Optional<AnnuaireSirenResponse> findByCodeInseeAndEnvigueur(String siren, LocalDate dateObservation, List<String> champs) {
+        this.log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
+        if (champs != null && !champs.isEmpty()) {
+            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation)
+                .map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs));
+        } else {
+            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation)
+                .map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
+        }
+    }
+
+    @Override
+    public Optional<AnnuaireSirenResponse> findByIdInstance(Long instanceID, List<String> champs) {
+        this.log.debug("Request to get Siren by idInstance : {},[{}]", instanceID, champs);
+        if (champs != null && !champs.isEmpty()) {
+            return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs));
+        } else {
+            return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
+        }
     }
 }

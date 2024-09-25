@@ -11,13 +11,13 @@ class AddressLineTest {
     void equalsVerifier() throws Exception {
         TestUtil.equalsVerifier(AddressLine.class);
         AddressLine addressLine1 = new AddressLine();
-        addressLine1.setId(1L);
+        addressLine1.setInstanceID(1L);
         AddressLine addressLine2 = new AddressLine();
-        addressLine2.setId(addressLine1.getId());
+        addressLine2.setInstanceID(addressLine1.getInstanceID());
         assertThat(addressLine1).isEqualTo(addressLine2);
-        addressLine2.setId(2L);
+        addressLine2.setInstanceID(2L);
         assertThat(addressLine1).isNotEqualTo(addressLine2);
-        addressLine1.setId(null);
+        addressLine1.setInstanceID(null);
         assertThat(addressLine1).isNotEqualTo(addressLine2);
     }
 }

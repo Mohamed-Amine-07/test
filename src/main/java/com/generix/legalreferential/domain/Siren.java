@@ -1,6 +1,7 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.HashSet;
@@ -9,11 +10,8 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
-import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -28,18 +26,16 @@ import org.hibernate.annotations.CacheConcurrencyStrategy;
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class Siren extends AbstractAuditingEntity implements Serializable {
 
-    private static final long serialVersionUID = -2073513155898848986L;
+    private static final long serialVersionUID = -4660340405785404361L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGeneratorSiren")
-    @SequenceGenerator(name = "sequenceGeneratorSiren", allocationSize = 1)
-    @Column(name = "id")
-    private Long id;
+    @Column(name = "instance_id")
+    private Long instanceID;
 
     @NotNull
     @Size(max = 9)
-    @Column(name = "siren_num", length = 9, nullable = false, unique = true)
-    private String sirenNum;
+    @Column(name = "siren", length = 9, nullable = false)
+    private String siren;
 
     @NotNull
     @Size(max = 100)
@@ -51,6 +47,11 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
     @Column(name = "entity_type", nullable = false)
     private TypeEntiteDestinataire entityType;
 
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private Statut status;
+
     @OneToMany(mappedBy = "fkSiretSiren")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "pkRoutingCodes", "pkAddressLines", "fkSiretSiren" }, allowSetters = true)
@@ -58,36 +59,39 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
 
     @OneToMany(mappedBy = "fkAddressLineSiren")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
-    @JsonIgnoreProperties(value = { "pkRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret" }, allowSetters = true)
+    @JsonIgnoreProperties(
+        value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },
+        allowSetters = true
+    )
     private Set<AddressLine> pkAddressLines = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     @Override
-    public Long getId() {
-        return this.id;
+    public Long getInstanceID() {
+        return this.instanceID;
     }
 
-    public Siren id(Long id) {
-        this.setId(id);
+    public Siren instanceID(Long id) {
+        this.setInstanceID(id);
         return this;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setInstanceID(Long id) {
+        this.instanceID = id;
     }
 
-    public String getSirenNum() {
-        return this.sirenNum;
+    public String getSiren() {
+        return this.siren;
     }
 
-    public Siren sirenNum(String sirenNum) {
-        this.setSirenNum(sirenNum);
+    public Siren siren(String siren) {
+        this.setSiren(siren);
         return this;
     }
 
-    public void setSirenNum(String sirenNum) {
-        this.sirenNum = sirenNum;
+    public void setSiren(String siren) {
+        this.siren = siren;
     }
 
     public String getCompanyName() {
@@ -114,6 +118,19 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
 
     public void setEntityType(TypeEntiteDestinataire entityType) {
         this.entityType = entityType;
+    }
+
+    public Statut getStatus() {
+        return this.status;
+    }
+
+    public Siren status(Statut status) {
+        this.setStatus(status);
+        return this;
+    }
+
+    public void setStatus(Statut status) {
+        this.status = status;
     }
 
     public Set<Siret> getPkSirets() {
@@ -188,7 +205,7 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
         if (!(o instanceof Siren)) {
             return false;
         }
-        return this.id != null && this.id.equals(((Siren) o).id);
+        return this.instanceID != null && this.instanceID.equals(((Siren) o).instanceID);
     }
 
     @Override
@@ -198,13 +215,14 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
     }
 
     // prettier-ignore
-  @Override
-  public String toString() {
-    return "Siren{" +
-        "id=" + getId() +
-        ", sirenNum='" + getSirenNum() + "'" +
-        ", companyName='" + getCompanyName() + "'" +
-        ", entityType='" + getEntityType() + "'" +
-        "}";
-  }
+    @Override
+    public String toString() {
+        return "Siren{" +
+            "id=" + getInstanceID() +
+            ", siren='" + getSiren() + "'" +
+            ", companyName='" + getCompanyName() + "'" +
+            ", entityType='" + getEntityType() + "'" +
+            ", status='" + getStatus() + "'" +
+            "}";
+    }
 }

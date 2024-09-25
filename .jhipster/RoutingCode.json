@@ -1,6 +1,6 @@
 {
   "applications": "*",
-  "changelogDate": "20230928091022",
+  "changelogDate": "20240820105903",
   "clientRootFolder": "legalReferential",
   "databaseType": "sql",
   "dto": "mapstruct",
@@ -8,27 +8,87 @@
   "entityTableName": "routing_code",
   "fields": [
     {
-      "fieldName": "routingCode",
+      "fieldName": "routingCodeID",
       "fieldType": "String",
       "fieldValidateRules": ["maxlength", "required"],
       "fieldValidateRulesMaxlength": "100"
     },
     {
-      "fieldName": "label",
-      "fieldType": "String",
-      "fieldValidateRules": ["maxlength", "required"],
-      "fieldValidateRulesMaxlength": "100"
-    },
-    {
-      "fieldName": "type",
-      "fieldType": "Type",
+      "fieldName": "status",
+      "fieldType": "Statut",
       "fieldValidateRules": ["required"],
-      "fieldValues": "DUNS (0060),GLN (0088),ODETTE (0177),CODESERVICE (0224)"
+      "fieldValues": "A (ACTIF),I (INACTIF)"
     },
     {
-      "fieldName": "modificationDate",
-      "fieldType": "Instant",
+      "fieldName": "routingCodeLabel",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "routingCodeType",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "administrativeStatus",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "100"
+    },
+    {
+      "fieldName": "legalEngagementManagement",
+      "fieldType": "Boolean",
       "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "addressLine1",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "addressLine2",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "addressLine3",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "addressPostalCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "10"
+    },
+    {
+      "fieldName": "addressCity",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "addressCountrySubdivision",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "255"
+    },
+    {
+      "fieldName": "addressCountryCode",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "10"
+    },
+    {
+      "fieldName": "addressCountryLabel",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength", "required"],
+      "fieldValidateRulesMaxlength": "2"
     }
   ],
   "fluentMethods": true,
@@ -40,10 +100,9 @@
   "relationships": [
     {
       "otherEntityName": "addressLine",
-      "otherEntityRelationshipName": "pkRoutingCode",
-      "ownerSide": false,
-      "relationshipName": "fkRoutingCodeAddressLine",
-      "relationshipType": "one-to-one"
+      "otherEntityRelationshipName": "fkAddressLineRoutingCode",
+      "relationshipName": "pkAddressLine",
+      "relationshipType": "one-to-many"
     },
     {
       "otherEntityName": "siret",

@@ -10,29 +10,15 @@ import com.generix.legalreferential.service.criteria.SiretCriteria;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import java.util.List;
-import java.util.stream.Collectors;
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
-import javax.persistence.TypedQuery;
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.JoinType;
-import javax.persistence.criteria.Path;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
-import org.hibernate.query.internal.QueryImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.jhipster.service.QueryService;
-import tech.jhipster.service.filter.LongFilter;
 
 /**
  * Service for executing complex queries for {@link Siret} entities in the database.
@@ -50,17 +36,13 @@ public class SiretQueryService extends QueryService<Siret> {
 
     private final SiretMapper siretMapper;
 
-    private final EntityManager em;
-
-    public SiretQueryService(SiretRepository siretRepository, SiretMapper siretMapper, EntityManager em) {
+    public SiretQueryService(SiretRepository siretRepository, SiretMapper siretMapper) {
         this.siretRepository = siretRepository;
         this.siretMapper = siretMapper;
-        this.em = em;
     }
 
     /**
      * Return a {@link List} of {@link SiretDTO} which matches the criteria from the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the matching entities.
      */
@@ -81,44 +63,11 @@ public class SiretQueryService extends QueryService<Siret> {
     public Page<SiretDTO> findByCriteria(SiretCriteria criteria, Pageable page) {
         this.log.debug("find by criteria : {}, page: {}", criteria, page);
         final Specification<Siret> specification = createSpecification(criteria);
-        Long totalRecords = this.countByCriteria(criteria);
-        SiretCriteria criteriaId = new SiretCriteria();
-        LongFilter longFilter = new LongFilter();
-        longFilter.setIn(getIDToInclude(specification, page));
-        criteriaId.setId(longFilter);
-        final Specification<Siret> specificationID = createSpecification(criteriaId);
-        List resultList = this.siretRepository.findAll(specificationID).stream().map(this.siretMapper::toDto).collect(Collectors.toList());
-
-        return new PageImpl<>(resultList, page, totalRecords);
-    }
-
-    private List<Long> getIDToInclude(Specification<Siret> specification, Pageable page) {
-        CriteriaBuilder criteriaBuilder = this.em.getCriteriaBuilder();
-        CriteriaQuery<Long> criteriaBuilderQuery = criteriaBuilder.createQuery(Long.class);
-        Root<Siret> root = criteriaBuilderQuery.from(Siret.class);
-        criteriaBuilderQuery.select(root.get(Siret_.id));
-        Sort.Order order = page.getSort().get().findFirst().orElse(null);
-        if (null != order && null != order.getProperty()) {
-            String property = order.getProperty();
-            String dir = order.getDirection().name();
-            Path path = root.get(property);
-            criteriaBuilderQuery.orderBy(Direction.ASC.name().equals(dir) ? criteriaBuilder.asc(path) : criteriaBuilder.desc(path));
-        }
-        Predicate predicate = specification.toPredicate(root, criteriaBuilderQuery, criteriaBuilder);
-        if (null != predicate) {
-            criteriaBuilderQuery.where(predicate);
-        }
-        TypedQuery<Long> sirenTypedQuery = this.em.createQuery(criteriaBuilderQuery);
-        QueryImpl<Long> query = (QueryImpl<Long>) sirenTypedQuery.unwrap(Query.class);
-        query.setFirstResult(page.getPageNumber() * page.getPageSize());
-        query.setMaxResults(page.getPageSize());
-
-        return query.list();
+        return this.siretRepository.findAll(specification, page).map(this.siretMapper::toDto);
     }
 
     /**
      * Return the number of matching entities in the database.
-     *
      * @param criteria The object which holds all the filters, which the entities should match.
      * @return the number of matching entities.
      */
@@ -141,42 +90,82 @@ public class SiretQueryService extends QueryService<Siret> {
             if (criteria.getDistinct() != null) {
                 specification = specification.and(distinct(criteria.getDistinct()));
             }
-            if (criteria.getId() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getId(), Siret_.id));
+            if (criteria.getInstanceID() != null) {
+                specification = specification.and(buildRangeSpecification(criteria.getInstanceID(), Siret_.instanceID));
             }
-            if (criteria.getSiretNum() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getSiretNum(), Siret_.siretNum));
+            if (criteria.getSiret() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getSiret(), Siret_.siret));
             }
-            if (criteria.getPrincipalEstablishment() != null) {
-                specification = specification.and(buildSpecification(criteria.getPrincipalEstablishment(), Siret_.principalEstablishment));
+            if (criteria.getStatus() != null) {
+                specification = specification.and(buildSpecification(criteria.getStatus(), Siret_.status));
             }
-            if (criteria.getLabel() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getLabel(), Siret_.label));
+            if (criteria.getEstablishmentType() != null) {
+                specification = specification.and(buildSpecification(criteria.getEstablishmentType(), Siret_.establishmentType));
             }
-            if (criteria.getAddressLigne1() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getAddressLigne1(), Siret_.addressLigne1));
+            if (criteria.getDenomination() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getDenomination(), Siret_.denomination));
             }
-            if (criteria.getAddressLigne2() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getAddressLigne2(), Siret_.addressLigne2));
+            if (criteria.getAddressLine1() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLine1(), Siret_.addressLine1));
             }
-            if (criteria.getAddressLigne3() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getAddressLigne3(), Siret_.addressLigne3));
+            if (criteria.getAddressLine2() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLine2(), Siret_.addressLine2));
             }
-            if (criteria.getTown() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getTown(), Siret_.town));
+            if (criteria.getAddressLine3() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressLine3(), Siret_.addressLine3));
             }
-            if (criteria.getPostalCode() != null) {
-                specification = specification.and(buildRangeSpecification(criteria.getPostalCode(), Siret_.postalCode));
+            if (criteria.getAddressCity() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressCity(), Siret_.addressCity));
             }
-            if (criteria.getCountry() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getCountry(), Siret_.country));
+            if (criteria.getAddressCountrySubdivision() != null) {
+                specification =
+                    specification.and(buildStringSpecification(criteria.getAddressCountrySubdivision(), Siret_.addressCountrySubdivision));
+            }
+            if (criteria.getAddressCountryCode() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressCountryCode(), Siret_.addressCountryCode));
+            }
+            if (criteria.getAddressCountryLabel() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressCountryLabel(), Siret_.addressCountryLabel));
+            }
+            if (criteria.getb2gMoa() != null) {
+                specification = specification.and(buildSpecification(criteria.getb2gMoa(), Siret_.b2gMoa));
+            }
+            if (criteria.getb2gMoaOnly() != null) {
+                specification = specification.and(buildSpecification(criteria.getb2gMoaOnly(), Siret_.b2gMoaOnly));
+            }
+            if (criteria.getb2gPaymentStatusManagement() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getb2gPaymentStatusManagement(), Siret_.b2gPaymentStatusManagement));
+            }
+            if (criteria.getb2gLegalEngagementManagement() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getb2gLegalEngagementManagement(), Siret_.b2gLegalEngagementManagement));
+            }
+            if (criteria.getb2gLegalOrServiceEngagementManagement() != null) {
+                specification =
+                    specification.and(
+                        buildSpecification(
+                            criteria.getb2gLegalOrServiceEngagementManagement(),
+                            Siret_.b2gLegalOrServiceEngagementManagement
+                        )
+                    );
+            }
+            if (criteria.getb2gServiceCodeManagement() != null) {
+                specification =
+                    specification.and(buildSpecification(criteria.getb2gServiceCodeManagement(), Siret_.b2gServiceCodeManagement));
+            }
+            if (criteria.getDiffusible() != null) {
+                specification = specification.and(buildSpecification(criteria.getDiffusible(), Siret_.diffusible));
+            }
+            if (criteria.getAddressPostalCode() != null) {
+                specification = specification.and(buildStringSpecification(criteria.getAddressPostalCode(), Siret_.addressPostalCode));
             }
             if (criteria.getPkRoutingCodeId() != null) {
                 specification =
                     specification.and(
                         buildSpecification(
                             criteria.getPkRoutingCodeId(),
-                            root -> root.join(Siret_.pkRoutingCodes, JoinType.LEFT).get(RoutingCode_.id)
+                            root -> root.join(Siret_.pkRoutingCodes, JoinType.LEFT).get(RoutingCode_.instanceID)
                         )
                     );
             }
@@ -185,7 +174,7 @@ public class SiretQueryService extends QueryService<Siret> {
                     specification.and(
                         buildSpecification(
                             criteria.getPkAddressLineId(),
-                            root -> root.join(Siret_.pkAddressLines, JoinType.LEFT).get(AddressLine_.id)
+                            root -> root.join(Siret_.pkAddressLines, JoinType.LEFT).get(AddressLine_.instanceID)
                         )
                     );
             }
@@ -194,7 +183,7 @@ public class SiretQueryService extends QueryService<Siret> {
                     specification.and(
                         buildSpecification(
                             criteria.getFkSiretSirenId(),
-                            root -> root.join(Siret_.fkSiretSiren, JoinType.LEFT).get(Siren_.id)
+                            root -> root.join(Siret_.fkSiretSiren, JoinType.LEFT).get(Siren_.instanceID)
                         )
                     );
             }

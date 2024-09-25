@@ -29,7 +29,7 @@ public class CacheConfiguration {
     public CacheConfiguration(JHipsterProperties jHipsterProperties) {
         JHipsterProperties.Cache.Ehcache ehcache = jHipsterProperties.getCache().getEhcache();
 
-        jcacheConfiguration =
+        this.jcacheConfiguration =
             Eh107Configuration.fromEhcacheCacheConfiguration(
                 CacheConfigurationBuilder
                     .newCacheConfigurationBuilder(Object.class, Object.class, ResourcePoolsBuilder.heap(ehcache.getMaxEntries()))
@@ -55,7 +55,10 @@ public class CacheConfiguration {
             createCache(cm, com.generix.legalreferential.domain.Siret.class.getName() + ".pkRoutingCodes");
             createCache(cm, com.generix.legalreferential.domain.Siret.class.getName() + ".pkAddressLines");
             createCache(cm, com.generix.legalreferential.domain.RoutingCode.class.getName());
+            createCache(cm, com.generix.legalreferential.domain.RoutingCode.class.getName() + ".pkAddressLines");
             createCache(cm, com.generix.legalreferential.domain.AddressLine.class.getName());
+            createCache(cm, com.generix.legalreferential.domain.Platform.class.getName());
+            createCache(cm, com.generix.legalreferential.domain.Platform.class.getName() + ".pkAddressLines");
             // jhipster-needle-ehcache-add-entry
         };
     }
@@ -65,7 +68,7 @@ public class CacheConfiguration {
         if (cache != null) {
             cache.clear();
         } else {
-            cm.createCache(cacheName, jcacheConfiguration);
+            cm.createCache(cacheName, this.jcacheConfiguration);
         }
     }
 

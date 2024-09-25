@@ -1,7 +1,6 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.security.SecurityUtils;
 import java.io.Serializable;
 import java.time.Instant;
@@ -24,7 +23,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public abstract T getId();
+    public abstract T getInstanceID();
 
     @Column(name = "issuer", nullable = false, length = 250, updatable = false)
     private String issuer;
@@ -44,7 +43,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     private Instant lastModifiedDate = Instant.now();
 
     @Column(name = "origin_insert", nullable = false, length = 30)
-    private String originInsert = Constants.ORIGIN_INSERT_APP;
+    private String originInsert = "";
 
     @PrePersist
     public void onPrePersist() {
@@ -54,7 +53,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     }
 
     public String getIssuer() {
-        return issuer;
+        return this.issuer;
     }
 
     public void setIssuer(String issuer) {
@@ -62,7 +61,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     }
 
     public String getClientID() {
-        return clientID;
+        return this.clientID;
     }
 
     public void setClientID(String clientID) {
@@ -70,7 +69,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     }
 
     public String getOwner() {
-        return owner;
+        return this.owner;
     }
 
     public void setOwner(String owner) {
@@ -78,7 +77,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     }
 
     public Instant getCreatedDate() {
-        return createdDate;
+        return this.createdDate;
     }
 
     public void setCreatedDate(Instant createdDate) {
@@ -86,7 +85,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     }
 
     public Instant getLastModifiedDate() {
-        return lastModifiedDate;
+        return this.lastModifiedDate;
     }
 
     public void setLastModifiedDate(Instant lastModifiedDate) {
@@ -94,7 +93,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     }
 
     public String getOriginInsert() {
-        return originInsert;
+        return this.originInsert;
     }
 
     public void setOriginInsert(String originInsert) {

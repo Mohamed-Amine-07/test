@@ -17,7 +17,6 @@ import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -74,116 +73,88 @@ public class SiretResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("/sirets")
+    @Hidden
     public ResponseEntity<SiretDTO> createSiret(@Valid @RequestBody SiretDTO siretDTO) throws URISyntaxException {
-        log.debug("REST request to save Siret : {}", siretDTO);
-        if (siretDTO.getId() != null) {
-            throw new BadRequestAlertException("A new siret cannot already have an ID", ENTITY_NAME, "idexists");
+        this.log.debug("REST request to save Siret : {}", siretDTO);
+        if (siretDTO.getInstanceID() == null) {
+            throw new BadRequestAlertException("A new siret cannot have not an ID", ENTITY_NAME, "idexists");
         }
-
-        SiretDTO result;
-        try {
-            result = siretService.save(siretDTO);
-        } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_siret_num")) {
-                throw new BadRequestAlertException("Siret Num already in use", ENTITY_NAME, "numExists");
-            } else {
-                throw e;
-            }
-        }
-
+        SiretDTO result = this.siretService.save(siretDTO);
         return ResponseEntity
-            .created(new URI("/api/sirets/" + result.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
+            .created(new URI("/api/sirets/" + result.getInstanceID()))
+            .headers(HeaderUtil.createEntityCreationAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
             .body(result);
     }
 
     /**
      * {@code PUT  /sirets/:id} : Updates an existing siret.
      *
-     * @param id       the id of the siretDTO to save.
+     * @param id the id of the siretDTO to save.
      * @param siretDTO the siretDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
-     * siretDTO, or with status {@code 400 (Bad Request)} if the siretDTO is not valid, or with status
-     * {@code 500 (Internal Server Error)} if the siretDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated siretDTO,
+     * or with status {@code 400 (Bad Request)} if the siretDTO is not valid,
+     * or with status {@code 500 (Internal Server Error)} if the siretDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/sirets/{id}")
+    @Hidden
     public ResponseEntity<SiretDTO> updateSiret(
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody SiretDTO siretDTO
     ) throws URISyntaxException {
-        log.debug("REST request to update Siret : {}, {}", id, siretDTO);
-        if (siretDTO.getId() == null) {
+        this.log.debug("REST request to update Siret : {}, {}", id, siretDTO);
+        if (siretDTO.getInstanceID() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
-        if (!Objects.equals(id, siretDTO.getId())) {
+        if (!Objects.equals(id, siretDTO.getInstanceID())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!siretRepository.existsById(id)) {
+        if (!this.siretRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        SiretDTO result;
-        try {
-            result = siretService.update(siretDTO);
-        } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_siret_num")) {
-                throw new BadRequestAlertException("Siret Num already in use", ENTITY_NAME, "numExists");
-            } else {
-                throw e;
-            }
-        }
-
+        SiretDTO result = this.siretService.update(siretDTO);
         return ResponseEntity
             .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, siretDTO.getId().toString()))
+            .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, siretDTO.getInstanceID().toString()))
             .body(result);
     }
 
     /**
-     * {@code PATCH  /sirets/:id} : Partial updates given fields of an existing siret, field will
-     * ignore if it is null
+     * {@code PATCH  /sirets/:id} : Partial updates given fields of an existing siret, field will ignore if it is null
      *
-     * @param id       the id of the siretDTO to save.
+     * @param id the id of the siretDTO to save.
      * @param siretDTO the siretDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated
-     * siretDTO, or with status {@code 400 (Bad Request)} if the siretDTO is not valid, or with status
-     * {@code 404 (Not Found)} if the siretDTO is not found, or with status
-     * {@code 500 (Internal Server Error)} if the siretDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated siretDTO,
+     * or with status {@code 400 (Bad Request)} if the siretDTO is not valid,
+     * or with status {@code 404 (Not Found)} if the siretDTO is not found,
+     * or with status {@code 500 (Internal Server Error)} if the siretDTO couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/sirets/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    @Hidden
     public ResponseEntity<SiretDTO> partialUpdateSiret(
         @PathVariable(value = "id", required = false) final Long id,
         @NotNull @RequestBody SiretDTO siretDTO
     ) throws URISyntaxException {
-        log.debug("REST request to partial update Siret partially : {}, {}", id, siretDTO);
-        if (siretDTO.getId() == null) {
+        this.log.debug("REST request to partial update Siret partially : {}, {}", id, siretDTO);
+        if (siretDTO.getInstanceID() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
-        if (!Objects.equals(id, siretDTO.getId())) {
+        if (!Objects.equals(id, siretDTO.getInstanceID())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
 
-        if (!siretRepository.existsById(id)) {
+        if (!this.siretRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
-        Optional<SiretDTO> result;
-        try {
-            result = siretService.partialUpdate(siretDTO);
-        } catch (DataIntegrityViolationException e) {
-            if (e.getRootCause().getMessage().contains("unique_siret_num")) {
-                throw new BadRequestAlertException("Siret Num already in use", ENTITY_NAME, "numExists");
-            } else {
-                throw e;
-            }
-        }
+        Optional<SiretDTO> result = this.siretService.partialUpdate(siretDTO);
 
         return ResponseUtil.wrapOrNotFound(
             result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, siretDTO.getId().toString())
+            HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, siretDTO.getInstanceID().toString())
         );
     }
 
@@ -195,12 +166,13 @@ public class SiretResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of sirets in body.
      */
     @GetMapping("/sirets")
+    @Hidden
     public ResponseEntity<List<SiretDTO>> getAllSirets(
         SiretCriteria criteria,
         @org.springdoc.api.annotations.ParameterObject Pageable pageable
     ) {
-        log.debug("REST request to get Sirets by criteria: {}", criteria);
-        Page<SiretDTO> page = siretQueryService.findByCriteria(criteria, pageable);
+        this.log.debug("REST request to get Sirets by criteria: {}", criteria);
+        Page<SiretDTO> page = this.siretQueryService.findByCriteria(criteria, pageable);
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
@@ -212,22 +184,23 @@ public class SiretResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
      */
     @GetMapping("/sirets/count")
+    @Hidden
     public ResponseEntity<Long> countSirets(SiretCriteria criteria) {
-        log.debug("REST request to count Sirets by criteria: {}", criteria);
-        return ResponseEntity.ok().body(siretQueryService.countByCriteria(criteria));
+        this.log.debug("REST request to count Sirets by criteria: {}", criteria);
+        return ResponseEntity.ok().body(this.siretQueryService.countByCriteria(criteria));
     }
 
     /**
      * {@code GET  /sirets/:id} : get the "id" siret.
      *
      * @param id the id of the siretDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the siretDTO, or
-     * with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the siretDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/sirets/{id}")
+    @Hidden
     public ResponseEntity<SiretDTO> getSiret(@PathVariable Long id) {
-        log.debug("REST request to get Siret : {}", id);
-        Optional<SiretDTO> siretDTO = siretService.findOne(id);
+        this.log.debug("REST request to get Siret : {}", id);
+        Optional<SiretDTO> siretDTO = this.siretService.findOne(id);
         return ResponseUtil.wrapOrNotFound(siretDTO);
     }
 
@@ -238,12 +211,13 @@ public class SiretResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/sirets/{id}")
+    @Hidden
     public ResponseEntity<Void> deleteSiret(@PathVariable Long id) {
-        log.debug("REST request to delete Siret : {}", id);
-        siretService.delete(id);
+        this.log.debug("REST request to delete Siret : {}", id);
+        this.siretService.delete(id);
         return ResponseEntity
             .noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
+            .headers(HeaderUtil.createEntityDeletionAlert(this.applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
 }

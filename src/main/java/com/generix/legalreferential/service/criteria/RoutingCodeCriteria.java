@@ -1,11 +1,14 @@
 package com.generix.legalreferential.service.criteria;
 
-import com.generix.legalreferential.domain.enumeration.Type;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
-import tech.jhipster.service.filter.*;
+import tech.jhipster.service.filter.BooleanFilter;
+import tech.jhipster.service.filter.Filter;
+import tech.jhipster.service.filter.LongFilter;
+import tech.jhipster.service.filter.StringFilter;
 
 /**
  * Criteria class for the {@link com.generix.legalreferential.domain.RoutingCode} entity. This class is used
@@ -21,35 +24,57 @@ import tech.jhipster.service.filter.*;
 public class RoutingCodeCriteria implements Serializable, Criteria {
 
     /**
-     * Class for filtering Type
+     * Class for filtering Statut
      */
-    public static class TypeFilter extends Filter<Type> {
+    public static class StatutFilter extends Filter<Statut> {
 
-        public TypeFilter() {}
+        private static final long serialVersionUID = -5164128139124031827L;
 
-        public TypeFilter(TypeFilter filter) {
+        public StatutFilter() {}
+
+        public StatutFilter(StatutFilter filter) {
             super(filter);
         }
 
         @Override
-        public TypeFilter copy() {
-            return new TypeFilter(this);
+        public StatutFilter copy() {
+            return new StatutFilter(this);
         }
     }
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = -6895081338714749609L;
 
-    private LongFilter id;
+    private LongFilter instanceID;
 
-    private StringFilter routingCode;
+    private StringFilter routingCodeID;
 
-    private StringFilter label;
+    private StatutFilter status;
 
-    private TypeFilter type;
+    private StringFilter routingCodeLabel;
 
-    private InstantFilter modificationDate;
+    private StringFilter routingCodeType;
 
-    private LongFilter fkRoutingCodeAddressLineId;
+    private StringFilter administrativeStatus;
+
+    private BooleanFilter legalEngagementManagement;
+
+    private StringFilter addressLine1;
+
+    private StringFilter addressLine2;
+
+    private StringFilter addressLine3;
+
+    private StringFilter addressPostalCode;
+
+    private StringFilter addressCity;
+
+    private StringFilter addressCountrySubdivision;
+
+    private StringFilter addressCountryCode;
+
+    private StringFilter addressCountryLabel;
+
+    private LongFilter pkAddressLineId;
 
     private LongFilter fkRoutingCodeSiretId;
 
@@ -58,12 +83,22 @@ public class RoutingCodeCriteria implements Serializable, Criteria {
     public RoutingCodeCriteria() {}
 
     public RoutingCodeCriteria(RoutingCodeCriteria other) {
-        this.id = other.id == null ? null : other.id.copy();
-        this.routingCode = other.routingCode == null ? null : other.routingCode.copy();
-        this.label = other.label == null ? null : other.label.copy();
-        this.type = other.type == null ? null : other.type.copy();
-        this.modificationDate = other.modificationDate == null ? null : other.modificationDate.copy();
-        this.fkRoutingCodeAddressLineId = other.fkRoutingCodeAddressLineId == null ? null : other.fkRoutingCodeAddressLineId.copy();
+        this.instanceID = other.instanceID == null ? null : other.instanceID.copy();
+        this.routingCodeID = other.routingCodeID == null ? null : other.routingCodeID.copy();
+        this.status = other.status == null ? null : other.status.copy();
+        this.routingCodeLabel = other.routingCodeLabel == null ? null : other.routingCodeLabel.copy();
+        this.routingCodeType = other.routingCodeType == null ? null : other.routingCodeType.copy();
+        this.administrativeStatus = other.administrativeStatus == null ? null : other.administrativeStatus.copy();
+        this.legalEngagementManagement = other.legalEngagementManagement == null ? null : other.legalEngagementManagement.copy();
+        this.addressLine1 = other.addressLine1 == null ? null : other.addressLine1.copy();
+        this.addressLine2 = other.addressLine2 == null ? null : other.addressLine2.copy();
+        this.addressLine3 = other.addressLine3 == null ? null : other.addressLine3.copy();
+        this.addressPostalCode = other.addressPostalCode == null ? null : other.addressPostalCode.copy();
+        this.addressCity = other.addressCity == null ? null : other.addressCity.copy();
+        this.addressCountrySubdivision = other.addressCountrySubdivision == null ? null : other.addressCountrySubdivision.copy();
+        this.addressCountryCode = other.addressCountryCode == null ? null : other.addressCountryCode.copy();
+        this.addressCountryLabel = other.addressCountryLabel == null ? null : other.addressCountryLabel.copy();
+        this.pkAddressLineId = other.pkAddressLineId == null ? null : other.pkAddressLineId.copy();
         this.fkRoutingCodeSiretId = other.fkRoutingCodeSiretId == null ? null : other.fkRoutingCodeSiretId.copy();
         this.distinct = other.distinct;
     }
@@ -73,105 +108,255 @@ public class RoutingCodeCriteria implements Serializable, Criteria {
         return new RoutingCodeCriteria(this);
     }
 
-    public LongFilter getId() {
-        return id;
+    public LongFilter getInstanceID() {
+        return this.instanceID;
     }
 
-    public LongFilter id() {
-        if (id == null) {
-            id = new LongFilter();
+    public LongFilter instanceID() {
+        if (this.instanceID == null) {
+            this.instanceID = new LongFilter();
         }
-        return id;
+        return this.instanceID;
     }
 
-    public void setId(LongFilter id) {
-        this.id = id;
+    public void setInstanceID(LongFilter instanceID) {
+        this.instanceID = instanceID;
     }
 
-    public StringFilter getRoutingCode() {
-        return routingCode;
+    public StringFilter getRoutingCodeID() {
+        return this.routingCodeID;
     }
 
-    public StringFilter routingCode() {
-        if (routingCode == null) {
-            routingCode = new StringFilter();
+    public StringFilter routingCodeID() {
+        if (this.routingCodeID == null) {
+            this.routingCodeID = new StringFilter();
         }
-        return routingCode;
+        return this.routingCodeID;
     }
 
-    public void setRoutingCode(StringFilter routingCode) {
-        this.routingCode = routingCode;
+    public void setRoutingCodeID(StringFilter routingCodeID) {
+        this.routingCodeID = routingCodeID;
     }
 
-    public StringFilter getLabel() {
-        return label;
+    public StatutFilter getStatus() {
+        return this.status;
     }
 
-    public StringFilter label() {
-        if (label == null) {
-            label = new StringFilter();
+    public StatutFilter status() {
+        if (this.status == null) {
+            this.status = new StatutFilter();
         }
-        return label;
+        return this.status;
     }
 
-    public void setLabel(StringFilter label) {
-        this.label = label;
+    public void setStatus(StatutFilter status) {
+        this.status = status;
     }
 
-    public TypeFilter getType() {
-        return type;
+    public StringFilter getRoutingCodeLabel() {
+        return this.routingCodeLabel;
     }
 
-    public TypeFilter type() {
-        if (type == null) {
-            type = new TypeFilter();
+    public StringFilter routingCodeLabel() {
+        if (this.routingCodeLabel == null) {
+            this.routingCodeLabel = new StringFilter();
         }
-        return type;
+        return this.routingCodeLabel;
     }
 
-    public void setType(TypeFilter type) {
-        this.type = type;
+    public void setRoutingCodeLabel(StringFilter routingCodeLabel) {
+        this.routingCodeLabel = routingCodeLabel;
     }
 
-    public InstantFilter getModificationDate() {
-        return modificationDate;
+    public StringFilter getRoutingCodeType() {
+        return this.routingCodeType;
     }
 
-    public InstantFilter modificationDate() {
-        if (modificationDate == null) {
-            modificationDate = new InstantFilter();
+    public StringFilter routingCodeType() {
+        if (this.routingCodeType == null) {
+            this.routingCodeType = new StringFilter();
         }
-        return modificationDate;
+        return this.routingCodeType;
     }
 
-    public void setModificationDate(InstantFilter modificationDate) {
-        this.modificationDate = modificationDate;
+    public void setRoutingCodeType(StringFilter routingCodeType) {
+        this.routingCodeType = routingCodeType;
     }
 
-    public LongFilter getFkRoutingCodeAddressLineId() {
-        return fkRoutingCodeAddressLineId;
+    public StringFilter getAdministrativeStatus() {
+        return this.administrativeStatus;
     }
 
-    public LongFilter fkRoutingCodeAddressLineId() {
-        if (fkRoutingCodeAddressLineId == null) {
-            fkRoutingCodeAddressLineId = new LongFilter();
+    public StringFilter administrativeStatus() {
+        if (this.administrativeStatus == null) {
+            this.administrativeStatus = new StringFilter();
         }
-        return fkRoutingCodeAddressLineId;
+        return this.administrativeStatus;
     }
 
-    public void setFkRoutingCodeAddressLineId(LongFilter fkRoutingCodeAddressLineId) {
-        this.fkRoutingCodeAddressLineId = fkRoutingCodeAddressLineId;
+    public void setAdministrativeStatus(StringFilter administrativeStatus) {
+        this.administrativeStatus = administrativeStatus;
+    }
+
+    public BooleanFilter getLegalEngagementManagement() {
+        return this.legalEngagementManagement;
+    }
+
+    public BooleanFilter legalEngagementManagement() {
+        if (this.legalEngagementManagement == null) {
+            this.legalEngagementManagement = new BooleanFilter();
+        }
+        return this.legalEngagementManagement;
+    }
+
+    public void setLegalEngagementManagement(BooleanFilter legalEngagementManagement) {
+        this.legalEngagementManagement = legalEngagementManagement;
+    }
+
+    public StringFilter getAddressLine1() {
+        return this.addressLine1;
+    }
+
+    public StringFilter addressLine1() {
+        if (this.addressLine1 == null) {
+            this.addressLine1 = new StringFilter();
+        }
+        return this.addressLine1;
+    }
+
+    public void setAddressLine1(StringFilter addressLine1) {
+        this.addressLine1 = addressLine1;
+    }
+
+    public StringFilter getAddressLine2() {
+        return this.addressLine2;
+    }
+
+    public StringFilter addressLine2() {
+        if (this.addressLine2 == null) {
+            this.addressLine2 = new StringFilter();
+        }
+        return this.addressLine2;
+    }
+
+    public void setAddressLine2(StringFilter addressLine2) {
+        this.addressLine2 = addressLine2;
+    }
+
+    public StringFilter getAddressLine3() {
+        return this.addressLine3;
+    }
+
+    public StringFilter addressLine3() {
+        if (this.addressLine3 == null) {
+            this.addressLine3 = new StringFilter();
+        }
+        return this.addressLine3;
+    }
+
+    public void setAddressLine3(StringFilter addressLine3) {
+        this.addressLine3 = addressLine3;
+    }
+
+    public StringFilter getAddressPostalCode() {
+        return this.addressPostalCode;
+    }
+
+    public StringFilter addressPostalCode() {
+        if (this.addressPostalCode == null) {
+            this.addressPostalCode = new StringFilter();
+        }
+        return this.addressPostalCode;
+    }
+
+    public void setAddressPostalCode(StringFilter addressPostalCode) {
+        this.addressPostalCode = addressPostalCode;
+    }
+
+    public StringFilter getAddressCity() {
+        return this.addressCity;
+    }
+
+    public StringFilter addressCity() {
+        if (this.addressCity == null) {
+            this.addressCity = new StringFilter();
+        }
+        return this.addressCity;
+    }
+
+    public void setAddressCity(StringFilter addressCity) {
+        this.addressCity = addressCity;
+    }
+
+    public StringFilter getAddressCountrySubdivision() {
+        return this.addressCountrySubdivision;
+    }
+
+    public StringFilter addressCountrySubdivision() {
+        if (this.addressCountrySubdivision == null) {
+            this.addressCountrySubdivision = new StringFilter();
+        }
+        return this.addressCountrySubdivision;
+    }
+
+    public void setAddressCountrySubdivision(StringFilter addressCountrySubdivision) {
+        this.addressCountrySubdivision = addressCountrySubdivision;
+    }
+
+    public StringFilter getAddressCountryCode() {
+        return this.addressCountryCode;
+    }
+
+    public StringFilter addressCountryCode() {
+        if (this.addressCountryCode == null) {
+            this.addressCountryCode = new StringFilter();
+        }
+        return this.addressCountryCode;
+    }
+
+    public void setAddressCountryCode(StringFilter addressCountryCode) {
+        this.addressCountryCode = addressCountryCode;
+    }
+
+    public StringFilter getAddressCountryLabel() {
+        return this.addressCountryLabel;
+    }
+
+    public StringFilter addressCountryLabel() {
+        if (this.addressCountryLabel == null) {
+            this.addressCountryLabel = new StringFilter();
+        }
+        return this.addressCountryLabel;
+    }
+
+    public void setAddressCountryLabel(StringFilter addressCountryLabel) {
+        this.addressCountryLabel = addressCountryLabel;
+    }
+
+    public LongFilter getPkAddressLineId() {
+        return this.pkAddressLineId;
+    }
+
+    public LongFilter pkAddressLineId() {
+        if (this.pkAddressLineId == null) {
+            this.pkAddressLineId = new LongFilter();
+        }
+        return this.pkAddressLineId;
+    }
+
+    public void setPkAddressLineId(LongFilter pkAddressLineId) {
+        this.pkAddressLineId = pkAddressLineId;
     }
 
     public LongFilter getFkRoutingCodeSiretId() {
-        return fkRoutingCodeSiretId;
+        return this.fkRoutingCodeSiretId;
     }
 
     public LongFilter fkRoutingCodeSiretId() {
-        if (fkRoutingCodeSiretId == null) {
-            fkRoutingCodeSiretId = new LongFilter();
+        if (this.fkRoutingCodeSiretId == null) {
+            this.fkRoutingCodeSiretId = new LongFilter();
         }
-        return fkRoutingCodeSiretId;
+        return this.fkRoutingCodeSiretId;
     }
 
     public void setFkRoutingCodeSiretId(LongFilter fkRoutingCodeSiretId) {
@@ -179,7 +364,7 @@ public class RoutingCodeCriteria implements Serializable, Criteria {
     }
 
     public Boolean getDistinct() {
-        return distinct;
+        return this.distinct;
     }
 
     public void setDistinct(Boolean distinct) {
@@ -196,34 +381,81 @@ public class RoutingCodeCriteria implements Serializable, Criteria {
         }
         final RoutingCodeCriteria that = (RoutingCodeCriteria) o;
         return (
-            Objects.equals(id, that.id) &&
-            Objects.equals(routingCode, that.routingCode) &&
-            Objects.equals(label, that.label) &&
-            Objects.equals(type, that.type) &&
-            Objects.equals(modificationDate, that.modificationDate) &&
-            Objects.equals(fkRoutingCodeAddressLineId, that.fkRoutingCodeAddressLineId) &&
-            Objects.equals(fkRoutingCodeSiretId, that.fkRoutingCodeSiretId) &&
-            Objects.equals(distinct, that.distinct)
+            Objects.equals(this.instanceID, that.instanceID) &&
+            Objects.equals(this.routingCodeID, that.routingCodeID) &&
+            Objects.equals(this.status, that.status) &&
+            Objects.equals(this.routingCodeLabel, that.routingCodeLabel) &&
+            Objects.equals(this.routingCodeType, that.routingCodeType) &&
+            Objects.equals(this.administrativeStatus, that.administrativeStatus) &&
+            Objects.equals(this.legalEngagementManagement, that.legalEngagementManagement) &&
+            Objects.equals(this.addressLine1, that.addressLine1) &&
+            Objects.equals(this.addressLine2, that.addressLine2) &&
+            Objects.equals(this.addressLine3, that.addressLine3) &&
+            Objects.equals(this.addressPostalCode, that.addressPostalCode) &&
+            Objects.equals(this.addressCity, that.addressCity) &&
+            Objects.equals(this.addressCountrySubdivision, that.addressCountrySubdivision) &&
+            Objects.equals(this.addressCountryCode, that.addressCountryCode) &&
+            Objects.equals(this.addressCountryLabel, that.addressCountryLabel) &&
+            Objects.equals(this.pkAddressLineId, that.pkAddressLineId) &&
+            Objects.equals(this.fkRoutingCodeSiretId, that.fkRoutingCodeSiretId) &&
+            Objects.equals(this.distinct, that.distinct)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, routingCode, label, type, modificationDate, fkRoutingCodeAddressLineId, fkRoutingCodeSiretId, distinct);
+        return Objects.hash(
+            this.instanceID,
+            this.routingCodeID,
+            this.status,
+            this.routingCodeLabel,
+            this.routingCodeType,
+            this.administrativeStatus,
+            this.legalEngagementManagement,
+            this.addressLine1,
+            this.addressLine2,
+            this.addressLine3,
+            this.addressPostalCode,
+            this.addressCity,
+            this.addressCountrySubdivision,
+            this.addressCountryCode,
+            this.addressCountryLabel,
+            this.pkAddressLineId,
+            this.fkRoutingCodeSiretId,
+            this.distinct
+        );
     }
 
     // prettier-ignore
     @Override
     public String toString() {
         return "RoutingCodeCriteria{" +
-            (id != null ? "id=" + id + ", " : "") +
-            (routingCode != null ? "routingCode=" + routingCode + ", " : "") +
-            (label != null ? "label=" + label + ", " : "") +
-            (type != null ? "type=" + type + ", " : "") +
-            (modificationDate != null ? "modificationDate=" + modificationDate + ", " : "") +
-            (fkRoutingCodeAddressLineId != null ? "fkRoutingCodeAddressLineId=" + fkRoutingCodeAddressLineId + ", " : "") +
-            (fkRoutingCodeSiretId != null ? "fkRoutingCodeSiretId=" + fkRoutingCodeSiretId + ", " : "") +
-            (distinct != null ? "distinct=" + distinct + ", " : "") +
+            (this.instanceID != null ? "id=" + this.instanceID + ", " : "") +
+            (this.routingCodeID != null ? "routingCodeID=" + this.routingCodeID + ", " : "") +
+            (this.status != null ? "status=" + this.status + ", " : "") +
+            (this.routingCodeLabel != null ? "routingCodeLabel=" + this.routingCodeLabel + ", "
+                : "") +
+            (this.routingCodeType != null ? "routingCodeType=" + this.routingCodeType + ", " : "") +
+            (this.administrativeStatus != null ? "administrativeStatus=" + this.administrativeStatus
+                + ", "
+                : "") +
+            (this.legalEngagementManagement != null ? "legalEngagementManagement="
+                + this.legalEngagementManagement + ", " : "") +
+            (this.addressLine1 != null ? "addressLine1=" + this.addressLine1 + ", " : "") +
+            (this.addressLine2 != null ? "addressLine2=" + this.addressLine2 + ", " : "") +
+            (this.addressLine3 != null ? "addressLine3=" + this.addressLine3 + ", " : "") +
+            (this.addressPostalCode != null ? "addressPostalCode=" + this.addressPostalCode + ", " : "") +
+            (this.addressCity != null ? "addressCity=" + this.addressCity + ", " : "") +
+            (this.addressCountrySubdivision != null ? "addressCountrySubdivision="
+                + this.addressCountrySubdivision + ", " : "") +
+            (this.addressCountryCode != null ? "addressCountryCode=" + this.addressCountryCode + ", " : "") +
+            (this.addressCountryLabel != null ? "addressCountryLabel=" + this.addressCountryLabel + ", " : "")
+            +
+            (this.pkAddressLineId != null ? "pkAddressLineId=" + this.pkAddressLineId + ", " : "") +
+            (this.fkRoutingCodeSiretId != null ? "fkRoutingCodeSiretId=" + this.fkRoutingCodeSiretId
+                + ", "
+                : "") +
+            (this.distinct != null ? "distinct=" + this.distinct + ", " : "") +
             "}";
     }
 }

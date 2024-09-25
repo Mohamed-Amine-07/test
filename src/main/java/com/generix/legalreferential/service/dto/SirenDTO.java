@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto;
 
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.Objects;
@@ -9,15 +10,14 @@ import javax.validation.constraints.Size;
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Siren} entity.
  */
-@SuppressWarnings("common-java:DuplicatedBlocks")
 public class SirenDTO implements Serializable {
 
-    private static final long serialVersionUID = 8008431367953399527L;
-    private Long id;
+    private static final long serialVersionUID = -8894308011177074723L;
+    private Long instanceID;
 
     @NotNull
     @Size(max = 9)
-    private String sirenNum;
+    private String siren;
 
     @NotNull
     @Size(max = 100)
@@ -26,24 +26,27 @@ public class SirenDTO implements Serializable {
     @NotNull
     private TypeEntiteDestinataire entityType;
 
-    public Long getId() {
-        return id;
+    @NotNull
+    private Statut status;
+
+    public Long getInstanceID() {
+        return this.instanceID;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setInstanceID(Long instanceID) {
+        this.instanceID = instanceID;
     }
 
-    public String getSirenNum() {
-        return sirenNum;
+    public String getSiren() {
+        return this.siren;
     }
 
-    public void setSirenNum(String sirenNum) {
-        this.sirenNum = sirenNum;
+    public void setSiren(String siren) {
+        this.siren = siren;
     }
 
     public String getCompanyName() {
-        return companyName;
+        return this.companyName;
     }
 
     public void setCompanyName(String companyName) {
@@ -51,11 +54,19 @@ public class SirenDTO implements Serializable {
     }
 
     public TypeEntiteDestinataire getEntityType() {
-        return entityType;
+        return this.entityType;
     }
 
     public void setEntityType(TypeEntiteDestinataire entityType) {
         this.entityType = entityType;
+    }
+
+    public Statut getStatus() {
+        return this.status;
+    }
+
+    public void setStatus(Statut status) {
+        this.status = status;
     }
 
     @Override
@@ -68,25 +79,26 @@ public class SirenDTO implements Serializable {
         }
 
         SirenDTO sirenDTO = (SirenDTO) o;
-        if (this.id == null) {
+        if (this.instanceID == null) {
             return false;
         }
-        return Objects.equals(this.id, sirenDTO.id);
+        return Objects.equals(this.instanceID, sirenDTO.instanceID);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id);
+        return Objects.hash(this.instanceID);
     }
 
     // prettier-ignore
     @Override
     public String toString() {
         return "SirenDTO{" +
-            "id=" + getId() +
-            ", sirenNum='" + getSirenNum() + "'" +
+            "id=" + getInstanceID() +
+            ", siren='" + getSiren() + "'" +
             ", companyName='" + getCompanyName() + "'" +
             ", entityType='" + getEntityType() + "'" +
+            ", status='" + getStatus() + "'" +
             "}";
     }
 }
