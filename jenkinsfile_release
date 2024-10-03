@@ -20,6 +20,7 @@ stage('Get Version from pom.xml') {
                  version = versionMatch ? versionMatch[0][1].trim() : null
                  baseVersion = version?.endsWith('-SNAPSHOT') ? version.replaceAll('-SNAPSHOT', '') : version
                 def versionParts = baseVersion.split('\\.')
+                branchversion = versionParts[0] + '.' + versionParts[1]
                 versionParts[1] = (versionParts[1] as Integer) + 1
                  accumulatedVersion = versionParts.join('.')
 
@@ -69,12 +70,30 @@ stage('Update Version Files') {
                                 git tag --delete Legel-ref-${tagVersion}
                                 """
                             }
-                            sh """
-                               git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
-                            git push origin ${BRANCH_NAME}
-                            git tag -a Legel-ref-${tagVersion} -m 'Version ${tagVersion}'
-                            git push origin Legel-ref-${tagVersion}
-                            """
+                            if (DEPLOY_TYPE == "snapshot") {
+                                    sh """
+                                    git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
+                                    git push origin ${BRANCH_NAME}
+                                    git tag -a legel-ref-${tagVersion} -m 'Version ${tagVersion}'
+                                    git push origin legel-ref-${tagVersion}
+                                    """
+                                } else if (DEPLOY_TYPE == "qualif"){
+                                    echo "QUALIF VERSION"
+
+                                    sh """
+                                    git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
+                                    
+                                    git checkout -b qualif/${branchversion}
+                                    git push origin qualif/${branchversion}
+
+                                    git checkout ${BRANCH_NAME}
+                                    git push origin ${BRANCH_NAME}
+                                    
+                                    git tag -a legel-ref-${tagVersion} -m 'Version ${tagVersion}'
+                                    git push origin legel-ref-${tagVersion}
+                                    """
+                                }
+
                         }
                     }
 
