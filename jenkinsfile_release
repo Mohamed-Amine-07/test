@@ -83,7 +83,7 @@ stage('Update Version Files') {
                                     sh """
                                     git remote set-url origin http://$USERNAME:$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential
                                     
-                                    if git show-ref --verify --quiet refs/heads/qualif/${branchversion}; then
+                                    if git show-ref --verify --quiet qualif/${branchversion}; then
                                         echo "Branch qualif/${branchversion} already exists. Switching to it."
                                         git checkout qualif/${branchversion}
                                     else
