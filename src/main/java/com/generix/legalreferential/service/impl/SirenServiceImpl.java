@@ -83,6 +83,12 @@ public class SirenServiceImpl implements SirenService {
     }
 
     @Override
+    public Optional<SirenDTO> findBySiern(String siren) {
+        this.log.debug("Request to get Siren : {}", siren);
+        return this.sirenRepository.findBySiren(siren).map(this.sirenMapper::toDto);
+    }
+
+    @Override
     public void delete(Long id) {
         this.log.debug("Request to delete Siren : {}", id);
         this.sirenRepository.deleteById(id);

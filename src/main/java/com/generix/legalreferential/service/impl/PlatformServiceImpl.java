@@ -81,4 +81,11 @@ public class PlatformServiceImpl implements PlatformService {
         log.debug("Request to delete Platform : {}", id);
         platformRepository.deleteById(id);
     }
+
+    @Override
+    public Optional<PlatformDTO> findByMatricule(String matricule) {
+
+        log.debug("Request to get Platform : {}", matricule);
+        return platformRepository.findByPlatformSiren(matricule).map(platformMapper::toDto);
+    }
 }

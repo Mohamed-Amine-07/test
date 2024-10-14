@@ -33,4 +33,7 @@ public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecific
         nativeQuery = true
     )
     Optional<Siren> findByCodeInseeAndEnvigueur(String sirenNum, LocalDate dateObservation);
+
+
+    Optional<Siren> findBySiren (String siren);
 }

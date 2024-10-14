@@ -387,4 +387,6 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         nativeQuery = true
     )
     Optional<AddressLine> findByIdentifiantAdressage(String identifiantAdressage, LocalDate dateObservation);
+    Optional<AddressLine> findByInstanceID(Long instanceId);
+
 }

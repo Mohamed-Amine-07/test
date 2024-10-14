@@ -28,4 +28,8 @@ public interface SiretRepository extends JpaRepository<Siret, Long>, JpaSpecific
         nativeQuery = true
     )
     Optional<Siret> findByCodeInseeAndEnvigueur(String codeInsee, LocalDate dateObservation);
+
+
+    Optional<Siret> findBySiret(String siret);
+
 }

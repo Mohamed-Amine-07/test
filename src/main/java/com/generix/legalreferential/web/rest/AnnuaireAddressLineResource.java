@@ -2,9 +2,12 @@ package com.generix.legalreferential.web.rest;
 
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineAddRequest;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
@@ -21,20 +24,20 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
+
+import javax.persistence.EntityNotFoundException;
 
 @RestController
 @RequestMapping("/api/v2/ligne-annuaire")
@@ -428,4 +431,336 @@ public class AnnuaireAddressLineResource {
             this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure);
         return ResponseUtil.wrapOrNotFound(addressLineDTO);
     }
+
+
+
+    @PostMapping("/ligne-annuaire")
+    @Operation(
+        summary = "Créer une ligne-annuaire",
+        description = "Créer une nouvelle ligne d’annuaire pour un SIREN, un SIRET ou un CODE ROUTAGE."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "Une nouvelle ressource a été créée.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineResponse.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            )
+        }
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+        content = @Content(
+            mediaType = "application/json",
+            schema = @Schema(implementation = AnnuaireAddressLineDTO.class),
+            examples = @ExampleObject(
+                value = "{\n" +
+                    "  \"siren\": \"702042755\",\n" +
+                    "  \"siret\": \"70204275500240\",\n" +
+                    "  \"codeRoutage\": \"dcsc456sdcsdcs556\",\n" +
+                    "  \"suffixeAdressage\": \"16 BIS RUE HENRI BARBUSSE\",\n" +
+                    "  \"plateforme\": \"PDP\"\n" +
+                    "}"
+            )
+        )
+    )
+   // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
+    public ResponseEntity<AnnuaireAddressLineAddResponse> createLigneAnnuaire(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
+        @RequestParam(value = "rattachements", required = true) List<String> rattachements,
+        @RequestBody AnnuaireAdressLineAddRequest createAdresseLineRequest) {
+
+        validateCreateLigneAnnuaireRequest(createAdresseLineRequest);
+
+        AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.annuaireAddresseLineAdd(createAdresseLineRequest , rattachements);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
+    }
+
+    private static void validateCreateLigneAnnuaireRequest(AnnuaireAdressLineAddRequest createRequest) {
+        if (createRequest == null) {
+            throw new BadRequestAlertException("Request body cannot be null", "createLigneAnnuaire", "body");
+        }
+        if (StringUtils.isEmpty(createRequest.getInformationAnnuaire().getSiren())) {
+            throw new BadRequestAlertException("SIREN is required", "createLigneAnnuaire", "siren");
+        }
+    }
+
+
+
+
+    @DeleteMapping("/id-instance/{id-instance}")
+    @Operation(
+        summary = "Supprimer une ligne-annuaire",
+        description = "Supprimer une ligne d’annuaire pour un SIREN, SIRET ou CODE ROUTAGE."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "204",
+                description = "La ressource a été supprimée."
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais refuse l'accès.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            )
+        }
+    )
+   // @PreAuthorize("hasAnyAuthority('LEGALREF_WRITE')")
+    public ResponseEntity<String> deleteAnnuaireAddresseLine(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
+        @PathVariable("id-instance") Long idInstance) {
+
+        try {
+            addressLineService.deleteAnnuaireAddresseLine(idInstance);
+
+            // Return success message
+            return ResponseEntity.ok("Annuaire address line deleted successfully.");
+        } catch (EntityNotFoundException e) {
+            // Return not found message
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("Annuaire Line not found for id-instance: " + idInstance);
+        } catch (Exception e) {
+            // Return error message
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("An error occurred while deleting the address line.");
+        }
+    }
+
+
+
+
+
+    @GetMapping("/id-instance/{id-instance}")
+    @Operation(
+        summary = "Consulter une ligne annuaire",
+        description = "Récupérer les données de la ligne d’annuaire correspondante à l’identifiant passé en paramètres."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne une ligne d’annuaire.",
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais refuse l'accès.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            )
+        }
+    )
+    public ResponseEntity<AnnuaireAddressLineDTO> getLigneAnnuaireByInstance(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
+        @PathVariable("id-instance") Long idInstance,
+        @RequestParam(value = "champs", required = false) List<String> champs) {
+
+        try {
+            AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);
+            return ResponseEntity.ok(annuaireAddressLine);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(null);
+        }
+    }
+
+
+
+
+    @PatchMapping("/id-instance/{id-instance}")
+    @Operation(
+        summary = "Modifier partiellement une ligne annuaire",
+        description = "Mettre à jour partiellement une ligne d’annuaire."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Succès de la demande.",
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            )
+        }
+    )
+    public ResponseEntity<AnnuaireAddressLineAddResponse> updatePatchLigneAnnuaire(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
+        @RequestParam(value = "rattachements", required = false) List<String> rattachements,
+        @PathVariable("id-instance") Long idInstance,
+        @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
+
+        try {
+            AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
+            return ResponseEntity.ok(updatedLine);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(null);
+        }
+    }
+
+
+
+
+
+    @PutMapping("/id-instance/{id-instance}")
+    @Operation(
+        summary = "Modifier une ligne annuaire",
+        description = "Mettre à jour une ligne d’annuaire."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Succès de la demande.",
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            )
+        }
+    )
+    public ResponseEntity<AnnuaireAddressLineAddResponse> updatePutLigneAnnuaire(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
+        @RequestHeader(value = "rattachements", required = false) List<String> rattachements,
+        @PathVariable("id-instance") Long idInstance,
+        @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
+
+        try {
+            AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
+            return ResponseEntity.ok(updatedLine);
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(null);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(null);
+        }
+    }
+
 }

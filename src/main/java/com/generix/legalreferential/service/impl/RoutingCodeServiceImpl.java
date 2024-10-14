@@ -81,4 +81,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         log.debug("Request to delete RoutingCode : {}", id);
         routingCodeRepository.deleteById(id);
     }
+
+    @Override
+    public Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID) {
+        log.debug("Request to get RoutingCode : {}", routingCodeID);
+        return routingCodeRepository.findByRoutingCodeID(routingCodeID).map(routingCodeMapper::toDto);
+    }
 }

@@ -52,6 +52,9 @@ public interface SirenService {
      */
     Optional<SirenDTO> findOne(Long id);
 
+
+    Optional<SirenDTO> findBySiern(String siren);
+
     /**
      * Delete the "id" siren.
      *
@@ -74,4 +77,6 @@ public interface SirenService {
      * @return the entity
      */
     Optional<AnnuaireSirenResponse> findByIdInstance(Long siren, List<String> champs);
+
+
 }

@@ -1,10 +1,14 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.domain.enumeration.EstablishmentType;
+import com.generix.legalreferential.domain.enumeration.PlatformType;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.service.AddressLineService;
+import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
@@ -15,24 +19,38 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRe
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineAddRequest;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
+
+import java.net.URI;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import javax.persistence.EntityNotFoundException;
 
 /**
  * Service Implementation for managing {@link AddressLine}.
@@ -42,11 +60,27 @@ import org.springframework.transaction.annotation.Transactional;
 public class AddressLineServiceImpl implements AddressLineService {
 
     private final Logger log = LoggerFactory.getLogger(AddressLineServiceImpl.class);
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
 
     private final AddressLineRepository addressLineRepository;
 
     private final AddressLineMapper addressLineMapper;
     private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
+    @Autowired
+    private PPFService ppfService;
+
+    @Autowired
+    private SirenService sirenService;
+
+    @Autowired
+    private SiretService siretService;
+    @Autowired
+    private RoutingCodeService routingCodeService;
+
+    @Autowired
+    private PlatformService platformService;
+
 
     public AddressLineServiceImpl(
         AddressLineRepository addressLineRepository,
@@ -65,6 +99,84 @@ public class AddressLineServiceImpl implements AddressLineService {
         addressLine = this.addressLineRepository.save(addressLine);
         return this.addressLineMapper.toDto(addressLine);
     }
+
+    @Override
+    public void deleteAnnuaireAddresseLine(Long idInstance) {
+        // Find the line by idInstance
+        Optional<AddressLine> annuaireAddressLine = addressLineRepository.findById(idInstance);
+        if (!annuaireAddressLine.isPresent()) {
+            throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
+        }
+        String responseForDeleteFromPPFService = ppfService.deleteAnnuaireAdresseLine(idInstance);
+
+        if(responseForDeleteFromPPFService.equals("deleted")){
+        addressLineRepository.deleteById(idInstance);
+        }
+        else
+        {
+            throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
+
+        }
+    }
+
+
+    @Transactional
+    @Override
+    public AnnuaireAddressLineAddResponse annuaireAddresseLineAdd(
+        AnnuaireAdressLineAddRequest annuaireAdressLineAddRequest, List<String> rattachements) {
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String currentUser =  authentication.getName();
+
+        AnnuaireAddressLineAddResponse annuaireAddressLineAddResponse;
+        try {
+            annuaireAddressLineAddResponse = ppfService.addAnnuaireAdresseLine(annuaireAdressLineAddRequest, rattachements);
+
+            if (annuaireAddressLineAddResponse != null) {
+                AddressLineDTO addressLineDTO = new AddressLineDTO();
+
+                // Set fields based on request and response data
+                addressLineDTO.setInstanceID((long)4000);
+              //  addressLineDTO.setInstanceID(annuaireAddressLineAddResponse.getIdInstance());
+                addressLineDTO.setAddressLineID("111");
+                addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineAddRequest.getPeriodeEffet().getDateDebutEffet(), formatter));
+                addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineAddRequest.getPeriodeEffet().getDateFinEffet(), formatter));
+                addressLineDTO.setAddressSuffix(annuaireAdressLineAddRequest.getInformationAnnuaire().getSuffixeAdressage());
+                addressLineDTO.setCreationDate(LocalDate.now());
+                addressLineDTO.setCreationBy(currentUser);
+
+                addressLineDTO.setFkAddressLineSiren(
+                    sirenService.findBySiern(rattachements.get(0)).orElse(null)
+                );
+                if(rattachements.size()>1) {
+                    addressLineDTO.setFkAddressLineSiret(siretService.findBySiert(
+                        rattachements.get(1)).orElse(null)
+                    );
+                }
+                addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule(
+                    annuaireAdressLineAddRequest.getInformationAnnuaire().getMatriculePlateforme()).orElse(null)
+                );
+                if(rattachements.size()>2) {
+                    addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID(
+                        rattachements.get(2)).orElse(null)
+                    );
+                }
+                addressLineDTO.setLastModificationDate(Instant.now());
+                addressLineDTO.setModifiedBy(currentUser);
+                save(addressLineDTO);
+                return annuaireAddressLineAddResponse;
+            }
+
+        } catch (Exception e) {
+            // Rollback transaction if an error add local or ppf
+            // add the api to delete form ppf ???
+
+            throw new BadRequestAlertException("Unable to create Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
+
+        }
+        throw new BadRequestAlertException("Unable to create Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
+    }
+
 
     @Override
     public AddressLineDTO update(AddressLineDTO addressLineDTO) {
@@ -139,6 +251,228 @@ public class AddressLineServiceImpl implements AddressLineService {
     ) {
         return this.addressLineRepository.findByIdentifiantAdressage(identifiantAdressage, dateObservation)
             .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO);
+    }
+
+    @Override
+    public AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
+            AnnuaireAddressLineDTO annuaireAddressLineDTO = ppfService.getLigneAnnuaireAdresseLineByInstance(idInstance,champs);
+         //compare the response of ppf and local
+        return this.addressLineRepository.findByInstanceID(idInstance)
+            .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).orElse(null);
+    }
+
+    @Override
+    public AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, UpdatePatchLigneAnnuaireBody updateBody) {
+        AnnuaireAddressLineAddResponse annuaireAddressLineUpdateResponse;
+        try {
+            // Call the patch method from PPF service
+            annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
+
+            if (annuaireAddressLineUpdateResponse != null) {
+                // Retrieve existing AddressLineDTO by ID or another identifying field
+                AddressLineDTO addressLineDTO = addressLineRepository.findByInstanceID(idInstance).map(this.addressLineMapper::toDto)
+                    .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+
+                Map<String, Object> fieldsToUpdate = updateBody.filterNonNullFields(updateBody);
+
+                if (!fieldsToUpdate.isEmpty()) {
+                    fieldsToUpdate.forEach((key, value) -> {
+                        switch (key) {
+                            case "dateFinEffet":
+                                addressLineDTO.setEffectEndDate(LocalDate.parse( (String)value,formatter));
+                                break;
+                            case "dateDebutEffet":
+                                addressLineDTO.setEffectBeginDate(LocalDate.parse( (String)value,formatter));
+                                break;
+                            case "suffixeAdressage":
+                                addressLineDTO.setAddressSuffix((String) value);
+                                break;
+                            case "matriculePlateforme":
+                                addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule((String) value).orElse(null));
+                                break;
+                            case "identifiantAdressage":
+                                addressLineDTO.setAddressLineID((String) value);
+                                break;
+                            case "siren":
+                                addressLineDTO.setFkAddressLineSiren(sirenService.findBySiern((String) value).orElse(null));
+                                break;
+                            case "siret":
+                                addressLineDTO.setFkAddressLineSiret(siretService.findBySiert((String) value).orElse(null));
+                                break;
+                            case "dateCreation":
+                                addressLineDTO.setCreationDate(LocalDate.parse((String) value, formatter));
+                                break;
+                            case "creePar":
+                                addressLineDTO.setCreationBy((String) value);
+                                break;
+                            case "modifieePar":
+                                addressLineDTO.setModifiedBy((String) value);
+                                break;
+                            case "dateDerniereModification":
+                                addressLineDTO.setLastModificationDate(Instant.now()); // You can adjust based on the value if it's provided
+                                break;
+                            // Add other fields here
+                            case "identifiantRoutage":
+                                addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID((String) value).orElse(null));
+                                break;
+                            case "typeIdentifiantRoutage":
+                                // Assuming you want to update the type in the RoutingCodeDTO
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setRoutingCodeType((String) value);
+                                }
+                                break;
+                            case "libelleCodeRoutage":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setRoutingCodeLabel((String) value);
+                                }
+                                break;
+                            case "gestionEngagementJuridique":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setLegalEngagementManagement((Boolean) value);
+                                }
+                                break;
+                            case "etatAdministratif":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAdministrativeStatus((String) value);
+                                }
+                                break;
+                            case "adresseLigneAdresse1":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressLine1() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressLine1((String) value);
+                                }
+                                break;
+                            case "ligneAdresse2":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressLine2() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressLine2((String) value);
+                                }
+                                break;
+                            case "ligneAdresse3":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressLine3() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressLine3((String) value);
+                                }
+                                break;
+                            case "codePostal":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressPostalCode() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressPostalCode((String) value);
+                                }
+                                break;
+                            case "subDivisionPays":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressCountrySubdivision() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressCountrySubdivision((String) value);
+                                }
+                                break;
+                            case "localite":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressCity() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressCity((String) value);
+                                }
+                                break;
+                            case "codePays":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressCountryCode() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressCountryCode((String) value);
+                                }
+                                break;
+                            case "libellePays":
+                                if (addressLineDTO.getFkAddressLineRoutingCode() != null && addressLineDTO.getFkAddressLineRoutingCode().getAddressCountryLabel() != null) {
+                                    addressLineDTO.getFkAddressLineRoutingCode().setAddressCountryLabel((String) value);
+                                }
+                                break;
+                            case "typePlateforme":
+                                if (addressLineDTO.getFkAddressLinePlatform() != null) {
+                                    addressLineDTO.getFkAddressLinePlatform().setPlatformType((PlatformType) value);
+                                }
+                                break;
+                            case "raisonSocialePlateforme":
+                                if (addressLineDTO.getFkAddressLinePlatform() != null) {
+                                    addressLineDTO.getFkAddressLinePlatform().setPlatformSiren((String) value);
+                                }
+                                break;
+                            case "nomCommercialPlateforme":
+                                if (addressLineDTO.getFkAddressLinePlatform() != null) {
+                                    addressLineDTO.getFkAddressLinePlatform().setPlatformCommercialName((String) value);
+                                }
+                                break;
+                            case "contactOuUrlPlateforme":
+                                if (addressLineDTO.getFkAddressLinePlatform() != null) {
+                                    addressLineDTO.getFkAddressLinePlatform().setPlatformContactOrUrl((String) value);
+                                }
+                                break;
+                            case "statutPlateforme":
+                                if (addressLineDTO.getFkAddressLinePlatform() != null) {
+                                    addressLineDTO.getFkAddressLinePlatform().setPlatformStatus((String) value);
+                                }
+                                break;
+                            case "raisonSociale":
+                                if (addressLineDTO.getFkAddressLineSiren() != null) {
+                                    addressLineDTO.getFkAddressLineSiren().setSiren((String) value);
+                                }
+                                break;
+                            case "typeEntite":
+                                if (addressLineDTO.getFkAddressLineSiren() != null) {
+                                    addressLineDTO.getFkAddressLineSiren().setEntityType((TypeEntiteDestinataire) value);
+                                }
+                                break;
+                            case "denomination":
+                                if (addressLineDTO.getFkAddressLineSiret() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setDenomination((String) value);
+                                }
+                                break;
+                            case "typeEtablissement":
+                                if (addressLineDTO.getFkAddressLineSiret() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setEstablishmentType((EstablishmentType) value);
+                                }
+                                break;
+                            case "diffusible":
+                                if (addressLineDTO.getFkAddressLineSiret() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setDiffusible((Boolean) value);
+                                }
+                                break;
+                            case "moa":
+                                if (addressLineDTO.getFkAddressLineSiret() != null && addressLineDTO.getFkAddressLineSiret().getb2gMoa() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setb2gMoa((Boolean) value);
+                                }
+                                break;
+                            case "uniquement":
+                                if (addressLineDTO.getFkAddressLineSiret() != null && addressLineDTO.getFkAddressLineSiret().getb2gMoaOnly() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setb2gMoaOnly((Boolean) value);
+                                }
+                                break;
+                            case "gestionStatutMiseEnPaiement":
+                                if (addressLineDTO.getFkAddressLineSiret() != null && addressLineDTO.getFkAddressLineSiret().getb2gPaymentStatusManagement() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setb2gPaymentStatusManagement((Boolean) value);
+                                }
+                                break;
+                            case "gestionEngagementJuridiqueOuService":
+                                if (addressLineDTO.getFkAddressLineSiret() != null && addressLineDTO.getFkAddressLineSiret().getb2gLegalEngagementManagement() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setb2gLegalEngagementManagement((Boolean) value);
+                                }
+                                break;
+                            case "gestionCodeService":
+                                if (addressLineDTO.getFkAddressLineSiret() != null && addressLineDTO.getFkAddressLineSiret().getb2gServiceCodeManagement() != null) {
+                                    addressLineDTO.getFkAddressLineSiret().setb2gServiceCodeManagement((Boolean) value);
+                                }
+                                break;
+                            // Add additional cases for other fields as necessary
+                            default:
+                                throw new IllegalArgumentException("Unknown field: " + key);
+                        }
+                    });
+
+                    save(addressLineDTO);
+                    return annuaireAddressLineUpdateResponse;
+
+                }
+                else {
+                    throw new BadRequestAlertException("No fields to update", "LigneAnnuaire", "noUpdateFields");
+                }
+
+            }
+
+        } catch (Exception e) {
+            // Rollback logic or handle any error that occurs during the update
+            // add the api to delete or rollback changes if necessary in PPF
+        }
+
+        throw new BadRequestAlertException("Unable to update Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
     }
 
     private AnnuaireAddressLineResponse getListByAllFilters(

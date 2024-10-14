@@ -2,7 +2,10 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineAddRequest;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import java.time.LocalDate;
 import java.util.List;
@@ -21,6 +24,9 @@ public interface AddressLineService {
      * @return the persisted entity.
      */
     AddressLineDTO save(AddressLineDTO addressLineDTO);
+
+    void deleteAnnuaireAddresseLine(Long idInstance);
+    AnnuaireAddressLineAddResponse annuaireAddresseLineAdd(AnnuaireAdressLineAddRequest annuaireAdressLineAddRequest , List<String> rattachements);
 
     /**
      * Updates a addressLine.
@@ -75,4 +81,9 @@ public interface AddressLineService {
         List<String> champs,
         List<String> inclure
     );
+
+
+
+    AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs);
+    AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, UpdatePatchLigneAnnuaireBody updateBody);
 }

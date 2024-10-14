@@ -55,4 +55,8 @@ public interface RoutingCodeService {
      * @param id the id of the entity.
      */
     void delete(Long id);
+    Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
+
+
+
 }

@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service;
 
+import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
@@ -84,4 +85,8 @@ public interface SiretService {
         List<String> champs,
         List<String> inclure
     );
+
+
+    Optional<SiretDTO> findBySiert(String siret);
+
 }
