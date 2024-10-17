@@ -307,6 +307,136 @@ public class AnnuaireAddressLineResource {
         }
     }
 
+    @PostMapping("/ligne-annuaire")
+    @Operation(
+        summary = "Créer une ligne-annuaire",
+        description = "Créer une nouvelle ligne d’annuaire pour un SIREN, un SIRET ou un CODE ROUTAGE."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "Une nouvelle ressource a été créée.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineAddResponse.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
+        }
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+        content = @Content(
+            mediaType = "application/json",
+            schema = @Schema(implementation = AnnuaireAddressLineDTO.class),
+            examples = @ExampleObject(
+                value = "{\n" +
+                    "  \"periodeEffet\": {\n" +
+                    "    \"dateDebutEffet\": \"2023-01-01\",\n" +
+                    "    \"dateFinEffet\": \"2023-01-31\"\n" +
+                    "  },\n" +
+                    "  \"informationAnnuaire\": {\n" +
+                    "    \"siren\": \"702042755\",\n" +
+                    "    \"siret\": \"70204275500240\",\n" +
+                    "    \"identifiantRoutage\": \"dcsc456sdcsdcs556\",\n" +
+                    "    \"suffixeAdressage\": \"dcsc456sdcsdcs556\",\n" +
+                    "    \"matriculePlateforme\": \"0145\"\n" +
+                    "  }\n" +
+                    "}"
+            )
+
+        )
+    )
+    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_CREATE_GRANTED')")
+    public ResponseEntity<AnnuaireAddressLineAddResponse> createLigneAnnuaire(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" +
+                "\n" +
+                "Default value : fr",
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        )
+        String language,
+        @RequestParam(value = "PPF-Rattachements", required = true)@Parameter(
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" +
+                "\n" +
+                "Example : List [ \"130019771\" ]",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(type = "string"))
+        )
+        List<String> rattachements,
+        @RequestBody AnnuaireAdressLineAddRequest createAdresseLineRequest) {
+
+        validateCreateLigneAnnuaireRequest(createAdresseLineRequest);
+
+        AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.annuaireAddresseLineAdd(createAdresseLineRequest , rattachements);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
+    }
+
+    private static void validateCreateLigneAnnuaireRequest(AnnuaireAdressLineAddRequest createRequest) {
+        if (createRequest == null) {
+            throw new BadRequestAlertException("Request body cannot be null", "createLigneAnnuaire", "body");
+        }
+        if (StringUtils.isEmpty(createRequest.getInformationAnnuaire().getSiren())) {
+            throw new BadRequestAlertException("SIREN is required", "createLigneAnnuaire", "siren");
+        }
+    }
+
+
     @GetMapping("/code:{identifiant-adressage}")
     @Operation(
         summary = "Consulter une ligne annuaire, Variable Champs et inclure sont ignorer",
@@ -395,7 +525,7 @@ public class AnnuaireAddressLineResource {
         @Parameter(
             name = "identifiant-adressage",
             description = "Correspond à l'identifiant adressage de la ligne d'annuaire. <br>Example : dcsc456sdcsdcs556"
-        ) @PathVariable(name = "identifiant-adressage") String identifiantAdressage,
+        ) @PathVariable(name = "identifiant-adressage" ) String identifiantAdressage,
         @Parameter(
             description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante. " +
             "<br> Example : 2024-01-01 "
@@ -434,91 +564,6 @@ public class AnnuaireAddressLineResource {
 
 
 
-    @PostMapping("/ligne-annuaire")
-    @Operation(
-        summary = "Créer une ligne-annuaire",
-        description = "Créer une nouvelle ligne d’annuaire pour un SIREN, un SIRET ou un CODE ROUTAGE."
-    )
-    @ApiResponses(
-        value = {
-            @ApiResponse(
-                responseCode = "201",
-                description = "Une nouvelle ressource a été créée.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineResponse.class))
-            ),
-            @ApiResponse(
-                responseCode = "400",
-                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "401",
-                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "403",
-                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "404",
-                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "422",
-                description = "Erreur de validation des données.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "429",
-                description = "Le client a émis trop d'appels dans un délai donné.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "500",
-                description = "Erreur interne du serveur.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            )
-        }
-    )
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(
-        content = @Content(
-            mediaType = "application/json",
-            schema = @Schema(implementation = AnnuaireAddressLineDTO.class),
-            examples = @ExampleObject(
-                value = "{\n" +
-                    "  \"siren\": \"702042755\",\n" +
-                    "  \"siret\": \"70204275500240\",\n" +
-                    "  \"codeRoutage\": \"dcsc456sdcsdcs556\",\n" +
-                    "  \"suffixeAdressage\": \"16 BIS RUE HENRI BARBUSSE\",\n" +
-                    "  \"plateforme\": \"PDP\"\n" +
-                    "}"
-            )
-        )
-    )
-   // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
-    public ResponseEntity<AnnuaireAddressLineAddResponse> createLigneAnnuaire(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
-        @RequestParam(value = "rattachements", required = true) List<String> rattachements,
-        @RequestBody AnnuaireAdressLineAddRequest createAdresseLineRequest) {
-
-        validateCreateLigneAnnuaireRequest(createAdresseLineRequest);
-
-        AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.annuaireAddresseLineAdd(createAdresseLineRequest , rattachements);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
-    }
-
-    private static void validateCreateLigneAnnuaireRequest(AnnuaireAdressLineAddRequest createRequest) {
-        if (createRequest == null) {
-            throw new BadRequestAlertException("Request body cannot be null", "createLigneAnnuaire", "body");
-        }
-        if (StringUtils.isEmpty(createRequest.getInformationAnnuaire().getSiren())) {
-            throw new BadRequestAlertException("SIREN is required", "createLigneAnnuaire", "siren");
-        }
-    }
 
 
 
@@ -568,13 +613,48 @@ public class AnnuaireAddressLineResource {
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-            )
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
         }
     )
    // @PreAuthorize("hasAnyAuthority('LEGALREF_WRITE')")
     public ResponseEntity<String> deleteAnnuaireAddresseLine(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
-        @PathVariable("id-instance") Long idInstance) {
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" +
+                "\n" +
+                "Default value : fr",
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        )String language,
+        @PathVariable(name = "id-instance" , required = true)
+        @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        )
+        Long idInstance) {
 
         try {
             addressLineService.deleteAnnuaireAddresseLine(idInstance);
@@ -632,24 +712,71 @@ public class AnnuaireAddressLineResource {
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-            )
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
         }
     )
-    public ResponseEntity<AnnuaireAddressLineDTO> getLigneAnnuaireByInstance(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
-        @PathVariable("id-instance") Long idInstance,
-        @RequestParam(value = "champs", required = false) List<String> champs) {
+
+    // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
+
+    public ResponseEntity getLigneAnnuaireByInstance(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" +
+                "\n" +
+                "Default value : fr",
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        )String language,
+        @PathVariable(name = "id-instance", required = true)
+        @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        ) Long idInstance,
+        @RequestParam(value = "champs", required = false) @Parameter(
+            description = "Champs de la ressource ligne-annuaire.\n" +
+                "\n" +
+                "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n" +
+                "\n" +
+                "Example : List [ \"identifiantAdressage\", \"siren\", \"siret\", \"identifiantRoutage\", \"suffixeAdressage\", \"matriculePlateforme\", \"dateFinEffet\", \"dateFinEffective\", \"dateDebutEffet\", \"idInstance\" ]",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
+        ) List<String> champs )
+        {
 
         try {
             AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);
             return ResponseEntity.ok(annuaireAddressLine);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(null);
+                .body("Annuaire Line not found for id-instance: " + idInstance);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(null);
+                .body("An error occurred while getting the address line.");
         }
+
     }
 
 
@@ -686,13 +813,57 @@ public class AnnuaireAddressLineResource {
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-            )
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
         }
     )
-    public ResponseEntity<AnnuaireAddressLineAddResponse> updatePatchLigneAnnuaire(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
-        @RequestParam(value = "rattachements", required = false) List<String> rattachements,
-        @PathVariable("id-instance") Long idInstance,
+    // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
+
+    public ResponseEntity updatePatchLigneAnnuaire(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" +
+                "\n" +
+                "Default value : fr",
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        )String language,
+        @RequestParam(value = "PPF-Rattachements", required = false)
+        @Parameter(
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" +
+                "\n" +
+                "Example : List [ \"130019771\" ]",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(type = "string"))
+        )
+        List<String> rattachements,
+        @PathVariable(name = "id-instance" , required = true)
+        @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        ) Long idInstance,
         @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
 
         try {
@@ -700,10 +871,10 @@ public class AnnuaireAddressLineResource {
             return ResponseEntity.ok(updatedLine);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(null);
+                .body("Annuaire Line not found for id-instance: " + idInstance);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(null);
+                .body("An error occurred while modifing the address line.");
         }
     }
 
@@ -742,13 +913,55 @@ public class AnnuaireAddressLineResource {
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-            )
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
         }
     )
-    public ResponseEntity<AnnuaireAddressLineAddResponse> updatePutLigneAnnuaire(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) String language,
-        @RequestHeader(value = "rattachements", required = false) List<String> rattachements,
-        @PathVariable("id-instance") Long idInstance,
+    // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
+
+    public ResponseEntity updatePutLigneAnnuaire(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" +
+                "\n" +
+                "Default value : fr",
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        ) String language,
+        @RequestParam(value = "PPF-Rattachements", required = false)
+        @Parameter(
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" +
+                "\n" +
+                "Example : List [ \"130019771\" ]",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(type = "string"))
+        )List<String> rattachements,
+        @PathVariable(name = "id-instance" , required = true)
+        @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        ) Long idInstance,
         @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
 
         try {
@@ -756,10 +969,10 @@ public class AnnuaireAddressLineResource {
             return ResponseEntity.ok(updatedLine);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(null);
+                .body("Annuaire Line not found for id-instance: " + idInstance);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(null);
+                .body("An error occurred while modifing the address line.");
         }
     }
 

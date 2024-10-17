@@ -131,14 +131,12 @@ public class AddressLineServiceImpl implements AddressLineService {
         AnnuaireAddressLineAddResponse annuaireAddressLineAddResponse;
         try {
             annuaireAddressLineAddResponse = ppfService.addAnnuaireAdresseLine(annuaireAdressLineAddRequest, rattachements);
-
             if (annuaireAddressLineAddResponse != null) {
                 AddressLineDTO addressLineDTO = new AddressLineDTO();
 
                 // Set fields based on request and response data
-                addressLineDTO.setInstanceID((long)4000);
-              //  addressLineDTO.setInstanceID(annuaireAddressLineAddResponse.getIdInstance());
-                addressLineDTO.setAddressLineID("111");
+                addressLineDTO.setInstanceID(annuaireAddressLineAddResponse.getIdInstance());
+                addressLineDTO.setAddressLineID(annuaireAddressLineAddResponse.getIdInstance().toString());
                 addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineAddRequest.getPeriodeEffet().getDateDebutEffet(), formatter));
                 addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineAddRequest.getPeriodeEffet().getDateFinEffet(), formatter));
                 addressLineDTO.setAddressSuffix(annuaireAdressLineAddRequest.getInformationAnnuaire().getSuffixeAdressage());
@@ -258,7 +256,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             AnnuaireAddressLineDTO annuaireAddressLineDTO = ppfService.getLigneAnnuaireAdresseLineByInstance(idInstance,champs);
          //compare the response of ppf and local
         return this.addressLineRepository.findByInstanceID(idInstance)
-            .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).orElse(null);
+            .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
     }
 
     @Override
@@ -309,14 +307,13 @@ public class AddressLineServiceImpl implements AddressLineService {
                                 addressLineDTO.setModifiedBy((String) value);
                                 break;
                             case "dateDerniereModification":
-                                addressLineDTO.setLastModificationDate(Instant.now()); // You can adjust based on the value if it's provided
+                                addressLineDTO.setLastModificationDate(Instant.now());
                                 break;
                             // Add other fields here
                             case "identifiantRoutage":
                                 addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID((String) value).orElse(null));
                                 break;
                             case "typeIdentifiantRoutage":
-                                // Assuming you want to update the type in the RoutingCodeDTO
                                 if (addressLineDTO.getFkAddressLineRoutingCode() != null) {
                                     addressLineDTO.getFkAddressLineRoutingCode().setRoutingCodeType((String) value);
                                 }
@@ -451,7 +448,6 @@ public class AddressLineServiceImpl implements AddressLineService {
                                     addressLineDTO.getFkAddressLineSiret().setb2gServiceCodeManagement((Boolean) value);
                                 }
                                 break;
-                            // Add additional cases for other fields as necessary
                             default:
                                 throw new IllegalArgumentException("Unknown field: " + key);
                         }

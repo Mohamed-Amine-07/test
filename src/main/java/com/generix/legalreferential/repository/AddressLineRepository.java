@@ -388,5 +388,11 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
     )
     Optional<AddressLine> findByIdentifiantAdressage(String identifiantAdressage, LocalDate dateObservation);
     Optional<AddressLine> findByInstanceID(Long instanceId);
+    @Query(
+        value = "SELECT MAX(adr1.instance_id) " +
+            "FROM address_line adr1",
+        nativeQuery = true
+    )
+    Long getMaxInstanceId();
 
 }
