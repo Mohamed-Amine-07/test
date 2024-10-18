@@ -25,15 +25,12 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -50,6 +47,7 @@ public class AnnuaireAddressLineResource {
     public AnnuaireAddressLineResource(AddressLineService addressLineService) {
         this.addressLineService = addressLineService;
     }
+
 
     @PostMapping("/recherche")
     @Operation(
@@ -397,44 +395,32 @@ public class AnnuaireAddressLineResource {
 
         )
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_CREATE_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
     public ResponseEntity<AnnuaireAddressLineAddResponse> createLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" +
-                "\n" +
-                "Default value : fr",
+                "Available values : fr, en\n" ,
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         )
         String language,
         @RequestParam(value = "PPF-Rattachements", required = true)@Parameter(
-            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" +
-                "\n" +
-                "Example : List [ \"130019771\" ]",
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         )
         List<String> rattachements,
         @RequestBody AnnuaireAdressLineAddRequest createAdresseLineRequest) {
 
-        validateCreateLigneAnnuaireRequest(createAdresseLineRequest);
+        addressLineService.validateCreateLigneAnnuaireRequest(rattachements);
 
         AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.annuaireAddresseLineAdd(createAdresseLineRequest , rattachements);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
     }
 
-    private static void validateCreateLigneAnnuaireRequest(AnnuaireAdressLineAddRequest createRequest) {
-        if (createRequest == null) {
-            throw new BadRequestAlertException("Request body cannot be null", "createLigneAnnuaire", "body");
-        }
-        if (StringUtils.isEmpty(createRequest.getInformationAnnuaire().getSiren())) {
-            throw new BadRequestAlertException("SIREN is required", "createLigneAnnuaire", "siren");
-        }
-    }
 
 
     @GetMapping("/code:{identifiant-adressage}")
@@ -527,24 +513,20 @@ public class AnnuaireAddressLineResource {
             description = "Correspond à l'identifiant adressage de la ligne d'annuaire. <br>Example : dcsc456sdcsdcs556"
         ) @PathVariable(name = "identifiant-adressage" ) String identifiantAdressage,
         @Parameter(
-            description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante. " +
-            "<br> Example : 2024-01-01 "
+            description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante. "
         ) @RequestParam(value = "dateObservation", defaultValue = "#{T(java.time.LocalDate).now()}", required = false) @DateTimeFormat(
             pattern = "yyyy-MM-dd"
         ) LocalDate dateObservation,
         @RequestParam(value = "inclure", required = false) @Parameter(
             description = "Relations à inclure dans la réponse.<br>" +
-            "Available values : siren, siret, codeRoutage, plateforme<br>" +
-            "Example : List [ \"siren\", \"siret\", \"codeRoutage\", \"plateforme\" ]",
+            "Available values : siren, siret, codeRoutage, plateforme<br>" ,
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AddressLineInclureFields.class))
         ) List<String> inclure,
         @RequestParam(value = "champs", required = false) @Parameter(
             description = "Champs de la ressource ligne-annuaire.\n" +
             "\n" +
-            "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n" +
-            "\n" +
-            "Example : List [ \"identifiantAdressage\", \"siren\", \"siret\", \"identifiantRoutage\", \"suffixeAdressage\", \"matriculePlateforme\", \"dateFinEffet\", \"dateFinEffective\", \"dateDebutEffet\", \"idInstance\" ]",
+            "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
         ) List<String> champs
@@ -635,15 +617,13 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-   // @PreAuthorize("hasAnyAuthority('LEGALREF_WRITE')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity<String> deleteAnnuaireAddresseLine(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" +
-                "\n" +
-                "Default value : fr",
+                "Available values : fr, en\n" ,
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         )String language,
@@ -735,16 +715,13 @@ public class AnnuaireAddressLineResource {
         }
     )
 
-    // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
-
+     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity getLigneAnnuaireByInstance(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" +
-                "\n" +
-                "Default value : fr",
+                "Available values : fr, en\n" ,
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         )String language,
@@ -758,9 +735,7 @@ public class AnnuaireAddressLineResource {
         @RequestParam(value = "champs", required = false) @Parameter(
             description = "Champs de la ressource ligne-annuaire.\n" +
                 "\n" +
-                "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n" +
-                "\n" +
-                "Example : List [ \"identifiantAdressage\", \"siren\", \"siret\", \"identifiantRoutage\", \"suffixeAdressage\", \"matriculePlateforme\", \"dateFinEffet\", \"dateFinEffective\", \"dateDebutEffet\", \"idInstance\" ]",
+                "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
         ) List<String> champs )
@@ -835,24 +810,22 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
+     @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED' ,'LEGALREF_UPDATE_RESTRICTED')")
 
     public ResponseEntity updatePatchLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" +
-                "\n" +
-                "Default value : fr",
+                "Available values : fr, en\n" ,
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         )String language,
         @RequestParam(value = "PPF-Rattachements", required = false)
         @Parameter(
-            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" +
-                "\n" +
-                "Example : List [ \"130019771\" ]",
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" ,
+
+
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         )
@@ -935,23 +908,19 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    // @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'ROLE_USER')")
+     @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED'  ,'LEGALREF_UPDATE_RESTRICTED')")
 
     public ResponseEntity updatePutLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" +
-                "\n" +
-                "Default value : fr",
+                "Available values : fr, en\n" ,
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         ) String language,
         @RequestParam(value = "PPF-Rattachements", required = false)
         @Parameter(
-            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" +
-                "\n" +
-                "Example : List [ \"130019771\" ]",
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" ,
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         )List<String> rattachements,

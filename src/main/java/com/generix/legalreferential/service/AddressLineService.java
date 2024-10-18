@@ -27,7 +27,7 @@ public interface AddressLineService {
 
     void deleteAnnuaireAddresseLine(Long idInstance);
     AnnuaireAddressLineAddResponse annuaireAddresseLineAdd(AnnuaireAdressLineAddRequest annuaireAdressLineAddRequest , List<String> rattachements);
-
+   void validateCreateLigneAnnuaireRequest(List<String> rattachements);
     /**
      * Updates a addressLine.
      *

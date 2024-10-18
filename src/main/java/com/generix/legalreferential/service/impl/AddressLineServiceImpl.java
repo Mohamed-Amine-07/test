@@ -7,6 +7,8 @@ import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
@@ -143,20 +145,23 @@ public class AddressLineServiceImpl implements AddressLineService {
                 addressLineDTO.setCreationDate(LocalDate.now());
                 addressLineDTO.setCreationBy(currentUser);
 
-                addressLineDTO.setFkAddressLineSiren(
-                    sirenService.findBySiern(rattachements.get(0)).orElse(null)
-                );
-                if(rattachements.size()>1) {
-                    addressLineDTO.setFkAddressLineSiret(siretService.findBySiert(
-                        rattachements.get(1)).orElse(null)
-                    );
-                }
+
                 addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule(
                     annuaireAdressLineAddRequest.getInformationAnnuaire().getMatriculePlateforme()).orElse(null)
                 );
                 if(rattachements.size()>2) {
                     addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID(
                         rattachements.get(2)).orElse(null)
+                    );
+                }
+                else if(rattachements.size()>1) {
+                    addressLineDTO.setFkAddressLineSiret(siretService.findBySiert(
+                        rattachements.get(1)).orElse(null)
+                    );
+                }
+                else {
+                    addressLineDTO.setFkAddressLineSiren(
+                        sirenService.findBySiern(rattachements.get(0)).orElse(null)
                     );
                 }
                 addressLineDTO.setLastModificationDate(Instant.now());
@@ -173,6 +178,38 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         }
         throw new BadRequestAlertException("Unable to create Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
+    }
+
+    @Override
+    public void validateCreateLigneAnnuaireRequest(List<String> rattachements) {
+        if (rattachements == null || rattachements.isEmpty()) {
+            throw new BadRequestAlertException("Request body cannot be null or empty", "createLigneAnnuaire", "body");
+        }
+
+        String sirenValue = rattachements.get(0);
+        SirenDTO siren = sirenService.findBySiern(sirenValue).orElseThrow(() ->
+            new BadRequestAlertException("SIREN not found", "createLigneAnnuaire", "siren"));
+
+        if (rattachements.size() > 1) {
+            String siretValue = rattachements.get(1);
+            SiretDTO siretDTO = siretService.findBySiert(siretValue).orElseThrow(() ->
+                new BadRequestAlertException("SIRET not found", "createLigneAnnuaire", "siret"));
+
+            if (!(siren.getInstanceID()==siretDTO.getFkSiretSiren().getInstanceID())) {
+                throw new BadRequestAlertException("SIRET is not related to SIREN", "createLigneAnnuaire", "siren");
+            }
+
+            if (rattachements.size() > 2) {
+                String routingCodeValue = rattachements.get(2);
+                Long fkRoutingCodeSiret = routingCodeService.findByRoutingCodeID(routingCodeValue)
+                    .orElseThrow(() -> new BadRequestAlertException("Routing Code not found", "createLigneAnnuaire", "routingCode"))
+                    .getFkRoutingCodeSiret().getInstanceID();
+
+                if (!(siretDTO.getInstanceID()==fkRoutingCodeSiret)) {
+                    throw new BadRequestAlertException("Routing Code is not related to SIRET", "createLigneAnnuaire", "routingCode");
+                }
+            }
+        }
     }
 
 
