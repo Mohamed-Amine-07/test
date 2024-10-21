@@ -22,8 +22,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -627,6 +629,15 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         )String language,
+        @RequestParam(value = "PPF-Rattachements", required = false)
+        @Parameter(
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" ,
+
+
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(type = "string"))
+        )
+        List<String> rattachements,
         @PathVariable(name = "id-instance" , required = true)
         @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
@@ -740,6 +751,12 @@ public class AnnuaireAddressLineResource {
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
         ) List<String> champs )
         {
+            if (champs != null && !champs.isEmpty()) {
+                List<String> listAllFields = Arrays.stream(AnnuaireAddressLineFields.values()).map(Enum::toString).collect(Collectors.toList());
+                if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
+                    throw new BadRequestAlertException("One or More Champs is not defined", "AddressLine", "champs");
+                }
+            }
 
         try {
             AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);

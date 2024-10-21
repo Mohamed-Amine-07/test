@@ -20,7 +20,7 @@ public class PPFServiceImpl implements PPFService {
 
         AnnuaireAddressLineAddResponse response = new AnnuaireAddressLineAddResponse();
         response.setIdInstance(addressLineRepository.getMaxInstanceId()+(long)1);
-        response.setIdentifiantAdressage("id-" + (int) (Math.random() * 10000));
+        response.setIdentifiantAdressage("adr" + response.getIdInstance());
         response.setDateDebutEffet(request.getPeriodeEffet().getDateDebutEffet());
         return response;
     }

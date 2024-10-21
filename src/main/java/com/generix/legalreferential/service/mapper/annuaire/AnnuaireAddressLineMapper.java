@@ -7,7 +7,15 @@ import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
+
+import java.lang.reflect.Field;
 import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -34,6 +42,85 @@ public class AnnuaireAddressLineMapper {
             return elaborateAnnuaireAddressLineDTO(addressLine);
         }
     }
+
+
+
+    public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(AddressLine addressLine, List<String> fieldToReturn) {
+        AnnuaireAddressLineDTO addressLineDTO = this.elaborateAnnuaireAddressLineDTO(addressLine);
+        List<String> lstfieldsToBeNull = Arrays
+            .stream(AnnuaireAddressLineFieldsRest.values())
+            .map(el -> el.toString())
+            .filter(el -> !fieldToReturn.contains(el))
+            .collect(Collectors.toList());
+
+        setFieldsToNull(addressLineDTO, lstfieldsToBeNull);
+        lstfieldsToBeNull =
+            Arrays
+                .stream(AnnuaireCodeRoutageFields.values())
+                .map(Object::toString)
+                .filter(el -> !fieldToReturn.contains(el))
+                .collect(Collectors.toList());
+
+        if (lstfieldsToBeNull.size() == AnnuaireCodeRoutageFields.values().length) {
+            addressLineDTO.setCodeRoutage(null);
+        } else {
+            setFieldsToNull(addressLineDTO.getCodeRoutage(), lstfieldsToBeNull);
+        }
+
+         lstfieldsToBeNull =
+            Arrays
+                .stream(AnnuaireSiretFields.values())
+                .map(Object::toString)
+                .filter(el -> !fieldToReturn.contains(el))
+                .collect(Collectors.toList());
+        if (!lstfieldsToBeNull.contains("siren")) {
+            lstfieldsToBeNull.add("siren");
+        }
+        if (!lstfieldsToBeNull.contains("siret")) {
+            lstfieldsToBeNull.add("siret");
+        }
+
+        if (lstfieldsToBeNull.size() == AnnuaireSiretFields.values().length) {
+            addressLineDTO.setEtablissement(null);
+        } else {
+            setFieldsToNull(addressLineDTO.getEtablissement(), lstfieldsToBeNull);
+        }
+
+
+        lstfieldsToBeNull =
+            Arrays
+                .stream(AnnuaireSirenFields.values())
+                .map(Object::toString)
+                .filter(el -> !fieldToReturn.contains(el))
+                .collect(Collectors.toList());
+        if (!lstfieldsToBeNull.contains("siren")) {
+            lstfieldsToBeNull.add("siren");
+        }
+
+        if (lstfieldsToBeNull.size() == AnnuaireSirenFields.values().length) {
+            addressLineDTO.setUniteLegale(null);
+        } else {
+            setFieldsToNull(addressLineDTO.getUniteLegale(), lstfieldsToBeNull);
+        }
+
+
+        return addressLineDTO;
+    }
+
+
+    private <T> void setFieldsToNull(T dto, List<String> lstfieldsToBeNull) {
+        lstfieldsToBeNull.forEach(field -> {
+            try {
+                Field prop = dto.getClass().getDeclaredField(field);
+                prop.setAccessible(true);
+                prop.set(dto, null);
+            } catch (NoSuchFieldException | IllegalAccessException e) {
+                throw new RuntimeException("Technical error; contact your system administrator");
+            }
+        });
+    }
+
+
 
     private AnnuaireAddressLineDTO elaborateAnnuaireAddressLineDTO(AddressLine addressLine) {
         AnnuaireAddressLineDTO annuaireAddressLineDTO = new AnnuaireAddressLineDTO();

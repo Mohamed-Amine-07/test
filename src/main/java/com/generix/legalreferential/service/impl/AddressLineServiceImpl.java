@@ -138,7 +138,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
                 // Set fields based on request and response data
                 addressLineDTO.setInstanceID(annuaireAddressLineAddResponse.getIdInstance());
-                addressLineDTO.setAddressLineID(annuaireAddressLineAddResponse.getIdInstance().toString());
+                addressLineDTO.setAddressLineID(annuaireAddressLineAddResponse.getIdentifiantAdressage());
                 addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineAddRequest.getPeriodeEffet().getDateDebutEffet(), formatter));
                 addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineAddRequest.getPeriodeEffet().getDateFinEffet(), formatter));
                 addressLineDTO.setAddressSuffix(annuaireAdressLineAddRequest.getInformationAnnuaire().getSuffixeAdressage());
@@ -290,10 +290,17 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     @Override
     public AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
-            AnnuaireAddressLineDTO annuaireAddressLineDTO = ppfService.getLigneAnnuaireAdresseLineByInstance(idInstance,champs);
+       //     AnnuaireAddressLineDTO annuaireAddressLineDTO = ppfService.getLigneAnnuaireAdresseLineByInstance(idInstance,champs);
          //compare the response of ppf and local
-        return this.addressLineRepository.findByInstanceID(idInstance)
-            .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+
+       if (champs != null && !champs.isEmpty()) {
+           return this.addressLineRepository.findByInstanceID(idInstance)
+               .map(el-> this.annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(el,champs)).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        } else {
+           return this.addressLineRepository.findByInstanceID(idInstance)
+               .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        }
+
     }
 
     @Override
