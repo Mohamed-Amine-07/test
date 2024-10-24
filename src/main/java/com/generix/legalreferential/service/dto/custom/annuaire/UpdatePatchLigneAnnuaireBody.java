@@ -368,7 +368,6 @@ public class UpdatePatchLigneAnnuaireBody {
     public Map<String, Object> filterNonNullFields(UpdatePatchLigneAnnuaireBody updateBody) {
         Map<String, Object> fieldsToUpdate = new HashMap<>();
 
-        // Address Line fields
         if (updateBody.getIdentifiantAdressage() != null) {
             fieldsToUpdate.put("identifiantAdressage", updateBody.getIdentifiantAdressage());
         }
@@ -399,8 +398,6 @@ public class UpdatePatchLigneAnnuaireBody {
         if (updateBody.getDateDerniereModification() != null) {
             fieldsToUpdate.put("dateDerniereModification", updateBody.getDateDerniereModification());
         }
-
-        // Routing Code fields
         if (updateBody.getIdentifiantRoutage() != null) {
             fieldsToUpdate.put("identifiantRoutage", updateBody.getIdentifiantRoutage());
         }
@@ -416,8 +413,6 @@ public class UpdatePatchLigneAnnuaireBody {
         if (updateBody.getEtatAdministratif() != null) {
             fieldsToUpdate.put("etatAdministratif", updateBody.getEtatAdministratif());
         }
-
-        // Address fields
         if (updateBody.getAdresseLigneAdresse1() != null) {
             fieldsToUpdate.put("adresseLigneAdresse1", updateBody.getAdresseLigneAdresse1());
         }
@@ -442,8 +437,6 @@ public class UpdatePatchLigneAnnuaireBody {
         if (updateBody.getLibellePays() != null) {
             fieldsToUpdate.put("libellePays", updateBody.getLibellePays());
         }
-
-        // Platform fields
         if (updateBody.getTypePlateforme() != null) {
             fieldsToUpdate.put("typePlateforme", updateBody.getTypePlateforme());
         }
@@ -463,7 +456,6 @@ public class UpdatePatchLigneAnnuaireBody {
             fieldsToUpdate.put("statutPlateforme", updateBody.getStatutPlateforme());
         }
 
-        // Legal Unit fields
         if (updateBody.getRaisonSociale() != null) {
             fieldsToUpdate.put("raisonSociale", updateBody.getRaisonSociale());
         }
@@ -471,7 +463,6 @@ public class UpdatePatchLigneAnnuaireBody {
             fieldsToUpdate.put("typeEntite", updateBody.getTypeEntite());
         }
 
-        // Establishment fields
         if (updateBody.getDenomination() != null) {
             fieldsToUpdate.put("denomination", updateBody.getDenomination());
         }
@@ -482,7 +473,6 @@ public class UpdatePatchLigneAnnuaireBody {
             fieldsToUpdate.put("diffusible", updateBody.getDiffusible());
         }
 
-        // Miscellaneous fields
         if (updateBody.isMoa()) {
             fieldsToUpdate.put("moa", updateBody.isMoa());
         }

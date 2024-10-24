@@ -171,8 +171,6 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
 
         } catch (Exception e) {
-            // Rollback transaction if an error add local or ppf
-            // add the api to delete form ppf ???
 
             throw new BadRequestAlertException("Unable to create Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
 
@@ -291,7 +289,6 @@ public class AddressLineServiceImpl implements AddressLineService {
     @Override
     public AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
        //     AnnuaireAddressLineDTO annuaireAddressLineDTO = ppfService.getLigneAnnuaireAdresseLineByInstance(idInstance,champs);
-         //compare the response of ppf and local
 
        if (champs != null && !champs.isEmpty()) {
            return this.addressLineRepository.findByInstanceID(idInstance)
@@ -353,7 +350,6 @@ public class AddressLineServiceImpl implements AddressLineService {
                             case "dateDerniereModification":
                                 addressLineDTO.setLastModificationDate(Instant.now());
                                 break;
-                            // Add other fields here
                             case "identifiantRoutage":
                                 addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID((String) value).orElse(null));
                                 break;
@@ -508,8 +504,8 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
 
         } catch (Exception e) {
-            // Rollback logic or handle any error that occurs during the update
-            // add the api to delete or rollback changes if necessary in PPF
+            throw new BadRequestAlertException("Unable to update Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
+
         }
 
         throw new BadRequestAlertException("Unable to update Annuaire Address Line", "AnnuaireAddressLine", "nullResponse");
