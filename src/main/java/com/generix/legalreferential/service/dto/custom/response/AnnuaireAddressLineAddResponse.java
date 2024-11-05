@@ -1,6 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
-public class AnnuaireAddressLineAddResponse {
+import java.io.Serializable;
+
+public class AnnuaireAddressLineAddResponse implements Serializable {
+    private static final long serialVersionUID = 1475856515428832110L;
 
     private Long idInstance;
     private String identifiantAdressage;

@@ -124,7 +124,7 @@ public class SiretServiceImpl implements SiretService {
     }
 
     @Override
-    public Optional<SiretDTO> findBySiert(String siret) {
+    public Optional<SiretDTO> findBySiret(String siret) {
         this.log.debug("Request to get Siret : {}", siret);
         return this.siretRepository.findBySiret(siret).map(this.siretMapper::toDto);
     }

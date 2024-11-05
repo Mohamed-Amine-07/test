@@ -414,12 +414,17 @@ public class AnnuaireAddressLineResource {
             array = @ArraySchema(schema = @Schema(type = "string"))
         )
         List<String> rattachements,
+
         @RequestBody AnnuaireAdressLineAddRequest createAdresseLineRequest) {
+
+        this.log.info(
+            "REST request to add new Adresse Line");
+
 
         addressLineService.validateCreateLigneAnnuaireRequest(rattachements);
 
         AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.annuaireAddresseLineAdd(createAdresseLineRequest , rattachements);
-
+        this.log.info("Adresse Line added " ,createdAnnuaireAdressLine );
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
     }
 
@@ -646,21 +651,10 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "integer", format = "int64")
         )
         Long idInstance) {
-
-        try {
+        log.info("delete Annuaire address line with Instance id :   ,{} ",idInstance);
             addressLineService.deleteAnnuaireAddresseLine(idInstance);
-
-            // Return success message
+            log.info("Annuaire address line deleted successfully.");
             return ResponseEntity.ok("Annuaire address line deleted successfully.");
-        } catch (EntityNotFoundException e) {
-            // Return not found message
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body("Annuaire Line not found for id-instance: " + idInstance);
-        } catch (Exception e) {
-            // Return error message
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error occurred while deleting the address line.");
-        }
     }
 
 
@@ -758,16 +752,8 @@ public class AnnuaireAddressLineResource {
                 }
             }
 
-        try {
             AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);
             return ResponseEntity.ok(annuaireAddressLine);
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body("Annuaire Line not found for id-instance: " + idInstance);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error occurred while getting the address line.");
-        }
 
     }
 
@@ -855,17 +841,8 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
         @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
-
-        try {
             AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
             return ResponseEntity.ok(updatedLine);
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body("Annuaire Line not found for id-instance: " + idInstance);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error occurred while modifing the address line.");
-        }
     }
 
 

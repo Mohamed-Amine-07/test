@@ -5,6 +5,7 @@ import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.AddressLineRepository;
+import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.SirenDTO;
@@ -27,7 +28,6 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressL
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
 
-import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -40,19 +40,18 @@ import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityNotFoundException;
+
+import static com.generix.legalreferential.config.Constants.ORIGIN_INSERT_APP;
 
 /**
  * Service Implementation for managing {@link AddressLine}.
@@ -69,35 +68,36 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private final AddressLineMapper addressLineMapper;
     private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
-    @Autowired
+
     private PPFService ppfService;
 
-    @Autowired
+
     private SirenService sirenService;
 
-    @Autowired
+
     private SiretService siretService;
-    @Autowired
+
     private RoutingCodeService routingCodeService;
 
-    @Autowired
+
     private PlatformService platformService;
 
-
-    public AddressLineServiceImpl(
-        AddressLineRepository addressLineRepository,
-        AddressLineMapper addressLineMapper,
-        AnnuaireAddressLineMapper annuaireAddressLineMapper
-    ) {
+    public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, PlatformService platformService) {
         this.addressLineRepository = addressLineRepository;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapper = annuaireAddressLineMapper;
+        this.ppfService = ppfService;
+        this.sirenService = sirenService;
+        this.siretService = siretService;
+        this.routingCodeService = routingCodeService;
+        this.platformService = platformService;
     }
 
     @Override
     public AddressLineDTO save(AddressLineDTO addressLineDTO) {
         this.log.debug("Request to save AddressLine : {}", addressLineDTO);
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
+        addressLine.setOriginInsert(ORIGIN_INSERT_APP);
         addressLine = this.addressLineRepository.save(addressLine);
         return this.addressLineMapper.toDto(addressLine);
     }
@@ -127,8 +127,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     public AnnuaireAddressLineAddResponse annuaireAddresseLineAdd(
         AnnuaireAdressLineAddRequest annuaireAdressLineAddRequest, List<String> rattachements) {
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentUser =  authentication.getName();
+        String currentUser =   SecurityUtils.getCurrentUserLogin().get();
 
         AnnuaireAddressLineAddResponse annuaireAddressLineAddResponse;
         try {
@@ -155,7 +154,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                     );
                 }
                 else if(rattachements.size()>1) {
-                    addressLineDTO.setFkAddressLineSiret(siretService.findBySiert(
+                    addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(
                         rattachements.get(1)).orElse(null)
                     );
                 }
@@ -190,7 +189,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         if (rattachements.size() > 1) {
             String siretValue = rattachements.get(1);
-            SiretDTO siretDTO = siretService.findBySiert(siretValue).orElseThrow(() ->
+            SiretDTO siretDTO = siretService.findBySiret(siretValue).orElseThrow(() ->
                 new BadRequestAlertException("SIRET not found", "createLigneAnnuaire", "siret"));
 
             if (!(siren.getInstanceID()==siretDTO.getFkSiretSiren().getInstanceID())) {
@@ -336,7 +335,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                                 addressLineDTO.setFkAddressLineSiren(sirenService.findBySiern((String) value).orElse(null));
                                 break;
                             case "siret":
-                                addressLineDTO.setFkAddressLineSiret(siretService.findBySiert((String) value).orElse(null));
+                                addressLineDTO.setFkAddressLineSiret(siretService.findBySiret((String) value).orElse(null));
                                 break;
                             case "dateCreation":
                                 addressLineDTO.setCreationDate(LocalDate.parse((String) value, formatter));

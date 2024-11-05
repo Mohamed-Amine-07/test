@@ -1,6 +1,10 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
-public class InformationAnnuaireDTO {
+import java.io.Serializable;
+
+public class InformationAnnuaireDTO implements Serializable {
+    private static final long serialVersionUID = 1297957682455532574L;
+
     private String siren;
     private String siret;
     private String identifiantRoutage;

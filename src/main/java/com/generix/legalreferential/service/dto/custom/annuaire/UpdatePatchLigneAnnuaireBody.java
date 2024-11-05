@@ -1,9 +1,11 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-public class UpdatePatchLigneAnnuaireBody {
+public class UpdatePatchLigneAnnuaireBody implements Serializable  {
+    private static final long serialVersionUID = 978091169212414668L;
 
     private String identifiantAdressage;
     private String siren;

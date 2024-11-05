@@ -3,7 +3,11 @@ package com.generix.legalreferential.service.dto.custom.request;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 
-public class AnnuaireAdressLineAddRequest {
+import java.io.Serializable;
+
+public class AnnuaireAdressLineAddRequest implements Serializable {
+    private static final long serialVersionUID = 1837392748392837483L;
+
     private PeriodeEffetDTO periodeEffet;
     private InformationAnnuaireDTO informationAnnuaire;
 
