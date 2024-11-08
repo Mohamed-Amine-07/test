@@ -4,18 +4,26 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.service.PlatformService;
+import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 
 import java.lang.reflect.Field;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -24,15 +32,28 @@ public class AnnuaireAddressLineMapper {
     private final AnnuaireSiretMapper annuaireSiretMapper;
     private final AnnuaireSirenMapper annuaireSirenMapper;
     private final AnnuairePlatformMapper annuairePlatformMapper;
+    private final RoutingCodeService routingCodeService;
+    private final SirenService sirenService;
+    private final SiretService siretService;
+
+    private final PlatformService platformService;
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
 
     public AnnuaireAddressLineMapper(
         AnnuaireSiretMapper annuaireSiretMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
-        AnnuairePlatformMapper annuairePlatformMapper
+        AnnuairePlatformMapper annuairePlatformMapper,
+        RoutingCodeService routingCodeService, SirenService sirenService, SiretService siretService, PlatformService platformService
     ) {
         this.annuaireSiretMapper = annuaireSiretMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
         this.annuairePlatformMapper = annuairePlatformMapper;
+        this.routingCodeService = routingCodeService;
+        this.sirenService = sirenService;
+        this.siretService = siretService;
+        this.platformService = platformService;
     }
 
     public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTO(AddressLine addressLine) {
@@ -189,4 +210,37 @@ public class AnnuaireAddressLineMapper {
         annuaireAdresseDTO.setLibellePays(routingCode.getAddressCountryLabel());
         return annuaireAdresseDTO;
     }
+
+
+
+    public AddressLineDTO toDto(AnnuaireAdressLineRequestBody updateBody) {
+        AddressLineDTO addressLineDTO = new AddressLineDTO();
+
+        if (updateBody.getInformationAnnuaire().getSuffixeAdressage() != null) {
+            addressLineDTO.setAddressSuffix(updateBody.getInformationAnnuaire().getSuffixeAdressage());
+        }
+        if (updateBody.getPeriodeEffet().getDateDebutEffet() != null) {
+            addressLineDTO.setEffectBeginDate(LocalDate.parse(updateBody.getPeriodeEffet().getDateDebutEffet(), formatter));
+        }
+        if (updateBody.getPeriodeEffet().getDateFinEffet() != null) {
+            addressLineDTO.setEffectEndDate(LocalDate.parse(updateBody.getPeriodeEffet().getDateFinEffet(), formatter));
+        }
+
+        if (updateBody.getInformationAnnuaire().getIdentifiantRoutage() != null) {
+            addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID(updateBody.getInformationAnnuaire().getIdentifiantRoutage()).orElse(null));
+        }
+        if (updateBody.getInformationAnnuaire().getSiren() != null) {
+            addressLineDTO.setFkAddressLineSiren(sirenService.findBySiern(updateBody.getInformationAnnuaire().getSiren()).orElse(null));
+        }
+        if (updateBody.getInformationAnnuaire().getSiret() != null) {
+            addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(updateBody.getInformationAnnuaire().getSiret()).orElse(null));
+        }
+        if (updateBody.getInformationAnnuaire().getMatriculePlateforme() != null) {
+            addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule(updateBody.getInformationAnnuaire().getMatriculePlateforme()).orElse(null));
+        }
+
+        return addressLineDTO;
+    }
+
+
 }

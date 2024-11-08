@@ -2,14 +2,15 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineAddRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -26,8 +27,11 @@ public interface AddressLineService {
     AddressLineDTO save(AddressLineDTO addressLineDTO);
 
     void deleteAnnuaireAddresseLine(Long idInstance);
-    AnnuaireAddressLineAddResponse annuaireAddresseLineAdd(AnnuaireAdressLineAddRequest annuaireAdressLineAddRequest , List<String> rattachements);
-   void validateCreateLigneAnnuaireRequest(List<String> rattachements);
+
+    AnnuaireAddressLineAddResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements);
+
+    void validateRequestForAdresseLine(String sirenValue, String siretValue, String routingCodeValue, String matriculePlateforme, String suffixe, String dateDebutEffet, String dateFinEffet , Boolean isForAdd);
+
     /**
      * Updates a addressLine.
      *
@@ -75,15 +79,12 @@ public interface AddressLineService {
      */
     AnnuaireAddressLineResponse searchByCriteria(AnnuaireAddressLineRequest addressLineRequest);
 
-    Optional<AnnuaireAddressLineDTO> findByIdentifiantAdressage(
-        String identifiantAdressage,
-        LocalDate dateObservation,
-        List<String> champs,
-        List<String> inclure
-    );
-
+    Optional<AnnuaireAddressLineDTO> findByIdentifiantAdressage(String identifiantAdressage, LocalDate dateObservation, List<String> champs, List<String> inclure);
 
 
     AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs);
-    AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, UpdatePatchLigneAnnuaireBody updateBody);
+
+    AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody);
+
+    AnnuaireAddressLineAddResponse updateLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody);
 }

@@ -69,4 +69,6 @@
   <include file="config/liquibase/changelog/20240820105904_added_entity_constraints_AddressLine.xml" relativeToChangelogFile="false"/>
   <include file="config/liquibase/changelog/20240910165906_added_index.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20240918165504_added_index2.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240711123704_change_suffix_to_null.xml" relativeToChangelogFile="false"/>
+
 </databaseChangeLog>

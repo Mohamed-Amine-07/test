@@ -2,11 +2,10 @@ package com.generix.legalreferential.web.rest;
 
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineAddRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
@@ -21,6 +20,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -415,19 +415,26 @@ public class AnnuaireAddressLineResource {
         )
         List<String> rattachements,
 
-        @RequestBody AnnuaireAdressLineAddRequest createAdresseLineRequest) {
+        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest) {
 
         this.log.info(
             "REST request to add new Adresse Line");
 
 
-        addressLineService.validateCreateLigneAnnuaireRequest(rattachements);
-
-        AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.annuaireAddresseLineAdd(createAdresseLineRequest , rattachements);
-        this.log.info("Adresse Line added " ,createdAnnuaireAdressLine );
+        addressLineService.validateRequestForAdresseLine(
+            createAdresseLineRequest.getInformationAnnuaire().getSiren(),
+            createAdresseLineRequest.getInformationAnnuaire().getSiret(),
+            createAdresseLineRequest.getInformationAnnuaire().getIdentifiantRoutage(),
+            createAdresseLineRequest.getInformationAnnuaire().getMatriculePlateforme(),
+            createAdresseLineRequest.getInformationAnnuaire().getSuffixeAdressage(),
+            createAdresseLineRequest.getPeriodeEffet().getDateDebutEffet(),
+            createAdresseLineRequest.getPeriodeEffet().getDateFinEffet(),
+            Boolean.TRUE
+        );
+        AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(createAdresseLineRequest, rattachements);
+        this.log.info("Adresse Line added ", createdAnnuaireAdressLine);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
     }
-
 
 
     @GetMapping("/code:{identifiant-adressage}")
@@ -501,12 +508,12 @@ public class AnnuaireAddressLineResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                            "  \"type\": \"/chemin/url-de-reference\",\n" +
-                            "  \"titre\": \"Le titre de l’erreur\",\n" +
-                            "  \"statut\": 599,\n" +
-                            "  \"detail\": \"La description de l’erreur\",\n" +
-                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                            "}"
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
                         )
                     ),
                 }
@@ -518,7 +525,7 @@ public class AnnuaireAddressLineResource {
         @Parameter(
             name = "identifiant-adressage",
             description = "Correspond à l'identifiant adressage de la ligne d'annuaire. <br>Example : dcsc456sdcsdcs556"
-        ) @PathVariable(name = "identifiant-adressage" ) String identifiantAdressage,
+        ) @PathVariable(name = "identifiant-adressage") String identifiantAdressage,
         @Parameter(
             description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante. "
         ) @RequestParam(value = "dateObservation", defaultValue = "#{T(java.time.LocalDate).now()}", required = false) @DateTimeFormat(
@@ -526,35 +533,30 @@ public class AnnuaireAddressLineResource {
         ) LocalDate dateObservation,
         @RequestParam(value = "inclure", required = false) @Parameter(
             description = "Relations à inclure dans la réponse.<br>" +
-            "Available values : siren, siret, codeRoutage, plateforme<br>" ,
+                "Available values : siren, siret, codeRoutage, plateforme<br>",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AddressLineInclureFields.class))
         ) List<String> inclure,
         @RequestParam(value = "champs", required = false) @Parameter(
             description = "Champs de la ressource ligne-annuaire.\n" +
-            "\n" +
-            "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
+                "\n" +
+                "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
         ) List<String> champs
     ) {
         this.log.debug(
-                "REST request getAddressLineByIdent by identifiant-adressage: {}, {}, {}, {}",
-                identifiantAdressage,
-                dateObservation,
-                inclure,
-                champs
-            );
+            "REST request getAddressLineByIdent by identifiant-adressage: {}, {}, {}, {}",
+            identifiantAdressage,
+            dateObservation,
+            inclure,
+            champs
+        );
 
         Optional<AnnuaireAddressLineDTO> addressLineDTO =
             this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure);
         return ResponseUtil.wrapOrNotFound(addressLineDTO);
     }
-
-
-
-
-
 
 
     @DeleteMapping("/id-instance/{id-instance}")
@@ -630,20 +632,20 @@ public class AnnuaireAddressLineResource {
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" ,
+                "Available values : fr, en\n",
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
-        )String language,
+        ) String language,
         @RequestParam(value = "PPF-Rattachements", required = false)
         @Parameter(
-            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" ,
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
 
 
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         )
         List<String> rattachements,
-        @PathVariable(name = "id-instance" , required = true)
+        @PathVariable(name = "id-instance", required = true)
         @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
             required = true,
@@ -651,14 +653,11 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "integer", format = "int64")
         )
         Long idInstance) {
-        log.info("delete Annuaire address line with Instance id :   ,{} ",idInstance);
-            addressLineService.deleteAnnuaireAddresseLine(idInstance);
-            log.info("Annuaire address line deleted successfully.");
-            return ResponseEntity.ok("Annuaire address line deleted successfully.");
+        log.info("delete Annuaire address line with Instance id :{} ", idInstance);
+        addressLineService.deleteAnnuaireAddresseLine(idInstance);
+        log.info("Annuaire address line deleted successfully.");
+        return ResponseEntity.ok("Annuaire address line deleted successfully.");
     }
-
-
-
 
 
     @GetMapping("/id-instance/{id-instance}")
@@ -720,16 +719,16 @@ public class AnnuaireAddressLineResource {
         }
     )
 
-     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity getLigneAnnuaireByInstance(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" ,
+                "Available values : fr, en\n",
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
-        )String language,
+        ) String language,
         @PathVariable(name = "id-instance", required = true)
         @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
@@ -743,21 +742,18 @@ public class AnnuaireAddressLineResource {
                 "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
-        ) List<String> champs )
-        {
-            if (champs != null && !champs.isEmpty()) {
-                List<String> listAllFields = Arrays.stream(AnnuaireAddressLineFields.values()).map(Enum::toString).collect(Collectors.toList());
-                if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
-                    throw new BadRequestAlertException("One or More Champs is not defined", "AddressLine", "champs");
-                }
+        ) List<String> champs) {
+        if (champs != null && !champs.isEmpty()) {
+            List<String> listAllFields = Arrays.stream(AnnuaireAddressLineFields.values()).map(Enum::toString).collect(Collectors.toList());
+            if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
+                throw new BadRequestAlertException("One or More Champs is not defined", "AddressLine", "champs");
             }
+        }
 
-            AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);
-            return ResponseEntity.ok(annuaireAddressLine);
+        AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);
+        return ResponseEntity.ok(annuaireAddressLine);
 
     }
-
-
 
 
     @PatchMapping("/id-instance/{id-instance}")
@@ -813,40 +809,39 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-     @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED' ,'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED' ,'LEGALREF_UPDATE_RESTRICTED')")
 
     public ResponseEntity updatePatchLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" ,
+                "Available values : fr, en\n",
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
-        )String language,
+        ) String language,
         @RequestParam(value = "PPF-Rattachements", required = false)
         @Parameter(
-            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" ,
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
 
 
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         )
         List<String> rattachements,
-        @PathVariable(name = "id-instance" , required = true)
+        @PathVariable(name = "id-instance", required = true)
         @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
-            AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
-            return ResponseEntity.ok(updatedLine);
+        @RequestBody AnnuaireAdressLineRequestBody updateBody) {
+
+
+        AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
+        return ResponseEntity.ok(updatedLine);
     }
-
-
-
 
 
     @PutMapping("/id-instance/{id-instance}")
@@ -902,33 +897,33 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-     @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED'  ,'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED'  ,'LEGALREF_UPDATE_RESTRICTED')")
 
     public ResponseEntity updatePutLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
                 "\n" +
-                "Available values : fr, en\n" ,
+                "Available values : fr, en\n",
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         ) String language,
         @RequestParam(value = "PPF-Rattachements", required = false)
         @Parameter(
-            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n" ,
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
-        )List<String> rattachements,
-        @PathVariable(name = "id-instance" , required = true)
+        ) List<String> rattachements,
+        @PathVariable(name = "id-instance", required = true)
         @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody UpdatePatchLigneAnnuaireBody updateBody) {
+        @RequestBody AnnuaireAdressLineRequestBody updateBody) {
 
         try {
-            AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
+            AnnuaireAddressLineAddResponse updatedLine = addressLineService.updateLigneAnnuaireAdresseLine(idInstance, updateBody);
             return ResponseEntity.ok(updatedLine);
         } catch (EntityNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)

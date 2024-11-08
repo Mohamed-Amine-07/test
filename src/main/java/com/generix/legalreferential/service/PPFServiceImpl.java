@@ -2,8 +2,7 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.UpdatePatchLigneAnnuaireBody;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineAddRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,7 +15,7 @@ public class PPFServiceImpl implements PPFService {
     AddressLineRepository addressLineRepository;
 
     @Override
-    public AnnuaireAddressLineAddResponse addAnnuaireAdresseLine(AnnuaireAdressLineAddRequest request , List<String> rattachements) {
+    public AnnuaireAddressLineAddResponse addAnnuaireAdresseLine(AnnuaireAdressLineRequestBody request , List<String> rattachements) {
 
         AnnuaireAddressLineAddResponse response = new AnnuaireAddressLineAddResponse();
         response.setIdInstance(addressLineRepository.getMaxInstanceId()+(long)1);
@@ -26,8 +25,8 @@ public class PPFServiceImpl implements PPFService {
     }
 
     @Override
-    public String deleteAnnuaireAdresseLine(Long instanceId) {
-        return "deleted";
+    public Boolean deleteAnnuaireAdresseLine(Long instanceId) {
+        return true;
     }
 
     @Override
@@ -38,7 +37,7 @@ public class PPFServiceImpl implements PPFService {
     }
 
     @Override
-    public AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, UpdatePatchLigneAnnuaireBody updateBody) {
+    public AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody) {
         AnnuaireAddressLineAddResponse response = new AnnuaireAddressLineAddResponse();
         response.setIdInstance((long) idInstance);
         response.setIdentifiantAdressage("id-" + (int) (Math.random() * 10000));
