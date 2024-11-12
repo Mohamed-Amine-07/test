@@ -10,6 +10,7 @@ import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
@@ -47,6 +48,7 @@ import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
+import org.zalando.problem.StatusType;
 
 import javax.persistence.EntityNotFoundException;
 
@@ -223,7 +225,6 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (matriculePlateforme == null || matriculePlateforme.isEmpty()) {
             throw new BadRequestAlertException("MatriculePlateforme is required", ENTITY_NAME, "matriculePlateforme is null");
         }
-
       PlatformDTO platformDTO= platformService.findByMatricule(matriculePlateforme)
             .orElseThrow(() -> new AlertException("MatriculePlateforme not found", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY));
 
@@ -277,7 +278,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate , String matriculePlateforme) {
-        return addressLineRepository.isUniqueForPeriod(siren, suffixe, siret, routingCode, LocalDate.parse(startDate, formatter), LocalDate.parse(endDate, formatter),matriculePlateforme);
+        return addressLineRepository.isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter), LocalDate.parse(endDate, formatter),matriculePlateforme);
     }
 
 
@@ -377,11 +378,29 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
         }
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        if(updateBody.getInformationAnnuaire()==null){
+            InformationAnnuaireDTO informationAnnuaireDTO = new InformationAnnuaireDTO();
+            updateBody.setInformationAnnuaire(informationAnnuaireDTO);
+        }
+
+        if(updateBody.getPeriodeEffet()==null){
+            PeriodeEffetDTO periodeEffetDTO = new PeriodeEffetDTO();
+            updateBody.setPeriodeEffet(periodeEffetDTO);
+        }
         annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody ,existingAddressLine);
         updateBody = annuaireAddressLineMapper.toRequestBody(updateBody , existingAddressLine);
+        validateRequestForAdresseLine(
+            updateBody.getInformationAnnuaire().getSiren(),
+            updateBody.getInformationAnnuaire().getSiret(),
+            updateBody.getInformationAnnuaire().getIdentifiantRoutage(),
+            updateBody.getInformationAnnuaire().getMatriculePlateforme(),
+            updateBody.getInformationAnnuaire().getSuffixeAdressage(),
+            updateBody.getPeriodeEffet().getDateDebutEffet(),
+            updateBody.getPeriodeEffet().getDateFinEffet(),
+            Boolean.FALSE
+        );
         AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
-        validateRequestForAdresseLine(addressLine);
         this.addressLineRepository.save(addressLine);
         return annuaireAddressLineUpdateResponse;
     }
@@ -1178,7 +1197,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
-    private void validateRequestForAdresseLine(AddressLine addressLine){
+  /*  private void validateRequestForAdresseLine(AddressLine addressLine){
         validateRequestForAdresseLine(
             addressLine.getFkAddressLineSiren() != null ?addressLine.getFkAddressLineSiren().getSiren() :null,
             addressLine.getFkAddressLineSiret() != null ?addressLine.getFkAddressLineSiret().getSiret():null,
@@ -1189,27 +1208,8 @@ public class AddressLineServiceImpl implements AddressLineService {
             addressLine.getEffectEndDate().toString(),
             Boolean.FALSE
         );
-    }
+    }*/
 
-    public void updateAddressLineIdentifiers(AddressLine addressLine) {
-        if  (addressLine.getFkAddressLineRoutingCode() != null) {
-            addressLine.setFkAddressLineSiren(null);
-            addressLine.setFkAddressLineSiret(null);
-        }
-        else if (addressLine.getFkAddressLineSiret() != null) {
-            addressLine.setFkAddressLineSiren(null);
-            addressLine.setFkAddressLineRoutingCode(null);
-            addressLine.setAddressSuffix(null);
-
-        } else if  (addressLine.getFkAddressLineSiren() != null) {
-            addressLine.setFkAddressLineSiret(null);
-            addressLine.setFkAddressLineRoutingCode(null);
-        }
-        else if (addressLine.getAddressSuffix() != null) {
-            addressLine.setFkAddressLineSiret(null);
-            addressLine.setFkAddressLineRoutingCode(null);
-        }
-    }
 
     public String getSirenValueFromAdresseLine(AddressLine addressLine) {
         if  (addressLine.getFkAddressLineRoutingCode() != null) {
@@ -1218,9 +1218,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         else if (addressLine.getFkAddressLineSiret() != null) {
             return sirenService.findOne(addressLine.getFkAddressLineSiret().getFkSiretSiren().getInstanceID()).get().getSiren();
         }
-
         return  addressLine.getFkAddressLineSiren().getSiren();
-
     }
 
 }

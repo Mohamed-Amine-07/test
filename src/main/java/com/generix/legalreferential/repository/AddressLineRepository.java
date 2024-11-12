@@ -403,11 +403,11 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     @Query("SELECT CASE WHEN COUNT(al) > 0 THEN false ELSE true END " +
         "FROM AddressLine al " +
-        "JOIN al.fkAddressLineSiren siren " +
+        "LEFT JOIN al.fkAddressLineSiren siren " +
         "LEFT JOIN al.fkAddressLineSiret siret " +
         "LEFT JOIN al.fkAddressLineRoutingCode routingCode " +
-        "WHERE siren.siren = ?1 " +
-        "AND al.fkAddressLinePlatform.platformID = ?7 " +
+        "WHERE (?1 IS NULL OR siren.siren = ?1 )" +
+        "AND al.fkAddressLinePlatform.platformMatricule = ?7 " +
         "AND (?2 IS NULL OR al.addressSuffix = ?2) " +
         "AND (?3 IS NULL OR siret.siret = ?3) " +
         "AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
