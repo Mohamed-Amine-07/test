@@ -1,9 +1,10 @@
 package com.generix.legalreferential.service;
 
+import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -15,9 +16,9 @@ public class PPFServiceImpl implements PPFService {
     AddressLineRepository addressLineRepository;
 
     @Override
-    public AnnuaireAddressLineAddResponse addAnnuaireAdresseLine(AnnuaireAdressLineRequestBody request , List<String> rattachements) {
+    public AnnuaireAddressLineRequestResponse addAnnuaireAdresseLine(AnnuaireAdressLineRequestBody request , List<String> rattachements) {
 
-        AnnuaireAddressLineAddResponse response = new AnnuaireAddressLineAddResponse();
+        AnnuaireAddressLineRequestResponse response = new AnnuaireAddressLineRequestResponse();
         response.setIdInstance(addressLineRepository.getMaxInstanceId()+(long)1);
         response.setIdentifiantAdressage("adr" + response.getIdInstance());
         response.setDateDebutEffet(request.getPeriodeEffet().getDateDebutEffet());
@@ -37,11 +38,11 @@ public class PPFServiceImpl implements PPFService {
     }
 
     @Override
-    public AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody) {
-        AnnuaireAddressLineAddResponse response = new AnnuaireAddressLineAddResponse();
-        response.setIdInstance((long) idInstance);
-        response.setIdentifiantAdressage("id-" + (int) (Math.random() * 10000));
-        response.setDateDebutEffet("");
+    public AnnuaireAddressLineRequestResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , AddressLine addressLine) {
+        AnnuaireAddressLineRequestResponse response = new AnnuaireAddressLineRequestResponse();
+        response.setIdInstance(addressLine.getInstanceID());
+        response.setIdentifiantAdressage(addressLine.getAddressLineID());
+        response.setDateDebutEffet(addressLine.getEffectBeginDate().toString());
         return response;
     }
 }

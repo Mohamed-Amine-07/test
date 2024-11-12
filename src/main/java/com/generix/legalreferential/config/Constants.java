@@ -18,5 +18,11 @@ public final class Constants {
     public static final int SIRET_INDEX = 1;
     public static final int ROUTING_CODE_INDEX = 2;
 
+    public static final String SIREN = "siren";
+
+    public static final String SIRET = "siret";
+
+
+
     private Constants() {}
 }

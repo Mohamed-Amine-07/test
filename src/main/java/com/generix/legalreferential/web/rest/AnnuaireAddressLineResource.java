@@ -4,9 +4,10 @@ import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFieldsRest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
@@ -35,8 +36,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
-
-import javax.persistence.EntityNotFoundException;
 
 @RestController
 @RequestMapping("/api/v2/ligne-annuaire")
@@ -317,7 +316,7 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "201",
                 description = "Une nouvelle ressource a été créée.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineAddResponse.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineRequestResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -398,7 +397,7 @@ public class AnnuaireAddressLineResource {
         )
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
-    public ResponseEntity<AnnuaireAddressLineAddResponse> createLigneAnnuaire(
+    public ResponseEntity<AnnuaireAddressLineRequestResponse> createLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
@@ -417,10 +416,6 @@ public class AnnuaireAddressLineResource {
 
         @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest) {
 
-        this.log.info(
-            "REST request to add new Adresse Line");
-
-
         addressLineService.validateRequestForAdresseLine(
             createAdresseLineRequest.getInformationAnnuaire().getSiren(),
             createAdresseLineRequest.getInformationAnnuaire().getSiret(),
@@ -431,7 +426,7 @@ public class AnnuaireAddressLineResource {
             createAdresseLineRequest.getPeriodeEffet().getDateFinEffet(),
             Boolean.TRUE
         );
-        AnnuaireAddressLineAddResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(createAdresseLineRequest, rattachements);
+        AnnuaireAddressLineRequestResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(createAdresseLineRequest, rattachements);
         this.log.info("Adresse Line added ", createdAnnuaireAdressLine);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
     }
@@ -653,7 +648,6 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "integer", format = "int64")
         )
         Long idInstance) {
-        log.info("delete Annuaire address line with Instance id :{} ", idInstance);
         addressLineService.deleteAnnuaireAddresseLine(idInstance);
         log.info("Annuaire address line deleted successfully.");
         return ResponseEntity.ok("Annuaire address line deleted successfully.");
@@ -739,12 +733,12 @@ public class AnnuaireAddressLineResource {
         @RequestParam(value = "champs", required = false) @Parameter(
             description = "Champs de la ressource ligne-annuaire.\n" +
                 "\n" +
-                "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
+                "Available values : identifiantAdressage, siren, siret, suffixeAdressage, dateDerniereModification, dateCreation, dateFinEffet, modifieePar, dateDebutEffet, creePar, idInstance, plateforme\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
         ) List<String> champs) {
         if (champs != null && !champs.isEmpty()) {
-            List<String> listAllFields = Arrays.stream(AnnuaireAddressLineFields.values()).map(Enum::toString).collect(Collectors.toList());
+            List<String> listAllFields = Arrays.stream(AnnuaireAddressLineFieldsRest.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
                 throw new BadRequestAlertException("One or More Champs is not defined", "AddressLine", "champs");
             }
@@ -838,8 +832,7 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @RequestBody AnnuaireAdressLineRequestBody updateBody) {
 
-
-        AnnuaireAddressLineAddResponse updatedLine = addressLineService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
+        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody ,rattachements);
         return ResponseEntity.ok(updatedLine);
     }
 
@@ -922,16 +915,18 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @RequestBody AnnuaireAdressLineRequestBody updateBody) {
 
-        try {
-            AnnuaireAddressLineAddResponse updatedLine = addressLineService.updateLigneAnnuaireAdresseLine(idInstance, updateBody);
+            addressLineService.validateRequestForAdresseLine(
+                updateBody.getInformationAnnuaire().getSiren(),
+                updateBody.getInformationAnnuaire().getSiret(),
+                updateBody.getInformationAnnuaire().getIdentifiantRoutage(),
+                updateBody.getInformationAnnuaire().getMatriculePlateforme(),
+                updateBody.getInformationAnnuaire().getSuffixeAdressage(),
+                updateBody.getPeriodeEffet().getDateDebutEffet(),
+                updateBody.getPeriodeEffet().getDateFinEffet(),
+                Boolean.FALSE
+            );
+            AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(idInstance, updateBody , rattachements);
             return ResponseEntity.ok(updatedLine);
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body("Annuaire Line not found for id-instance: " + idInstance);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An error occurred while modifing the address line.");
-        }
     }
 
 }

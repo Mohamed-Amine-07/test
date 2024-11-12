@@ -86,6 +86,6 @@ public class PlatformServiceImpl implements PlatformService {
     public Optional<PlatformDTO> findByMatricule(String matricule) {
 
         log.debug("Request to get Platform : {}", matricule);
-        return platformRepository.findByPlatformID(matricule).map(platformMapper::toDto);
+        return platformRepository.findByPlatformMatricule(matricule).map(platformMapper::toDto);
     }
 }

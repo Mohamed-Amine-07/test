@@ -4,7 +4,7 @@ import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineAddResponse;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 
 import java.time.LocalDate;
@@ -28,7 +28,7 @@ public interface AddressLineService {
 
     void deleteAnnuaireAddresseLine(Long idInstance);
 
-    AnnuaireAddressLineAddResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements);
+    AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements);
 
     void validateRequestForAdresseLine(String sirenValue, String siretValue, String routingCodeValue, String matriculePlateforme, String suffixe, String dateDebutEffet, String dateFinEffet , Boolean isForAdd);
 
@@ -84,7 +84,7 @@ public interface AddressLineService {
 
     AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs);
 
-    AnnuaireAddressLineAddResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody);
+    AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements);
 
-    AnnuaireAddressLineAddResponse updateLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody);
+    AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody, List<String> rattachements);
 }

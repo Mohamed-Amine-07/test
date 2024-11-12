@@ -46,7 +46,10 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Size(max = 100)
     @Column(name = "platform_status", length = 100, nullable = false)
     private String platformStatus;
-
+    @NotNull
+    @Size(max = 100)
+    @Column(name = "platform_matricule", length = 100, nullable = false)
+    private String platformMatricule;
     @NotNull
     @Size(max = 100)
     @Column(name = "platform_siren", length = 100, nullable = false)
@@ -241,6 +244,14 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
         return this;
     }
 
+    public String getPlatformMatricule() {
+        return platformMatricule;
+    }
+
+    public void setPlatformMatricule(String platformMatricule) {
+        this.platformMatricule = platformMatricule;
+    }
+
     public Platform removePkAddressLine(AddressLine addressLine) {
         this.pkAddressLines.remove(addressLine);
         addressLine.setFkAddressLinePlatform(null);
@@ -274,6 +285,7 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
             ", platformID='" + getPlatformID() + "'" +
             ", platformType='" + getPlatformType() + "'" +
             ", platformStatus='" + getPlatformStatus() + "'" +
+            ", platformMatricule='" + getPlatformMatricule() + "'" +
             ", platformSiren='" + getPlatformSiren() + "'" +
             ", platformCompanyName='" + getPlatformCompanyName() + "'" +
             ", platformCommercialName='" + getPlatformCommercialName() + "'" +

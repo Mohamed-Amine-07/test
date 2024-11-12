@@ -22,9 +22,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuairePlatformDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import org.springframework.stereotype.Service;
+
+import static com.generix.legalreferential.config.Constants.SIREN;
+import static com.generix.legalreferential.config.Constants.SIRET;
 
 @Service
 public class AnnuaireAddressLineMapper {
@@ -94,11 +98,11 @@ public class AnnuaireAddressLineMapper {
                 .map(Object::toString)
                 .filter(el -> !fieldToReturn.contains(el))
                 .collect(Collectors.toList());
-        if (!lstfieldsToBeNull.contains("siren")) {
-            lstfieldsToBeNull.add("siren");
+        if (!lstfieldsToBeNull.contains(SIREN)) {
+            lstfieldsToBeNull.add(SIREN);
         }
-        if (!lstfieldsToBeNull.contains("siret")) {
-            lstfieldsToBeNull.add("siret");
+        if (!lstfieldsToBeNull.contains(SIRET)) {
+            lstfieldsToBeNull.add(SIRET);
         }
 
         if (lstfieldsToBeNull.size() == AnnuaireSiretFields.values().length) {
@@ -114,14 +118,27 @@ public class AnnuaireAddressLineMapper {
                 .map(Object::toString)
                 .filter(el -> !fieldToReturn.contains(el))
                 .collect(Collectors.toList());
-        if (!lstfieldsToBeNull.contains("siren")) {
-            lstfieldsToBeNull.add("siren");
+        if (!lstfieldsToBeNull.contains(SIREN)) {
+            lstfieldsToBeNull.add(SIREN);
         }
 
         if (lstfieldsToBeNull.size() == AnnuaireSirenFields.values().length) {
             addressLineDTO.setUniteLegale(null);
         } else {
             setFieldsToNull(addressLineDTO.getUniteLegale(), lstfieldsToBeNull);
+        }
+
+
+        lstfieldsToBeNull =
+            Arrays
+                .stream(AnnuairePlatformFields.values())
+                .map(Object::toString)
+                .filter(el -> !fieldToReturn.contains(el))
+                .collect(Collectors.toList());
+        if (lstfieldsToBeNull.size() == AnnuairePlatformFields.values().length) {
+            addressLineDTO.setPlateforme(null);
+        } else {
+            setFieldsToNull(addressLineDTO.getPlateforme(), lstfieldsToBeNull);
         }
 
 
@@ -213,33 +230,31 @@ public class AnnuaireAddressLineMapper {
 
 
 
-    public AddressLineDTO toDto(AnnuaireAdressLineRequestBody updateBody) {
-        AddressLineDTO addressLineDTO = new AddressLineDTO();
+    public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine) {
 
-        if (updateBody.getInformationAnnuaire().getSuffixeAdressage() != null) {
-            addressLineDTO.setAddressSuffix(updateBody.getInformationAnnuaire().getSuffixeAdressage());
+        /*if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage() == null)&& (addressLine.getAddressSuffix() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSuffixeAdressage(addressLine.getAddressSuffix());
+        }*/
+        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
+            annuaireAdressLineRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
         }
-        if (updateBody.getPeriodeEffet().getDateDebutEffet() != null) {
-            addressLineDTO.setEffectBeginDate(LocalDate.parse(updateBody.getPeriodeEffet().getDateDebutEffet(), formatter));
+        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
+            annuaireAdressLineRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
         }
-        if (updateBody.getPeriodeEffet().getDateFinEffet() != null) {
-            addressLineDTO.setEffectEndDate(LocalDate.parse(updateBody.getPeriodeEffet().getDateFinEffet(), formatter));
+   /*     if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiren().getSiren());
         }
-
-        if (updateBody.getInformationAnnuaire().getIdentifiantRoutage() != null) {
-            addressLineDTO.setFkAddressLineRoutingCode(routingCodeService.findByRoutingCodeID(updateBody.getInformationAnnuaire().getIdentifiantRoutage()).orElse(null));
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineSiret().getSiret());
         }
-        if (updateBody.getInformationAnnuaire().getSiren() != null) {
-            addressLineDTO.setFkAddressLineSiren(sirenService.findBySiern(updateBody.getInformationAnnuaire().getSiren()).orElse(null));
-        }
-        if (updateBody.getInformationAnnuaire().getSiret() != null) {
-            addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(updateBody.getInformationAnnuaire().getSiret()).orElse(null));
-        }
-        if (updateBody.getInformationAnnuaire().getMatriculePlateforme() != null) {
-            addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule(updateBody.getInformationAnnuaire().getMatriculePlateforme()).orElse(null));
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
+        }*/
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
         }
 
-        return addressLineDTO;
+        return annuaireAdressLineRequestBody;
     }
 
 

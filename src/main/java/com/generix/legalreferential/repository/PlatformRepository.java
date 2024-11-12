@@ -15,5 +15,5 @@ import java.util.Optional;
 public interface PlatformRepository extends JpaRepository<Platform, Long>, JpaSpecificationExecutor<Platform> {
 
 
-    Optional<Platform> findByPlatformID(String matricule);
+    Optional<Platform> findByPlatformMatricule(String matricule);
 }

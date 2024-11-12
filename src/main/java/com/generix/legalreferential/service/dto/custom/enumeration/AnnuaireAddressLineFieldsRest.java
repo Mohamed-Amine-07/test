@@ -11,4 +11,5 @@ public enum AnnuaireAddressLineFieldsRest {
     modifieePar,
     dateDebutEffet,
     creePar,
+    plateforme,
 }
