@@ -232,24 +232,12 @@ public class AnnuaireAddressLineMapper {
 
     public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine) {
 
-        /*if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage() == null)&& (addressLine.getAddressSuffix() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSuffixeAdressage(addressLine.getAddressSuffix());
-        }*/
         if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
             annuaireAdressLineRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
         }
         if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
             annuaireAdressLineRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
         }
-   /*     if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiren().getSiren());
-        }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineSiret().getSiret());
-        }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
-        }*/
         if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
             annuaireAdressLineRequestBody.getInformationAnnuaire().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
         }

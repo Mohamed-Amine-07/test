@@ -368,38 +368,6 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     }
 
-   /* @Override
-    public AnnuaireAddressLineRequestResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements) {
-        AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
-       if ( rattachements != null ) {
-            if (!isRattachementCompatibleWithAnnuaireRequest(updateBody, rattachements)) {
-                throw new BadRequestAlertException("Rattachements are not compatible with the provided Annuaire request", ENTITY_NAME, "incompatibleRattachement");
-            }
-        }
-            // Call the patch method from PPF service
-            annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody);
-
-            if (annuaireAddressLineUpdateResponse != null) {
-                AddressLineDTO addressLineDTO = annuaireAddressLineMapper.toDto(updateBody);
-                addressLineRepository.findByInstanceID(idInstance)
-                    .map(existingAddressLine -> {
-                        addressLineMapper.partialUpdate(existingAddressLine, addressLineDTO);
-                        updateAddressLineIdentifiers(existingAddressLine);
-                        existingAddressLine.setModifiedBy(SecurityUtils.getCurrentUserLogin().get());
-                        existingAddressLine.setLastModificationDate(Instant.now());
-                        return existingAddressLine;
-                    })
-                    .map(addressLineRepository::save)
-                    .map(addressLineMapper::toDto)
-                    .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
-                return annuaireAddressLineUpdateResponse;
-            }
-
-        return annuaireAddressLineUpdateResponse;
-    }
-*/
-
-
     @Override
     public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements) {
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
