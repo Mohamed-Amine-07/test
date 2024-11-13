@@ -129,7 +129,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements) {
         this.log.debug("Request to create AddressLine : {}", annuaireAdressLineRequestBody);
         if (!isRattachementCompatibleWithRequest(annuaireAdressLineRequestBody, rattachements)) {
-            throw new BadRequestAlertException("Rattachements are not compatible with the provided Annuaire request", ENTITY_NAME, "incompatibleRattachement");
+            throw new BadRequestAlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement");
         }
         try {
             AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = ppfService.addAnnuaireAdresseLine(annuaireAdressLineRequestBody, rattachements);
