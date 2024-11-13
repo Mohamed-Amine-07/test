@@ -1,6 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.enumeration;
 
-public enum AnnuaireAddressLineFieldsRest {
+public enum AddressLineDtoFields {
     identifiantAdressage,
     siren,
     siret,
@@ -11,5 +11,4 @@ public enum AnnuaireAddressLineFieldsRest {
     modifieePar,
     dateDebutEffet,
     creePar,
-    plateforme,
 }

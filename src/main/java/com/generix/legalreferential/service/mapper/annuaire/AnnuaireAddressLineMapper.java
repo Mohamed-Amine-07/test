@@ -8,23 +8,17 @@ import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.SiretService;
-import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 
 import java.lang.reflect.Field;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuairePlatformDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import org.springframework.stereotype.Service;
@@ -75,7 +69,7 @@ public class AnnuaireAddressLineMapper {
     public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(AddressLine addressLine, List<String> fieldToReturn) {
         AnnuaireAddressLineDTO addressLineDTO = this.elaborateAnnuaireAddressLineDTO(addressLine);
         List<String> lstfieldsToBeNull = Arrays
-            .stream(AnnuaireAddressLineFieldsRest.values())
+            .stream(AddressLineDtoFields.values())
             .map(el -> el.toString())
             .filter(el -> !fieldToReturn.contains(el))
             .collect(Collectors.toList());
@@ -149,15 +143,17 @@ public class AnnuaireAddressLineMapper {
 
 
     private <T> void setFieldsToNull(T dto, List<String> lstfieldsToBeNull) {
-        lstfieldsToBeNull.forEach(field -> {
-            try {
-                Field prop = dto.getClass().getDeclaredField(field);
-                prop.setAccessible(true);
-                prop.set(dto, null);
-            } catch (NoSuchFieldException | IllegalAccessException e) {
-                throw new RuntimeException("Technical error; contact your system administrator");
-            }
-        });
+     if(dto!=null) {
+         lstfieldsToBeNull.forEach(field -> {
+             try {
+                 Field prop = dto.getClass().getDeclaredField(field);
+                 prop.setAccessible(true);
+                 prop.set(dto, null);
+             } catch (NoSuchFieldException | IllegalAccessException e) {
+                 throw new RuntimeException("Technical error; contact your system administrator");
+             }
+         });
+     }
     }
 
 

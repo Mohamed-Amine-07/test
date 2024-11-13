@@ -3,8 +3,8 @@ package com.generix.legalreferential.web.rest;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AdresseLineFielsToDisplay;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFieldsRest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
@@ -735,10 +735,10 @@ public class AnnuaireAddressLineResource {
                 "\n" +
                 "Available values : identifiantAdressage, siren, siret, suffixeAdressage, dateDerniereModification, dateCreation, dateFinEffet, modifieePar, dateDebutEffet, creePar, idInstance, plateforme\n",
             in = ParameterIn.QUERY,
-            array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
+            array = @ArraySchema(schema = @Schema(implementation = AdresseLineFielsToDisplay.class))
         ) List<String> champs) {
         if (champs != null && !champs.isEmpty()) {
-            List<String> listAllFields = Arrays.stream(AnnuaireAddressLineFieldsRest.values()).map(Enum::toString).collect(Collectors.toList());
+            List<String> listAllFields = Arrays.stream(AdresseLineFielsToDisplay.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
                 throw new BadRequestAlertException("One or More Champs is not defined", "AddressLine", "champs");
             }

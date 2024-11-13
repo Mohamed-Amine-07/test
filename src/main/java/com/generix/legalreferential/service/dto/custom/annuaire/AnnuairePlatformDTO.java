@@ -1,7 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.PlatformType;
 import java.io.Serializable;
+@JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class AnnuairePlatformDTO implements Serializable {
 
