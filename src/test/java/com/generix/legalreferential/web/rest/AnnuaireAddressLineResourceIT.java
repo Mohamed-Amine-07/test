@@ -51,37 +51,10 @@ public class AnnuaireAddressLineResourceIT {
     @Mock
     private AddressLineRepository addressLineRepository;
 
-    @Mock
-    private PPFService ppfService;
-
-    @InjectMocks
-    private AnnuaireAddressLineResource annuaireAddressLineResource;
-
     @BeforeEach
     public void setup() {
         MockitoAnnotations.openMocks(this);
     }
-
-    private AnnuaireAdressLineRequestBody createValidRequestBody() {
-        var periodeEffet = new PeriodeEffetDTO();
-        periodeEffet.setDateDebutEffet("2024-01-01");
-        periodeEffet.setDateFinEffet("2024-12-31");
-
-        var infoAnnuaire = new InformationAnnuaireDTO();
-        infoAnnuaire.setSiren("123456789");
-        infoAnnuaire.setSiret("12345678901234");
-        infoAnnuaire.setIdentifiantRoutage("R123");
-        infoAnnuaire.setSuffixeAdressage(null);
-        infoAnnuaire.setMatriculePlateforme("P123");
-
-        var requestBody = new AnnuaireAdressLineRequestBody();
-        requestBody.setPeriodeEffet(periodeEffet);
-        requestBody.setInformationAnnuaire(infoAnnuaire);
-        return requestBody;
-    }
-
-    private List<String> rattachmenets = Arrays.asList("123456789","12345678901234","R123");
-
 
     @Test
     void whenSirenIsMissing() {
@@ -91,7 +64,7 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-01-01", "2024-12-31", true
             )
         );
-        assertEquals("siren is required", exception.getMessage());
+        assertEquals("Le siren est obligatoire.", exception.getMessage());
     }
 
     @Test
@@ -102,7 +75,7 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-01-01", "2024-12-31", true
             )
         );
-        assertEquals("MatriculePlateforme is required", exception.getMessage());
+        assertEquals("Le matriculePlatforme est obligatoire.", exception.getMessage());
     }
     @Test
     void whenSirenNotFound() {
@@ -115,7 +88,7 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-01-01", "2024-12-31", true
             )
         );
-        assertEquals("SIREN not found", exception.getMessage());
+        assertEquals("siren non trouvé", exception.getMessage());
     }
 
     @Test
@@ -131,7 +104,7 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-01-01", "2024-12-31", true
             )
         );
-        assertEquals("Suffixe and SIRET are mutually exclusive", exception.getMessage());
+        assertEquals("Le suffixe et le SIRET sont mutuellement exclusifs", exception.getMessage());
     }
 
 
@@ -158,7 +131,7 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-01-01", "2024-12-31", true
             )
         );
-        assertEquals("Routing Code cannot be present without SIRET", exception.getMessage());
+        assertEquals("Le code de routage ne peut pas être présent sans SIRET", exception.getMessage());
     }
 
     @Test
@@ -184,7 +157,7 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-12-31", "2024-01-01", true
             )
         );
-        assertEquals("Begin date must be before the end date", exception.getMessage());
+        assertEquals("La date de début doit être antérieure à la date de fin", exception.getMessage());
     }
 
     @Test
@@ -211,6 +184,6 @@ public class AnnuaireAddressLineResourceIT {
                 "2024-01-01", "2024-12-31", true
             )
         );
-        assertEquals("Address line must be unique for the given period and combination", exception.getMessage());
+        assertEquals("La ligne d'adresse doit être unique pour la période et la combinaison données", exception.getMessage());
     }
 }

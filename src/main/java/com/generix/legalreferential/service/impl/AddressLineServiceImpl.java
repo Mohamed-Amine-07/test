@@ -221,42 +221,42 @@ public class AddressLineServiceImpl implements AddressLineService {
         Boolean requestToAdd) {
 
         if (sirenValue == null || sirenValue.isEmpty()) {
-            throw new BadRequestAlertException("siren is required", ENTITY_NAME, "siren is null");
+            throw new BadRequestAlertException("Le siren est obligatoire.", ENTITY_NAME, "siren est null");
         }
         if (matriculePlateforme == null || matriculePlateforme.isEmpty()) {
-            throw new BadRequestAlertException("MatriculePlateforme is required", ENTITY_NAME, "matriculePlateforme is null");
+            throw new BadRequestAlertException("Le matriculePlatforme est obligatoire.", ENTITY_NAME, "matriculePlateforme est null");
         }
       PlatformDTO platformDTO= platformService.findByMatricule(matriculePlateforme)
-            .orElseThrow(() -> new AlertException("MatriculePlateforme not found", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY));
+            .orElseThrow(() -> new AlertException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY));
 
         SirenDTO siren = sirenService.findBySiern(sirenValue)
-            .orElseThrow(() -> new BadRequestAlertException("SIREN not found", ENTITY_NAME, "siren"));
+            .orElseThrow(() -> new BadRequestAlertException("siren non trouvé", ENTITY_NAME, "siren"));
 
         if (suffixe != null && !suffixe.isEmpty() && siretValue != null && !siretValue.isEmpty()) {
-            throw new AlertException("Suffixe and SIRET are mutually exclusive", ENTITY_NAME, "suffixeSiretExclusivity", Status.UNPROCESSABLE_ENTITY);
+            throw new AlertException("Le suffixe et le SIRET sont mutuellement exclusifs", ENTITY_NAME, "suffixeSiretExclusivity", Status.UNPROCESSABLE_ENTITY);
         }
 
         if (routingCodeValue != null && !routingCodeValue.isEmpty() && (siretValue == null || siretValue.isEmpty())) {
-            throw new AlertException("Routing Code cannot be present without SIRET", ENTITY_NAME, "routingCodeWithoutSiret", Status.UNPROCESSABLE_ENTITY);
+            throw new AlertException("Le code de routage ne peut pas être présent sans SIRET", ENTITY_NAME, "routingCodeWithoutSiret", Status.UNPROCESSABLE_ENTITY);
         }
 
         validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
 
         if (siretValue != null && !siretValue.isEmpty()) {
             SiretDTO siretDTO = siretService.findBySiret(siretValue)
-                .orElseThrow(() -> new AlertException("SIRET not found", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
+                .orElseThrow(() -> new AlertException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
 
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
-                throw new AlertException("SIRET is not related to SIREN", ENTITY_NAME, "sirenRelation", Status.UNPROCESSABLE_ENTITY);
+                throw new AlertException("Le SIRET n'est pas lié au SIREN", ENTITY_NAME, "sirenRelation", Status.UNPROCESSABLE_ENTITY);
             }
 
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
                 Long fkRoutingCodeSiret = routingCodeService.findByRoutingCodeID(routingCodeValue)
-                    .orElseThrow(() -> new AlertException("Routing Code not found", ENTITY_NAME, "routingCode", Status.UNPROCESSABLE_ENTITY))
+                    .orElseThrow(() -> new AlertException("Code de routage non trouvé", ENTITY_NAME, "routingCode", Status.UNPROCESSABLE_ENTITY))
                     .getFkRoutingCodeSiret().getInstanceID();
 
                 if (!siretDTO.getInstanceID().equals(fkRoutingCodeSiret)) {
-                    throw new AlertException("Routing Code is not related to SIRET", ENTITY_NAME, "routingCodeRelation", Status.UNPROCESSABLE_ENTITY);
+                    throw new AlertException("Le code de routage n'est pas lié au SIRET", ENTITY_NAME, "routingCodeRelation", Status.UNPROCESSABLE_ENTITY);
                 }
             }
         }
@@ -268,15 +268,15 @@ public class AddressLineServiceImpl implements AddressLineService {
                 LocalDate endDate = LocalDate.parse(dateFinEffet);
 
                 if (beginDate.isAfter(endDate)) {
-                    throw new AlertException("Begin date must be before the end date", ENTITY_NAME, "dateDebutGreaterThanDateFin", Status.UNPROCESSABLE_ENTITY);
+                    throw new AlertException("La date de début doit être antérieure à la date de fin", ENTITY_NAME, "dateDebutGreaterThanDateFin", Status.UNPROCESSABLE_ENTITY);
                 }
             } catch (DateTimeParseException e) {
-                throw new AlertException("Invalid date format", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
+                throw new AlertException("Format de date invalide", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
             }
         }
         if(requestToAdd) {
             if (!isAddressLineUnique(sirenValue, suffixe, siretValue, routingCodeValue, dateDebutEffet, dateFinEffet, matriculePlateforme)) {
-                throw new AlertException("Address line must be unique for the given period and combination", ENTITY_NAME, "nonUniqueAddressLine", Status.UNPROCESSABLE_ENTITY);
+                throw new AlertException("La ligne d'adresse doit être unique pour la période et la combinaison données", ENTITY_NAME, "nonUniqueAddressLine", Status.UNPROCESSABLE_ENTITY);
             }
         }
     }
@@ -389,9 +389,10 @@ public class AddressLineServiceImpl implements AddressLineService {
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         if ( rattachements != null ) {
             if (!isRattachementCompatibleWithRequest(updateBody, rattachements)) {
-                throw new BadRequestAlertException("Rattachements are not compatible with the provided Annuaire request", ENTITY_NAME, "incompatibleRattachement");
+                throw new BadRequestAlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement");
             }
         }
+
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
         if(updateBody.getInformationAnnuaire()==null){
             InformationAnnuaireDTO informationAnnuaireDTO = new InformationAnnuaireDTO();
@@ -430,12 +431,13 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (!existingAddressLine.isPresent()) {
             annuaireAddressLineUpdateResponse =  createAnnuaireAddresseLine(updateBody, rattachements);
         } else {
-            if(rattachements != null) {
+            if ( rattachements != null ) {
                 if (!isRattachementCompatibleWithRequest(updateBody, rattachements)) {
-                    throw new BadRequestAlertException("Rattachements are not compatible with the provided Annuaire request", ENTITY_NAME, "incompatibleRattachement");
+                    throw new BadRequestAlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement");
                 }
             }
-             annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
+
+            annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
             this.addressLineRepository.save(addressLine);
