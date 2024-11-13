@@ -30,6 +30,7 @@ import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineM
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -257,6 +258,20 @@ public class AddressLineServiceImpl implements AddressLineService {
                 if (!siretDTO.getInstanceID().equals(fkRoutingCodeSiret)) {
                     throw new AlertException("Routing Code is not related to SIRET", ENTITY_NAME, "routingCodeRelation", Status.UNPROCESSABLE_ENTITY);
                 }
+            }
+        }
+
+
+        if (dateDebutEffet != null && dateFinEffet != null) {
+            try {
+                LocalDate beginDate = LocalDate.parse(dateDebutEffet);
+                LocalDate endDate = LocalDate.parse(dateFinEffet);
+
+                if (beginDate.isAfter(endDate)) {
+                    throw new AlertException("Begin date must be before the end date", ENTITY_NAME, "dateDebutGreaterThanDateFin", Status.UNPROCESSABLE_ENTITY);
+                }
+            } catch (DateTimeParseException e) {
+                throw new AlertException("Invalid date format", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
             }
         }
         if(requestToAdd) {
@@ -1195,30 +1210,6 @@ public class AddressLineServiceImpl implements AddressLineService {
         } else {
             return "%" + value + "%";
         }
-    }
-
-  /*  private void validateRequestForAdresseLine(AddressLine addressLine){
-        validateRequestForAdresseLine(
-            addressLine.getFkAddressLineSiren() != null ?addressLine.getFkAddressLineSiren().getSiren() :null,
-            addressLine.getFkAddressLineSiret() != null ?addressLine.getFkAddressLineSiret().getSiret():null,
-            addressLine.getFkAddressLineRoutingCode() != null ? addressLine.getFkAddressLineRoutingCode().getRoutingCodeID():null,
-            addressLine.getFkAddressLinePlatform().getPlatformMatricule(),
-            addressLine.getAddressSuffix(),
-            addressLine.getEffectBeginDate().toString(),
-            addressLine.getEffectEndDate().toString(),
-            Boolean.FALSE
-        );
-    }*/
-
-
-    public String getSirenValueFromAdresseLine(AddressLine addressLine) {
-        if  (addressLine.getFkAddressLineRoutingCode() != null) {
-            return addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getFkSiretSiren().getSiren();
-        }
-        else if (addressLine.getFkAddressLineSiret() != null) {
-            return sirenService.findOne(addressLine.getFkAddressLineSiret().getFkSiretSiren().getInstanceID()).get().getSiren();
-        }
-        return  addressLine.getFkAddressLineSiren().getSiren();
     }
 
 }
