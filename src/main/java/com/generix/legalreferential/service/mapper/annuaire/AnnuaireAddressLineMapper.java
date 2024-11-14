@@ -223,6 +223,8 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
                     }
                 } catch (NoSuchFieldException | IllegalAccessException e) {
                    log.error("Error accessing field '{}' in AnnuaireAdressLineRequestBody class: {}", fieldName, e.getMessage());
+                    throw new RuntimeException("Error accessing field in AnnuaireAdressLineRequestBody class: " + fieldName, e);
+
                 }
             }
             return addressLine;
