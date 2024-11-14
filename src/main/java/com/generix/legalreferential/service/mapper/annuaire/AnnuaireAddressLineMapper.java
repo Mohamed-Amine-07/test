@@ -1,12 +1,10 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
+import com.generix.legalreferential.config.WebConfigurer;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.service.PlatformService;
-import com.generix.legalreferential.service.RoutingCodeService;
-import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
@@ -14,13 +12,14 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRout
 
 import java.lang.reflect.Field;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import static com.generix.legalreferential.config.Constants.SIREN;
@@ -32,28 +31,24 @@ public class AnnuaireAddressLineMapper {
     private final AnnuaireSiretMapper annuaireSiretMapper;
     private final AnnuaireSirenMapper annuaireSirenMapper;
     private final AnnuairePlatformMapper annuairePlatformMapper;
-    private final RoutingCodeService routingCodeService;
-    private final SirenService sirenService;
-    private final SiretService siretService;
 
-    private final PlatformService platformService;
+    private final SiretService siretService;
+    private final Logger log = LoggerFactory.getLogger(WebConfigurer.class);
+
     private static final String DATE_PATTERN = "yyyy-MM-dd";
 
-    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
 
     public AnnuaireAddressLineMapper(
         AnnuaireSiretMapper annuaireSiretMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
         AnnuairePlatformMapper annuairePlatformMapper,
-        RoutingCodeService routingCodeService, SirenService sirenService, SiretService siretService, PlatformService platformService
+        SiretService siretService
     ) {
         this.annuaireSiretMapper = annuaireSiretMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
         this.annuairePlatformMapper = annuairePlatformMapper;
-        this.routingCodeService = routingCodeService;
-        this.sirenService = sirenService;
         this.siretService = siretService;
-        this.platformService = platformService;
+
     }
 
     public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTO(AddressLine addressLine) {
@@ -227,7 +222,7 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
                         }
                     }
                 } catch (NoSuchFieldException | IllegalAccessException e) {
-                    e.printStackTrace();
+                   log.error("Error accessing field '{}' in AnnuaireAdressLineRequestBody class: {}", fieldName, e.getMessage());
                 }
             }
             return addressLine;
