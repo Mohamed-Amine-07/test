@@ -176,7 +176,7 @@ public class AnnuaireAddressLineResourceIT {
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
         when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
-        when(addressLineRepository.isUniqueForPeriod(any(), any(), any(), any(), any(), any(), any())).thenReturn(false);
+        when(addressLineServiceImpl.isUniqueForPeriod(any(), any(), any(), any(), any(), any(), any())).thenReturn(false);
 
         var exception = assertThrows(AlertException.class, () ->
             addressLineServiceImpl.validateRequestForAdresseLine(

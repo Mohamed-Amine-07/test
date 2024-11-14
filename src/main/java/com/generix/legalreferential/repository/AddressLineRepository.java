@@ -401,7 +401,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
 
 
-    @Query("SELECT CASE WHEN COUNT(al) > 0 THEN false ELSE true END " +
+    @Query("SELECT al.instanceID " +
         "FROM AddressLine al " +
         "LEFT JOIN al.fkAddressLineSiren siren " +
         "LEFT JOIN al.fkAddressLineSiret siret " +
@@ -414,7 +414,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "AND ((al.effectBeginDate <= ?6 AND al.effectEndDate >= ?5) " +
         "     OR (al.effectBeginDate <= ?5 AND al.effectEndDate >= ?6) " +
         "     OR (al.effectBeginDate >= ?5 AND al.effectEndDate <= ?6))")
-    boolean isUniqueForPeriod(String siren,
+    List<Long> findMatchingInstanceIds(String siren,
                               String suffixe,
                               String siret,
                               String routingCode,

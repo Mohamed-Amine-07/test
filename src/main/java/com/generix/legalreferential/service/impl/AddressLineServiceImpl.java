@@ -129,13 +129,13 @@ public class AddressLineServiceImpl implements AddressLineService {
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements) {
         this.log.debug("Request to create AddressLine : {}", annuaireAdressLineRequestBody);
         if (!isRattachementCompatibleWithRequest(annuaireAdressLineRequestBody, rattachements)) {
-            throw new BadRequestAlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement");
+            throw new AlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
         }
         try {
             AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = ppfService.addAnnuaireAdresseLine(annuaireAdressLineRequestBody, rattachements);
 
             if (annuaireAddressLineRequestResponse == null) {
-                throw new BadRequestAlertException("Received a null response from PPF service when creating Annuaire Address Line", ENTITY_NAME, "nullResponse");
+                throw new AlertException("Received a null response from PPF service when creating Annuaire Address Line", ENTITY_NAME, "nullResponse",Status.BAD_GATEWAY);
             }
 
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineRequestResponse, annuaireAdressLineRequestBody);
@@ -144,7 +144,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             return annuaireAddressLineRequestResponse;
 
         } catch (Exception e) {
-            throw new BadRequestAlertException("Unable to create Annuaire Address Line due to an unexpected error", ENTITY_NAME, "serviceError");
+            throw new AlertException("Unable to create Annuaire Address Line due to an unexpected error", ENTITY_NAME, "serviceError",Status.BAD_GATEWAY);
         }
     }
 
@@ -288,13 +288,22 @@ public class AddressLineServiceImpl implements AddressLineService {
         boolean isSirenSiretAndRoutingCode = sirenValue != null && suffixe == null && siretValue != null && routingCodeValue != null;
 
         if (!(isSirenOnly || isSirenAndSuffixe || isSirenAndSiret || isSirenSiretAndRoutingCode)) {
-            throw new AlertException("Invalid combination of SIREN, SIRET, suffixe, and routing code", ENTITY_NAME, "invalidCombination", Status.UNPROCESSABLE_ENTITY);
+            throw new AlertException("Combinaison invalide de SIREN, SIRET, suffixe et code de routage", ENTITY_NAME, "invalidCombination", Status.UNPROCESSABLE_ENTITY);
         }
     }
 
     private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate , String matriculePlateforme) {
-        return addressLineRepository.isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter), LocalDate.parse(endDate, formatter),matriculePlateforme);
+        return isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter), LocalDate.parse(endDate, formatter),matriculePlateforme);
     }
+
+    public boolean isUniqueForPeriod(
+        String siren, String addressSuffix, String siret,
+        String routingCodeID, LocalDate startDate, LocalDate endDate, String platformMatricule) {
+        List<Long> instanceIds = addressLineRepository.findMatchingInstanceIds(
+            siren, addressSuffix, siret, routingCodeID, startDate, endDate, platformMatricule);
+        return instanceIds.isEmpty();
+    }
+
 
 
     @Override
@@ -389,7 +398,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         if ( rattachements != null ) {
             if (!isRattachementCompatibleWithRequest(updateBody, rattachements)) {
-                throw new BadRequestAlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement");
+                throw new AlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
             }
         }
 
@@ -433,7 +442,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         } else {
             if ( rattachements != null ) {
                 if (!isRattachementCompatibleWithRequest(updateBody, rattachements)) {
-                    throw new BadRequestAlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement");
+                    throw new AlertException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
                 }
             }
 

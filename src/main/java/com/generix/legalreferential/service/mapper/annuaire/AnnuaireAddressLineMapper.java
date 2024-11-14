@@ -64,99 +64,46 @@ public class AnnuaireAddressLineMapper {
         }
     }
 
-
-
-    public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(AddressLine addressLine, List<String> fieldToReturn) {
-        AnnuaireAddressLineDTO addressLineDTO = this.elaborateAnnuaireAddressLineDTO(addressLine);
-        List<String> lstfieldsToBeNull = Arrays
-            .stream(AddressLineDtoFields.values())
-            .map(el -> el.toString())
-            .filter(el -> !fieldToReturn.contains(el))
+public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(AddressLine addressLine, List<String> fieldsToReturn) {
+    AnnuaireAddressLineDTO addressLineDTO = this.elaborateAnnuaireAddressLineDTO(addressLine);
+    processFieldsToNull(addressLineDTO, fieldsToReturn, AddressLineDtoFields.values(), null);
+    processFieldsToNull(addressLineDTO.getCodeRoutage(), fieldsToReturn, AnnuaireCodeRoutageFields.values(), () -> addressLineDTO.setCodeRoutage(null));
+    processFieldsToNull(addressLineDTO.getEtablissement(), fieldsToReturn, AnnuaireSiretFields.values(), () -> addressLineDTO.setEtablissement(null), SIREN, SIRET);
+    processFieldsToNull(addressLineDTO.getUniteLegale(), fieldsToReturn, AnnuaireSirenFields.values(), () -> addressLineDTO.setUniteLegale(null), SIREN);
+    processFieldsToNull(addressLineDTO.getPlateforme(), fieldsToReturn, AnnuairePlatformFields.values(), () -> addressLineDTO.setPlateforme(null));
+    return addressLineDTO;
+}
+    private <T, F extends Enum<F>> void processFieldsToNull(T dto, List<String> fieldsToReturn, F[] fieldEnum, Runnable nullSetter, String... mandatoryFields) {
+        List<String> fieldsToBeNull = Arrays.stream(fieldEnum)
+            .map(Enum::name)
+            .filter(field -> !fieldsToReturn.contains(field))
             .collect(Collectors.toList());
-
-        setFieldsToNull(addressLineDTO, lstfieldsToBeNull);
-        lstfieldsToBeNull =
-            Arrays
-                .stream(AnnuaireCodeRoutageFields.values())
-                .map(Object::toString)
-                .filter(el -> !fieldToReturn.contains(el))
-                .collect(Collectors.toList());
-
-        if (lstfieldsToBeNull.size() == AnnuaireCodeRoutageFields.values().length) {
-            addressLineDTO.setCodeRoutage(null);
+        for (String mandatoryField : mandatoryFields) {
+            if (!fieldsToBeNull.contains(mandatoryField)) {
+                fieldsToBeNull.add(mandatoryField);
+            }
+        }
+        if (nullSetter != null && fieldsToBeNull.size() == fieldEnum.length) {
+            nullSetter.run();
         } else {
-            setFieldsToNull(addressLineDTO.getCodeRoutage(), lstfieldsToBeNull);
+            setFieldsToNull(dto, fieldsToBeNull);
         }
-
-         lstfieldsToBeNull =
-            Arrays
-                .stream(AnnuaireSiretFields.values())
-                .map(Object::toString)
-                .filter(el -> !fieldToReturn.contains(el))
-                .collect(Collectors.toList());
-        if (!lstfieldsToBeNull.contains(SIREN)) {
-            lstfieldsToBeNull.add(SIREN);
-        }
-        if (!lstfieldsToBeNull.contains(SIRET)) {
-            lstfieldsToBeNull.add(SIRET);
-        }
-
-        if (lstfieldsToBeNull.size() == AnnuaireSiretFields.values().length) {
-            addressLineDTO.setEtablissement(null);
-        } else {
-            setFieldsToNull(addressLineDTO.getEtablissement(), lstfieldsToBeNull);
-        }
-
-
-        lstfieldsToBeNull =
-            Arrays
-                .stream(AnnuaireSirenFields.values())
-                .map(Object::toString)
-                .filter(el -> !fieldToReturn.contains(el))
-                .collect(Collectors.toList());
-        if (!lstfieldsToBeNull.contains(SIREN)) {
-            lstfieldsToBeNull.add(SIREN);
-        }
-
-        if (lstfieldsToBeNull.size() == AnnuaireSirenFields.values().length) {
-            addressLineDTO.setUniteLegale(null);
-        } else {
-            setFieldsToNull(addressLineDTO.getUniteLegale(), lstfieldsToBeNull);
-        }
-
-
-        lstfieldsToBeNull =
-            Arrays
-                .stream(AnnuairePlatformFields.values())
-                .map(Object::toString)
-                .filter(el -> !fieldToReturn.contains(el))
-                .collect(Collectors.toList());
-        if (lstfieldsToBeNull.size() == AnnuairePlatformFields.values().length) {
-            addressLineDTO.setPlateforme(null);
-        } else {
-            setFieldsToNull(addressLineDTO.getPlateforme(), lstfieldsToBeNull);
-        }
-
-
-        return addressLineDTO;
     }
 
+    private <T> void setFieldsToNull(T dto, List<String> fieldsToBeNull) {
+        if (dto != null) {
+            fieldsToBeNull.forEach(field -> {
+                try {
+                    Field prop = dto.getClass().getDeclaredField(field);
+                    prop.setAccessible(true);
+                    prop.set(dto, null);
+                } catch (NoSuchFieldException | IllegalAccessException e) {
+                    throw new RuntimeException("Error occurred while accessing or modifying the field: " + e.getMessage());
+                }
 
-    private <T> void setFieldsToNull(T dto, List<String> lstfieldsToBeNull) {
-     if(dto!=null) {
-         lstfieldsToBeNull.forEach(field -> {
-             try {
-                 Field prop = dto.getClass().getDeclaredField(field);
-                 prop.setAccessible(true);
-                 prop.set(dto, null);
-             } catch (NoSuchFieldException | IllegalAccessException e) {
-                 throw new RuntimeException("Technical error; contact your system administrator");
-             }
-         });
-     }
+            });
+        }
     }
-
-
 
     private AnnuaireAddressLineDTO elaborateAnnuaireAddressLineDTO(AddressLine addressLine) {
         AnnuaireAddressLineDTO annuaireAddressLineDTO = new AnnuaireAddressLineDTO();
