@@ -33,7 +33,7 @@ public class AnnuaireAddressLineMapper {
     private final AnnuairePlatformMapper annuairePlatformMapper;
 
     private final SiretService siretService;
-    private final Logger log = LoggerFactory.getLogger(WebConfigurer.class);
+    private final Logger log = LoggerFactory.getLogger(AnnuaireAddressLineMapper.class);
 
     private static final String DATE_PATTERN = "yyyy-MM-dd";
 

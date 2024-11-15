@@ -1,13 +1,12 @@
-package com.generix.legalreferential.web.rest.errors;
+package com.generix.legalreferential.service.error;
 
 import org.zalando.problem.AbstractThrowableProblem;
 import org.zalando.problem.Status;
 
-import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 
-public class AlertException  extends AbstractThrowableProblem {
+public class AnnuaireException extends AbstractThrowableProblem {
 
     private static final long serialVersionUID = 1L;
 
@@ -15,12 +14,12 @@ public class AlertException  extends AbstractThrowableProblem {
 
     private final String errorKey;
 
-    public AlertException(String entityName, String errorKey) {
+    public AnnuaireException(String entityName, String errorKey) {
         this.entityName = entityName;
         this.errorKey = errorKey;
     }
 
-    public AlertException(String defaultMessage, String entityName, String errorKey , Status status) {
+    public AnnuaireException(String defaultMessage, String entityName, String errorKey , Status status) {
         super(ErrorConstants.DEFAULT_TYPE, defaultMessage, status, null, null, null, getAlertParameters(entityName, errorKey));
         this.entityName = entityName;
         this.errorKey = errorKey;
