@@ -4,8 +4,10 @@ import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFieldsRest;
 import com.generix.legalreferential.service.dto.custom.enumeration.SirenInclureInSiret;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,12 +29,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
+
+import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v2/siret")
@@ -293,5 +293,44 @@ public class AnnuaireSiretResource {
         Optional<AnnuaireSiretWithSirenDTO> siretDTO =
             this.siretService.findByCodeInseeAndEnvigueur(siret, dateObservation, champs, inclure);
         return ResponseUtil.wrapOrNotFound(siretDTO);
+    }
+
+
+
+    @PostMapping("/recherche")
+    @Operation(
+        summary = "Rechercher un siret (établissement)",
+        description = "Recherche multi-critères d’établissements."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Retourne un établissement.",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+        ),
+        @ApiResponse(responseCode = "206", description = "Réponse partielle.", content = @Content(schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))),
+        @ApiResponse(responseCode = "400", description = "Requête invalide."),
+        @ApiResponse(responseCode = "401", description = "Non autorisé."),
+        @ApiResponse(responseCode = "404", description = "Ressource non trouvée."),
+        @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.")
+    })
+    @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
+    public ResponseEntity<SearchAnnuaireSiretResponse> searchEtablissement(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" ,
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        ) String acceptLanguage,
+        @RequestBody
+        @Valid
+        @Parameter(description = "Critères de recherche") AnnuaireSiretRequestFiltresDTO searchRequest
+    ) {
+
+        log.debug("REST request to search Siret: {}", searchRequest);
+        SearchAnnuaireSiretResponse response = siretService.searchByCriteria(searchRequest);
+        return ResponseEntity.ok().header("Content-Language", acceptLanguage).body(response);
     }
 }
