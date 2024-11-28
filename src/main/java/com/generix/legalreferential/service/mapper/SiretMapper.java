@@ -21,5 +21,6 @@ public interface SiretMapper extends EntityMapper<SiretDTO, Siret> {
     @Named("sirenId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "instanceID", source = "instanceID")
+    @Mapping(target = "siren", source = "siren")
     SirenDTO toDtoSirenId(Siren siren);
 }

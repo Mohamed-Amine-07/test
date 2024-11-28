@@ -1,4 +1,4 @@
-package com.generix.legalreferential.web.rest.errors;
+package com.generix.legalreferential.service.error;
 
 import java.net.URI;
 

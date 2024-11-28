@@ -3,6 +3,8 @@ package com.generix.legalreferential.web.rest.errors;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+
+import com.generix.legalreferential.service.error.ErrorConstants;
 import org.zalando.problem.AbstractThrowableProblem;
 import org.zalando.problem.Status;
 

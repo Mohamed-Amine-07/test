@@ -1,14 +1,29 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
+import com.generix.legalreferential.config.WebConfigurer;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
+
+import java.lang.reflect.Field;
 import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import static com.generix.legalreferential.config.Constants.SIREN;
+import static com.generix.legalreferential.config.Constants.SIRET;
 
 @Service
 public class AnnuaireAddressLineMapper {
@@ -17,14 +32,23 @@ public class AnnuaireAddressLineMapper {
     private final AnnuaireSirenMapper annuaireSirenMapper;
     private final AnnuairePlatformMapper annuairePlatformMapper;
 
+    private final SiretService siretService;
+    private final Logger log = LoggerFactory.getLogger(AnnuaireAddressLineMapper.class);
+
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+
     public AnnuaireAddressLineMapper(
         AnnuaireSiretMapper annuaireSiretMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
-        AnnuairePlatformMapper annuairePlatformMapper
+        AnnuairePlatformMapper annuairePlatformMapper,
+        SiretService siretService
     ) {
         this.annuaireSiretMapper = annuaireSiretMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
         this.annuairePlatformMapper = annuairePlatformMapper;
+        this.siretService = siretService;
+
     }
 
     public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTO(AddressLine addressLine) {
@@ -32,6 +56,47 @@ public class AnnuaireAddressLineMapper {
             return null;
         } else {
             return elaborateAnnuaireAddressLineDTO(addressLine);
+        }
+    }
+
+public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(AddressLine addressLine, List<String> fieldsToReturn) {
+    AnnuaireAddressLineDTO addressLineDTO = this.elaborateAnnuaireAddressLineDTO(addressLine);
+    processFieldsToNull(addressLineDTO, fieldsToReturn, AddressLineDtoFields.values(), null);
+    processFieldsToNull(addressLineDTO.getCodeRoutage(), fieldsToReturn, AnnuaireCodeRoutageFields.values(), () -> addressLineDTO.setCodeRoutage(null));
+    processFieldsToNull(addressLineDTO.getEtablissement(), fieldsToReturn, AnnuaireSiretFields.values(), () -> addressLineDTO.setEtablissement(null), SIREN, SIRET);
+    processFieldsToNull(addressLineDTO.getUniteLegale(), fieldsToReturn, AnnuaireSirenFields.values(), () -> addressLineDTO.setUniteLegale(null), SIREN);
+    processFieldsToNull(addressLineDTO.getPlateforme(), fieldsToReturn, AnnuairePlatformFields.values(), () -> addressLineDTO.setPlateforme(null));
+    return addressLineDTO;
+}
+    private <T, F extends Enum<F>> void processFieldsToNull(T dto, List<String> fieldsToReturn, F[] fieldEnum, Runnable nullSetter, String... mandatoryFields) {
+        List<String> fieldsToBeNull = Arrays.stream(fieldEnum)
+            .map(Enum::name)
+            .filter(field -> !fieldsToReturn.contains(field))
+            .collect(Collectors.toList());
+        for (String mandatoryField : mandatoryFields) {
+            if (!fieldsToBeNull.contains(mandatoryField)) {
+                fieldsToBeNull.add(mandatoryField);
+            }
+        }
+        if (nullSetter != null && fieldsToBeNull.size() == fieldEnum.length) {
+            nullSetter.run();
+        } else {
+            setFieldsToNull(dto, fieldsToBeNull);
+        }
+    }
+
+    private <T> void setFieldsToNull(T dto, List<String> fieldsToBeNull) {
+        if (dto != null) {
+            fieldsToBeNull.forEach(field -> {
+                try {
+                    Field prop = dto.getClass().getDeclaredField(field);
+                    prop.setAccessible(true);
+                    prop.set(dto, null);
+                } catch (NoSuchFieldException | IllegalAccessException e) {
+                    throw new RuntimeException("Error occurred while accessing or modifying the field: " + e.getMessage());
+                }
+
+            });
         }
     }
 
@@ -102,4 +167,67 @@ public class AnnuaireAddressLineMapper {
         annuaireAdresseDTO.setLibellePays(routingCode.getAddressCountryLabel());
         return annuaireAdresseDTO;
     }
+
+
+
+    public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine)  {
+        hasFkFieldsInRequest(annuaireAdressLineRequestBody,addressLine);
+        if (annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage() == null) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSuffixeAdressage(addressLine.getAddressSuffix());
+        }
+        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
+            annuaireAdressLineRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
+        }
+        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
+            annuaireAdressLineRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
+        }
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiren().getSiren());
+        }
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineSiret().getSiret());
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
+
+        }
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
+        }
+        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
+            annuaireAdressLineRequestBody.getInformationAnnuaire().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
+        }
+
+        return annuaireAdressLineRequestBody;
+    }
+
+
+
+        public  AddressLine hasFkFieldsInRequest(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody  ,AddressLine addressLine) {
+
+            List<String> FKFields = Arrays.asList("addressSuffix", "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret");
+            List<String> RequestFkFields = Arrays.asList("siren", "siret", "identifiantRoutage", "suffixeAdressage");
+
+            for (String fieldName : RequestFkFields) {
+                try {
+                    Field field = annuaireAdressLineRequestBody.getInformationAnnuaire().getClass().getDeclaredField(fieldName);
+                    field.setAccessible(true);
+                    Object value = field.get(annuaireAdressLineRequestBody.getInformationAnnuaire());
+
+                    if (value != null) {
+                        for (String fieldAdressLine : FKFields) {
+                            Field AdressLinefield = addressLine.getClass().getDeclaredField(fieldAdressLine);
+                            AdressLinefield.setAccessible(true);
+                            AdressLinefield.set(addressLine,null);
+                        }
+                    }
+                } catch (NoSuchFieldException | IllegalAccessException e) {
+                   log.error("Error accessing field '{}' in AnnuaireAdressLineRequestBody class: {}", fieldName, e.getMessage());
+                    throw new RuntimeException("Error accessing field in AnnuaireAdressLineRequestBody class: " + fieldName, e);
+
+                }
+            }
+            return addressLine;
+        }
+
 }

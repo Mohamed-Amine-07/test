@@ -55,4 +55,7 @@ public interface PlatformService {
      * @param id the id of the entity.
      */
     void delete(Long id);
+
+    Optional<PlatformDTO> findByMatricule(String matricule);
+
 }

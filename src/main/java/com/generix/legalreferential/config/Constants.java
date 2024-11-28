@@ -14,5 +14,15 @@ public final class Constants {
     public static final String ORIGIN_INSERT_LIQUIBASE = "liquibase";
     public static final String ORIGIN_INSERT_OTHER = "other";
 
+    public static final int SIREN_INDEX = 0;
+    public static final int SIRET_INDEX = 1;
+    public static final int ROUTING_CODE_INDEX = 2;
+
+    public static final String SIREN = "siren";
+
+    public static final String SIRET = "siret";
+
+
+
     private Constants() {}
 }

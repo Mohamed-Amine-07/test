@@ -21,7 +21,7 @@ public class AddressLineDTO implements Serializable {
     @Size(max = 125)
     private String addressLineID;
 
-    @NotNull
+
     @Size(max = 100)
     private String addressSuffix;
 
