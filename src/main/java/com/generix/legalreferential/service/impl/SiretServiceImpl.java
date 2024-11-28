@@ -48,6 +48,12 @@ public class SiretServiceImpl implements SiretService {
     }
 
     @Override
+    public SiretDTO findBysiret(String siret) {
+        this.log.debug("Request to get by Siret : {}", siret);
+        return this.siretMapper.toDto(this.siretRepository.findBySiret(siret).get());
+    }
+
+    @Override
     public SiretDTO update(SiretDTO siretDTO) {
         this.log.debug("Request to update Siret : {}", siretDTO);
         Siret siret = this.siretMapper.toEntity(siretDTO);

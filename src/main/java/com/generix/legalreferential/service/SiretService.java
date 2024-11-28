@@ -21,6 +21,8 @@ public interface SiretService {
      */
     SiretDTO save(SiretDTO siretDTO);
 
+    SiretDTO findBysiret(String siret);
+
     /**
      * Updates a siret.
      *

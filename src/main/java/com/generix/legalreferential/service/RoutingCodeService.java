@@ -1,7 +1,13 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -55,4 +61,16 @@ public interface RoutingCodeService {
      * @param id the id of the entity.
      */
     void delete(Long id);
+    Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
+    Optional<RoutingCodeDTO> findBySiretAndCodeRoutage(
+        String siret,
+        String identifiantAdressage,
+        LocalDate dateObservation,
+        List<String> champs,
+        List<String> inclure
+    );
+
+    AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
+
+    AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance (Long idInstance ,List<String> champs);
 }
