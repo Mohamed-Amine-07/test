@@ -400,7 +400,10 @@ public class AddressLineServiceImpl implements AddressLineService {
                 throw new AnnuaireException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
             }
         }
+        if(updateBody.getPeriodeEffet()==null && updateBody.getInformationAnnuaire()==null ) {
+            throw new AnnuaireException("Periode et InformationAnnuaire sont obligatoire", ENTITY_NAME, "missingDateInformationAnnuaire", Status.UNPROCESSABLE_ENTITY);
 
+        }
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
         if(updateBody.getInformationAnnuaire()==null){
             InformationAnnuaireDTO informationAnnuaireDTO = new InformationAnnuaireDTO();
@@ -425,6 +428,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         );
         AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
+        addressLineDTO.setCreationDate(existingAddressLine.getCreationDate());
         this.addressLineRepository.save(addressLine);
         return annuaireAddressLineUpdateResponse;
     }
@@ -448,6 +452,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
+            addressLineDTO.setCreationDate(existingAddressLine.get().getCreationDate());
             this.addressLineRepository.save(addressLine);
         }
         return annuaireAddressLineUpdateResponse;
