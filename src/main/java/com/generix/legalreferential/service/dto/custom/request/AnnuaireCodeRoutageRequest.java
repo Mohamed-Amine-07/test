@@ -1,9 +1,11 @@
 package com.generix.legalreferential.service.dto.custom.request;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 
 import java.io.Serializable;
+@JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class AnnuaireCodeRoutageRequest implements Serializable {
 

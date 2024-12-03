@@ -1,5 +1,6 @@
 package com.generix.legalreferential.repository;
 
+import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -22,21 +23,27 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
     Optional<RoutingCode> findByRoutingCodeID(String routingCodeID);
 
 
-    @Query("SELECT rout FROM RoutingCode rout JOIN Siret s ON s.instanceID = rout.fkRoutingCodeSiret.instanceID " +
-        "WHERE s.siret = :siret " +
-        "AND rout.routingCodeID = :routingCodeId " +
-        "AND (rout.createdDate IS NOT NULL OR rout.createdDate > :createdDate)")
-    Optional<RoutingCode> findRoutingCodeWithSiretAndConditions(
-        @Param("siret") String siret,
-        @Param("routingCodeId") String routingCodeId,
-        @Param("createdDate") LocalDate createdDate);
-
-
     @Query("SELECT MAX(rc.instanceID) FROM RoutingCode rc")
     Long findMaxInstanceID();
 
 
-    Optional<RoutingCode> findByInstanceID (Long idInstance);
+    Optional<RoutingCode> findByInstanceID(Long idInstance);
+
+
+    @Query(
+        value = "SELECT rout.* " +
+            "FROM routing_code rout " +
+            "JOIN siret s ON s.instance_id = rout.fk_routing_code_siret_instance_id " +
+            "WHERE s.siret = ?1 " +
+            "AND rout.routing_code_id = ?2 " +
+            "AND (rout.created_date IS NULL OR rout.created_date > ?3)",
+        nativeQuery = true
+    )
+    Optional<RoutingCode> findRoutingCodeWithSiretRoutingCodeID(
+        String siret,
+        String routingCodeId,
+        LocalDate createdDate
+    );
 }
 
 

@@ -2,15 +2,22 @@ package com.generix.legalreferential.web.rest;
 
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
+import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeInclureInSiretAndSiren;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
+import com.generix.legalreferential.service.dto.custom.response.*;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -20,12 +27,18 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import tech.jhipster.web.util.ResponseUtil;
 
+import javax.validation.Valid;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -239,26 +252,20 @@ public class AnnuaireRoutingCodeResource {
         schema = @Schema(type = "integer", format = "int64")
     ) Long idInstance,
     @RequestParam(value = "champs", required = false) @Parameter(
-        description = "Champs de la ressource ligne-annuaire.\n" +
+        description = "Champs de la ressource code routage.\n" +
             "\n" +
-            "Available values : identifiantAdressage, siren, siret, suffixeAdressage, dateDerniereModification, dateCreation, dateFinEffet, modifieePar, dateDebutEffet, creePar, idInstance, plateforme\n",
+            "Available values : adresse, etatAdministratif, gestionEngagementJuridique, identifiantRoutage, libelleCodeRoutage, typeIdentifiantRoutage, natureEtablissement, siret",
         in = ParameterIn.QUERY,
-        array = @ArraySchema(schema = @Schema(implementation = RoutingCode.class))
+        array = @ArraySchema(schema = @Schema(implementation =  AnnuaireCodeRoutageFields.class))
         ) List<String> champs)
-
-/*    {
-        if (champs != null && !champs.isEmpty()) {
-            List<String> listAllFields = Arrays.stream(AdresseLineFielsToDisplay.values()).map(Enum::toString).collect(Collectors.toList());
-            if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
-                throw new BadRequestAlertException("One or More Champs is not defined", "AddressLine", "champs");
-            }
-        }
-
-        AnnuaireAddressLineDTO annuaireAddressLine = addressLineService.getLigneAnnuaireAdresseLineByInstance(idInstance, champs);
-        return ResponseEntity.ok(annuaireAddressLine);
-
-    }*/
     {
+
+            if (champs != null && !champs.isEmpty()) {
+                List<String> listAllFields = Arrays.stream(AnnuaireCodeRoutageFields.values()).map(Enum::toString).collect(Collectors.toList());
+                if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
+                    throw new BadRequestAlertException("One or More Champs is not defined", "RoutingCode", "champs");
+                }
+            }
 
         // Call the service to get the data based on the id-instance and optional champs
         AnnuaireCodeRoutageRequest codeRoutageRequest = routingCodeService.getCodeRoutageByIdInstance(idInstance ,champs);
@@ -269,6 +276,498 @@ public class AnnuaireRoutingCodeResource {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
+
+
+
+    @PutMapping("/code-routage/{id-instance}")
+    @Operation(
+        summary = "Modifier un code-routage pour une Entité",
+        description = "Mettre à jour un code-routage privé."
+    )
+
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "\t\n" +
+                    "\t\n" +
+                    "Succès de la demande.\n",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireCodeRoutageResponse.class))
+            ),
+
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais avec un volume d'information réduit.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
+        }
+    )
+    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED', 'LEGALREF_UPDATE_RESTRICTED')")
+    public ResponseEntity<AnnuaireCodeRoutageResponse> updatePutCodeRoutage(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.",
+            in = ParameterIn.HEADER,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        ) String language,
+
+        @RequestParam(value = "PPF-Rattachements", required = false)
+        @Parameter(
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(type = "string"))
+        ) List<String> rattachements,
+
+        @PathVariable(name = "id-instance", required = true) @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        ) Long idInstance,
+
+        @RequestBody AnnuaireCodeRoutageRequest updateBody) {
+
+        // Perform the update
+        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(idInstance, updateBody, rattachements);
+
+        return ResponseEntity.ok(updatedCodeRoutage);
+    }
+
+
+
+    @PatchMapping("/code-routage/{id-instance}")
+    @Operation(
+        summary = "Modifier un code-routage pour une Entité",
+        description = "Mettre à jour un code-routage privé."
+    )
+
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "\t\n" +
+                    "\t\n" +
+                    "Succès de la demande.\n",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireCodeRoutageResponse.class))
+            ),
+
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais avec un volume d'information réduit.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
+        }
+    )
+    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED', 'LEGALREF_UPDATE_RESTRICTED')")
+    public ResponseEntity<AnnuaireCodeRoutageResponse> updatePatchCodeRoutage(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.",
+            in = ParameterIn.HEADER,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        ) String language,
+
+        @RequestParam(value = "PPF-Rattachements", required = false)
+        @Parameter(
+            description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(type = "string"))
+        ) List<String> rattachements,
+
+        @PathVariable(name = "id-instance", required = true) @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        ) Long idInstance,
+
+        @RequestBody AnnuaireCodeRoutageRequest updateBody) {
+
+        // Perform the update
+        AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(idInstance, updateBody, rattachements);
+
+        return ResponseEntity.ok(pacthCodeRoutage);
+    }
+
+
+
+
+    @GetMapping("/siret:{siret}/code:{identifiant-routage}")
+    @Operation(
+        summary = "Consulter un code-routage par SIRET et identifiant-routage",
+        description = "Récupérer les données du Code Routage correspondante à l’identifiant passé en paramètres."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne un code routage.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireRoutingCodeWithSirenAndSiret.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
+        }
+    )
+    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    public ResponseEntity getRoutingCodeByIdentAndSiret(
+
+        @Parameter(
+            name = "siret",
+            description = "Correspond au numéro SIRET d’un établissement. <br>Example : 70204275500240"
+        ) @PathVariable(name = "siret") String siret,
+        @Parameter(
+            name = "identifiant-routage",
+            description = "Correspond à l'identifiant routage d'un code routage. <br>Example : 702042755"
+        ) @PathVariable(name = "identifiant-routage") String identifiantRoutage,
+        @Parameter(
+            description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante. "
+        ) @RequestParam(value = "dateObservation", defaultValue = "#{T(java.time.LocalDate).now()}", required = false) @DateTimeFormat(
+            pattern = "yyyy-MM-dd"
+        ) LocalDate dateObservation,
+        @RequestParam(value = "inclure", required = false) @Parameter(
+            description = "Relations à inclure dans la réponse.<br>" +
+                "Available values : siren, siret =<br>",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(implementation = RoutingCodeInclureInSiretAndSiren.class))
+        ) List<String> inclure,
+        @RequestParam(value = "champs", required = false) @Parameter(
+            description = "Champs de la ressource code-routage.\n" +
+                "\n" +
+                "Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(implementation = AnnuaireCodeRoutageFields.class))
+        ) List<String> champs
+    ) {
+        this.log.debug(
+            "REST request getRoutingCodeByIdentAndSiret by identifiant-routage and siret: {},{}, {}, {}, {}",
+            siret,
+            identifiantRoutage,
+            dateObservation,
+            inclure,
+            champs
+        );
+
+        Optional<AnnuaireRoutingCodeWithSirenAndSiret> routingCodeDto =
+            this.routingCodeService.findByIdentifiantRoutageAndSiret( siret,identifiantRoutage, dateObservation, champs, inclure);
+        return ResponseUtil.wrapOrNotFound(routingCodeDto);
+    }
+
+
+
+
+    @PostMapping("/recherche")
+    @Operation(
+        summary = "Rechercher un code-routage",
+        description = "Rechercher les codes routage satisfaisant à l'ensembl des critères passés en paramètre et retourne les codes routage au format souhaité."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne la ou les code(s) routage correspondant(s) aux critère de recherche.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireRoutingCodeResponse.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireRoutingCodeResponse.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
+        }
+    )
+    @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
+    public ResponseEntity<SearchAnnuaireRoutingCodeResponse> searchEtablissement(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" ,
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        ) String acceptLanguage,
+        @RequestBody
+        @Valid
+        @Parameter(description = "Critères de recherche") AnnuaireRoutingCodeFiltresDTO searchRequest
+    ) {
+
+        log.debug("REST request to search code routage: {}", searchRequest);
+        SearchAnnuaireRoutingCodeResponse response = routingCodeService.searchByCriteria(searchRequest);
+        return ResponseEntity.ok().header("Content-Language", acceptLanguage).body(response);
+    }
+
 
 }
 

@@ -1,10 +1,7 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSirenWithOutSirenDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireMoaFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.SirenInclureInSiret;
@@ -170,7 +167,7 @@ public class AnnuaireSiretMapper {
         return annuaireSiretDTO;
     }
 
-    private AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTO(Siret siret) {
+    public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTO(Siret siret) {
         AnnuaireSiretWithSirenDTO annuaireSiretDTO = new AnnuaireSiretWithSirenDTO();
 
         annuaireSiretDTO.setSiret(siret.getSiret());
@@ -210,5 +207,41 @@ public class AnnuaireSiretMapper {
         annuaireSiretDTO.setUniteLegale(sirenDTO);
 
         return annuaireSiretDTO;
+    }
+
+
+    AnnuaireSiretWithoutSiren elaborateAnnuaireSiretWithoutSirenDTO(Siret siret) {
+        AnnuaireSiretWithoutSiren annuaireSiretWithoutSiren = new AnnuaireSiretWithoutSiren();
+
+        annuaireSiretWithoutSiren.setSiret(siret.getSiret());
+        annuaireSiretWithoutSiren.setSiren(siret.getFkSiretSiren().getSiren());
+        annuaireSiretWithoutSiren.setDenomination(siret.getDenomination());
+        annuaireSiretWithoutSiren.setEstablishmentType(siret.getEstablishmentType());
+        annuaireSiretWithoutSiren.setDiffusible(Boolean.TRUE.equals(siret.getDiffusible()) ? "1" : "0");
+        annuaireSiretWithoutSiren.setEtatAdministratif(siret.getStatus());
+
+        AnnuaireAdresseDTO annuaireAdresseDTO = new AnnuaireAdresseDTO();
+        annuaireAdresseDTO.setLigneAdresse1(siret.getAddressLine1());
+        annuaireAdresseDTO.setLigneAdresse2(siret.getAddressLine2());
+        annuaireAdresseDTO.setLigneAdresse3(siret.getAddressLine3());
+        annuaireAdresseDTO.setCodePostal(siret.getAddressPostalCode());
+        annuaireAdresseDTO.setSubDivisionPays(siret.getAddressCountrySubdivision());
+        annuaireAdresseDTO.setLocalite(siret.getAddressCity());
+        annuaireAdresseDTO.setCodePays(siret.getAddressCountryCode());
+        annuaireAdresseDTO.setLibellePays(siret.getAddressCountryLabel());
+
+        annuaireSiretWithoutSiren.setAdresse(annuaireAdresseDTO);
+
+        AnnuaireDonneesB2gDTO annuaireDonneesB2gDTO = new AnnuaireDonneesB2gDTO();
+        annuaireDonneesB2gDTO.setMoa(siret.getB2gMoa());
+        annuaireDonneesB2gDTO.setMoaUniquement(siret.getB2gMoaOnly());
+        annuaireDonneesB2gDTO.setGestionStatutMiseEnPaiement(siret.getB2gPaymentStatusManagement());
+        annuaireDonneesB2gDTO.setGestionEngagementJuridique(siret.getB2gLegalEngagementManagement());
+        annuaireDonneesB2gDTO.setGestionEngagementJuridiqueOuService(siret.getB2gLegalOrServiceEngagementManagement());
+        annuaireDonneesB2gDTO.setGestionCodeService(siret.getB2gServiceCodeManagement());
+
+        annuaireSiretWithoutSiren.setDonneesB2gComplementaires(annuaireDonneesB2gDTO);
+
+        return annuaireSiretWithoutSiren;
     }
 }
