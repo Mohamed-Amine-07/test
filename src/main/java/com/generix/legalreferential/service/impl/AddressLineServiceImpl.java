@@ -424,11 +424,11 @@ public class AddressLineServiceImpl implements AddressLineService {
             updateBody.getInformationAnnuaire().getSuffixeAdressage(),
             updateBody.getPeriodeEffet().getDateDebutEffet(),
             updateBody.getPeriodeEffet().getDateFinEffet(),
-            Boolean.FALSE
+            Boolean.TRUE
         );
         AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
-        addressLineDTO.setCreationDate(existingAddressLine.getCreationDate());
+        addressLine.setCreationDate(existingAddressLine.getCreationDate());
         this.addressLineRepository.save(addressLine);
         return annuaireAddressLineUpdateResponse;
     }
@@ -452,7 +452,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
-            addressLineDTO.setCreationDate(existingAddressLine.get().getCreationDate());
+            addressLine.setCreationDate(existingAddressLine.get().getCreationDate());
             this.addressLineRepository.save(addressLine);
         }
         return annuaireAddressLineUpdateResponse;
