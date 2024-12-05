@@ -1,23 +1,16 @@
 package com.generix.legalreferential.web.rest;
 
-import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.service.RoutingCodeService;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
-import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeInclureInSiretAndSiren;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.response.*;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -140,12 +133,8 @@ public class AnnuaireRoutingCodeResource {
     public ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr") String language,
         @RequestHeader(value = "PPF-Rattachements", required = false) List<String> rattachements,
-        @RequestBody AnnuaireCodeRoutageRequest request) {
-
-        // Call the service layer
+        @Valid @RequestBody AnnuaireCodeRoutageRequest request) {
         AnnuaireCodeRoutageResponse response = routingCodeService.createAnnuaireCodeRoutage(request);
-
-        // Return the response with a 201 status
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -394,7 +383,7 @@ public class AnnuaireRoutingCodeResource {
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
 
-        @RequestBody AnnuaireCodeRoutageRequest updateBody) {
+        @Valid @RequestBody AnnuaireCodeRoutageRequest updateBody) {
 
         // Perform the update
         AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(idInstance, updateBody, rattachements);
@@ -749,7 +738,7 @@ public class AnnuaireRoutingCodeResource {
         }
     )
     @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
-    public ResponseEntity<SearchAnnuaireRoutingCodeResponse> searchEtablissement(
+    public ResponseEntity<SearchAnnuaireRoutingCodeResponse> searchRoutingCode(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +

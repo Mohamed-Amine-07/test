@@ -4,21 +4,36 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class AnnuaireCodeRoutageRequest implements Serializable {
 
     private static final long serialVersionUID = 4240029952710935602L;
+    @NotNull(message = "natureEtablissement cannot be null")
     private String natureEtablissement;
+
+    @NotNull(message = "identifiantRoutage cannot be null")
     private String identifiantRoutage;
 
+    @NotNull(message = "siret cannot be null")
     private String siret;
+
+    @NotNull(message = "typeIdentifiantRoutage cannot be null")
     private String typeIdentifiantRoutage;
+
+    @NotNull(message = "libelleCodeRoutage cannot be null")
     private String libelleCodeRoutage;
+
     private Boolean gestionEngagementJuridique;
+
+    @NotNull(message = "etatAdministratif cannot be null")
     private Statut etatAdministratif;
 
+    @NotNull(message = "adresse cannot be null")
+    @Valid
     private AnnuaireAdresseDTO adresse;
 
     public AnnuaireCodeRoutageRequest() {}

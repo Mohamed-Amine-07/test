@@ -132,20 +132,15 @@ public class AnnuaireRoutingCodeMapper {
         if (annuaireCodeRoutageRequest == null) {
             return routingCode;
         }
-
-        // Use request data if available, otherwise retain existing values
         routingCode.setRoutingCodeID(
             annuaireCodeRoutageRequest.getIdentifiantRoutage() != null ? annuaireCodeRoutageRequest.getIdentifiantRoutage() : existingRoutingCode.getRoutingCodeID()
         );
-
         routingCode.setStatus(
             annuaireCodeRoutageRequest.getEtatAdministratif() != null ? annuaireCodeRoutageRequest.getEtatAdministratif() : existingRoutingCode.getStatus()
         );
-
         routingCode.setRoutingCodeLabel(
             annuaireCodeRoutageRequest.getLibelleCodeRoutage() != null ? annuaireCodeRoutageRequest.getLibelleCodeRoutage() : existingRoutingCode.getRoutingCodeLabel()
         );
-
             routingCode.setAddressLine1(
                 annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() != null ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() : existingRoutingCode.getAddressLine1()
             );
@@ -202,25 +197,20 @@ public class AnnuaireRoutingCodeMapper {
         annuaireRoutingCodeWithSirenAndSiret.setEtablissement(annuaireSiretMapper.elaborateAnnuaireSiretWithSirenDTO(routingCode.getFkRoutingCodeSiret()));
 return annuaireRoutingCodeWithSirenAndSiret;
     }
-    public AnnuaireRoutingCodeWithSirenAndSiret entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(RoutingCode routingCode, List<String> fieldsToReturn , List<String> inclure) {
+    public AnnuaireRoutingCodeWithSirenAndSiret entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(RoutingCode routingCode, List<String> fieldsToReturn , List<String> inclure ,Boolean IsForSearch) {
         AnnuaireRoutingCodeWithSirenAndSiret annuaireRoutingCodeWithSirenAndSiret = this.entityToAnnuaireRoutingCodeWithSirenAndSiretDto(routingCode);
         annuaireRoutingCodeWithSirenAndSiret.setUniteLegale(annuaireRoutingCodeWithSirenAndSiret.getEtablissement().getUniteLegale());
         annuaireRoutingCodeWithSirenAndSiret.getEtablissement().setUniteLegale(null);
-     if(inclure == null || inclure.isEmpty()){
-         annuaireRoutingCodeWithSirenAndSiret.setEtablissement(null);
-         annuaireRoutingCodeWithSirenAndSiret.setUniteLegale(null);
+     if(!IsForSearch) {
+         if (inclure == null || inclure.isEmpty()) {
+             annuaireRoutingCodeWithSirenAndSiret.setEtablissement(null);
+             annuaireRoutingCodeWithSirenAndSiret.setUniteLegale(null);
+         } else if (!inclure.contains(SIRET)) {
+             annuaireRoutingCodeWithSirenAndSiret.setEtablissement(null);
+         } else if (!inclure.contains(SIREN)) {
+             annuaireRoutingCodeWithSirenAndSiret.setUniteLegale(null);
+         }
      }
-    else   if(!inclure.contains(SIRET))
-       {
-           annuaireRoutingCodeWithSirenAndSiret.setEtablissement(null);
-
-       }
-
-     else   if(!inclure.contains(SIREN))
-        {
-            annuaireRoutingCodeWithSirenAndSiret.setUniteLegale(null);
-
-        }
         if (fieldsToReturn != null){
             processFieldsToNull(annuaireRoutingCodeWithSirenAndSiret, fieldsToReturn, AnnuaireCodeRoutageFields.values(), null);
     }

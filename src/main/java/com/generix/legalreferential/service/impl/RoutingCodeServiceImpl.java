@@ -12,6 +12,7 @@ import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRouta
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.specification.RoutingCodeSpecification;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 
 import java.time.LocalDate;
@@ -31,8 +32,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
 
 import javax.persistence.EntityNotFoundException;
+import javax.validation.Valid;
+
+import static com.generix.legalreferential.config.Constants.*;
 
 /**
  * Service Implementation for managing {@link RoutingCode}.
@@ -111,7 +116,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest) {
+    public AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage( @Valid AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest) {
         AnnuaireCodeRoutageResponse response = new AnnuaireCodeRoutageResponse();
         RoutingCodeDTO codeRoutageCodeDTO=  annuaireRoutingCodeMapper.AnnuaireCodeRoutageRequestToDto(annuaireCodeRoutageRequest);
         codeRoutageCodeDTO.setInstanceID( routingCodeRepository.findMaxInstanceID()+1);
@@ -152,8 +157,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     @Override
     public AnnuaireCodeRoutageResponse patchCodeRoutage(Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements) {
 
+        checkBodyForPatch(updateBody);
         this.log.debug("Request to partially update Routing Code: {}", updateBody);
-
         return this.routingCodeRepository.findByInstanceID(idInstance)
             .map(existingRoutingCode -> {
                 RoutingCodeDTO updatedRoutingCode = this.annuaireRoutingCodeMapper.AnnuaireCodeRoutageRequestToEntity(updateBody, existingRoutingCode);
@@ -170,7 +175,18 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     @Override
     public Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(String siret, String identifiantRoutage, LocalDate dateObservation, List<String> champs, List<String> inclure) {
         return Optional.ofNullable(this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, dateObservation)
-                .map(routingCode -> this.annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(routingCode, champs ,inclure)).orElseThrow(() -> new EntityNotFoundException("Routing code not found")));
+                .map(routingCode -> this.annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(routingCode, champs ,inclure,false)).orElseThrow(() -> new EntityNotFoundException("Routing code not found")));
+    }
+
+    private String mapRequestFieldToEntityPath(String requestField) {
+        switch (requestField) {
+            case identifiantRoutage:
+                return routingCodeID;
+            case SIREN:
+                return SIRENROOT;
+            default:
+                return null;
+        }
     }
 
     @Override
@@ -188,7 +204,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;
-                orders.add(new Sort.Order(direction, tri.getChamp().name()));
+                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp().name())));
             }
         }
         Sort sort = Sort.by(orders);
@@ -216,12 +232,23 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         SearchAnnuaireRoutingCodeResponse response = new SearchAnnuaireRoutingCodeResponse();
         response.setRecherche(searchRequest);
         response.setResultats(results.stream()
-            .map(entity -> annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(entity,null,null))
+            .map(entity -> annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(entity,null,null, true))
             .collect(Collectors.toList()));
-        response.setNombre_total_resultats(resultsPage.getTotalElements());
+        response.setNombre_total_resultats((long) resultsPage.getContent().size());
 
         return response;
     }
-
+public  void checkBodyForPatch(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest){
+        if (annuaireCodeRoutageRequest.getAdresse() ==null &&
+            annuaireCodeRoutageRequest.getIdentifiantRoutage() ==null &&
+            annuaireCodeRoutageRequest.getGestionEngagementJuridique() ==null &&
+            annuaireCodeRoutageRequest.getLibelleCodeRoutage() ==null &&
+            annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() ==null &&
+            annuaireCodeRoutageRequest.getEtatAdministratif() ==null &&
+            annuaireCodeRoutageRequest.getNatureEtablissement() ==null )
+        {
+            throw new AnnuaireException("Les corps du request n'est pas valide ", "RoutingCode", "valideRequest", Status.UNPROCESSABLE_ENTITY);
+        }
+}
 
 }
