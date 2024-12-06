@@ -3,7 +3,9 @@ package com.generix.legalreferential.service.impl;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
@@ -48,12 +50,16 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     private final Logger log = LoggerFactory.getLogger(RoutingCodeServiceImpl.class);
     private final RoutingCodeRepository routingCodeRepository;
+
+    private final SiretService siretService;
+
     private final AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper;
 
     private final RoutingCodeMapper routingCodeMapper;
 
-    public RoutingCodeServiceImpl(RoutingCodeRepository routingCodeRepository, AnnuaireRoutingCodeMapper annuaireCodeRoutageRequest, AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper, RoutingCodeMapper routingCodeMapper) {
+    public RoutingCodeServiceImpl(RoutingCodeRepository routingCodeRepository, AnnuaireRoutingCodeMapper annuaireCodeRoutageRequest, SiretService siretService, AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper, RoutingCodeMapper routingCodeMapper) {
         this.routingCodeRepository = routingCodeRepository;
+        this.siretService = siretService;
         this.annuaireRoutingCodeMapper = annuaireRoutingCodeMapper;
         this.routingCodeMapper = routingCodeMapper;
     }
@@ -159,6 +165,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return this.routingCodeRepository.findByInstanceID(idInstance)
             .map(existingRoutingCode -> {
                 RoutingCodeDTO updatedRoutingCode = this.annuaireRoutingCodeMapper.AnnuaireCodeRoutageRequestToEntity(updateBody, existingRoutingCode);
+                validateRequestRoutingcode(updatedRoutingCode.getFkRoutingCodeSiret().getSiret(),updatedRoutingCode.getRoutingCodeType(),updatedRoutingCode.getRoutingCodeID() , true ,existingRoutingCode.getInstanceID());
                 save(updatedRoutingCode);
                 AnnuaireCodeRoutageResponse response = new AnnuaireCodeRoutageResponse();
                 response.setIdInstance(updatedRoutingCode.getInstanceID());
@@ -235,4 +242,30 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 return null;
         }
     }
+
+    public void validateRequestRoutingcode(String siret, String typeIdentifiantRoutage, String identifiantRoutage, Boolean update, Long routingCodeId) {
+        if (siret != null && !siret.isEmpty()) {
+            siretService.findBySiret(siret)
+                .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY));
+        }
+
+        if (typeIdentifiantRoutage == null || typeIdentifiantRoutage.isEmpty()) {
+            throw new AnnuaireException("Le TypeIdentifiantRoutage est obligatoire.", "Routing Code", "TypeIdentifiantRoutage est null", Status.BAD_REQUEST);
+        } else if (!typeIdentifiantRoutage.equals(typeIdentifiantRoutageCode)) {
+            throw new AnnuaireException("Type Identifiant Routage doit être 224", "Routing Code", "TypeIdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
+        }
+
+        if (!update) {
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, LocalDate.now());
+            if (existingRoutingCode.isPresent()) {
+                throw new AnnuaireException("Un autre Routing code existe déjà avec le même SIRET et Identifiant-Routage.", "Routing Code", "IdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
+            }
+        } else {
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, LocalDate.now());
+            if (existingRoutingCode.isPresent() && !existingRoutingCode.get().getInstanceID().equals(routingCodeId)) {
+                throw new AnnuaireException("Un autre Routing code existe déjà avec le même SIRET et Identifiant-Routage.", "Routing Code", "IdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
+            }
+        }
+    }
+
 }

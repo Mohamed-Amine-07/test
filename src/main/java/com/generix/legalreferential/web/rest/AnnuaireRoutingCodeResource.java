@@ -134,6 +134,7 @@ public class AnnuaireRoutingCodeResource {
         @RequestHeader(value = "Accept-Language", defaultValue = "fr") String language,
         @RequestHeader(value = "PPF-Rattachements", required = false) List<String> rattachements,
         @Valid @RequestBody AnnuaireCodeRoutageRequest request) {
+        routingCodeService.validateRequestRoutingcode(request.getSiret(),request.getTypeIdentifiantRoutage(),request.getIdentifiantRoutage(),false,null);
         AnnuaireCodeRoutageResponse response = routingCodeService.createAnnuaireCodeRoutage(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -382,7 +383,7 @@ public class AnnuaireRoutingCodeResource {
 
         @Valid @RequestBody AnnuaireCodeRoutageRequest updateBody) {
 
-        // Perform the update
+        routingCodeService.validateRequestRoutingcode(updateBody.getSiret(),updateBody.getTypeIdentifiantRoutage(),updateBody.getIdentifiantRoutage(),true,idInstance);
         AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(updatedCodeRoutage);
@@ -617,7 +618,7 @@ public class AnnuaireRoutingCodeResource {
         ) LocalDate dateObservation,
         @RequestParam(value = "inclure", required = false) @Parameter(
             description = "Relations à inclure dans la réponse.<br>" +
-                "Available values : siren, siret =<br>",
+                "Available values : siren, siret<br>",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = RoutingCodeInclureInSiretAndSiren.class))
         ) List<String> inclure,
