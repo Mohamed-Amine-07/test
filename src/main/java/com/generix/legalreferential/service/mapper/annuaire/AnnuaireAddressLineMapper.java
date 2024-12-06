@@ -171,7 +171,6 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
 
 
     public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine)  {
-        hasFkFieldsInRequest(annuaireAdressLineRequestBody,addressLine);
         if (annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage() == null) {
             annuaireAdressLineRequestBody.getInformationAnnuaire().setSuffixeAdressage(addressLine.getAddressSuffix());
         }
