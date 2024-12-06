@@ -45,7 +45,7 @@ public class AnnuaireRoutingCodeResource {
     public AnnuaireRoutingCodeResource(RoutingCodeService routingCodeService) {
         this.routingCodeService = routingCodeService;
     }
-
+    @PostMapping
     @Operation(
         summary = "Créer un code routage",
         description = "Créer un code routage."
@@ -129,7 +129,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @PostMapping
+
     public ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr") String language,
         @RequestHeader(value = "PPF-Rattachements", required = false) List<String> rattachements,
@@ -138,7 +138,7 @@ public class AnnuaireRoutingCodeResource {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-
+    @GetMapping("/id-instance:{id-instance}")
     @Operation(
         summary = "Consulter un code routage par id-instance",
         description = "Récupérer les données du Code Routage correspondante à l’id Instance."
@@ -223,7 +223,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @GetMapping("/id-instance:{id-instance}")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED')")
     public ResponseEntity<AnnuaireCodeRoutageRequest> getCodeRoutageByIdInstance(
     @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
     @Parameter(
@@ -248,15 +248,12 @@ public class AnnuaireRoutingCodeResource {
         array = @ArraySchema(schema = @Schema(implementation =  AnnuaireCodeRoutageFields.class))
         ) List<String> champs)
     {
-
             if (champs != null && !champs.isEmpty()) {
                 List<String> listAllFields = Arrays.stream(AnnuaireCodeRoutageFields.values()).map(Enum::toString).collect(Collectors.toList());
                 if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
                     throw new BadRequestAlertException("One or More Champs is not defined", "RoutingCode", "champs");
                 }
             }
-
-        // Call the service to get the data based on the id-instance and optional champs
         AnnuaireCodeRoutageRequest codeRoutageRequest = routingCodeService.getCodeRoutageByIdInstance(idInstance ,champs);
 
         if (codeRoutageRequest != null) {

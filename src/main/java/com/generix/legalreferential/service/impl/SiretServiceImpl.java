@@ -177,6 +177,7 @@ public class SiretServiceImpl implements SiretService {
 
         results = resultsPage.getContent();
             SearchAnnuaireSiretResponse response = new SearchAnnuaireSiretResponse();
+            response.setRecherche(searchRequest);
             response.setResultats(results.stream()
                 .map(annuaireSiretMapper::siretToAnnuaireSiretWithSirenDTO)
                 .collect(Collectors.toList()));
