@@ -36,9 +36,8 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @Column(name = "address_line_id", length = 125, nullable = false)
     private String addressLineID;
 
-    @NotNull
     @Size(max = 100)
-    @Column(name = "address_suffix", length = 100, nullable = false)
+    @Column(name = "address_suffix", length = 100)
     private String addressSuffix;
 
     @NotNull

@@ -84,4 +84,8 @@ public interface SiretService {
         List<String> champs,
         List<String> inclure
     );
+
+
+    Optional<SiretDTO> findBySiret(String siret);
+
 }

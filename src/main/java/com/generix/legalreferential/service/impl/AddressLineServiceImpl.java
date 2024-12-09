@@ -2,9 +2,15 @@ package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.service.AddressLineService;
+import com.generix.legalreferential.security.SecurityUtils;
+import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
@@ -15,13 +21,22 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRe
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
+
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +48,11 @@ import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
+
+import javax.persistence.EntityNotFoundException;
+
+import static com.generix.legalreferential.config.Constants.*;
 
 /**
  * Service Implementation for managing {@link AddressLine}.
@@ -42,29 +62,248 @@ import org.springframework.transaction.annotation.Transactional;
 public class AddressLineServiceImpl implements AddressLineService {
 
     private final Logger log = LoggerFactory.getLogger(AddressLineServiceImpl.class);
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
+    private static final String ENTITY_NAME = "AnnuaireAddressLine";
 
     private final AddressLineRepository addressLineRepository;
 
     private final AddressLineMapper addressLineMapper;
     private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
 
-    public AddressLineServiceImpl(
-        AddressLineRepository addressLineRepository,
-        AddressLineMapper addressLineMapper,
-        AnnuaireAddressLineMapper annuaireAddressLineMapper
-    ) {
+    private PPFService ppfService;
+
+
+    private SirenService sirenService;
+
+
+    private SiretService siretService;
+
+    private RoutingCodeService routingCodeService;
+
+
+    private PlatformService platformService;
+
+    public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, PlatformService platformService) {
         this.addressLineRepository = addressLineRepository;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapper = annuaireAddressLineMapper;
+        this.ppfService = ppfService;
+        this.sirenService = sirenService;
+        this.siretService = siretService;
+        this.routingCodeService = routingCodeService;
+        this.platformService = platformService;
     }
 
     @Override
     public AddressLineDTO save(AddressLineDTO addressLineDTO) {
         this.log.debug("Request to save AddressLine : {}", addressLineDTO);
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
+        addressLine.setOriginInsert(ORIGIN_INSERT_APP);
         addressLine = this.addressLineRepository.save(addressLine);
         return this.addressLineMapper.toDto(addressLine);
     }
+
+    @Override
+    public void deleteAnnuaireAddresseLine(Long idInstance) {
+        this.log.debug("Request to delete AddressLine : {}", idInstance);
+        // Find the line by idInstance
+        Optional<AddressLine> annuaireAddressLine = addressLineRepository.findById(idInstance);
+        if (!annuaireAddressLine.isPresent()) {
+            throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
+        }
+        Boolean responseForDeleteFromPPFService = ppfService.deleteAnnuaireAdresseLine(idInstance);
+        if (responseForDeleteFromPPFService) {
+            addressLineRepository.deleteById(idInstance);
+        } else {
+            throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
+
+        }
+    }
+
+
+    @Transactional
+    @Override
+    public AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(
+        AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements) {
+        this.log.debug("Request to create AddressLine : {}", annuaireAdressLineRequestBody);
+        if (!isRattachementCompatibleWithRequest(annuaireAdressLineRequestBody, rattachements)) {
+            throw new AnnuaireException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
+        }
+        try {
+            AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = ppfService.addAnnuaireAdresseLine(annuaireAdressLineRequestBody, rattachements);
+
+            if (annuaireAddressLineRequestResponse == null) {
+                throw new AnnuaireException("Received a null response from PPF service when creating Annuaire Address Line", ENTITY_NAME, "nullResponse",Status.BAD_GATEWAY);
+            }
+
+            AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineRequestResponse, annuaireAdressLineRequestBody);
+            save(addressLineDTO);
+
+            return annuaireAddressLineRequestResponse;
+
+        } catch (Exception e) {
+            throw new AnnuaireException("Unable to create Annuaire Address Line due to an unexpected error", ENTITY_NAME, "serviceError",Status.BAD_GATEWAY);
+        }
+    }
+
+    private Boolean isRattachementCompatibleWithRequest(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements) {
+        if (annuaireAdressLineRequestBody == null || rattachements == null || rattachements.isEmpty()) {
+            return false;
+        }
+
+        InformationAnnuaireDTO infoAnnuaire = annuaireAdressLineRequestBody.getInformationAnnuaire();
+        if (infoAnnuaire == null) {
+            return false;
+        }
+
+        String siren = infoAnnuaire.getSiren();
+        String siret = infoAnnuaire.getSiret();
+        String identifiantRoutage = infoAnnuaire.getIdentifiantRoutage();
+
+        if (rattachements.size() >= 1 && !rattachements.get(SIREN_INDEX).equals(siren)) {
+            return false;
+        }
+        if (rattachements.size() >= 2 && !rattachements.get(SIRET_INDEX).equals(siret)) {
+            return false;
+        }
+        if (rattachements.size() >= 3 && !rattachements.get(ROUTING_CODE_INDEX).equals(identifiantRoutage)) {
+            return false;
+        }
+        return true;
+    }
+
+    private AddressLineDTO createAdresseLineDtoFromPPF(
+        AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse,
+        AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody) {
+        AddressLineDTO addressLineDTO = new AddressLineDTO();
+        String currentUser = SecurityUtils.getCurrentUserLogin().get();
+        addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
+        addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
+        addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
+        addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage());
+        addressLineDTO.setCreationDate(LocalDate.now());
+        addressLineDTO.setCreationBy(currentUser);
+        addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule(
+            annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme()).orElse(null)
+        );
+        InformationAnnuaireDTO informationAnnuaire = annuaireAdressLineRequestBody.getInformationAnnuaire();
+        if (informationAnnuaire.getIdentifiantRoutage() != null) {
+            addressLineDTO.setFkAddressLineRoutingCode(
+                routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
+            );
+        } else if (informationAnnuaire.getSiret() != null) {
+            addressLineDTO.setFkAddressLineSiret(
+                siretService.findBySiret(informationAnnuaire.getSiret()).orElse(null)
+            );
+        } else if (informationAnnuaire.getSiren() != null) {
+            addressLineDTO.setFkAddressLineSiren(
+                sirenService.findBySiern(informationAnnuaire.getSiren()).orElse(null)
+            );
+        }
+        addressLineDTO.setLastModificationDate(Instant.now());
+        addressLineDTO.setModifiedBy(currentUser);
+
+        return addressLineDTO;
+    }
+
+
+    public void validateRequestForAdresseLine(
+        String sirenValue,
+        String siretValue,
+        String routingCodeValue,
+        String matriculePlateforme,
+        String suffixe,
+        String dateDebutEffet,
+        String dateFinEffet,
+        Boolean requestToAdd) {
+
+        if (sirenValue == null || sirenValue.isEmpty()) {
+            throw new AnnuaireException("Le siren est obligatoire.", ENTITY_NAME, "siren est null", Status.BAD_REQUEST);
+        }
+        if (matriculePlateforme == null || matriculePlateforme.isEmpty()) {
+            throw new AnnuaireException("Le matriculePlatforme est obligatoire.", ENTITY_NAME, "matriculePlateforme est null",Status.BAD_REQUEST);
+        }
+      PlatformDTO platformDTO= platformService.findByMatricule(matriculePlateforme)
+            .orElseThrow(() -> new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY));
+
+        SirenDTO siren = sirenService.findBySiern(sirenValue)
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren" , Status.BAD_REQUEST));
+
+        if (suffixe != null && !suffixe.isEmpty() && siretValue != null && !siretValue.isEmpty()) {
+            throw new AnnuaireException("Le suffixe et le SIRET sont mutuellement exclusifs", ENTITY_NAME, "suffixeSiretExclusivity", Status.UNPROCESSABLE_ENTITY);
+        }
+
+        if (routingCodeValue != null && !routingCodeValue.isEmpty() && (siretValue == null || siretValue.isEmpty())) {
+            throw new AnnuaireException("Le code de routage ne peut pas être présent sans SIRET", ENTITY_NAME, "routingCodeWithoutSiret", Status.UNPROCESSABLE_ENTITY);
+        }
+
+        validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
+
+        if (siretValue != null && !siretValue.isEmpty()) {
+            SiretDTO siretDTO = siretService.findBySiret(siretValue)
+                .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
+
+            if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
+                throw new AnnuaireException("Le SIRET n'est pas lié au SIREN", ENTITY_NAME, "sirenRelation", Status.UNPROCESSABLE_ENTITY);
+            }
+
+            if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
+                Long fkRoutingCodeSiret = routingCodeService.findByRoutingCodeID(routingCodeValue)
+                    .orElseThrow(() -> new AnnuaireException("Code de routage non trouvé", ENTITY_NAME, "routingCode", Status.UNPROCESSABLE_ENTITY))
+                    .getFkRoutingCodeSiret().getInstanceID();
+
+                if (!siretDTO.getInstanceID().equals(fkRoutingCodeSiret)) {
+                    throw new AnnuaireException("Le code de routage n'est pas lié au SIRET", ENTITY_NAME, "routingCodeRelation", Status.UNPROCESSABLE_ENTITY);
+                }
+            }
+        }
+
+
+        if (dateDebutEffet != null && dateFinEffet != null) {
+            try {
+                LocalDate beginDate = LocalDate.parse(dateDebutEffet);
+                LocalDate endDate = LocalDate.parse(dateFinEffet);
+
+                if (beginDate.isAfter(endDate)) {
+                    throw new AnnuaireException("La date de début doit être antérieure à la date de fin", ENTITY_NAME, "dateDebutGreaterThanDateFin", Status.UNPROCESSABLE_ENTITY);
+                }
+            } catch (DateTimeParseException e) {
+                throw new AnnuaireException("Format de date invalide", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
+            }
+        }
+        if(requestToAdd) {
+            if (!isAddressLineUnique(sirenValue, suffixe, siretValue, routingCodeValue, dateDebutEffet, dateFinEffet, matriculePlateforme)) {
+                throw new AnnuaireException("La ligne d'adresse doit être unique pour la période et la combinaison données", ENTITY_NAME, "nonUniqueAddressLine", Status.UNPROCESSABLE_ENTITY);
+            }
+        }
+    }
+
+    private void validateCombinationConstraints(String sirenValue, String suffixe, String siretValue, String routingCodeValue) {
+        boolean isSirenOnly = sirenValue != null && suffixe == null && siretValue == null && routingCodeValue == null;
+        boolean isSirenAndSuffixe = sirenValue != null && suffixe != null && siretValue == null && routingCodeValue == null;
+        boolean isSirenAndSiret = sirenValue != null && suffixe == null && siretValue != null && routingCodeValue == null;
+        boolean isSirenSiretAndRoutingCode = sirenValue != null && suffixe == null && siretValue != null && routingCodeValue != null;
+
+        if (!(isSirenOnly || isSirenAndSuffixe || isSirenAndSiret || isSirenSiretAndRoutingCode)) {
+            throw new AnnuaireException("Combinaison invalide de SIREN, SIRET, suffixe et code de routage", ENTITY_NAME, "invalidCombination", Status.UNPROCESSABLE_ENTITY);
+        }
+    }
+
+    private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate , String matriculePlateforme) {
+        return isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter), LocalDate.parse(endDate, formatter),matriculePlateforme);
+    }
+
+    public boolean isUniqueForPeriod(
+        String siren, String addressSuffix, String siret,
+        String routingCodeID, LocalDate startDate, LocalDate endDate, String platformMatricule) {
+        List<Long> instanceIds = addressLineRepository.findMatchingInstanceIds(
+            siren, addressSuffix, siret, routingCodeID, startDate, endDate, platformMatricule);
+        return instanceIds.isEmpty();
+    }
+
+
 
     @Override
     public AddressLineDTO update(AddressLineDTO addressLineDTO) {
@@ -141,6 +380,84 @@ public class AddressLineServiceImpl implements AddressLineService {
             .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO);
     }
 
+    @Override
+    public AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
+        if (champs != null && !champs.isEmpty()) {
+            return this.addressLineRepository.findByInstanceID(idInstance)
+                .map(el -> this.annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(el, champs)).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        } else {
+            return this.addressLineRepository.findByInstanceID(idInstance)
+                .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        }
+
+    }
+
+    @Override
+    public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements) {
+        AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
+        if ( rattachements != null ) {
+            if (!isRattachementCompatibleWithRequest(updateBody, rattachements)) {
+                throw new AnnuaireException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
+            }
+        }
+        if(updateBody.getPeriodeEffet()==null && updateBody.getInformationAnnuaire()==null ) {
+            throw new AnnuaireException("Periode et InformationAnnuaire sont obligatoire", ENTITY_NAME, "missingDateInformationAnnuaire", Status.UNPROCESSABLE_ENTITY);
+
+        }
+        AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        if(updateBody.getInformationAnnuaire()==null){
+            InformationAnnuaireDTO informationAnnuaireDTO = new InformationAnnuaireDTO();
+            updateBody.setInformationAnnuaire(informationAnnuaireDTO);
+        }
+
+        if(updateBody.getPeriodeEffet()==null){
+            PeriodeEffetDTO periodeEffetDTO = new PeriodeEffetDTO();
+            updateBody.setPeriodeEffet(periodeEffetDTO);
+        }
+        annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody ,existingAddressLine);
+        updateBody = annuaireAddressLineMapper.toRequestBody(updateBody , existingAddressLine);
+        validateRequestForAdresseLine(
+            updateBody.getInformationAnnuaire().getSiren(),
+            updateBody.getInformationAnnuaire().getSiret(),
+            updateBody.getInformationAnnuaire().getIdentifiantRoutage(),
+            updateBody.getInformationAnnuaire().getMatriculePlateforme(),
+            updateBody.getInformationAnnuaire().getSuffixeAdressage(),
+            updateBody.getPeriodeEffet().getDateDebutEffet(),
+            updateBody.getPeriodeEffet().getDateFinEffet(),
+            Boolean.TRUE
+        );
+        annuaireAddressLineMapper.hasFkFieldsInRequest(updateBody,existingAddressLine);
+        AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
+        AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
+        addressLine.setCreationDate(existingAddressLine.getCreationDate());
+        this.addressLineRepository.save(addressLine);
+        return annuaireAddressLineUpdateResponse;
+    }
+
+
+    @Override
+    public AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements) {
+        this.log.debug("Request to update AddressLine : {}", updateBody);
+        Optional<AddressLine> existingAddressLine = addressLineRepository.findByInstanceID(idInstance);
+        AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
+
+        if (!existingAddressLine.isPresent()) {
+            annuaireAddressLineUpdateResponse =  createAnnuaireAddresseLine(updateBody, rattachements);
+        } else {
+            if ( rattachements != null ) {
+                if (!isRattachementCompatibleWithRequest(updateBody, rattachements)) {
+                    throw new AnnuaireException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
+                }
+            }
+
+            annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
+            AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
+            AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
+            addressLine.setCreationDate(existingAddressLine.get().getCreationDate());
+            this.addressLineRepository.save(addressLine);
+        }
+        return annuaireAddressLineUpdateResponse;
+    }
     private AnnuaireAddressLineResponse getListByAllFilters(
         AnnuaireAddressLineResponse result,
         AnnuaireAddressLineRequest addressLineRequest
@@ -151,7 +468,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         int pageNumber = addressLineRequest.getIgnorer().intValue() / addressLineRequest.getLimite().intValue();
         int elementsToRetrieve =
             addressLineRequest.getLimite().intValue() +
-            (addressLineRequest.getIgnorer().intValue() % addressLineRequest.getLimite().intValue());
+                (addressLineRequest.getIgnorer().intValue() % addressLineRequest.getLimite().intValue());
         int elementIndexInPage = addressLineRequest.getIgnorer().intValue() % addressLineRequest.getLimite().intValue();
         if (ObjectUtils.isEmpty(addressLineRequest.getTris())) {
             pageable = PageRequest.of(pageNumber, elementsToRetrieve, Sort.Direction.DESC, getFiledColumnName(RequestTrisChamp.idInstance));
@@ -163,100 +480,6 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         List<Long> idsList =
             this.addressLineRepository.findAllIdsByAllFilters(
-                    addressSuffixeEmptyFilter(addressLineRequestFiltresDTO),
-                    addressSuffixeOperatorFilter(addressLineRequestFiltresDTO),
-                    addressSuffixeValueFilter(addressLineRequestFiltresDTO),
-                    platformTypeEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformTypeOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformTypeValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformIdEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformIdOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformIdValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformCompanyNameEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformCompanyNameOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformCompanyNameValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformCommercialNameEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformCommercialNameOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    platformCommercialNameValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
-                    codeRoutageLibelleEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageLibelleOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageLibelleValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageIdentEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageIdentOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageIdentValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageAdrEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageAdrOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageAdrValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutagePostCodeEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutagePostCodeOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutagePostCodeValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageLocaliteEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageLocaliteOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageLocaliteValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageCodePaysEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageCodePaysOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    codeRoutageCodePaysValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
-                    etablissementSiretEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementSiretOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementSiretValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementDenomEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementDenomOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementDenomValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementAdrEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementAdrOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementAdrValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementPostCodeEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementPostCodeOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementPostCodeValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementLocaliteEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementLocaliteOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementLocaliteValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementCodePaysEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementeCodePaysOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    etablissementCodePaysValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
-                    uniteLegaleSirenEmptyFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                    uniteLegaleSirenOperatorFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                    uniteLegaleSirenValueFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                    uniteLegaleTypeEntiteEmptyFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                    uniteLegaleTypeEntiteOperatorFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                    uniteLegaleTypeEntiteValueFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                    pageable
-                );
-        result.setResultats(
-            this.addressLineRepository.findAllById(idsList.subList(elementIndexInPage, idsList.size()))
-                .stream()
-                .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO)
-                .collect(Collectors.toList())
-        );
-
-        result.setNombre_total_resultats(getTotalSize(addressLineRequestFiltresDTO));
-        return result;
-    }
-
-    private String addressSuffixeValueFilter(AnnuaireAddressLineRequestFiltresDTO annuaireAddressLineRequestFiltresDTO) {
-        return (
-                !addressSuffixeEmptyFilter(annuaireAddressLineRequestFiltresDTO) &&
-                FilterRequestOperator.strict.equals(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
-            )
-            ? annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()
-            : !addressSuffixeEmptyFilter(annuaireAddressLineRequestFiltresDTO)
-                ? addPercentForLike(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getValeur())
-                : "";
-    }
-
-    private boolean addressSuffixeOperatorFilter(AnnuaireAddressLineRequestFiltresDTO annuaireAddressLineRequestFiltresDTO) {
-        return (
-            !addressSuffixeEmptyFilter(annuaireAddressLineRequestFiltresDTO) &&
-            FilterRequestOperator.strict.equals(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
-        );
-    }
-
-    private boolean addressSuffixeEmptyFilter(AnnuaireAddressLineRequestFiltresDTO annuaireAddressLineRequestFiltresDTO) {
-        return ObjectUtils.isEmpty(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage());
-    }
-
-    private Long getTotalSize(AnnuaireAddressLineRequestFiltresDTO addressLineRequestFiltresDTO) {
-        return this.addressLineRepository.findAllIdsByAllFiltersCount(
                 addressSuffixeEmptyFilter(addressLineRequestFiltresDTO),
                 addressSuffixeOperatorFilter(addressLineRequestFiltresDTO),
                 addressSuffixeValueFilter(addressLineRequestFiltresDTO),
@@ -313,8 +536,102 @@ public class AddressLineServiceImpl implements AddressLineService {
                 uniteLegaleSirenValueFilter(addressLineRequestFiltresDTO.getUniteLegale()),
                 uniteLegaleTypeEntiteEmptyFilter(addressLineRequestFiltresDTO.getUniteLegale()),
                 uniteLegaleTypeEntiteOperatorFilter(addressLineRequestFiltresDTO.getUniteLegale()),
-                uniteLegaleTypeEntiteValueFilter(addressLineRequestFiltresDTO.getUniteLegale())
+                uniteLegaleTypeEntiteValueFilter(addressLineRequestFiltresDTO.getUniteLegale()),
+                pageable
             );
+        result.setResultats(
+            this.addressLineRepository.findAllById(idsList.subList(elementIndexInPage, idsList.size()))
+                .stream()
+                .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO)
+                .collect(Collectors.toList())
+        );
+
+        result.setNombre_total_resultats(getTotalSize(addressLineRequestFiltresDTO));
+        return result;
+    }
+
+    private String addressSuffixeValueFilter(AnnuaireAddressLineRequestFiltresDTO annuaireAddressLineRequestFiltresDTO) {
+        return (
+            !addressSuffixeEmptyFilter(annuaireAddressLineRequestFiltresDTO) &&
+                FilterRequestOperator.strict.equals(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
+        )
+            ? annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()
+            : !addressSuffixeEmptyFilter(annuaireAddressLineRequestFiltresDTO)
+            ? addPercentForLike(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getValeur())
+            : "";
+    }
+
+    private boolean addressSuffixeOperatorFilter(AnnuaireAddressLineRequestFiltresDTO annuaireAddressLineRequestFiltresDTO) {
+        return (
+            !addressSuffixeEmptyFilter(annuaireAddressLineRequestFiltresDTO) &&
+                FilterRequestOperator.strict.equals(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
+        );
+    }
+
+    private boolean addressSuffixeEmptyFilter(AnnuaireAddressLineRequestFiltresDTO annuaireAddressLineRequestFiltresDTO) {
+        return ObjectUtils.isEmpty(annuaireAddressLineRequestFiltresDTO.getSuffixeAdressage());
+    }
+
+    private Long getTotalSize(AnnuaireAddressLineRequestFiltresDTO addressLineRequestFiltresDTO) {
+        return this.addressLineRepository.findAllIdsByAllFiltersCount(
+            addressSuffixeEmptyFilter(addressLineRequestFiltresDTO),
+            addressSuffixeOperatorFilter(addressLineRequestFiltresDTO),
+            addressSuffixeValueFilter(addressLineRequestFiltresDTO),
+            platformTypeEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformTypeOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformTypeValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformIdEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformIdOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformIdValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformCompanyNameEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformCompanyNameOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformCompanyNameValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformCommercialNameEmptyFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformCommercialNameOperatorFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            platformCommercialNameValueFilter(addressLineRequestFiltresDTO.getPlateforme()),
+            codeRoutageLibelleEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageLibelleOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageLibelleValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageIdentEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageIdentOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageIdentValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageAdrEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageAdrOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageAdrValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutagePostCodeEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutagePostCodeOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutagePostCodeValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageLocaliteEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageLocaliteOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageLocaliteValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageCodePaysEmptyFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageCodePaysOperatorFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            codeRoutageCodePaysValueFilter(addressLineRequestFiltresDTO.getCodeRoutage()),
+            etablissementSiretEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementSiretOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementSiretValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementDenomEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementDenomOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementDenomValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementAdrEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementAdrOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementAdrValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementPostCodeEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementPostCodeOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementPostCodeValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementLocaliteEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementLocaliteOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementLocaliteValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementCodePaysEmptyFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementeCodePaysOperatorFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            etablissementCodePaysValueFilter(addressLineRequestFiltresDTO.getEtablissement()),
+            uniteLegaleSirenEmptyFilter(addressLineRequestFiltresDTO.getUniteLegale()),
+            uniteLegaleSirenOperatorFilter(addressLineRequestFiltresDTO.getUniteLegale()),
+            uniteLegaleSirenValueFilter(addressLineRequestFiltresDTO.getUniteLegale()),
+            uniteLegaleTypeEntiteEmptyFilter(addressLineRequestFiltresDTO.getUniteLegale()),
+            uniteLegaleTypeEntiteOperatorFilter(addressLineRequestFiltresDTO.getUniteLegale()),
+            uniteLegaleTypeEntiteValueFilter(addressLineRequestFiltresDTO.getUniteLegale())
+        );
     }
 
     private List<Order> elaborateListOrder(List<RequestTrisDTO> tris) {
@@ -346,20 +663,20 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String uniteLegaleTypeEntiteValueFilter(FilterUniteLegaleRequestDTO filterUniteLegaleRequestDTO) {
         return (
-                uniteLegaleTypeEntiteEmptyFilter(filterUniteLegaleRequestDTO) ||
+            uniteLegaleTypeEntiteEmptyFilter(filterUniteLegaleRequestDTO) ||
                 ObjectUtils.isEmpty(filterUniteLegaleRequestDTO.getTypeEntiteSiren())
-            )
+        )
             ? ""
             : uniteLegaleTypeEntiteOperatorFilter(filterUniteLegaleRequestDTO)
-                ? filterUniteLegaleRequestDTO.getTypeEntiteSiren().getValeur()
-                : addPercentForLike(filterUniteLegaleRequestDTO.getTypeEntiteSiren().getValeur());
+            ? filterUniteLegaleRequestDTO.getTypeEntiteSiren().getValeur()
+            : addPercentForLike(filterUniteLegaleRequestDTO.getTypeEntiteSiren().getValeur());
     }
 
     private boolean uniteLegaleTypeEntiteOperatorFilter(FilterUniteLegaleRequestDTO filterUniteLegaleRequestDTO) {
         return (
             !uniteLegaleTypeEntiteEmptyFilter(filterUniteLegaleRequestDTO) &&
-            !ObjectUtils.isEmpty(filterUniteLegaleRequestDTO.getTypeEntiteSiren()) &&
-            FilterRequestOperator.strict.equals(filterUniteLegaleRequestDTO.getTypeEntiteSiren().getOp())
+                !ObjectUtils.isEmpty(filterUniteLegaleRequestDTO.getTypeEntiteSiren()) &&
+                FilterRequestOperator.strict.equals(filterUniteLegaleRequestDTO.getTypeEntiteSiren().getOp())
         );
     }
 
@@ -371,15 +688,15 @@ public class AddressLineServiceImpl implements AddressLineService {
         return uniteLegaleSirenEmptyFilter(filterUniteLegaleRequestDTO) || ObjectUtils.isEmpty(filterUniteLegaleRequestDTO.getSiren())
             ? ""
             : uniteLegaleSirenOperatorFilter(filterUniteLegaleRequestDTO)
-                ? filterUniteLegaleRequestDTO.getSiren().getValeur()
-                : addPercentForLike(filterUniteLegaleRequestDTO.getSiren().getValeur());
+            ? filterUniteLegaleRequestDTO.getSiren().getValeur()
+            : addPercentForLike(filterUniteLegaleRequestDTO.getSiren().getValeur());
     }
 
     private boolean uniteLegaleSirenOperatorFilter(FilterUniteLegaleRequestDTO filterUniteLegaleRequestDTO) {
         return (
             !uniteLegaleSirenEmptyFilter(filterUniteLegaleRequestDTO) &&
-            !ObjectUtils.isEmpty(filterUniteLegaleRequestDTO.getSiren()) &&
-            FilterRequestOperator.strict.equals(filterUniteLegaleRequestDTO.getSiren().getOp())
+                !ObjectUtils.isEmpty(filterUniteLegaleRequestDTO.getSiren()) &&
+                FilterRequestOperator.strict.equals(filterUniteLegaleRequestDTO.getSiren().getOp())
         );
     }
 
@@ -389,136 +706,136 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String etablissementCodePaysValueFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
-                etablissementCodePaysEmptyFilter(filterEtablissementRequestDTO) ||
+            etablissementCodePaysEmptyFilter(filterEtablissementRequestDTO) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret())
-            )
+        )
             ? ""
             : etablissementeCodePaysOperatorFilter(filterEtablissementRequestDTO)
-                ? filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret().getValeur()
-                : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret().getValeur());
+            ? filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret().getValeur()
+            : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret().getValeur());
     }
 
     private boolean etablissementeCodePaysOperatorFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             !etablissementCodePaysEmptyFilter(filterEtablissementRequestDTO) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret()) &&
-            FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret().getOp())
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret()) &&
+                FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret().getOp())
         );
     }
 
     private boolean etablissementCodePaysEmptyFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterEtablissementRequestDTO) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret())
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePaysSiret())
         );
     }
 
     private String etablissementLocaliteValueFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
-                etablissementLocaliteEmptyFilter(filterEtablissementRequestDTO) ||
+            etablissementLocaliteEmptyFilter(filterEtablissementRequestDTO) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret())
-            )
+        )
             ? ""
             : etablissementLocaliteOperatorFilter(filterEtablissementRequestDTO)
-                ? filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret().getValeur()
-                : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret().getValeur());
+            ? filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret().getValeur()
+            : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret().getValeur());
     }
 
     private boolean etablissementLocaliteOperatorFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             !etablissementLocaliteEmptyFilter(filterEtablissementRequestDTO) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret()) &&
-            FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret().getOp())
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret()) &&
+                FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret().getOp())
         );
     }
 
     private boolean etablissementLocaliteEmptyFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterEtablissementRequestDTO) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret())
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLocaliteSiret())
         );
     }
 
     private String etablissementPostCodeValueFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
-                etablissementPostCodeEmptyFilter(filterEtablissementRequestDTO) ||
+            etablissementPostCodeEmptyFilter(filterEtablissementRequestDTO) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret())
-            )
+        )
             ? ""
             : etablissementPostCodeOperatorFilter(filterEtablissementRequestDTO)
-                ? filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret().getValeur()
-                : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret().getValeur());
+            ? filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret().getValeur()
+            : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret().getValeur());
     }
 
     private boolean etablissementPostCodeOperatorFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             !etablissementPostCodeEmptyFilter(filterEtablissementRequestDTO) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret()) &&
-            FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret().getOp())
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret()) &&
+                FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret().getOp())
         );
     }
 
     private boolean etablissementPostCodeEmptyFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterEtablissementRequestDTO) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret())
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getCodePostalSiret())
         );
     }
 
     private String etablissementAdrValueFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
-                etablissementAdrEmptyFilter(filterEtablissementRequestDTO) ||
+            etablissementAdrEmptyFilter(filterEtablissementRequestDTO) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret())
-            )
+        )
             ? ""
             : etablissementAdrOperatorFilter(filterEtablissementRequestDTO)
-                ? filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret().getValeur()
-                : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret().getValeur());
+            ? filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret().getValeur()
+            : addPercentForLike(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret().getValeur());
     }
 
     private boolean etablissementAdrOperatorFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             !etablissementAdrEmptyFilter(filterEtablissementRequestDTO) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret()) &&
-            FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret().getOp())
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) &&
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret()) &&
+                FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret().getOp())
         );
     }
 
     private boolean etablissementAdrEmptyFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterEtablissementRequestDTO) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
-            ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret())
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret()) ||
+                ObjectUtils.isEmpty(filterEtablissementRequestDTO.getAdresseSiret().getLignesAdresseSiret())
         );
     }
 
     private String etablissementDenomValueFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
-                etablissementDenomEmptyFilter(filterEtablissementRequestDTO) ||
+            etablissementDenomEmptyFilter(filterEtablissementRequestDTO) ||
                 ObjectUtils.isEmpty(filterEtablissementRequestDTO.getDenominationSiret())
-            )
+        )
             ? ""
             : etablissementDenomOperatorFilter(filterEtablissementRequestDTO)
-                ? filterEtablissementRequestDTO.getDenominationSiret().getValeur()
-                : addPercentForLike(filterEtablissementRequestDTO.getDenominationSiret().getValeur());
+            ? filterEtablissementRequestDTO.getDenominationSiret().getValeur()
+            : addPercentForLike(filterEtablissementRequestDTO.getDenominationSiret().getValeur());
     }
 
     private boolean etablissementDenomOperatorFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             !etablissementDenomEmptyFilter(filterEtablissementRequestDTO) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getDenominationSiret()) &&
-            FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getDenominationSiret().getOp())
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getDenominationSiret()) &&
+                FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getDenominationSiret().getOp())
         );
     }
 
@@ -532,15 +849,15 @@ public class AddressLineServiceImpl implements AddressLineService {
         return etablissementSiretEmptyFilter(filterEtablissementRequestDTO) || ObjectUtils.isEmpty(filterEtablissementRequestDTO.getSiret())
             ? ""
             : etablissementSiretOperatorFilter(filterEtablissementRequestDTO)
-                ? filterEtablissementRequestDTO.getSiret().getValeur()
-                : addPercentForLike(filterEtablissementRequestDTO.getSiret().getValeur());
+            ? filterEtablissementRequestDTO.getSiret().getValeur()
+            : addPercentForLike(filterEtablissementRequestDTO.getSiret().getValeur());
     }
 
     private boolean etablissementSiretOperatorFilter(FilterEtablissementRequestDTO filterEtablissementRequestDTO) {
         return (
             !etablissementSiretEmptyFilter(filterEtablissementRequestDTO) &&
-            !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getSiret()) &&
-            FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getSiret().getOp())
+                !ObjectUtils.isEmpty(filterEtablissementRequestDTO.getSiret()) &&
+                FilterRequestOperator.strict.equals(filterEtablissementRequestDTO.getSiret().getOp())
         );
     }
 
@@ -550,136 +867,136 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String codeRoutageCodePaysValueFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
-                codeRoutageCodePaysEmptyFilter(filterCodeRoutageRequestDTO) ||
+            codeRoutageCodePaysEmptyFilter(filterCodeRoutageRequestDTO) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage())
-            )
+        )
             ? ""
             : codeRoutageCodePaysOperatorFilter(filterCodeRoutageRequestDTO)
-                ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage().getValeur()
-                : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage().getValeur());
+            ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage().getValeur()
+            : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage().getValeur());
     }
 
     private boolean codeRoutageCodePaysOperatorFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             !codeRoutageCodePaysEmptyFilter(filterCodeRoutageRequestDTO) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage()) &&
-            FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage().getOp())
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage()) &&
+                FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage().getOp())
         );
     }
 
     private boolean codeRoutageCodePaysEmptyFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterCodeRoutageRequestDTO) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage())
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePaysCodeRoutage())
         );
     }
 
     private String codeRoutageLocaliteValueFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
-                codeRoutageLocaliteEmptyFilter(filterCodeRoutageRequestDTO) ||
+            codeRoutageLocaliteEmptyFilter(filterCodeRoutageRequestDTO) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage())
-            )
+        )
             ? ""
             : codeRoutageLocaliteOperatorFilter(filterCodeRoutageRequestDTO)
-                ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage().getValeur()
-                : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage().getValeur());
+            ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage().getValeur()
+            : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage().getValeur());
     }
 
     private boolean codeRoutageLocaliteOperatorFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             !codeRoutageLocaliteEmptyFilter(filterCodeRoutageRequestDTO) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage()) &&
-            FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage().getOp())
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage()) &&
+                FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage().getOp())
         );
     }
 
     private boolean codeRoutageLocaliteEmptyFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterCodeRoutageRequestDTO) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage())
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLocaliteCodeRoutage())
         );
     }
 
     private String codeRoutagePostCodeValueFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
-                codeRoutagePostCodeEmptyFilter(filterCodeRoutageRequestDTO) ||
+            codeRoutagePostCodeEmptyFilter(filterCodeRoutageRequestDTO) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage())
-            )
+        )
             ? ""
             : codeRoutagePostCodeOperatorFilter(filterCodeRoutageRequestDTO)
-                ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage().getValeur()
-                : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage().getValeur());
+            ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage().getValeur()
+            : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage().getValeur());
     }
 
     private boolean codeRoutagePostCodeOperatorFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             !codeRoutagePostCodeEmptyFilter(filterCodeRoutageRequestDTO) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage()) &&
-            FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage().getOp())
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage()) &&
+                FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage().getOp())
         );
     }
 
     private boolean codeRoutagePostCodeEmptyFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterCodeRoutageRequestDTO) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage())
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getCodePostalCodeRoutage())
         );
     }
 
     private String codeRoutageAdrValueFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
-                codeRoutageAdrEmptyFilter(filterCodeRoutageRequestDTO) ||
+            codeRoutageAdrEmptyFilter(filterCodeRoutageRequestDTO) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage())
-            )
+        )
             ? ""
             : codeRoutageAdrOperatorFilter(filterCodeRoutageRequestDTO)
-                ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage().getValeur()
-                : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage().getValeur());
+            ? filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage().getValeur()
+            : addPercentForLike(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage().getValeur());
     }
 
     private boolean codeRoutageAdrOperatorFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             !codeRoutageAdrEmptyFilter(filterCodeRoutageRequestDTO) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage()) &&
-            FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage().getOp())
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) &&
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage()) &&
+                FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage().getOp())
         );
     }
 
     private boolean codeRoutageAdrEmptyFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             ObjectUtils.isEmpty(filterCodeRoutageRequestDTO) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
-            ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage())
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage()) ||
+                ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getAdresseCodeRoutage().getLignesAdresseCodeRoutage())
         );
     }
 
     private String codeRoutageIdentValueFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
-                codeRoutageIdentEmptyFilter(filterCodeRoutageRequestDTO) ||
+            codeRoutageIdentEmptyFilter(filterCodeRoutageRequestDTO) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getIdentifiantRoutage())
-            )
+        )
             ? ""
             : codeRoutageIdentOperatorFilter(filterCodeRoutageRequestDTO)
-                ? filterCodeRoutageRequestDTO.getIdentifiantRoutage().getValeur()
-                : addPercentForLike(filterCodeRoutageRequestDTO.getIdentifiantRoutage().getValeur());
+            ? filterCodeRoutageRequestDTO.getIdentifiantRoutage().getValeur()
+            : addPercentForLike(filterCodeRoutageRequestDTO.getIdentifiantRoutage().getValeur());
     }
 
     private boolean codeRoutageIdentOperatorFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             !codeRoutageIdentEmptyFilter(filterCodeRoutageRequestDTO) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getIdentifiantRoutage()) &&
-            FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getIdentifiantRoutage().getOp())
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getIdentifiantRoutage()) &&
+                FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getIdentifiantRoutage().getOp())
         );
     }
 
@@ -689,20 +1006,20 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String codeRoutageLibelleValueFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
-                codeRoutageLibelleEmptyFilter(filterCodeRoutageRequestDTO) ||
+            codeRoutageLibelleEmptyFilter(filterCodeRoutageRequestDTO) ||
                 ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getLibelleCodeRoutage())
-            )
+        )
             ? ""
             : codeRoutageLibelleOperatorFilter(filterCodeRoutageRequestDTO)
-                ? filterCodeRoutageRequestDTO.getLibelleCodeRoutage().getValeur()
-                : addPercentForLike(filterCodeRoutageRequestDTO.getLibelleCodeRoutage().getValeur());
+            ? filterCodeRoutageRequestDTO.getLibelleCodeRoutage().getValeur()
+            : addPercentForLike(filterCodeRoutageRequestDTO.getLibelleCodeRoutage().getValeur());
     }
 
     private boolean codeRoutageLibelleOperatorFilter(FilterCodeRoutageRequestDTO filterCodeRoutageRequestDTO) {
         return (
             !codeRoutageLibelleEmptyFilter(filterCodeRoutageRequestDTO) &&
-            !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getLibelleCodeRoutage()) &&
-            FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getLibelleCodeRoutage().getOp())
+                !ObjectUtils.isEmpty(filterCodeRoutageRequestDTO.getLibelleCodeRoutage()) &&
+                FilterRequestOperator.strict.equals(filterCodeRoutageRequestDTO.getLibelleCodeRoutage().getOp())
         );
     }
 
@@ -712,20 +1029,20 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String platformCommercialNameValueFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
-                platformTypeEmptyFilter(filterPlateformeRequestDTO) ||
+            platformTypeEmptyFilter(filterPlateformeRequestDTO) ||
                 ObjectUtils.isEmpty(filterPlateformeRequestDTO.getNomCommercialPlateforme())
-            )
+        )
             ? ""
             : platformCommercialNameOperatorFilter(filterPlateformeRequestDTO)
-                ? filterPlateformeRequestDTO.getNomCommercialPlateforme().getValeur()
-                : addPercentForLike(filterPlateformeRequestDTO.getNomCommercialPlateforme().getValeur());
+            ? filterPlateformeRequestDTO.getNomCommercialPlateforme().getValeur()
+            : addPercentForLike(filterPlateformeRequestDTO.getNomCommercialPlateforme().getValeur());
     }
 
     private boolean platformCommercialNameOperatorFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
             !platformTypeEmptyFilter(filterPlateformeRequestDTO) &&
-            !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getNomCommercialPlateforme()) &&
-            FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getNomCommercialPlateforme().getOp())
+                !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getNomCommercialPlateforme()) &&
+                FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getNomCommercialPlateforme().getOp())
         );
     }
 
@@ -737,20 +1054,20 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String platformCompanyNameValueFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
-                platformTypeEmptyFilter(filterPlateformeRequestDTO) ||
+            platformTypeEmptyFilter(filterPlateformeRequestDTO) ||
                 ObjectUtils.isEmpty(filterPlateformeRequestDTO.getRaisonSocialePlateforme())
-            )
+        )
             ? ""
             : platformCompanyNameOperatorFilter(filterPlateformeRequestDTO)
-                ? filterPlateformeRequestDTO.getRaisonSocialePlateforme().getValeur()
-                : addPercentForLike(filterPlateformeRequestDTO.getRaisonSocialePlateforme().getValeur());
+            ? filterPlateformeRequestDTO.getRaisonSocialePlateforme().getValeur()
+            : addPercentForLike(filterPlateformeRequestDTO.getRaisonSocialePlateforme().getValeur());
     }
 
     private boolean platformCompanyNameOperatorFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
             !platformTypeEmptyFilter(filterPlateformeRequestDTO) &&
-            !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getRaisonSocialePlateforme()) &&
-            FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getRaisonSocialePlateforme().getOp())
+                !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getRaisonSocialePlateforme()) &&
+                FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getRaisonSocialePlateforme().getOp())
         );
     }
 
@@ -762,20 +1079,20 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private String platformIdValueFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
-                platformTypeEmptyFilter(filterPlateformeRequestDTO) ||
+            platformTypeEmptyFilter(filterPlateformeRequestDTO) ||
                 ObjectUtils.isEmpty(filterPlateformeRequestDTO.getMatriculePlateforme())
-            )
+        )
             ? ""
             : platformIdOperatorFilter(filterPlateformeRequestDTO)
-                ? filterPlateformeRequestDTO.getMatriculePlateforme().getValeur()
-                : addPercentForLike(filterPlateformeRequestDTO.getMatriculePlateforme().getValeur());
+            ? filterPlateformeRequestDTO.getMatriculePlateforme().getValeur()
+            : addPercentForLike(filterPlateformeRequestDTO.getMatriculePlateforme().getValeur());
     }
 
     private boolean platformIdOperatorFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
             !platformTypeEmptyFilter(filterPlateformeRequestDTO) &&
-            !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getMatriculePlateforme()) &&
-            FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getMatriculePlateforme().getOp())
+                !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getMatriculePlateforme()) &&
+                FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getMatriculePlateforme().getOp())
         );
     }
 
@@ -787,15 +1104,15 @@ public class AddressLineServiceImpl implements AddressLineService {
         return platformTypeEmptyFilter(filterPlateformeRequestDTO) || ObjectUtils.isEmpty(filterPlateformeRequestDTO.getTypePlateforme())
             ? ""
             : platformTypeOperatorFilter(filterPlateformeRequestDTO)
-                ? filterPlateformeRequestDTO.getTypePlateforme().getValeur()
-                : addPercentForLike(filterPlateformeRequestDTO.getTypePlateforme().getValeur());
+            ? filterPlateformeRequestDTO.getTypePlateforme().getValeur()
+            : addPercentForLike(filterPlateformeRequestDTO.getTypePlateforme().getValeur());
     }
 
     private boolean platformTypeOperatorFilter(FilterPlateformeRequestDTO filterPlateformeRequestDTO) {
         return (
             !platformTypeEmptyFilter(filterPlateformeRequestDTO) &&
-            !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getTypePlateforme()) &&
-            FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getTypePlateforme().getOp())
+                !ObjectUtils.isEmpty(filterPlateformeRequestDTO.getTypePlateforme()) &&
+                FilterRequestOperator.strict.equals(filterPlateformeRequestDTO.getTypePlateforme().getOp())
         );
     }
 
@@ -812,14 +1129,14 @@ public class AddressLineServiceImpl implements AddressLineService {
         result.setResultats(
             this.addressLineRepository.findAllById(
                     this.addressLineRepository.findAllIdByJustFields(
-                            ObjectUtils.isEmpty(addressLineRequestFiltresDTO.getSuffixeAdressage()),
-                            FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp()),
-                            FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
-                                ? addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()
-                                : addPercentForLike(addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()),
-                            addressLineRequest.getLimite(),
-                            addressLineRequest.getIgnorer()
-                        )
+                        ObjectUtils.isEmpty(addressLineRequestFiltresDTO.getSuffixeAdressage()),
+                        FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp()),
+                        FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
+                            ? addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()
+                            : addPercentForLike(addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()),
+                        addressLineRequest.getLimite(),
+                        addressLineRequest.getIgnorer()
+                    )
                 )
                 .stream()
                 .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO)
@@ -827,12 +1144,12 @@ public class AddressLineServiceImpl implements AddressLineService {
         );
         Long total =
             this.addressLineRepository.findAllIdByJustFieldsCount(
-                    ObjectUtils.isEmpty(addressLineRequestFiltresDTO.getSuffixeAdressage()),
-                    FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp()),
-                    FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
-                        ? addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()
-                        : addPercentForLike(addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur())
-                );
+                ObjectUtils.isEmpty(addressLineRequestFiltresDTO.getSuffixeAdressage()),
+                FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp()),
+                FilterRequestOperator.strict.equals(addressLineRequestFiltresDTO.getSuffixeAdressage().getOp())
+                    ? addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur()
+                    : addPercentForLike(addressLineRequestFiltresDTO.getSuffixeAdressage().getValeur())
+            );
         result.setNombre_total_resultats(total != null ? total : 0);
         return result;
     }
@@ -840,66 +1157,66 @@ public class AddressLineServiceImpl implements AddressLineService {
     private boolean searchInTablePlatform(AnnuaireAddressLineRequest addressLineRequest) {
         return (
             !ObjectUtils.isEmpty(addressLineRequest.getFiltres()) &&
-            !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme()) &&
-            (
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getTypePlateforme()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getMatriculePlateforme()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getRaisonSocialePlateforme()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getNomCommercialPlateforme())
-            )
+                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme()) &&
+                (
+                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getTypePlateforme()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getMatriculePlateforme()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getRaisonSocialePlateforme()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getPlateforme().getNomCommercialPlateforme())
+                )
         );
     }
 
     private boolean searchInTableRoutingCode(AnnuaireAddressLineRequest addressLineRequest) {
         return (
             !ObjectUtils.isEmpty(addressLineRequest.getFiltres()) &&
-            !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage()) &&
-            (
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getLibelleCodeRoutage()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getIdentifiantRoutage()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage()) &&
+                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage()) &&
                 (
-                    !ObjectUtils.isEmpty(
-                        addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getLignesAdresseCodeRoutage()
-                    ) ||
-                    !ObjectUtils.isEmpty(
-                        addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getCodePostalCodeRoutage()
-                    ) ||
-                    !ObjectUtils.isEmpty(
-                        addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getLocaliteCodeRoutage()
-                    ) ||
-                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getCodePaysCodeRoutage())
+                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getLibelleCodeRoutage()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getIdentifiantRoutage()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage()) &&
+                            (
+                                !ObjectUtils.isEmpty(
+                                    addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getLignesAdresseCodeRoutage()
+                                ) ||
+                                    !ObjectUtils.isEmpty(
+                                        addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getCodePostalCodeRoutage()
+                                    ) ||
+                                    !ObjectUtils.isEmpty(
+                                        addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getLocaliteCodeRoutage()
+                                    ) ||
+                                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getCodeRoutage().getAdresseCodeRoutage().getCodePaysCodeRoutage())
+                            )
                 )
-            )
         );
     }
 
     private boolean searchInTableSiret(AnnuaireAddressLineRequest addressLineRequest) {
         return (
             !ObjectUtils.isEmpty(addressLineRequest.getFiltres()) &&
-            !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement()) &&
-            (
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getSiret()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getDenominationSiret()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret()) &&
+                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement()) &&
                 (
-                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getLignesAdresseSiret()) ||
-                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getCodePaysSiret()) ||
-                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getLocaliteSiret()) ||
-                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getCodePaysSiret())
+                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getSiret()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getDenominationSiret()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret()) &&
+                            (
+                                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getLignesAdresseSiret()) ||
+                                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getCodePaysSiret()) ||
+                                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getLocaliteSiret()) ||
+                                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getEtablissement().getAdresseSiret().getCodePaysSiret())
+                            )
                 )
-            )
         );
     }
 
     private boolean searchInTableSiren(AnnuaireAddressLineRequest addressLineRequest) {
         return (
             !ObjectUtils.isEmpty(addressLineRequest.getFiltres()) &&
-            !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getUniteLegale()) &&
-            (
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getUniteLegale().getSiren()) ||
-                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getUniteLegale().getTypeEntiteSiren())
-            )
+                !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getUniteLegale()) &&
+                (
+                    !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getUniteLegale().getSiren()) ||
+                        !ObjectUtils.isEmpty(addressLineRequest.getFiltres().getUniteLegale().getTypeEntiteSiren())
+                )
         );
     }
 
@@ -910,4 +1227,5 @@ public class AddressLineServiceImpl implements AddressLineService {
             return "%" + value + "%";
         }
     }
+
 }

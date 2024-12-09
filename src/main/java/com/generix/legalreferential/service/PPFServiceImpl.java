@@ -1,0 +1,48 @@
+package com.generix.legalreferential.service;
+
+import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.repository.AddressLineRepository;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class PPFServiceImpl implements PPFService {
+    @Autowired
+    AddressLineRepository addressLineRepository;
+
+    @Override
+    public AnnuaireAddressLineRequestResponse addAnnuaireAdresseLine(AnnuaireAdressLineRequestBody request , List<String> rattachements) {
+
+        AnnuaireAddressLineRequestResponse response = new AnnuaireAddressLineRequestResponse();
+        response.setIdInstance(addressLineRepository.getMaxInstanceId()+(long)1);
+        response.setIdentifiantAdressage("adr" + response.getIdInstance());
+        response.setDateDebutEffet(request.getPeriodeEffet().getDateDebutEffet());
+        return response;
+    }
+
+    @Override
+    public Boolean deleteAnnuaireAdresseLine(Long instanceId) {
+        return true;
+    }
+
+    @Override
+    public AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
+
+        AnnuaireAddressLineDTO annuaireAddressLineDTO = new AnnuaireAddressLineDTO();
+        return annuaireAddressLineDTO;
+    }
+
+    @Override
+    public AnnuaireAddressLineRequestResponse patchLigneAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , AddressLine addressLine) {
+        AnnuaireAddressLineRequestResponse response = new AnnuaireAddressLineRequestResponse();
+        response.setIdInstance(addressLine.getInstanceID());
+        response.setIdentifiantAdressage(addressLine.getAddressLineID());
+        response.setDateDebutEffet(addressLine.getEffectBeginDate().toString());
+        return response;
+    }
+}

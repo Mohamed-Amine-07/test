@@ -1,10 +1,11 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
 import java.io.Serializable;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
-
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnnuaireAddressLineDTO implements Serializable {
 
     private static final long serialVersionUID = 6852070254549829529L;

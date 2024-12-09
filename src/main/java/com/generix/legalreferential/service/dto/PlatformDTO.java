@@ -29,6 +29,10 @@ public class PlatformDTO implements Serializable {
 
     @NotNull
     @Size(max = 100)
+    private String platformMatricule;
+
+    @NotNull
+    @Size(max = 100)
     private String platformSiren;
 
     @NotNull
@@ -127,6 +131,14 @@ public class PlatformDTO implements Serializable {
 
     public void setRegistrationEndDate(LocalDate registrationEndDate) {
         this.registrationEndDate = registrationEndDate;
+    }
+
+    public String getPlatformMatricule() {
+        return platformMatricule;
+    }
+
+    public void setPlatformMatricule(String platformMatricule) {
+        this.platformMatricule = platformMatricule;
     }
 
     @Override

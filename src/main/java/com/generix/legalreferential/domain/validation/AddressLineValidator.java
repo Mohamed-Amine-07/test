@@ -18,11 +18,14 @@ public class AddressLineValidator implements ConstraintValidator<AddressLineCons
         }
         if (obj instanceof AddressLine) {
             AddressLine adr = (AddressLine) obj;
-            return adr.getFkAddressLineSiren() != null || adr.getFkAddressLineSiret() != null || adr.getFkAddressLineRoutingCode() != null
-                ? true
-                : false;
+            boolean hasSiren = adr.getFkAddressLineSiren() != null;
+            boolean hasSiret = adr.getFkAddressLineSiret() != null;
+            boolean hasRoutingCode = adr.getFkAddressLineRoutingCode() != null;
+
+            return (hasSiren ^ hasSiret ^ hasRoutingCode) && !(hasSiren && hasSiret && hasRoutingCode);
         } else {
             return false;
         }
     }
-}
+    }
+

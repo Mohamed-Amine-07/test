@@ -4,7 +4,7 @@ public enum AnnuaireSiretFields {
     siret,
     siren,
     denomination,
-    establishmentType,
+    typeEtablissement,
     diffusible,
     etatAdministratif,
     adresse,
