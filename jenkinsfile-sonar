@@ -22,39 +22,39 @@ pipeline {
                 }
             }
         }
-        stage('Fetch SonarQube Report') {
-            steps {
-                script {
+        //stage('Fetch SonarQube Report') {
+            //steps {
+                //script {
                     // Extract the branch name by removing the 'origin/' prefix
-                    def fullBranchName = env.GIT_BRANCH
+                    //def fullBranchName = env.GIT_BRANCH
                     // Extract the branch name by removing the 'origin/' prefix
-                    def branchName = fullBranchName.replace('origin/', '')
+                    //def branchName = fullBranchName.replace('origin/', '')
                     // Print the branch name
-                    echo "Branch name: ${branchName}"
+                    //echo "Branch name: ${branchName}"
 
-                    def apiUrl = "${env.SONARQUBE_URL}/api/issues/search?componentKeys=${env.PROJECT_KEY}&types=CODE_SMELL,BUG,VULNERABILITY&statuses=OPEN&ps=500"
+                    //def apiUrl = "${env.SONARQUBE_URL}/api/issues/search?componentKeys=${env.PROJECT_KEY}&types=CODE_SMELL,BUG,VULNERABILITY&statuses=OPEN&ps=500"
 
                     // Capture the curl command output into a variable
-                    def jsonOutput = sh(script: "curl -u ${env.SONARQUBE_TOKEN}: ${apiUrl}", returnStdout: true).trim()
+                    //def jsonOutput = sh(script: "curl -u ${env.SONARQUBE_TOKEN}: ${apiUrl}", returnStdout: true).trim()
 
                     // Save the JSON output to a file
-                    writeFile file: 'sonar-report.json', text: jsonOutput
+                    //writeFile file: 'sonar-report.json', text: jsonOutput
 
                     // Configure Git
-                    sh """
-                        git config user.name "jenkins"
-                        git config user.email "jenkins@example.com"
+                    //sh """
+                        //git config user.name "jenkins"
+                        //git config user.email "jenkins@example.com"
 
-                        git checkout -b ${branchName}
+                        //git checkout -b ${branchName}
 
-                        git add sonar-report.json
-                        git commit -m "Add SonarQube report"
+                        //git add sonar-report.json
+                        //git commit -m "Add SonarQube report"
 
-                        git push origin ${branchName}
+                        //git push origin ${branchName}
                         """
-                }
-            }
-        }
+                //}
+            //}
+        //}
 
         stage("Quality gate") {
             steps {

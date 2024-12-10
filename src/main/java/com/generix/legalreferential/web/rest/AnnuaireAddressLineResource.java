@@ -923,7 +923,7 @@ public class AnnuaireAddressLineResource {
                 updateBody.getInformationAnnuaire().getSuffixeAdressage(),
                 updateBody.getPeriodeEffet().getDateDebutEffet(),
                 updateBody.getPeriodeEffet().getDateFinEffet(),
-                Boolean.FALSE
+                Boolean.TRUE
             );
             AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(idInstance, updateBody , rattachements);
             return ResponseEntity.ok(updatedLine);
