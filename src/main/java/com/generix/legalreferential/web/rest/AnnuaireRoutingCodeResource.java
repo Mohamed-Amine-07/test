@@ -752,7 +752,12 @@ public class AnnuaireRoutingCodeResource {
 
         log.debug("REST request to search code routage: {}", searchRequest);
         SearchAnnuaireRoutingCodeResponse response = routingCodeService.searchByCriteria(searchRequest);
-        return ResponseEntity.ok().header("Content-Language", acceptLanguage).body(response);
+
+        if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {
+            return ResponseEntity.ok().body(response);
+        } else {
+            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(response);
+        }
     }
 
 
