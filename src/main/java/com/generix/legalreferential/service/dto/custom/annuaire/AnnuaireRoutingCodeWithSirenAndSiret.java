@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRouta
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class AnnuaireRoutingCodeWithSirenAndSiret {
+    private static final long serialVersionUID = 6353750652191955589L;
 
     private String identifiantRoutage;
     private String siret;

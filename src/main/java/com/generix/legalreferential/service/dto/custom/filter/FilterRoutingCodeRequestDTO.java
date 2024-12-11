@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class FilterRoutingCodeRequestDTO {
+    private static final long serialVersionUID = 4406980138269842897L;
 
     private FilterRequestDTO identifiantRoutage;
     private FilterRequestDTO siret;

@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.filter;
 
 public class FilterSiretRequestDTO {
+    private static final long serialVersionUID = 4406980138269842988L;
 
     private FilterRequestDTO siret;
     private FilterRequestDTO denominationSiret;

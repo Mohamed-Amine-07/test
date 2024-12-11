@@ -33,7 +33,7 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
     @Query(
         value = "SELECT rout.* " +
             "FROM routing_code rout " +
-            "JOIN siret s ON s.instance_id = rout.fk_routing_code_siret_instance_id " +
+            "LEFT JOIN  siret s ON s.instance_id = rout.fk_routing_code_siret_instance_id " +
             "WHERE s.siret = ?1 " +
             "AND rout.routing_code_id = ?2 " +
             "AND (rout.created_date IS NULL OR rout.created_date > ?3)",

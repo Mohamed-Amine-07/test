@@ -13,6 +13,7 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretRes
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
 import java.time.LocalDate;
@@ -32,6 +33,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
+
+import javax.persistence.EntityNotFoundException;
 
 /**
  * Service Implementation for managing {@link Siret}.
@@ -65,7 +69,7 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public SiretDTO findBysiret(String siret) {
         this.log.debug("Request to get by Siret : {}", siret);
-        return this.siretMapper.toDto(this.siretRepository.findBySiret(siret).get());
+        return this.siretMapper.toDto(this.siretRepository.findBySiret(siret).orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY)));
     }
 
     @Override

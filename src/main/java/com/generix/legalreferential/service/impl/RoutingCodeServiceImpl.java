@@ -5,7 +5,6 @@ import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
@@ -234,10 +233,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 }
     private String mapRequestFieldToEntityPath(String requestField) {
         switch (requestField) {
-            case identifiantRoutage:
-                return routingCodeID;
+            case IDENTIFIANT_ROUTAGE:
+                return ROUTING_CODE_ID;
             case SIREN:
-                return SIRENROOT;
+                return SIREN_ROOT;
             default:
                 return null;
         }
@@ -251,7 +250,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
         if (typeIdentifiantRoutage == null || typeIdentifiantRoutage.isEmpty()) {
             throw new AnnuaireException("Le TypeIdentifiantRoutage est obligatoire.", "Routing Code", "TypeIdentifiantRoutage est null", Status.BAD_REQUEST);
-        } else if (!typeIdentifiantRoutage.equals(typeIdentifiantRoutageCode)) {
+        } else if (!typeIdentifiantRoutage.equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
             throw new AnnuaireException("Type Identifiant Routage doit être 224", "Routing Code", "TypeIdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
         }
 
