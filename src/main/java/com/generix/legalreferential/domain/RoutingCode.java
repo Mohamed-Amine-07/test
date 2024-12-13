@@ -98,7 +98,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     private String addressCountryCode;
 
     @NotNull
-    @Size(max = 2)
+    @Size(min = 0, max = 2, message = "The size must be between 0 and 2")
     @Column(name = "address_country_label", length = 2, nullable = false)
     private String addressCountryLabel;
 
