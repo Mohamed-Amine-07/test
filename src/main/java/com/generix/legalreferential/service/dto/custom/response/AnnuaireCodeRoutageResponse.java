@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
-public class AnnuaireCodeRoutageResponse {
+import java.io.Serializable;
+
+public class AnnuaireCodeRoutageResponse implements Serializable {
 
     private Long idInstance;
     private String  siret;

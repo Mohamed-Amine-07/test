@@ -2,10 +2,11 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import java.io.Serializable;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-public class AnnuaireRoutingCodeWithSirenAndSiret {
+public class AnnuaireRoutingCodeWithSirenAndSiret  implements Serializable {
     private static final long serialVersionUID = 6353750652191955589L;
 
     private String identifiantRoutage;
@@ -114,4 +115,5 @@ public class AnnuaireRoutingCodeWithSirenAndSiret {
     public void setUniteLegale(AnnuaireSirenWithOutSirenDTO uniteLegale) {
         this.uniteLegale = uniteLegale;
     }
+
 }

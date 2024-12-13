@@ -253,7 +253,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         } else if (!typeIdentifiantRoutage.equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
             throw new AnnuaireException("Type Identifiant Routage doit être 224", "Routing Code", "TypeIdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
         }
-        if (identifiantRoutage == null || identifiantRoutage.isEmpty()) {
+        if (identifiantRoutage == null ||  identifiantRoutage.trim().isEmpty()) {
             throw new AnnuaireException("Le identifiantRoutage est obligatoire.", "Routing Code", "identifiantRoutage est null", Status.BAD_REQUEST);
         }
         if (!update) {

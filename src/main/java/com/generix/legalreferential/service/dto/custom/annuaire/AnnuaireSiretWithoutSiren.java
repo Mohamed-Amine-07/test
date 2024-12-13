@@ -2,13 +2,13 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
-
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+import java.io.Serializable;
 
-public class AnnuaireSiretWithoutSiren {
+public class AnnuaireSiretWithoutSiren   implements Serializable {
 
     private static final long serialVersionUID = 4406980138269842632L;
 
@@ -117,4 +117,6 @@ public class AnnuaireSiretWithoutSiren {
     public void setDonneesB2gComplementaires(AnnuaireDonneesB2gDTO donneesB2gComplementaires) {
         this.donneesB2gComplementaires = donneesB2gComplementaires;
     }
+
+
 }

@@ -2,9 +2,11 @@ package com.generix.legalreferential.service.dto.custom.filter;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.io.Serializable;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-public class FilterRoutingCodeRequestDTO {
+public class FilterRoutingCodeRequestDTO implements Serializable {
     private static final long serialVersionUID = 4406980138269842897L;
 
     private FilterRequestDTO identifiantRoutage;
