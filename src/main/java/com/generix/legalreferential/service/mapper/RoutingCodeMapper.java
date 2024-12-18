@@ -18,8 +18,11 @@ public interface RoutingCodeMapper extends EntityMapper<RoutingCodeDTO, RoutingC
     @Mapping(target = "fkRoutingCodeSiret", source = "fkRoutingCodeSiret", qualifiedByName = "siretId")
     RoutingCodeDTO toDto(RoutingCode s);
 
+
+
     @Named("siretId")
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "instanceID", source = "instanceID")
+    @Mapping(target = "siret", source = "siret")
     SiretDTO toDtoSiretId(Siret siret);
 }

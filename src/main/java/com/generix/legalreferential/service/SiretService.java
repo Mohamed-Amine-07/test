@@ -2,10 +2,13 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -20,6 +23,8 @@ public interface SiretService {
      * @return the persisted entity.
      */
     SiretDTO save(SiretDTO siretDTO);
+
+    SiretDTO findBysiret(String siret);
 
     /**
      * Updates a siret.
@@ -84,6 +89,10 @@ public interface SiretService {
         List<String> champs,
         List<String> inclure
     );
+
+
+    SearchAnnuaireSiretResponse searchByCriteria(AnnuaireSiretRequestFiltresDTO annuaireSiretRequestFiltresDTO);
+
 
 
     Optional<SiretDTO> findBySiret(String siret);

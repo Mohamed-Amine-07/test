@@ -1,22 +1,41 @@
 package com.generix.legalreferential.service.impl;
 
+import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
+import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChampRoutingCode;
+import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
+import com.generix.legalreferential.service.dto.custom.filter.*;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
+import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
+
+import javax.persistence.EntityNotFoundException;
 
 /**
  * Service Implementation for managing {@link Siret}.
@@ -45,6 +64,12 @@ public class SiretServiceImpl implements SiretService {
         Siret siret = this.siretMapper.toEntity(siretDTO);
         siret = this.siretRepository.save(siret);
         return this.siretMapper.toDto(siret);
+    }
+
+    @Override
+    public SiretDTO findBysiret(String siret) {
+        this.log.debug("Request to get by Siret : {}", siret);
+        return this.siretMapper.toDto(this.siretRepository.findBySiret(siret).orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY)));
     }
 
     @Override
@@ -122,6 +147,49 @@ public class SiretServiceImpl implements SiretService {
                 .map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(el));
         }
     }
+
+    @Override
+    public SearchAnnuaireSiretResponse searchByCriteria(AnnuaireSiretRequestFiltresDTO searchRequest) {
+
+        if (searchRequest == null) {
+            throw new BadRequestAlertException("Search request cannot be null");
+        }
+        List<Siret> results;
+        List<Sort.Order> orders = new ArrayList<>();
+        if (searchRequest.getTris() != null && !searchRequest.getTris().isEmpty()) {
+            for (RequestSiretTrisDTO tri : searchRequest.getTris()) {
+                Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
+                    ? Sort.Direction.ASC
+                    : Sort.Direction.DESC;
+                orders.add(new Sort.Order(direction, tri.getChamp().name()));
+            }
+        }
+        Sort sort = Sort.by(orders);
+        Pageable pageable = PageRequest.of(
+            searchRequest.getIgnorer() != null ? searchRequest.getIgnorer().intValue() : 0,
+            searchRequest.getLimite() != null && searchRequest.getLimite() > 0
+                ?  searchRequest.getLimite().intValue()
+                : Integer.MAX_VALUE,
+            sort
+        );
+            Specification<Siret> specification = SiretSpecification.buildSpecification(searchRequest);
+            Page<Siret> resultsPage = siretRepository.findAll(specification, pageable);
+
+        if (resultsPage.isEmpty()) {
+            throw new BadRequestAlertException("No Siret records found for the given criteria.");
+        }
+
+        results = resultsPage.getContent();
+            SearchAnnuaireSiretResponse response = new SearchAnnuaireSiretResponse();
+            response.setRecherche(searchRequest);
+            response.setResultats(results.stream()
+                .map(annuaireSiretMapper::siretToAnnuaireSiretWithSirenDTO)
+                .collect(Collectors.toList()));
+            response.setNombre_total_resultats((long)results.size());
+            return response;
+
+    }
+
 
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {

@@ -1,7 +1,17 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+
+import java.time.LocalDate;
+import java.util.List;
+
 import java.util.Optional;
+
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -57,6 +67,17 @@ public interface RoutingCodeService {
     void delete(Long id);
     Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
 
+    AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
 
+    AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance (Long idInstance ,List<String> champs);
+
+    AnnuaireCodeRoutageResponse updateCodeRoutage (Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+
+    AnnuaireCodeRoutageResponse patchCodeRoutage (Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+
+    Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(String siret , String identifiantRoutage, LocalDate dateObservation, List<String> champs, List<String> inclure);
+
+    SearchAnnuaireRoutingCodeResponse searchByCriteria(AnnuaireRoutingCodeFiltresDTO annuaireRoutingCodeFiltresDTO);
+     void validateRequestRoutingcode(String siret, String typeIdentifiantRoutage, String identifiantRoutage, Boolean update, Long routingCodeId);
 
 }

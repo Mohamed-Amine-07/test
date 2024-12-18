@@ -4,8 +4,11 @@ import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFieldsRest;
 import com.generix.legalreferential.service.dto.custom.enumeration.SirenInclureInSiret;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,14 +28,13 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
+
+import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v2/siret")
@@ -293,5 +295,122 @@ public class AnnuaireSiretResource {
         Optional<AnnuaireSiretWithSirenDTO> siretDTO =
             this.siretService.findByCodeInseeAndEnvigueur(siret, dateObservation, champs, inclure);
         return ResponseUtil.wrapOrNotFound(siretDTO);
+    }
+
+
+
+    @PostMapping("/recherche")
+    @Operation(
+        summary = "Rechercher un siret (établissement)",
+        description = "Recherche multi-critères d’établissements."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne un établissement.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Réponse partielle.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+
+
+                    ),
+                }
+            ),
+        }
+    )
+    @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
+    public ResponseEntity<SearchAnnuaireSiretResponse> searchEtablissement(
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
+        @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
+                "\n" +
+                "Available values : fr, en\n" ,
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+        ) String acceptLanguage,
+        @RequestBody
+        @Valid
+        @Parameter(description = "Critères de recherche") AnnuaireSiretRequestFiltresDTO searchRequest
+    ) {
+
+        log.debug("REST request to search Siret: {}", searchRequest);
+        SearchAnnuaireSiretResponse response = siretService.searchByCriteria(searchRequest);
+        if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {
+            return ResponseEntity.ok().body(response);
+        } else {
+            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(response);
+        }
     }
 }

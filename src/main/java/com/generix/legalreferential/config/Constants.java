@@ -21,6 +21,11 @@ public final class Constants {
     public static final String SIREN = "siren";
 
     public static final String SIRET = "siret";
+    public static final String IDENTIFIANT_ROUTAGE = "identifiantRoutage";
+    public static final String ROUTING_CODE_ID = "routingCodeID";
+    public static final String SIREN_ROOT = "fkRoutingCodeSiret.fkSiretSiren.siren";
+
+    public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "224";
 
 
 
