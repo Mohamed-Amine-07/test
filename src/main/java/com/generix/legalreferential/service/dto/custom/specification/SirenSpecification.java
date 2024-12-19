@@ -26,7 +26,6 @@ public static Specification<Siren> buildSpecification(AnnuaireSirenRequestFiltre
             addPredicate(predicates, root, criteriaBuilder, "siren", searchRequest.getFiltres().getSiren(), String.class);
             addPredicate(predicates, root, criteriaBuilder, "companyName", searchRequest.getFiltres().getRaisonSociale(), String.class);
                 addPredicate(predicates, root, criteriaBuilder, "entityType", searchRequest.getFiltres().getTypeEntite(), TypeEntiteDestinataire.class);
-            // Example for an enum field
             addPredicate(predicates, root, criteriaBuilder, "status", searchRequest.getFiltres().getEtatAdministratif(), Statut.class);
         }
         return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
