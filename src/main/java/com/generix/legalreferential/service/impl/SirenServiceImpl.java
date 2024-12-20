@@ -35,6 +35,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
 
+import static com.generix.legalreferential.config.Constants.*;
+import static com.generix.legalreferential.config.Constants.SIREN_ROOT;
+
 /**
  * Service Implementation for managing {@link Siren}.
  */
@@ -133,7 +136,14 @@ public class SirenServiceImpl implements SirenService {
             return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
         }
     }
-
+    private String mapRequestFieldToEntityPath(String requestField) {
+        switch (requestField) {
+            case ETAT_ADMINISTRATIF:
+                return STATUS;
+            default:
+                return requestField;
+        }
+    }
     @Override
     public SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
 
@@ -147,7 +157,7 @@ public class SirenServiceImpl implements SirenService {
                 Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;
-                orders.add(new Sort.Order(direction, tri.getChamp().name()));
+                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp().name())));
             }
         }
         Sort sort = Sort.by(orders);
