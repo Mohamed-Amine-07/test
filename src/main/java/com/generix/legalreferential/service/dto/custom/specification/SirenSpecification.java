@@ -17,16 +17,18 @@ import javax.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.generix.legalreferential.config.Constants.*;
+
 public class SirenSpecification {
 public static Specification<Siren> buildSpecification(AnnuaireSirenRequestFiltresDTO searchRequest) {
     return (root, query, criteriaBuilder) -> {
         List<Predicate> predicates = new ArrayList<>();
 
         if (searchRequest != null && searchRequest.getFiltres() != null) {
-            addPredicate(predicates, root, criteriaBuilder, "siren", searchRequest.getFiltres().getSiren(), String.class);
-            addPredicate(predicates, root, criteriaBuilder, "companyName", searchRequest.getFiltres().getRaisonSociale(), String.class);
-                addPredicate(predicates, root, criteriaBuilder, "entityType", searchRequest.getFiltres().getTypeEntite(), TypeEntiteDestinataire.class);
-            addPredicate(predicates, root, criteriaBuilder, "status", searchRequest.getFiltres().getEtatAdministratif(), Statut.class);
+            addPredicate(predicates, root, criteriaBuilder, SIREN, searchRequest.getFiltres().getSiren(), String.class);
+            addPredicate(predicates, root, criteriaBuilder, COMPANY_NAME, searchRequest.getFiltres().getRaisonSociale(), String.class);
+                addPredicate(predicates, root, criteriaBuilder, ENTITY_TYPE, searchRequest.getFiltres().getTypeEntite(), TypeEntiteDestinataire.class);
+            addPredicate(predicates, root, criteriaBuilder, STATUS, searchRequest.getFiltres().getEtatAdministratif(), Statut.class);
         }
         return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
     };
