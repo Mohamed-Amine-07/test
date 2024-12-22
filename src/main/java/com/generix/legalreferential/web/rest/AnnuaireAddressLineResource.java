@@ -306,7 +306,7 @@ public class AnnuaireAddressLineResource {
         }
     }
 
-    @PostMapping("/ligne-annuaire")
+    @PostMapping
     @Operation(
         summary = "Créer une ligne-annuaire",
         description = "Créer une nouvelle ligne d’annuaire pour un SIREN, un SIRET ou un CODE ROUTAGE."
