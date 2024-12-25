@@ -45,9 +45,8 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @Column(name = "effect_begin_date", nullable = false, columnDefinition = "DATE")
     private LocalDate effectBeginDate;
 
-    @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd")
-    @Column(name = "effect_end_date", nullable = false, columnDefinition = "DATE")
+    @Column(name = "effect_end_date", columnDefinition = "DATE")
     private LocalDate effectEndDate;
 
     @NotNull
