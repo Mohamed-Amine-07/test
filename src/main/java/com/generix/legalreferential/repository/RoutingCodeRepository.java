@@ -36,7 +36,7 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
             "LEFT JOIN  siret s ON s.instance_id = rout.fk_routing_code_siret_instance_id " +
             "WHERE s.siret = ?1 " +
             "AND rout.routing_code_id = ?2 " +
-            "AND (rout.created_date IS NULL OR rout.created_date > ?3)",
+            "AND (rout.created_date IS NULL OR rout.created_date < ?3)",
         nativeQuery = true
     )
     Optional<RoutingCode> findRoutingCodeWithSiretRoutingCodeID(
