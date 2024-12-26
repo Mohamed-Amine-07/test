@@ -29,7 +29,6 @@ public class AddressLineDTO implements Serializable {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectBeginDate;
 
-    @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectEndDate;
 

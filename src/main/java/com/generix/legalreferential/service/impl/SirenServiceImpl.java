@@ -1,21 +1,42 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.Siren;
+import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.filter.RequestSirenTrisDTO;
+import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
+import com.generix.legalreferential.service.dto.custom.specification.SirenSpecification;
+import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSirenMapper;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
+
+import static com.generix.legalreferential.config.Constants.*;
+import static com.generix.legalreferential.config.Constants.SIREN_ROOT;
 
 /**
  * Service Implementation for managing {@link Siren}.
@@ -114,5 +135,54 @@ public class SirenServiceImpl implements SirenService {
         } else {
             return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
         }
+    }
+    private String mapRequestFieldToEntityPath(String requestField) {
+        switch (requestField) {
+            case ETAT_ADMINISTRATIF:
+                return STATUS;
+            default:
+                return requestField;
+        }
+    }
+    @Override
+    public SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
+
+        if (annuaireSirenRequestFiltresDTO == null) {
+            throw new BadRequestAlertException("Search request cannot be null");
+        }
+        List<Siren> results;
+        List<Sort.Order> orders = new ArrayList<>();
+        if (annuaireSirenRequestFiltresDTO.getTris() != null && !annuaireSirenRequestFiltresDTO.getTris().isEmpty()) {
+            for (RequestSirenTrisDTO tri : annuaireSirenRequestFiltresDTO.getTris()) {
+                Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
+                    ? Sort.Direction.ASC
+                    : Sort.Direction.DESC;
+                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp().name())));
+            }
+        }
+        Sort sort = Sort.by(orders);
+        Pageable pageable = PageRequest.of(
+            annuaireSirenRequestFiltresDTO.getIgnorer() != null ? annuaireSirenRequestFiltresDTO.getIgnorer().intValue() : 0,
+            annuaireSirenRequestFiltresDTO.getLimite() != null && annuaireSirenRequestFiltresDTO.getLimite() > 0
+                ?  annuaireSirenRequestFiltresDTO.getLimite().intValue()
+                : Integer.MAX_VALUE,
+            sort
+        );
+        Specification<Siren> specification = SirenSpecification.buildSpecification(annuaireSirenRequestFiltresDTO);
+        Page<Siren> resultsPage = sirenRepository.findAll(specification, pageable);
+
+        if (resultsPage.isEmpty()) {
+            throw new AnnuaireException("No Siren records found for the given criteria.", "SIREN", "nullResponse", Status.NOT_FOUND);
+        }
+
+        results = resultsPage.getContent();
+        SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
+        response.setRecherche(annuaireSirenRequestFiltresDTO);
+        response.setResultats(results.stream()
+            .map(annuaireSirenMapper::sirenToAnnuaireSirenDTO)
+            .collect(Collectors.toList()));
+        response.setNombre_total_resultats((long)results.size());
+        return response;
+
     }
 }

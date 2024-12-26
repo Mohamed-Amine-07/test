@@ -1,10 +1,13 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -77,6 +80,7 @@ public interface SirenService {
      * @return the entity
      */
     Optional<AnnuaireSirenResponse> findByIdInstance(Long siren, List<String> champs);
+    SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO);
 
 
 }
