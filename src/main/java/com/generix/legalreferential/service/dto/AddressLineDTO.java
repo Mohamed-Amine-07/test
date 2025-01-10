@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+
+import com.generix.legalreferential.domain.enumeration.Nature;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
@@ -47,6 +49,11 @@ public class AddressLineDTO implements Serializable {
     @NotNull
     @Size(max = 50)
     private String modifiedBy;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveEndDate;
+    @NotNull
+    private Nature nature;
 
     private RoutingCodeDTO fkAddressLineRoutingCode;
 
@@ -158,6 +165,22 @@ public class AddressLineDTO implements Serializable {
 
     public void setFkAddressLinePlatform(PlatformDTO fkAddressLinePlatform) {
         this.fkAddressLinePlatform = fkAddressLinePlatform;
+    }
+
+    public LocalDate getEffectiveEndDate() {
+        return effectiveEndDate;
+    }
+
+    public Nature getNature() {
+        return nature;
+    }
+
+    public void setEffectiveEndDate(LocalDate effectiveEndDate) {
+        this.effectiveEndDate = effectiveEndDate;
+    }
+
+    public void setNature(Nature nature) {
+        this.nature = nature;
     }
 
     @Override

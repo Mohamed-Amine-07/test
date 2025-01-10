@@ -1,15 +1,12 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.validation.AddressLineConstraint;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
@@ -49,6 +46,14 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "effect_end_date", nullable = false, columnDefinition = "DATE")
     private LocalDate effectEndDate;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @Column(name = "effective_end_date", columnDefinition = "DATE")
+    private LocalDate effectiveEndDate;
+    @NotNull
+    @Column(name = "nature", length = 100, nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Nature nature;
 
     @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -242,6 +247,22 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     public AddressLine fkAddressLineSiret(Siret siret) {
         this.setFkAddressLineSiret(siret);
         return this;
+    }
+
+    public LocalDate getEffectiveEndDate() {
+        return effectiveEndDate;
+    }
+
+    public void setEffectiveEndDate(LocalDate effectiveEndDate) {
+        this.effectiveEndDate = effectiveEndDate;
+    }
+
+    public Nature getNature() {
+        return nature;
+    }
+
+    public void setNature(Nature nature) {
+        this.nature = nature;
     }
 
     public Platform getFkAddressLinePlatform() {
