@@ -51,7 +51,7 @@ pipeline {
                         //git commit -m "Add SonarQube report"
 
                         //git push origin ${branchName}
-                        """
+                        //"""
                 //}
             //}
         //}
