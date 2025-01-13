@@ -28,10 +28,10 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     @Column(name = "issuer", nullable = false, length = 250, updatable = false)
     private String issuer;
 
-    @Column(name = "client_id", nullable = false, length = 20, updatable = false)
+    @Column(name = "client_id", nullable = false, updatable = false)
     private String clientID;
 
-    @Column(name = "owner", length = 20, updatable = false)
+    @Column(name = "owner", updatable = false)
     private String owner;
 
     @CreatedDate
@@ -42,7 +42,7 @@ public abstract class AbstractAuditingEntity<T> implements Serializable {
     @Column(name = "last_modified_date")
     private Instant lastModifiedDate = Instant.now();
 
-    @Column(name = "origin_insert", nullable = false, length = 30)
+    @Column(name = "origin_insert", nullable = false)
     private String originInsert = "";
 
     @PrePersist

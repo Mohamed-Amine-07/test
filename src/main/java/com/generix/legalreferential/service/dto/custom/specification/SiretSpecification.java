@@ -26,9 +26,6 @@ public static Specification<Siret> buildSpecification(AnnuaireSiretRequestFiltre
                 addPredicate(predicates, root, criteriaBuilder, "lignesAdresse", searchRequest.getFiltres().getLignesAdresseSiret(), String.class);
                 addPredicate(predicates, root, criteriaBuilder, "codePostal", searchRequest.getFiltres().getCodePostalSiret(), String.class);
                 addPredicate(predicates, root, criteriaBuilder, "localite", searchRequest.getFiltres().getLocaliteSiret(), String.class);
-
-
-            // Example for an enum field
             addPredicate(predicates, root, criteriaBuilder, "establishmentType", searchRequest.getFiltres().getTypeEtablissement(), EstablishmentType.class);
             addPredicate(predicates, root, criteriaBuilder, "status", searchRequest.getFiltres().getEtatAdministratif(), Statut.class);
         }

@@ -71,5 +71,7 @@
   <include file="/config/liquibase/changelog/20240918165504_added_index2.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20240711123704_change_suffix_to_null.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20241107123456_add_matricule_paltform.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20241225090950_change_premissions_for_legalref_business.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20241225095855_update_entites_constraints.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250109104350__add_attributes_to_address_ligne.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
