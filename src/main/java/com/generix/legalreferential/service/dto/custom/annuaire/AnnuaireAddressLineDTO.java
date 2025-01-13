@@ -5,67 +5,48 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretRes
 import java.io.Serializable;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
+
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnnuaireAddressLineDTO implements Serializable {
 
     private static final long serialVersionUID = 6852070254549829529L;
-
-    private AnnuaireCodeRoutageDTO codeRoutage;
-    private String creePar;
-
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dateCreation;
-
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dateDebutEffet;
-
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dateDerniereModification;
-
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
-    private LocalDate dateFinEffet;
-
-    private AnnuaireSiretResponse etablissement;
     private String identifiantAdressage;
-    private String modifieePar;
-    private AnnuairePlatformDTO plateforme;
     private String siren;
     private String siret;
     private String suffixeAdressage;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate dateCreation;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate dateDebutEffet;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate dateFinEffet;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate dateFinEffective;
+    private String creePar;
+    private AnnuaireCodeRoutageDTO codeRoutage;
+    private AnnuairePlatformDTO plateforme;
     private AnnuaireSirenWithOutSirenDTO uniteLegale;
+
+    private AnnuaireSiretResponse etablissement;
+
 
     public AnnuaireAddressLineDTO() {}
 
-    public AnnuaireAddressLineDTO(
-        AnnuaireCodeRoutageDTO codeRoutage,
-        String creePar,
-        LocalDate dateCreation,
-        LocalDate dateDebutEffet,
-        LocalDate dateDerniereModification,
-        LocalDate dateFinEffet,
-        AnnuaireSiretResponse etablissement,
-        String identifiantAdressage,
-        String modifieePar,
-        AnnuairePlatformDTO plateforme,
-        String siren,
-        String siret,
-        String suffixeAdressage,
-        AnnuaireSirenWithOutSirenDTO uniteLegale
-    ) {
-        this.codeRoutage = codeRoutage;
-        this.creePar = creePar;
-        this.dateCreation = dateCreation;
-        this.dateDebutEffet = dateDebutEffet;
-        this.dateDerniereModification = dateDerniereModification;
-        this.dateFinEffet = dateFinEffet;
-        this.etablissement = etablissement;
+    public AnnuaireAddressLineDTO(String identifiantAdressage, String siren, String siret, String suffixeAdressage, LocalDate dateCreation, LocalDate dateDebutEffet, LocalDate dateFinEffet, LocalDate dateFinEffective, String creePar, AnnuaireCodeRoutageDTO codeRoutage, AnnuairePlatformDTO plateforme, AnnuaireSirenWithOutSirenDTO uniteLegale, AnnuaireSiretResponse etablissement) {
         this.identifiantAdressage = identifiantAdressage;
-        this.modifieePar = modifieePar;
-        this.plateforme = plateforme;
         this.siren = siren;
         this.siret = siret;
         this.suffixeAdressage = suffixeAdressage;
+        this.dateCreation = dateCreation;
+        this.dateDebutEffet = dateDebutEffet;
+        this.dateFinEffet = dateFinEffet;
+        this.dateFinEffective = dateFinEffective;
+        this.creePar = creePar;
+        this.codeRoutage = codeRoutage;
+        this.plateforme = plateforme;
         this.uniteLegale = uniteLegale;
+        this.etablissement = etablissement;
     }
 
     public AnnuaireCodeRoutageDTO getCodeRoutage() {
@@ -100,13 +81,6 @@ public class AnnuaireAddressLineDTO implements Serializable {
         this.dateDebutEffet = dateDebutEffet;
     }
 
-    public LocalDate getDateDerniereModification() {
-        return this.dateDerniereModification;
-    }
-
-    public void setDateDerniereModification(LocalDate dateDerniereModification) {
-        this.dateDerniereModification = dateDerniereModification;
-    }
 
     public LocalDate getDateFinEffet() {
         return this.dateFinEffet;
@@ -131,15 +105,6 @@ public class AnnuaireAddressLineDTO implements Serializable {
     public void setIdentifiantAdressage(String identifiantAdressage) {
         this.identifiantAdressage = identifiantAdressage;
     }
-
-    public String getModifieePar() {
-        return this.modifieePar;
-    }
-
-    public void setModifieePar(String modifieePar) {
-        this.modifieePar = modifieePar;
-    }
-
     public AnnuairePlatformDTO getPlateforme() {
         return this.plateforme;
     }
@@ -178,5 +143,13 @@ public class AnnuaireAddressLineDTO implements Serializable {
 
     public void setUniteLegale(AnnuaireSirenWithOutSirenDTO uniteLegale) {
         this.uniteLegale = uniteLegale;
+    }
+
+    public LocalDate getDateFinEffective() {
+        return dateFinEffective;
+    }
+
+    public void setDateFinEffective(LocalDate dateFinEffective) {
+        this.dateFinEffective = dateFinEffective;
     }
 }

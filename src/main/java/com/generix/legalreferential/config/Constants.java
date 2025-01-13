@@ -22,8 +22,15 @@ public final class Constants {
 
     public static final String SIRET = "siret";
     public static final String IDENTIFIANT_ROUTAGE = "identifiantRoutage";
+    public static final String ETAT_ADMINISTRATIF = "etatAdministratif";
+    public static final String STATUS = "status";
+
     public static final String ROUTING_CODE_ID = "routingCodeID";
     public static final String SIREN_ROOT = "fkRoutingCodeSiret.fkSiretSiren.siren";
+
+    public static final String COMPANY_NAME = "companyName";
+    public static final String ENTITY_TYPE = "entityType";
+
 
     public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "224";
 
