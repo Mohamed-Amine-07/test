@@ -18,8 +18,8 @@
 
     <changeSet id="20250109104652" author="system">
         <addColumn tableName="address_line">
-            <column name="effective_end_date" type="${datetimeType}" defaultValue="2027-01-01 00:00:00">
-                <constraints nullable="false"/>
+            <column name="effective_end_date" type="Date">
+                <constraints nullable="true"/>
             </column>
         </addColumn>
     </changeSet>
