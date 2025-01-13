@@ -1,0 +1,66 @@
+package com.generix.legalreferential.domain.feignClient.Interfaces;
+
+import com.generix.legalreferential.config.FeignConfiguration;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@FeignClient(name = "PPF-apis-Adress-Ligne", url = "https://ppf-apis.com" , configuration = FeignConfiguration.class)
+public interface PPFInterfaceLigneAnnuaire {
+
+    @PostMapping("/api/v2/ligne-annuaire/recherche")
+    AnnuaireAddressLineResponse searchAddressDetails(@RequestBody AnnuaireAddressLineRequest addressLineRequest);
+
+    @PostMapping("/api/v2/ligne-annuaire")
+    AnnuaireAddressLineRequestResponse createLigneAnnuaire(
+        @RequestHeader("Accept-Language") String language,
+        @RequestParam("PPF-Rattachements") List<String> rattachements,
+        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest
+    );
+
+    @GetMapping("/api/v2/ligne-annuaire/code:{identifiant-adressage}")
+    AnnuaireAddressLineDTO getAddressLineByIdent(
+        @PathVariable("identifiant-adressage") String identifiantAdressage,
+        @RequestParam("dateObservation") LocalDate dateObservation,
+        @RequestParam("inclure") List<String> inclure,
+        @RequestParam("champs") List<String> champs
+    );
+
+    @DeleteMapping("/api/v2/ligne-annuaire/id-instance/{id-instance}")
+    ResponseEntity<String> deleteAnnuaireAddresseLine(
+        @RequestHeader("Accept-Language") String language,
+        @RequestParam("PPF-Rattachements") List<String> rattachements,
+        @PathVariable("id-instance") Long idInstance
+    );
+
+    @GetMapping("/api/v2/ligne-annuaire/id-instance/{id-instance}")
+    AnnuaireAddressLineDTO getLigneAnnuaireByInstance(
+        @RequestHeader("Accept-Language") String language,
+        @PathVariable("id-instance") Long idInstance,
+        @RequestParam("champs") List<String> champs
+    );
+
+    @PatchMapping("/api/v2/ligne-annuaire/id-instance/{id-instance}")
+    AnnuaireAddressLineRequestResponse updatePatchLigneAnnuaire(
+        @RequestHeader("Accept-Language") String language,
+        @RequestParam("PPF-Rattachements") List<String> rattachements,
+        @PathVariable("id-instance") Long idInstance,
+        @RequestBody AnnuaireAdressLineRequestBody updateBody
+    );
+
+    @PutMapping("/api/v2/ligne-annuaire/id-instance/{id-instance}")
+    AnnuaireAddressLineRequestResponse updatePutLigneAnnuaire(
+        @RequestHeader("Accept-Language") String language,
+        @RequestParam("PPF-Rattachements") List<String> rattachements,
+        @PathVariable("id-instance") Long idInstance,
+        @RequestBody AnnuaireAdressLineRequestBody updateBody
+    );
+}

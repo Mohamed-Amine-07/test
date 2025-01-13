@@ -28,7 +28,7 @@ public interface AddressLineService {
 
     void deleteAnnuaireAddresseLine(Long idInstance);
 
-    AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements);
+    AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements , String language);
 
     void validateRequestForAdresseLine(String sirenValue, String siretValue, String routingCodeValue, String matriculePlateforme, String suffixe, String dateDebutEffet, String dateFinEffet , Boolean isForAdd);
 
@@ -84,7 +84,7 @@ public interface AddressLineService {
 
     AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs);
 
-    AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements);
+    AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements , String language);
 
-    AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody, List<String> rattachements);
+    AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody, List<String> rattachements , String language);
 }

@@ -426,7 +426,7 @@ public class AnnuaireAddressLineResource {
             createAdresseLineRequest.getPeriodeEffet().getDateFinEffet(),
             Boolean.TRUE
         );
-        AnnuaireAddressLineRequestResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(createAdresseLineRequest, rattachements);
+        AnnuaireAddressLineRequestResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(createAdresseLineRequest, rattachements , language);
         this.log.info("Adresse Line added ", createdAnnuaireAdressLine);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
     }
@@ -832,7 +832,7 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @RequestBody AnnuaireAdressLineRequestBody updateBody) {
 
-        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody ,rattachements);
+        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody ,rattachements , language);
         return ResponseEntity.ok(updatedLine);
     }
 
@@ -925,7 +925,7 @@ public class AnnuaireAddressLineResource {
                 updateBody.getPeriodeEffet().getDateFinEffet(),
                 Boolean.TRUE
             );
-            AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(idInstance, updateBody , rattachements);
+            AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(idInstance, updateBody , rattachements , language);
             return ResponseEntity.ok(updatedLine);
     }
 

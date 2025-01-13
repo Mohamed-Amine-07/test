@@ -1,5 +1,8 @@
 package com.generix.legalreferential.config;
 
+import com.generix.legalreferential.domain.feignClient.Config.CustomRetryer;
+import feign.Logger;
+import feign.Retryer;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.cloud.openfeign.FeignClientsConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -16,6 +19,12 @@ public class FeignConfiguration {
      */
     @Bean
     feign.Logger.Level feignLoggerLevel() {
-        return feign.Logger.Level.BASIC;
+        return Logger.Level.FULL;
+    }
+
+
+    @Bean
+    public Retryer retryer() {
+        return new CustomRetryer(3, 1000);
     }
 }
