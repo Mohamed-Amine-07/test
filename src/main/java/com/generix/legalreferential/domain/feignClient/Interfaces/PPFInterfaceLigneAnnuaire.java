@@ -13,13 +13,17 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-@FeignClient(name = "PPF-apis-Adress-Ligne", url = "https://ppf-apis.com" , configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-Adress-Ligne", url = "https://legalref-api.test.apps.generix.biz/" , configuration = FeignConfiguration.class)
 public interface PPFInterfaceLigneAnnuaire {
 
     @PostMapping("/api/v2/ligne-annuaire/recherche")
     AnnuaireAddressLineResponse searchAddressDetails(@RequestBody AnnuaireAddressLineRequest addressLineRequest);
 
-    @PostMapping("/api/v2/ligne-annuaire")
+    @PostMapping(
+        value = "/api/v2/ligne-annuaire",
+        consumes = "application/json",
+        produces = "application/json"
+    )
     AnnuaireAddressLineRequestResponse createLigneAnnuaire(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
