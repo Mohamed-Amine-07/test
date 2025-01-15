@@ -121,23 +121,44 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     @Override
-    public void deleteAnnuaireAddresseLine( String language ,Long idInstance) {
-        this.log.debug("Request to delete AddressLine : {}", idInstance);
+    @Transactional
+    public void deleteAnnuaireAddresseLine(String language, Long idInstance) {
+        this.log.debug("Request to delete AddressLine: {}", idInstance);
+
         // Find the line by idInstance
         Optional<AddressLine> annuaireAddressLine = addressLineRepository.findById(idInstance);
         if (!annuaireAddressLine.isPresent()) {
             throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
         }
-        ResponseEntity response = ppfInterfaceLigneAnnuaire.deleteAnnuaireAddresseLine(language , null , idInstance);
-        if (response.getStatusCode().is2xxSuccessful()) {
-            annuaireAddressLine.get().setNature(Nature.M);
-            addressLineRepository.save(annuaireAddressLine.get());
-        } else {
-            throw new AnnuaireException(response.getBody().toString(),ENTITY_NAME,"errorDelete" , Status.valueOf(response.getStatusCode().toString()));
-
+        try {
+            if (usePpfCall) {
+                ResponseEntity<?> response = ppfInterfaceLigneAnnuaire.deleteAnnuaireAddresseLine(language, null, idInstance);
+                if (!response.getStatusCode().is2xxSuccessful()) {
+                    throw new AnnuaireException(
+                        "Failed to delete Annuaire Address Line via PPF service",
+                        ENTITY_NAME,
+                        "errorDelete",
+                        Status.valueOf(response.getStatusCode().value())
+                    );
+                }
+                annuaireAddressLine.get().setNature(Nature.M);
+                addressLineRepository.save(annuaireAddressLine.get());
+            } else {
+                annuaireAddressLine.get().setNature(Nature.M);
+                addressLineRepository.deleteById(idInstance);
+            }
+        } catch (FeignException e) {
+            log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
+            throw extractDetailsFromFeignException(e);
+        } catch (Exception e) {
+            throw new AnnuaireException(
+                "Unable to delete Annuaire Address Line due to an unexpected error",
+                ENTITY_NAME,
+                "serviceError",
+                Status.BAD_GATEWAY
+            );
         }
     }
-
     @Transactional
     @Override
     public AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(

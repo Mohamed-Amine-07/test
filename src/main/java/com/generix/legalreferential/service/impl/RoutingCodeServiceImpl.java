@@ -58,9 +58,6 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     private final Logger log = LoggerFactory.getLogger(RoutingCodeServiceImpl.class);
     private final RoutingCodeRepository routingCodeRepository;
     private final PPFInterfaceRoutingCode ppfInterfaceRoutingCode;
-
-    private static final String ENTITY_NAME = "RoutingCode";
-
     private final SiretService siretService;
     private final ObjectMapper objectMapper ;
     private final AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper;
