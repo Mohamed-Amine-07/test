@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
-@FeignClient(name = "PPF-apis-Adress-Ligne", url = "${ppf.api.base-url}" , configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-Adress-Ligne", url = "${ppf.base-url}" , configuration = FeignConfiguration.class)
 public interface PPFInterfaceLigneAnnuaire {
 
     @PostMapping("/api/v2/ligne-annuaire/recherche")

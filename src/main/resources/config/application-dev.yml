@@ -107,8 +107,10 @@ application:
 
 
 ppf:
-  api:
-    base-url : https://legalref-api.test.apps.generix.biz/
-app:
-  ppf:
-    enabled : false
+  base-url : https://legalref-api.test.apps.generix.biz/
+  enabled : true
+piste:
+  base-url: https://auth.staging.apps.generix.biz/auth
+  realm: legalreferential2
+  client-id: piste-test
+  client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
