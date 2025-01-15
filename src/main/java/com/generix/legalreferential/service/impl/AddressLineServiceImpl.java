@@ -1,5 +1,7 @@
 package com.generix.legalreferential.service.impl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.feignClient.Interfaces.PPFInterfaceLigneAnnuaire;
@@ -29,10 +31,12 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressL
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -42,17 +46,16 @@ import feign.FeignException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.UnknownContentTypeException;
-import org.springframework.web.server.ResponseStatusException;
 import org.zalando.problem.Status;
 
 import javax.persistence.EntityNotFoundException;
@@ -88,10 +91,14 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private RoutingCodeService routingCodeService;
 
+    private final ObjectMapper objectMapper ;
 
     private PlatformService platformService;
 
-    public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, PlatformService platformService) {
+    @Value("${app.ppf.enabled}")
+    private boolean usePpfCall;
+
+    public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, ObjectMapper objectMapper, PlatformService platformService) {
         this.addressLineRepository = addressLineRepository;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapper = annuaireAddressLineMapper;
@@ -100,6 +107,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         this.sirenService = sirenService;
         this.siretService = siretService;
         this.routingCodeService = routingCodeService;
+        this.objectMapper = objectMapper;
         this.platformService = platformService;
     }
 
@@ -113,58 +121,75 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     @Override
-    public void deleteAnnuaireAddresseLine(Long idInstance) {
+    public void deleteAnnuaireAddresseLine( String language ,Long idInstance) {
         this.log.debug("Request to delete AddressLine : {}", idInstance);
         // Find the line by idInstance
         Optional<AddressLine> annuaireAddressLine = addressLineRepository.findById(idInstance);
         if (!annuaireAddressLine.isPresent()) {
             throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
         }
-        Boolean responseForDeleteFromPPFService = ppfService.deleteAnnuaireAdresseLine(idInstance);
-        if (responseForDeleteFromPPFService) {
-            addressLineRepository.deleteById(idInstance);
+        ResponseEntity response = ppfInterfaceLigneAnnuaire.deleteAnnuaireAddresseLine(language , null , idInstance);
+        if (response.getStatusCode().is2xxSuccessful()) {
+            annuaireAddressLine.get().setNature(Nature.M);
+            addressLineRepository.save(annuaireAddressLine.get());
         } else {
-            throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
+            throw new AnnuaireException(response.getBody().toString(),ENTITY_NAME,"errorDelete" , Status.valueOf(response.getStatusCode().toString()));
 
         }
     }
 
-
     @Transactional
     @Override
-    public AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements , String language) {
+    public AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(
+        AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody,
+        List<String> rattachements,
+        String language
+    ) {
         this.log.debug("Request to create AddressLine : {}", annuaireAdressLineRequestBody);
+
         if (!isRattachementCompatibleWithRequest(annuaireAdressLineRequestBody, rattachements)) {
-            throw new AnnuaireException("Les rattachements ne sont pas compatibles avec la requête fournie", ENTITY_NAME, "incompatibleRattachement",Status.UNPROCESSABLE_ENTITY);
+            throw new AnnuaireException(
+                "Les rattachements ne sont pas compatibles avec la requête fournie",
+                ENTITY_NAME,
+                "incompatibleRattachement",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
         try {
-            AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = ppfInterfaceLigneAnnuaire.createLigneAnnuaire
-                (language,
+           AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = null;
+            if (usePpfCall) {
+                ResponseEntity<AnnuaireAddressLineRequestResponse> ppfResponse = ppfInterfaceLigneAnnuaire.createLigneAnnuaire(
+                    language,
                     rattachements,
                     annuaireAdressLineRequestBody
                 );
-            if (annuaireAddressLineRequestResponse == null) {
-                throw new AnnuaireException("Received a null response from PPF service when creating Annuaire Address Line", ENTITY_NAME, "nullResponse",Status.BAD_GATEWAY);
+                if (!ppfResponse.getStatusCode().is2xxSuccessful()) {
+                    throw new AnnuaireException(
+                        "Received a null response from PPF service when creating Annuaire Address Line",
+                        ENTITY_NAME,
+                        "nullResponse",
+                        Status.BAD_GATEWAY
+                    );
+                }
+                annuaireAddressLineRequestResponse = ppfResponse.getBody();
+            } else {
+                annuaireAddressLineRequestResponse = new AnnuaireAddressLineRequestResponse(addressLineRepository.getMaxInstanceId(),
+                   "adr"+addressLineRepository.getMaxInstanceId(),annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() );
             }
+
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineRequestResponse, annuaireAdressLineRequestBody);
             save(addressLineDTO);
             return annuaireAddressLineRequestResponse;
-        }
-        catch (UnknownContentTypeException e) {
-            // Handle cases where the response is not JSON (e.g., HTML error page)
-            String errorMessage = "The external API returned an unexpected response format: " + e;
-            log.error(errorMessage, e);
-            throw new ResponseStatusException(
-                HttpStatus.BAD_GATEWAY,
-                "Error calling PPF service: " + errorMessage
-            );
-        }
-        catch (FeignException e) {
+        } catch (FeignException e) {
             log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
-            throw new AnnuaireException("Error calling PPF service: " + e.getMessage(), ENTITY_NAME, "feignError", Status.BAD_GATEWAY);
-        }
-        catch (Exception e) {
-            throw new AnnuaireException("Unable to create Annuaire Address Line due to an unexpected error", ENTITY_NAME, "serviceError",Status.BAD_GATEWAY);
+            throw extractDetailsFromFeignException(e);
+        } catch (Exception e) {
+            throw new AnnuaireException(
+                "Unable to create Annuaire Address Line due to an unexpected error",
+                ENTITY_NAME,
+                "serviceError",
+                Status.BAD_GATEWAY
+            );
         }
     }
 
@@ -431,42 +456,41 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-
-        if (updateBody.getPeriodeEffet() == null || updateBody.getInformationAnnuaire() == null) {
-            throw new AnnuaireException(
-                "Periode et InformationAnnuaire sont obligatoires",
-                ENTITY_NAME,
-                "missingDateInformationAnnuaire",
-                Status.UNPROCESSABLE_ENTITY
-            );
-        }
-
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance)
             .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
 
-        if (updateBody.getInformationAnnuaire() == null) {
-            updateBody.setInformationAnnuaire(new InformationAnnuaireDTO());
-        }
-        if (updateBody.getPeriodeEffet() == null) {
-            updateBody.setPeriodeEffet(new PeriodeEffetDTO());
-        }
+
 
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
-            annuaireAddressLineUpdateResponse = ppfInterfaceLigneAnnuaire.updatePatchLigneAnnuaire(
-                language,
-                rattachements,
-                idInstance,
-                updateBody
-            );
-
-            if (annuaireAddressLineUpdateResponse == null) {
-                throw new AnnuaireException(
-                    "Received a null response from PPF service when patching Annuaire Address Line",
-                    ENTITY_NAME,
-                    "nullResponse",
-                    Status.BAD_GATEWAY
+            if(usePpfCall) {
+                ResponseEntity<AnnuaireAddressLineRequestResponse> UpdateResponse = ppfInterfaceLigneAnnuaire.updatePatchLigneAnnuaire(
+                    language,
+                    rattachements,
+                    idInstance,
+                    updateBody
                 );
+
+                if (!UpdateResponse.getStatusCode().is2xxSuccessful()) {
+                    throw new AnnuaireException(
+                        "Received a null response from PPF service when patching Annuaire Address Line",
+                        ENTITY_NAME,
+                        "nullResponse",
+                        Status.BAD_GATEWAY
+                    );
+                }
+                annuaireAddressLineUpdateResponse = UpdateResponse.getBody();
+            }
+            else {
+                annuaireAddressLineUpdateResponse= new AnnuaireAddressLineRequestResponse(idInstance,
+                    existingAddressLine.getAddressLineID()
+                    ,existingAddressLine.getEffectBeginDate().toString());
+            }
+            if (updateBody.getInformationAnnuaire() == null) {
+                updateBody.setInformationAnnuaire(new InformationAnnuaireDTO());
+            }
+            if (updateBody.getPeriodeEffet() == null) {
+                updateBody.setPeriodeEffet(new PeriodeEffetDTO());
             }
 
             updateBody = annuaireAddressLineMapper.toRequestBody(updateBody, existingAddressLine);
@@ -485,17 +509,12 @@ public class AddressLineServiceImpl implements AddressLineService {
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
 
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
-            addressLine.setCreationDate(existingAddressLine.getCreationDate()); // Preserve the creation date
+            addressLine.setCreationDate(existingAddressLine.getCreationDate());
             this.addressLineRepository.save(addressLine);
 
         } catch (FeignException e) {
             log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
-            throw new AnnuaireException(
-                "Error calling PPF service: " + e.getMessage(),
-                ENTITY_NAME,
-                "feignError",
-                Status.BAD_GATEWAY
-            );
+            throw extractDetailsFromFeignException(e);
         } catch (Exception e) {
             log.error("Unexpected error while patching Annuaire Address Line: {}", e.getMessage(), e);
             throw new AnnuaireException(
@@ -524,15 +543,8 @@ public class AddressLineServiceImpl implements AddressLineService {
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
 
         if (!existingAddressLine.isPresent()) {
-            // If the address line does not exist, create a new one
             annuaireAddressLineUpdateResponse = createAnnuaireAddresseLine(updateBody, rattachements , language);
-            // or throw exception
-          /*  throw new AnnuaireException(
-                "Ligne annuaire n'existe pas",
-                ENTITY_NAME,
-                "adressLigneNotFound",
-                Status.NOT_FOUND
-            );*/
+
         } else {
             if (rattachements != null && !isRattachementCompatibleWithRequest(updateBody, rattachements)) {
                 throw new AnnuaireException(
@@ -544,22 +556,28 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
 
             try {
-                annuaireAddressLineUpdateResponse = ppfInterfaceLigneAnnuaire.updatePutLigneAnnuaire(
-                    language,
-                    rattachements,
-                    idInstance,
-                    updateBody
-                );
-
-                if (annuaireAddressLineUpdateResponse == null) {
-                    throw new AnnuaireException(
-                        "Received a null response from PPF service when updating Annuaire Address Line",
-                        ENTITY_NAME,
-                        "nullResponse",
-                        Status.BAD_GATEWAY
+                if(usePpfCall) {
+                    annuaireAddressLineUpdateResponse = ppfInterfaceLigneAnnuaire.updatePutLigneAnnuaire(
+                        language,
+                        rattachements,
+                        idInstance,
+                        updateBody
                     );
-                }
 
+                    if (annuaireAddressLineUpdateResponse == null) {
+                        throw new AnnuaireException(
+                            "Received a null response from PPF service when updating Annuaire Address Line",
+                            ENTITY_NAME,
+                            "nullResponse",
+                            Status.BAD_GATEWAY
+                        );
+                    }
+                }
+                else {
+                    annuaireAddressLineUpdateResponse= new AnnuaireAddressLineRequestResponse(idInstance,
+                        existingAddressLine.get().getAddressLineID()
+                        ,updateBody.getPeriodeEffet().getDateDebutEffet());
+                }
                 AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
 
                 AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
@@ -568,12 +586,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
             } catch (FeignException e) {
                 log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
-                throw new AnnuaireException(
-                    "Error calling PPF service: " + e.getMessage(),
-                    ENTITY_NAME,
-                    "feignError",
-                    Status.BAD_GATEWAY
-                );
+                throw extractDetailsFromFeignException(e);
             } catch (Exception e) {
                 log.error("Unexpected error while updating Annuaire Address Line: {}", e.getMessage(), e);
                 throw new AnnuaireException(
@@ -586,6 +599,16 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
 
         return annuaireAddressLineUpdateResponse;
+    }
+    private AnnuaireException extractDetailsFromFeignException(FeignException e) {
+        try {
+            String responseBody = e.contentUTF8();
+            JsonNode jsonNode = objectMapper.readTree(responseBody);
+            return new AnnuaireException(jsonNode.path("title").asText() , ENTITY_NAME ,jsonNode.path("message").asText() , Status.valueOf(e.status()));
+
+        } catch (IOException ex) {
+            return new AnnuaireException("error" , ENTITY_NAME ,"error" , Status.valueOf(e.status()));
+        }
     }
     private AnnuaireAddressLineResponse getListByAllFilters(
         AnnuaireAddressLineResponse result,

@@ -135,7 +135,7 @@ public class AnnuaireRoutingCodeResource {
         @RequestHeader(value = "PPF-Rattachements", required = false) List<String> rattachements,
         @Valid @RequestBody AnnuaireCodeRoutageRequest request) {
         routingCodeService.validateRequestRoutingcode(request.getSiret(),request.getTypeIdentifiantRoutage(),request.getIdentifiantRoutage(),false,null);
-        AnnuaireCodeRoutageResponse response = routingCodeService.createAnnuaireCodeRoutage(request);
+        AnnuaireCodeRoutageResponse response = routingCodeService.createAnnuaireCodeRoutage(language ,request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -384,7 +384,7 @@ public class AnnuaireRoutingCodeResource {
         @Valid @RequestBody AnnuaireCodeRoutageRequest updateBody) {
 
         routingCodeService.validateRequestRoutingcode(updateBody.getSiret(),updateBody.getTypeIdentifiantRoutage(),updateBody.getIdentifiantRoutage(),true,idInstance);
-        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(idInstance, updateBody, rattachements);
+        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(language ,idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(updatedCodeRoutage);
     }
@@ -508,8 +508,7 @@ public class AnnuaireRoutingCodeResource {
 
         @RequestBody AnnuaireCodeRoutageRequest updateBody) {
 
-        // Perform the update
-        AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(idInstance, updateBody, rattachements);
+        AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(language ,idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(pacthCodeRoutage);
     }

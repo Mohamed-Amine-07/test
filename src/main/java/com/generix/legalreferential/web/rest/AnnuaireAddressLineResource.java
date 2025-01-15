@@ -622,7 +622,7 @@ public class AnnuaireAddressLineResource {
         }
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity<String> deleteAnnuaireAddresseLine(
+    public ResponseEntity<?> deleteAnnuaireAddresseLine(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
@@ -648,7 +648,7 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "integer", format = "int64")
         )
         Long idInstance) {
-        addressLineService.deleteAnnuaireAddresseLine(idInstance);
+        addressLineService.deleteAnnuaireAddresseLine(language , idInstance);
         log.info("Annuaire address line deleted successfully.");
         return ResponseEntity.ok("Annuaire address line deleted successfully.");
     }

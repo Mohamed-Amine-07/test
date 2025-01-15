@@ -67,13 +67,13 @@ public interface RoutingCodeService {
     void delete(Long id);
     Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
 
-    AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
+    AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(String language ,AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
 
     AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance (Long idInstance ,List<String> champs);
 
-    AnnuaireCodeRoutageResponse updateCodeRoutage (Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse updateCodeRoutage (String language , Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
 
-    AnnuaireCodeRoutageResponse patchCodeRoutage (Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse patchCodeRoutage (String language , Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
 
     Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(String siret , String identifiantRoutage, LocalDate dateObservation, List<String> champs, List<String> inclure);
 

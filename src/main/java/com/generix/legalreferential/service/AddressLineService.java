@@ -26,7 +26,7 @@ public interface AddressLineService {
      */
     AddressLineDTO save(AddressLineDTO addressLineDTO);
 
-    void deleteAnnuaireAddresseLine(Long idInstance);
+    void deleteAnnuaireAddresseLine(String language ,Long idInstance);
 
     AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements , String language);
 

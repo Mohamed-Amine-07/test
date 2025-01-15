@@ -8,16 +8,17 @@ import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCod
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.response.*;
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
 
-@FeignClient(name = "PPF-apis-RoutingCode", url = "https://ppf-apis.com", configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-RoutingCode", url = "${ppf.api.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceRoutingCode {
 
     @PostMapping("/api/v2/code-routage")
-    AnnuaireCodeRoutageResponse createCodeRoutage(
+    ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader("Accept-Language") String language,
         @RequestHeader("PPF-Rattachements") List<String> rattachements,
         @RequestBody AnnuaireCodeRoutageRequest request
@@ -31,7 +32,7 @@ public interface PPFInterfaceRoutingCode {
     );
 
     @PutMapping("/api/v2/code-routage/code-routage/{id-instance}")
-    AnnuaireCodeRoutageResponse updatePutCodeRoutage(
+    ResponseEntity<AnnuaireCodeRoutageResponse> updatePutCodeRoutage(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,
@@ -39,12 +40,13 @@ public interface PPFInterfaceRoutingCode {
     );
 
     @PatchMapping("/api/v2/code-routage/code-routage/{id-instance}")
-    AnnuaireCodeRoutageResponse updatePatchCodeRoutage(
+    ResponseEntity<AnnuaireCodeRoutageResponse> updatePatchCodeRoutage(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,
         @RequestBody AnnuaireCodeRoutageRequest updateBody
     );
+
 
     @GetMapping("/api/v2/code-routage/siret:{siret}/code:{identifiant-routage}")
     AnnuaireRoutingCodeWithSirenAndSiret getRoutingCodeByIdentAndSiret(

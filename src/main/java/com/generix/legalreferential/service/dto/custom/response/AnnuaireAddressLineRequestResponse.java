@@ -12,6 +12,12 @@ public class AnnuaireAddressLineRequestResponse implements Serializable {
     public AnnuaireAddressLineRequestResponse() {
     }
 
+    public AnnuaireAddressLineRequestResponse(Long idInstance, String identifiantAdressage, String dateDebutEffet) {
+        this.idInstance = idInstance;
+        this.identifiantAdressage = identifiantAdressage;
+        this.dateDebutEffet = dateDebutEffet;
+    }
+
     public Long getIdInstance() {
         return idInstance;
     }
