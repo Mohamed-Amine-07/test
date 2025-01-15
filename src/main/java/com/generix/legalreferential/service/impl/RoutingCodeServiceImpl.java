@@ -178,7 +178,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     @Override
     public Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(String siret, String identifiantRoutage, LocalDate dateObservation, List<String> champs, List<String> inclure) {
-        return Optional.ofNullable(this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, dateObservation)
+        return Optional.ofNullable(this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage,siret, dateObservation)
                 .map(routingCode -> this.annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(routingCode, champs ,inclure,false)).orElseThrow(() -> new EntityNotFoundException("Routing code not found")));
     }
 
@@ -260,12 +260,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             throw new AnnuaireException("Le identifiantRoutage est obligatoire.", "Routing Code", "identifiantRoutage est null", Status.BAD_REQUEST);
         }
         if (!update) {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, LocalDate.now());
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage,siret, LocalDate.now());
             if (existingRoutingCode.isPresent()) {
                 throw new AnnuaireException("Un autre Routing code existe déjà avec le même SIRET et Identifiant-Routage.", "Routing Code", "IdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
             }
         } else {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, LocalDate.now());
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage,siret, LocalDate.now());
             if (existingRoutingCode.isPresent() && !existingRoutingCode.get().getInstanceID().equals(routingCodeId)) {
                 throw new AnnuaireException("Un autre Routing code existe déjà avec le même SIRET et Identifiant-Routage.", "Routing Code", "IdentifiantRoutage", Status.UNPROCESSABLE_ENTITY);
             }

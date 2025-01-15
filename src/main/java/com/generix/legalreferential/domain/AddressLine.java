@@ -50,7 +50,7 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @Column(name = "effective_end_date", columnDefinition = "DATE")
     private LocalDate effectiveEndDate;
     @NotNull
-    @Column(name = "nature", length = 100, nullable = false)
+    @Column(name = "nature", length = 1, nullable = false)
     @Enumerated(EnumType.STRING)
     private Nature nature;
 
@@ -296,19 +296,24 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
         return getClass().hashCode();
     }
 
-    // prettier-ignore
     @Override
     public String toString() {
         return "AddressLine{" +
-            "id=" + getInstanceID() +
-            ", addressLineID='" + getAddressLineID() + "'" +
-            ", addressSuffix='" + getAddressSuffix() + "'" +
-            ", effectBeginDate='" + getEffectBeginDate() + "'" +
-            ", effectEndDate='" + getEffectEndDate() + "'" +
-            ", creationDate='" + getCreationDate() + "'" +
-            ", creationBy='" + getCreationBy() + "'" +
-            ", lastModificationDate='" + getLastModificationDate() + "'" +
-            ", modifiedBy='" + getModifiedBy() + "'" +
-            "}";
+            "instanceID=" + instanceID +
+            ", addressLineID='" + addressLineID + '\'' +
+            ", addressSuffix='" + addressSuffix + '\'' +
+            ", effectBeginDate=" + effectBeginDate +
+            ", effectEndDate=" + effectEndDate +
+            ", effectiveEndDate=" + effectiveEndDate +
+            ", nature=" + nature +
+            ", creationDate=" + creationDate +
+            ", creationBy='" + creationBy + '\'' +
+            ", lastModificationDate=" + lastModificationDate +
+            ", modifiedBy='" + modifiedBy + '\'' +
+            ", fkAddressLineRoutingCode=" + fkAddressLineRoutingCode +
+            ", fkAddressLineSiren=" + fkAddressLineSiren +
+            ", fkAddressLineSiret=" + fkAddressLineSiret +
+            ", fkAddressLinePlatform=" + fkAddressLinePlatform +
+            '}';
     }
 }
