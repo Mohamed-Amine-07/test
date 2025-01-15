@@ -46,6 +46,7 @@ import static com.generix.legalreferential.config.Constants.SIREN_ROOT;
 public class SirenServiceImpl implements SirenService {
 
     private final Logger log = LoggerFactory.getLogger(SirenServiceImpl.class);
+    private static final String ENTITY_NAME = "AnnuaireSiren";
 
     private final SirenRepository sirenRepository;
 
@@ -148,7 +149,8 @@ public class SirenServiceImpl implements SirenService {
     public SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
 
         if (annuaireSirenRequestFiltresDTO == null) {
-            throw new BadRequestAlertException("Search request cannot be null");
+            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull",Status.BAD_REQUEST);
+
         }
         List<Siren> results;
         List<Sort.Order> orders = new ArrayList<>();

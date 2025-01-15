@@ -8,12 +8,12 @@
 
     <changeSet id="20250109104650" author="system">
         <addColumn tableName="address_line">
-            <column name="nature" type="VARCHAR(100)"/>
+            <column name="nature" type="VARCHAR(1)"/>
         </addColumn>
         <update tableName="address_line">
             <column name="nature" value="D"/>
         </update>
-        <addNotNullConstraint tableName="address_line" columnName="nature" columnDataType="VARCHAR(100)"/>
+        <addNotNullConstraint tableName="address_line" columnName="nature" columnDataType="VARCHAR(1)"/>
     </changeSet>
 
     <changeSet id="20250109104652" author="system">
@@ -22,6 +22,18 @@
                 <constraints nullable="true"/>
             </column>
         </addColumn>
+    </changeSet>
+
+    <changeSet id="20250109104653" author="system">
+        <createIndex tableName="address_line" indexName="idx_address_line_nature">
+            <column name="nature"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20250109104654" author="system">
+        <createIndex tableName="address_line" indexName="idx_address_line_effective_end_date">
+            <column name="effective_end_date"/>
+        </createIndex>
     </changeSet>
 
 </databaseChangeLog>
