@@ -144,7 +144,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 addressLineRepository.save(annuaireAddressLine.get());
             } else {
                 annuaireAddressLine.get().setNature(Nature.M);
-                addressLineRepository.deleteById(idInstance);
+                addressLineRepository.save(annuaireAddressLine.get());
             }
         } catch (FeignException e) {
             log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
