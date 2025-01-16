@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest;
 
+import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.SirenQueryService;
 import com.generix.legalreferential.service.SirenService;
@@ -94,10 +95,11 @@ public class SirenFlux14Resource {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
         SirenDTO sirenDTO = requestFlux14SirenDTOMapper.toSirenDTO(requestFlux14SirenDTO);
-        SirenDTO result = new SirenDTO();
-        switch (requestFlux14SirenDTO.getMotif()) {
-            case "C":
-            case "P":
+        Motif motif = requestFlux14SirenDTO.getMotif();
+
+        switch (motif) {
+            case C:
+            case P:
                 this.sirenService.update(sirenDTO);
                 return ResponseEntity
                     .ok()
@@ -105,7 +107,7 @@ public class SirenFlux14Resource {
                         HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, sirenDTO.getInstanceID().toString())
                     )
                     .body(requestFlux14SirenDTO);
-            case "S":
+            case S:
                 sirenService.delete(sirenDTO.getInstanceID());
                 return ResponseEntity
                     .noContent()

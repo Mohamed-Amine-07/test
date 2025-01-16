@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -34,7 +35,7 @@ public class RequestFlux14SirenDTO implements Serializable {
     private Statut status;
 
     @NotNull
-    private String motif;
+    private Motif motif;
 
     public Long getIdInstance() {
         return idInstance;
@@ -76,11 +77,11 @@ public class RequestFlux14SirenDTO implements Serializable {
         this.status = status;
     }
 
-    public String getMotif() {
+    public Motif getMotif() {
         return motif;
     }
 
-    public void setMotif(String motif) {
+    public void setMotif(Motif motif) {
         this.motif = motif;
     }
 
