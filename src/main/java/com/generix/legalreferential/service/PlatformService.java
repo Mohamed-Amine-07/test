@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.PpfPlatformDTO;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,8 +24,6 @@ public interface PlatformService {
      * @return the persisted entity.
      */
     PlatformDTO update(PlatformDTO platformDTO);
-
-    PpfPlatformDTO updatePlatformFromPPF(PpfPlatformDTO ppfPlatformDTO);
 
     /**
      * Partially updates a platform.

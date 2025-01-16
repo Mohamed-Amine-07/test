@@ -1,9 +1,7 @@
 package com.generix.legalreferential.service.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
-import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
@@ -12,36 +10,23 @@ import javax.validation.constraints.Size;
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Siren} entity.
  */
-@Schema(description = "DTO for the Siren entity")
 public class SirenDTO implements Serializable {
 
     private static final long serialVersionUID = -8894308011177074723L;
-
-    @Schema(description = "Unique ID of the Siren entity", example = "12345", required = true)
-    @NotNull
-    @JsonProperty("instance-id")
     private Long instanceID;
 
-    @Schema(description = "SIREN number (max length: 9)", example = "123456789", required = true)
     @NotNull
     @Size(max = 9)
-    @JsonProperty("siren")
     private String siren;
 
-    @Schema(description = "Name of the company", example = "Generix Corp", required = true)
     @NotNull
     @Size(max = 100)
-    @JsonProperty("raisonSociale")
     private String companyName;
 
-    @Schema(description = "Type of the entity", example = "LEGAL", required = true)
     @NotNull
-    @JsonProperty("typeEntite")
     private TypeEntiteDestinataire entityType;
 
-    @Schema(description = "Status of the entity", example = "ACTIVE", required = true)
     @NotNull
-    @JsonProperty("status")
     private Statut status;
 
     public Long getInstanceID() {

@@ -1,16 +1,13 @@
 package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.PlatformType;
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Platform} entity.
  */
-public class PpfPlatformDTO {
+public class PlatformFlux14DTO {
 
     private Long instanceID;
     private String platformID;
@@ -116,7 +113,7 @@ public class PpfPlatformDTO {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PpfPlatformDTO that = (PpfPlatformDTO) o;
+        PlatformFlux14DTO that = (PlatformFlux14DTO) o;
         return (
             instanceID == that.instanceID &&
             Objects.equals(platformID, that.platformID) &&
