@@ -36,7 +36,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -96,7 +95,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     private PlatformService platformService;
 
     @Value("${ppf.enabled}")
-    private boolean usePpfCall;
+    private boolean ppfEnabled;
 
     public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, ObjectMapper objectMapper, PlatformService platformService) {
         this.addressLineRepository = addressLineRepository;
@@ -131,7 +130,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
         }
         try {
-            if (usePpfCall) {
+            if (ppfEnabled) {
                 ResponseEntity<?> response = ppfInterfaceLigneAnnuaire.deleteAnnuaireAddresseLine(language, null, idInstance);
                 if (!response.getStatusCode().is2xxSuccessful()) {
                     throw new AnnuaireException(
@@ -178,7 +177,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
         try {
            AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = null;
-            if (usePpfCall) {
+            if (ppfEnabled) {
                 ResponseEntity<AnnuaireAddressLineRequestResponse> ppfResponse = ppfInterfaceLigneAnnuaire.createLigneAnnuaire(
                     language,
                     rattachements,
@@ -484,7 +483,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
-            if(usePpfCall) {
+            if(ppfEnabled) {
                 ResponseEntity<AnnuaireAddressLineRequestResponse> UpdateResponse = ppfInterfaceLigneAnnuaire.updatePatchLigneAnnuaire(
                     language,
                     rattachements,
@@ -577,7 +576,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
 
             try {
-                if(usePpfCall) {
+                if(ppfEnabled) {
                     annuaireAddressLineUpdateResponse = ppfInterfaceLigneAnnuaire.updatePutLigneAnnuaire(
                         language,
                         rattachements,

@@ -27,7 +27,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireRoutingCodeMapper;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import feign.FeignException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +63,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     private final RoutingCodeMapper routingCodeMapper;
     @Value("${ppf.enabled}")
-    private boolean usePpfCall;
+    private boolean ppfEnabled;
 
     public RoutingCodeServiceImpl(RoutingCodeRepository routingCodeRepository, AnnuaireRoutingCodeMapper annuaireCodeRoutageRequest, PPFInterfaceRoutingCode ppfInterfaceRoutingCode, SiretService siretService, ObjectMapper objectMapper, AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper, RoutingCodeMapper routingCodeMapper) {
         this.routingCodeRepository = routingCodeRepository;
@@ -139,7 +138,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
         try {
             AnnuaireCodeRoutageResponse annuaireCodeRoutageResponse =null;
-            if(usePpfCall) {
+            if(ppfEnabled) {
                 ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.createCodeRoutage(
                     language,
                     null,
@@ -211,7 +210,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 .orElseThrow(() -> new EntityNotFoundException("Routing code not found"));
             AnnuaireCodeRoutageResponse annuaireCodeRoutageResponse = null;
 
-            if (usePpfCall) {
+            if (ppfEnabled) {
                 ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.updatePutCodeRoutage(
                     language,
                     null,
@@ -268,7 +267,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
             AnnuaireCodeRoutageResponse annuaireCodeRoutageResponse = null;
 
-            if (usePpfCall) {
+            if (ppfEnabled) {
                 ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.updatePatchCodeRoutage(
                     language,
                     null,
