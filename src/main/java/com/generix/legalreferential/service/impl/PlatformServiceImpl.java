@@ -4,6 +4,7 @@ import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.PpfPlatformDTO;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -48,6 +49,14 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     @Override
+    public PpfPlatformDTO updatePlatformFromPPF(PpfPlatformDTO ppfPlatformDTO) {
+        log.debug("Request to update Platform with data from ppf: {}", ppfPlatformDTO);
+        Platform platform = platformMapper.toEntityFromPpf(ppfPlatformDTO);
+        platform = platformRepository.save(platform);
+        return platformMapper.toDtoFromPpf(platform);
+    }
+
+    @Override
     public Optional<PlatformDTO> partialUpdate(PlatformDTO platformDTO) {
         log.debug("Request to partially update Platform : {}", platformDTO);
 
@@ -84,7 +93,6 @@ public class PlatformServiceImpl implements PlatformService {
 
     @Override
     public Optional<PlatformDTO> findByMatricule(String matricule) {
-
         log.debug("Request to get Platform : {}", matricule);
         return platformRepository.findByPlatformMatricule(matricule).map(platformMapper::toDto);
     }

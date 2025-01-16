@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.PlatformQueryService;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.criteria.PlatformCriteria;
 import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.PpfPlatformDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
@@ -226,5 +227,19 @@ public class PlatformResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(this.applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    ///internal apis
+
+    @PutMapping("/v1/plateforme")
+    public ResponseEntity<PpfPlatformDTO> updatePlatformFromPpf(@Valid @RequestBody PpfPlatformDTO ppfPlatformDTO) {
+        if (ppfPlatformDTO.getInstanceID() == null) {
+            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        }
+        PpfPlatformDTO result = this.platformService.updatePlatformFromPPF(ppfPlatformDTO);
+        return ResponseEntity
+            .ok()
+            .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, ppfPlatformDTO.getInstanceID().toString()))
+            .body(result);
     }
 }
