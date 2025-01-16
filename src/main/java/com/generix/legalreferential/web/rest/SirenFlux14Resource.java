@@ -4,6 +4,8 @@ import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.SirenQueryService;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
+import com.generix.legalreferential.service.mapper.RequestFlux14SirenDTOMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -19,7 +21,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
 
 /**
@@ -40,14 +45,11 @@ public class SirenFlux14Resource {
 
     private final SirenService sirenService;
 
-    private final SirenRepository sirenRepository;
+    private final RequestFlux14SirenDTOMapper requestFlux14SirenDTOMapper;
 
-    private final SirenQueryService sirenQueryService;
-
-    public SirenFlux14Resource(SirenService sirenService, SirenRepository sirenRepository, SirenQueryService sirenQueryService) {
+    public SirenFlux14Resource(SirenService sirenService, RequestFlux14SirenDTOMapper requestFlux14SirenDTOMapper) {
         this.sirenService = sirenService;
-        this.sirenRepository = sirenRepository;
-        this.sirenQueryService = sirenQueryService;
+        this.requestFlux14SirenDTOMapper = requestFlux14SirenDTOMapper;
     }
 
     @PutMapping("/siren")
@@ -60,57 +62,59 @@ public class SirenFlux14Resource {
             @ApiResponse(
                 responseCode = "200",
                 description = "OK - Operation succeeded",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14SirenDTO.class))
             ),
-            @ApiResponse(
-                responseCode = "400",
-                description = "Error 400 : Bad request.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "404",
-                description = "Error 403 : Forbidden.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "500",
-                description = "Internal server error",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
+            @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
-    public ResponseEntity<SirenDTO> patchSiren(
+    public ResponseEntity<RequestFlux14SirenDTO> patchSiren(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a SIREN record.",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = SirenDTO.class),
+                schema = @Schema(implementation = RequestFlux14SirenDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
                     "  \"motif\": \"C\",\n" +
                     "  \"status\": \"A\",\n" +
-                    "  \"instance-id\": 12345,\n" +
+                    "  \"idInstance\": 12345,\n" +
                     "  \"siren\": \"string\",\n" +
                     "  \"raisonSociale\": \"string\",\n" +
                     "  \"typeEntite\": \"PUBLIQUE\"\n" +
                     "}"
                 )
             )
-        ) @Valid @RequestBody SirenDTO sirenDTO
+        ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
     ) throws URISyntaxException {
-        this.log.debug("REST request to update Lelgal entity (siren) : {}", sirenDTO);
+        this.log.debug("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
 
-        if (sirenDTO.getInstanceID() == null) {
+        if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        /*    if (!this.sirenRepository.existsById(sirenDTO.getInstanceID())) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnstancenotfound");
-        }*/
-
-        SirenDTO result = this.sirenService.update(sirenDTO);
-        return ResponseEntity
-            .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, sirenDTO.getInstanceID().toString()))
-            .body(result);
+        SirenDTO sirenDTO = requestFlux14SirenDTOMapper.toSirenDTO(requestFlux14SirenDTO);
+        SirenDTO result = new SirenDTO();
+        switch (requestFlux14SirenDTO.getMotif()) {
+            case "C":
+            case "P":
+                this.sirenService.update(sirenDTO);
+                return ResponseEntity
+                    .ok()
+                    .headers(
+                        HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, sirenDTO.getInstanceID().toString())
+                    )
+                    .body(requestFlux14SirenDTO);
+            case "S":
+                sirenService.delete(sirenDTO.getInstanceID());
+                return ResponseEntity
+                    .noContent()
+                    .headers(
+                        HeaderUtil.createEntityDeletionAlert(this.applicationName, true, ENTITY_NAME, sirenDTO.getInstanceID().toString())
+                    )
+                    .build();
+            default:
+                throw new BadRequestAlertException("Invalid Motif", ENTITY_NAME, "invalidmotif");
+        }
     }
 }
