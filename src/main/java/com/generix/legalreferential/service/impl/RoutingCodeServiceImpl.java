@@ -62,8 +62,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     private final AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper;
 
     private final RoutingCodeMapper routingCodeMapper;
-    @Value("${ppf.enabled}")
-    private boolean ppfEnabled;
+    //@Value("${ppf.enabled}")
+    private boolean ppfEnabled = false;
 
     public RoutingCodeServiceImpl(RoutingCodeRepository routingCodeRepository, AnnuaireRoutingCodeMapper annuaireCodeRoutageRequest, PPFInterfaceRoutingCode ppfInterfaceRoutingCode, SiretService siretService, ObjectMapper objectMapper, AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper, RoutingCodeMapper routingCodeMapper) {
         this.routingCodeRepository = routingCodeRepository;
@@ -154,7 +154,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 annuaireCodeRoutageResponse = ppfResponse.getBody();
             }
             else {
-                annuaireCodeRoutageResponse = new AnnuaireCodeRoutageResponse(routingCodeRepository.findMaxInstanceID() ,
+                annuaireCodeRoutageResponse = new AnnuaireCodeRoutageResponse(routingCodeRepository.findMaxInstanceID()+1 ,
                     annuaireCodeRoutageRequest.getSiret(),
                     annuaireCodeRoutageRequest.getIdentifiantRoutage());
             }
