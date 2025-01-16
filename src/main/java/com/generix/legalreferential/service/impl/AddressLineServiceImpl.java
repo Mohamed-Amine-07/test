@@ -624,7 +624,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         try {
             String responseBody = e.contentUTF8();
             JsonNode jsonNode = objectMapper.readTree(responseBody);
-            return new AnnuaireException(jsonNode.path("title").asText() , ENTITY_NAME ,jsonNode.path("message").asText() , Status.valueOf(e.status()));
+            return new AnnuaireException(jsonNode.path("title").asText() , ENTITY_NAME ,jsonNode.path("detail").asText() , Status.valueOf(e.status()));
 
         } catch (IOException ex) {
             return new AnnuaireException("error" , ENTITY_NAME ,"error" , Status.valueOf(e.status()));
