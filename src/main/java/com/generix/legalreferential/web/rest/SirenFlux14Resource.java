@@ -26,7 +26,7 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
  */
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/flux14/v1")
 @PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
 public class SirenFlux14Resource {
