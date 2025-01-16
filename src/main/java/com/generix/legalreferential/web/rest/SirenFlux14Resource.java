@@ -62,9 +62,21 @@ public class SirenFlux14Resource {
                 description = "OK - Operation succeeded",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenDTO.class))
             ),
-            @ApiResponse(responseCode = "400", description = "Error 400 : Bad request."),
-            @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden."),
-            @ApiResponse(responseCode = "500", description = "Internal server error"),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Error 400 : Bad request.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Error 403 : Forbidden.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Internal server error",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
         }
     )
     public ResponseEntity<SirenDTO> patchSiren(
