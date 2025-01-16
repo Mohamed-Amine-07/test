@@ -354,6 +354,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "default",
                 description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
                 content = {
@@ -563,7 +573,9 @@ public class AnnuaireAddressLineResource {
         value = {
             @ApiResponse(
                 responseCode = "204",
-                description = "La ressource a été supprimée."
+                description = "La ressource a été supprimée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -598,6 +610,16 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
@@ -650,7 +672,7 @@ public class AnnuaireAddressLineResource {
         Long idInstance) {
         addressLineService.deleteAnnuaireAddresseLine(language , idInstance);
         log.info("Annuaire address line deleted successfully.");
-        return ResponseEntity.ok("Annuaire address line deleted successfully.");
+        return ResponseEntity.noContent().build();
     }
 
 
@@ -768,6 +790,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais refuse l'accès.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "404",
                 description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
                 content = @Content(schema = @Schema(implementation = Void.class))
@@ -778,8 +810,23 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
@@ -855,6 +902,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais refuse l'accès.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "404",
                 description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
                 content = @Content(schema = @Schema(implementation = Void.class))
@@ -865,8 +922,23 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
