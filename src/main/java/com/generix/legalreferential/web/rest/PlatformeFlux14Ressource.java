@@ -39,14 +39,14 @@ public class PlatformeFlux14Ressource {
     @PutMapping("/plateforme")
     public ResponseEntity<PlatformFlux14DTO> updatePlatformFromPpf(@Valid @RequestBody PlatformFlux14DTO platformFlux14DTO) {
         this.log.debug("REST request to update Platform from Flux 14 : {}", platformFlux14DTO);
-        if (platformFlux14DTO.getInstanceID() == null) {
+        if (platformFlux14DTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
         PlatformFlux14DTO result = this.platformFlux14Service.updatePlatformFlux14(platformFlux14DTO);
         return ResponseEntity
             .ok()
             .headers(
-                HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, platformFlux14DTO.getInstanceID().toString())
+                HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, platformFlux14DTO.getIdInstance().toString())
             )
             .body(result);
     }

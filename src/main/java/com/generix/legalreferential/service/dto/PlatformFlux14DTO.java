@@ -9,104 +9,104 @@ import java.util.Objects;
  */
 public class PlatformFlux14DTO {
 
-    private Long instanceID;
-    private String platformID;
-    private PlatformType platformType;
-    private String platformStatus;
-    private String platformMatricule;
-    private String platformSiren;
-    private String platformCompanyName;
-    private String platformCommercialName;
-    private String platformContactOrUrl;
-    private LocalDate registrationBeginDate;
-    private LocalDate registrationEndDate;
+    private Long idInstance;
+    private String motif;
+    private String statut;
+    private String typePlateforme;
+    private String matriculePlateforme;
+    private String sirenPlateforme;
+    private String raisonSociale;
+    private String appellationCommerciale;
+    private String contactPlateforme;
+    private LocalDate dateDebutImmatriculation;
+    private LocalDate dateFinImmatriculation;
 
-    public Long getInstanceID() {
-        return instanceID;
+    public Long getIdInstance() {
+        return idInstance;
     }
 
-    public void setInstanceID(Long instanceID) {
-        this.instanceID = instanceID;
+    public void setIdInstance(Long idInstance) {
+        this.idInstance = idInstance;
     }
 
-    public String getPlatformID() {
-        return platformID;
+    public String getMotif() {
+        return motif;
     }
 
-    public void setPlatformID(String platformID) {
-        this.platformID = platformID;
+    public void setMotif(String motif) {
+        this.motif = motif;
     }
 
-    public PlatformType getPlatformType() {
-        return platformType;
+    public String getStatut() {
+        return statut;
     }
 
-    public void setPlatformType(PlatformType platformType) {
-        this.platformType = platformType;
+    public void setStatut(String statut) {
+        this.statut = statut;
     }
 
-    public String getPlatformStatus() {
-        return platformStatus;
+    public String getTypePlateforme() {
+        return typePlateforme;
     }
 
-    public void setPlatformStatus(String platformStatus) {
-        this.platformStatus = platformStatus;
+    public void setTypePlateforme(String typePlateforme) {
+        this.typePlateforme = typePlateforme;
     }
 
-    public String getPlatformMatricule() {
-        return platformMatricule;
+    public String getMatriculePlateforme() {
+        return matriculePlateforme;
     }
 
-    public void setPlatformMatricule(String platformMatricule) {
-        this.platformMatricule = platformMatricule;
+    public void setMatriculePlateforme(String matriculePlateforme) {
+        this.matriculePlateforme = matriculePlateforme;
     }
 
-    public String getPlatformSiren() {
-        return platformSiren;
+    public String getSirenPlateforme() {
+        return sirenPlateforme;
     }
 
-    public void setPlatformSiren(String platformSiren) {
-        this.platformSiren = platformSiren;
+    public void setSirenPlateforme(String sirenPlateforme) {
+        this.sirenPlateforme = sirenPlateforme;
     }
 
-    public String getPlatformCompanyName() {
-        return platformCompanyName;
+    public String getRaisonSociale() {
+        return raisonSociale;
     }
 
-    public void setPlatformCompanyName(String platformCompanyName) {
-        this.platformCompanyName = platformCompanyName;
+    public void setRaisonSociale(String raisonSociale) {
+        this.raisonSociale = raisonSociale;
     }
 
-    public String getPlatformCommercialName() {
-        return platformCommercialName;
+    public String getAppellationCommerciale() {
+        return appellationCommerciale;
     }
 
-    public void setPlatformCommercialName(String platformCommercialName) {
-        this.platformCommercialName = platformCommercialName;
+    public void setAppellationCommerciale(String appellationCommerciale) {
+        this.appellationCommerciale = appellationCommerciale;
     }
 
-    public String getPlatformContactOrUrl() {
-        return platformContactOrUrl;
+    public String getContactPlateforme() {
+        return contactPlateforme;
     }
 
-    public void setPlatformContactOrUrl(String platformContactOrUrl) {
-        this.platformContactOrUrl = platformContactOrUrl;
+    public void setContactPlateforme(String contactPlateforme) {
+        this.contactPlateforme = contactPlateforme;
     }
 
-    public LocalDate getRegistrationBeginDate() {
-        return registrationBeginDate;
+    public LocalDate getDateDebutImmatriculation() {
+        return dateDebutImmatriculation;
     }
 
-    public void setRegistrationBeginDate(LocalDate registrationBeginDate) {
-        this.registrationBeginDate = registrationBeginDate;
+    public void setDateDebutImmatriculation(LocalDate dateDebutImmatriculation) {
+        this.dateDebutImmatriculation = dateDebutImmatriculation;
     }
 
-    public LocalDate getRegistrationEndDate() {
-        return registrationEndDate;
+    public LocalDate getDateFinImmatriculation() {
+        return dateFinImmatriculation;
     }
 
-    public void setRegistrationEndDate(LocalDate registrationEndDate) {
-        this.registrationEndDate = registrationEndDate;
+    public void setDateFinImmatriculation(LocalDate dateFinImmatriculation) {
+        this.dateFinImmatriculation = dateFinImmatriculation;
     }
 
     @Override
@@ -115,71 +115,71 @@ public class PlatformFlux14DTO {
         if (o == null || getClass() != o.getClass()) return false;
         PlatformFlux14DTO that = (PlatformFlux14DTO) o;
         return (
-            instanceID == that.instanceID &&
-            Objects.equals(platformID, that.platformID) &&
-            Objects.equals(platformType, that.platformType) &&
-            Objects.equals(platformStatus, that.platformStatus) &&
-            Objects.equals(platformMatricule, that.platformMatricule) &&
-            Objects.equals(platformSiren, that.platformSiren) &&
-            Objects.equals(platformCompanyName, that.platformCompanyName) &&
-            Objects.equals(platformCommercialName, that.platformCommercialName) &&
-            Objects.equals(platformContactOrUrl, that.platformContactOrUrl) &&
-            Objects.equals(registrationBeginDate, that.registrationBeginDate) &&
-            Objects.equals(registrationEndDate, that.registrationEndDate)
+            Objects.equals(idInstance, that.idInstance) &&
+            Objects.equals(motif, that.motif) &&
+            Objects.equals(statut, that.statut) &&
+            Objects.equals(typePlateforme, that.typePlateforme) &&
+            Objects.equals(matriculePlateforme, that.matriculePlateforme) &&
+            Objects.equals(sirenPlateforme, that.sirenPlateforme) &&
+            Objects.equals(raisonSociale, that.raisonSociale) &&
+            Objects.equals(appellationCommerciale, that.appellationCommerciale) &&
+            Objects.equals(contactPlateforme, that.contactPlateforme) &&
+            Objects.equals(dateDebutImmatriculation, that.dateDebutImmatriculation) &&
+            Objects.equals(dateFinImmatriculation, that.dateFinImmatriculation)
         );
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-            instanceID,
-            platformID,
-            platformType,
-            platformStatus,
-            platformMatricule,
-            platformSiren,
-            platformCompanyName,
-            platformCommercialName,
-            platformContactOrUrl,
-            registrationBeginDate,
-            registrationEndDate
+            idInstance,
+            motif,
+            statut,
+            typePlateforme,
+            matriculePlateforme,
+            sirenPlateforme,
+            raisonSociale,
+            appellationCommerciale,
+            contactPlateforme,
+            dateDebutImmatriculation,
+            dateFinImmatriculation
         );
     }
 
     @Override
     public String toString() {
         return (
-            "PpfPlatformDTO{" +
-            "instanceID=" +
-            instanceID +
-            ", platformID='" +
-            platformID +
+            "PlatformFlux14DTO{" +
+            "idInstance=" +
+            idInstance +
+            ", motif='" +
+            motif +
             '\'' +
-            ", platformType='" +
-            platformType +
+            ", statut='" +
+            statut +
             '\'' +
-            ", platformStatus='" +
-            platformStatus +
+            ", typePlateforme='" +
+            typePlateforme +
             '\'' +
-            ", platformMatricule='" +
-            platformMatricule +
+            ", matriculePlateforme='" +
+            matriculePlateforme +
             '\'' +
-            ", platformSiren='" +
-            platformSiren +
+            ", sirenPlateforme='" +
+            sirenPlateforme +
             '\'' +
-            ", platformCompanyName='" +
-            platformCompanyName +
+            ", raisonSociale='" +
+            raisonSociale +
             '\'' +
-            ", platformCommercialName='" +
-            platformCommercialName +
+            ", appellationCommerciale='" +
+            appellationCommerciale +
             '\'' +
-            ", platformContactOrUrl='" +
-            platformContactOrUrl +
+            ", contactPlateforme='" +
+            contactPlateforme +
             '\'' +
-            ", registrationBeginDate=" +
-            registrationBeginDate +
-            ", registrationEndDate=" +
-            registrationEndDate +
+            ", dateDebutImmatriculation=" +
+            dateDebutImmatriculation +
+            ", dateFinImmatriculation=" +
+            dateFinImmatriculation +
             '}'
         );
     }
