@@ -88,19 +88,12 @@ public class RequestFlux14SirenDTO implements Serializable {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         RequestFlux14SirenDTO that = (RequestFlux14SirenDTO) o;
-        return (
-            Objects.equals(idInstance, that.idInstance) &&
-            Objects.equals(siren, that.siren) &&
-            Objects.equals(raisonSociale, that.raisonSociale) &&
-            typeEntite == that.typeEntite &&
-            status == that.status &&
-            motif == that.motif
-        );
+        return Objects.equals(idInstance, that.idInstance);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idInstance, siren, raisonSociale, typeEntite, status, motif);
+        return Objects.hashCode(idInstance);
     }
 
     @Override
