@@ -57,5 +57,4 @@ public interface PlatformService {
     void delete(Long id);
 
     Optional<PlatformDTO> findByMatricule(String matricule);
-
 }
