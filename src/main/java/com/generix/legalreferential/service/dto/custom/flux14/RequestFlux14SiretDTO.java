@@ -1,11 +1,10 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
+import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSirenWithOutSirenDTO;
 import java.io.Serializable;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
@@ -20,7 +19,7 @@ public class RequestFlux14SiretDTO implements Serializable {
 
     private static final long serialVersionUID = 5426300521795993605L;
     private Long idInstance;
-    private String motif;
+    private Motif motif;
 
     @NotNull
     private Statut statut;
@@ -48,11 +47,11 @@ public class RequestFlux14SiretDTO implements Serializable {
         this.idInstance = idInstance;
     }
 
-    public String getMotif() {
+    public Motif getMotif() {
         return motif;
     }
 
-    public void setMotif(String motif) {
+    public void setMotif(Motif motif) {
         this.motif = motif;
     }
 
