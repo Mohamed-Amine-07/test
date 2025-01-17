@@ -2,12 +2,13 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -55,7 +56,6 @@ public interface SirenService {
      */
     Optional<SirenDTO> findOne(Long id);
 
-
     Optional<SirenDTO> findBySiern(String siren);
 
     /**
@@ -80,7 +80,13 @@ public interface SirenService {
      * @return the entity
      */
     Optional<AnnuaireSirenResponse> findByIdInstance(Long siren, List<String> champs);
+
     SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO);
 
-
+    /**
+     * Methode used to update Siren from incoming flux 14 request
+     * @param requestFlux14SirenDTO
+     * @return
+     */
+    SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO);
 }

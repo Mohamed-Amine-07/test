@@ -14,7 +14,7 @@ import tech.jhipster.config.apidoc.customizer.JHipsterOpenApiCustomizer;
 public class OpenApiConfiguration {
 
     public static final String API_FIRST_PACKAGE = "com.generix.legalreferential.web.api";
-    public static final String REST_PACKAGE = "com.generix.legalreferential.web.rest";
+    public static final String REST_PACKAGE = "com.generix.legalreferential.web.rest.flux14";
 
     @Bean
     @ConditionalOnMissingBean(name = "apiFirstGroupedOpenAPI")

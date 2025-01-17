@@ -1,8 +1,5 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.flux14;
 
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.repository.SirenRepository;
-import com.generix.legalreferential.service.SirenQueryService;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
@@ -33,11 +30,11 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/flux14/v1")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER)")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
 public class SirenFlux14Resource {
 
-    private final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);
+    private static final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);
 
     private static final String ENTITY_NAME = "legalReferentialSiren";
 
@@ -89,34 +86,31 @@ public class SirenFlux14Resource {
             )
         ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
     ) throws URISyntaxException {
-        this.log.debug("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
+        this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
 
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        SirenDTO sirenDTO = requestFlux14SirenDTOMapper.toSirenDTO(requestFlux14SirenDTO);
-        Motif motif = requestFlux14SirenDTO.getMotif();
+        SirenDTO result = sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
+        requestFlux14SirenDTO.setIdInstance(result.getInstanceID());
 
-        switch (motif) {
-            case C:
-            case P:
-                this.sirenService.update(sirenDTO);
-                return ResponseEntity
-                    .ok()
-                    .headers(
-                        HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, sirenDTO.getInstanceID().toString())
+        if (result != null) {
+            return ResponseEntity
+                .ok()
+                .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
+                .body(requestFlux14SirenDTO);
+        } else {
+            return ResponseEntity
+                .ok()
+                .headers(
+                    HeaderUtil.createEntityDeletionAlert(
+                        applicationName,
+                        true,
+                        "ENTITY_NAME",
+                        requestFlux14SirenDTO.getIdInstance().toString()
                     )
-                    .body(requestFlux14SirenDTO);
-            case S:
-                sirenService.delete(sirenDTO.getInstanceID());
-                return ResponseEntity
-                    .noContent()
-                    .headers(
-                        HeaderUtil.createEntityDeletionAlert(this.applicationName, true, ENTITY_NAME, sirenDTO.getInstanceID().toString())
-                    )
-                    .build();
-            default:
-                throw new BadRequestAlertException("Invalid Motif", ENTITY_NAME, "invalidmotif");
+                )
+                .build();
         }
     }
 }
