@@ -1,4 +1,4 @@
-package com.generix.legalreferential.service.dto;
+package com.generix.legalreferential.service.dto.custom.flux13;
 
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;

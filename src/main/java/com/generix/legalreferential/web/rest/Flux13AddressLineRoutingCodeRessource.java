@@ -1,8 +1,8 @@
 package com.generix.legalreferential.web.rest;
 
 import com.generix.legalreferential.service.Flux13AddressLineRoutingCodeService;
-import com.generix.legalreferential.service.dto.Flux13AddressLineRoutingCodeRequestDTO;
-import com.generix.legalreferential.service.dto.Flux13AddressLineRoutingCodeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.Flux13AddressLineRoutingCodeRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.Flux13AddressLineRoutingCodeResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
