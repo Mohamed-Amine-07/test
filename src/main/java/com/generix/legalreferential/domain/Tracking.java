@@ -2,6 +2,7 @@ package com.generix.legalreferential.domain;
 
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import java.io.Serializable;
+import java.sql.Blob;
 import java.time.LocalDateTime;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -35,7 +36,7 @@ public class Tracking implements Serializable {
 
     @Lob
     @Column(name = "request_content")
-    private byte[] requestContent;
+    private Blob requestContent;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -72,11 +73,11 @@ public class Tracking implements Serializable {
         this.requesterSiren = requesterSiren;
     }
 
-    public byte[] getRequestContent() {
+    public Blob getRequestContent() {
         return requestContent;
     }
 
-    public void setRequestContent(byte[] requestContent) {
+    public void setRequestContent(Blob requestContent) {
         this.requestContent = requestContent;
     }
 

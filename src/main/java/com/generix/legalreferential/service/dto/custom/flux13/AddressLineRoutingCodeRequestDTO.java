@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.Objects;
 
-public class Flux13AddressLineRoutingCodeRequestDTO implements Serializable {
+public class AddressLineRoutingCodeRequestDTO implements Serializable {
 
     private String sirenDemandeur;
 
@@ -41,7 +41,7 @@ public class Flux13AddressLineRoutingCodeRequestDTO implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Flux13AddressLineRoutingCodeRequestDTO that = (Flux13AddressLineRoutingCodeRequestDTO) o;
+        AddressLineRoutingCodeRequestDTO that = (AddressLineRoutingCodeRequestDTO) o;
         return (
             Objects.equals(sirenDemandeur, that.sirenDemandeur) &&
             Objects.equals(codesRoutage, that.codesRoutage) &&

@@ -2,6 +2,7 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import java.io.Serializable;
+import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
@@ -20,7 +21,7 @@ public class TrackingDTO implements Serializable {
     @Size(max = 14)
     private String requesterSiren;
 
-    private byte[] requestContent;
+    private Blob requestContent;
 
     @NotNull
     private RequestStatus requestStatus;
@@ -52,11 +53,11 @@ public class TrackingDTO implements Serializable {
         this.requesterSiren = requesterSiren;
     }
 
-    public byte[] getRequestContent() {
+    public Blob getRequestContent() {
         return requestContent;
     }
 
-    public void setRequestContent(byte[] requestContent) {
+    public void setRequestContent(Blob requestContent) {
         this.requestContent = requestContent;
     }
 

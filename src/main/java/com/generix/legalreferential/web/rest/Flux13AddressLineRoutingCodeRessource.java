@@ -1,8 +1,9 @@
 package com.generix.legalreferential.web.rest;
 
 import com.generix.legalreferential.service.Flux13AddressLineRoutingCodeService;
-import com.generix.legalreferential.service.dto.custom.flux13.Flux13AddressLineRoutingCodeRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.Flux13AddressLineRoutingCodeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeResponseDTO;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -20,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.zalando.problem.Status;
 
 @RestController
 @RequestMapping("/flux13/v1/lignes-annuaire-et-codes-routage")
@@ -43,7 +45,7 @@ public class Flux13AddressLineRoutingCodeRessource {
                 description = "Reponse a une demande d'insertion en masse",
                 content = @Content(
                     mediaType = "application/json",
-                    schema = @Schema(implementation = Flux13AddressLineRoutingCodeResponseDTO.class)
+                    schema = @Schema(implementation = AddressLineRoutingCodeResponseDTO.class)
                 )
             ),
             @ApiResponse(
@@ -67,7 +69,7 @@ public class Flux13AddressLineRoutingCodeRessource {
     @io.swagger.v3.oas.annotations.parameters.RequestBody(
         content = @Content(
             mediaType = "application/json",
-            schema = @Schema(implementation = Flux13AddressLineRoutingCodeRequestDTO.class),
+            schema = @Schema(implementation = AddressLineRoutingCodeRequestDTO.class),
             examples = @ExampleObject(
                 value = "{\n" +
                 "  \"sirenDemandeur\": \"1234456\",\n" +
@@ -97,7 +99,7 @@ public class Flux13AddressLineRoutingCodeRessource {
                 "        \"dateDebutEffet\": \"2023-01-01\",\n" +
                 "        \"dateFinEffet\": \"2023-01-31\"\n" +
                 "      },\n" +
-                "      \"informationAdressage\": {\n" +
+                "      \"informationAnnuaire\": {\n" +
                 "        \"siren\": \"702042755\",\n" +
                 "        \"siret\": \"70204275500240\",\n" +
                 "        \"identifiantRoutage\": \"dcsc456sdcsdcs556\",\n" +
@@ -111,7 +113,7 @@ public class Flux13AddressLineRoutingCodeRessource {
         )
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
-    public ResponseEntity<Flux13AddressLineRoutingCodeResponseDTO> creaeMultipleRoutingCodesAddressLine(
+    public ResponseEntity<AddressLineRoutingCodeResponseDTO> creaeMultipleRoutingCodesAddressLine(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
             in = ParameterIn.QUERY,
@@ -122,15 +124,25 @@ public class Flux13AddressLineRoutingCodeRessource {
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         ) List<String> rattachements,
-        @RequestBody Flux13AddressLineRoutingCodeRequestDTO flux13AddressLineRoutingCodeRequestDTO
+        @RequestBody AddressLineRoutingCodeRequestDTO addressLineRoutingCodeRequestDTO
     ) {
         this.log.debug("REST request to generate an xml file with multiple routing codes and address lines");
 
-        Flux13AddressLineRoutingCodeResponseDTO response = flux13AddressLineRoutingCodeService.creaeMultipleRoutingCodesAddressLine(
-            flux13AddressLineRoutingCodeRequestDTO,
-            rattachements
-        );
-        this.log.info("Generating xml file with address lines and routing codes has been done succesfully");
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        try {
+            AddressLineRoutingCodeResponseDTO response = flux13AddressLineRoutingCodeService.creaeMultipleRoutingCodesAddressLine(
+                addressLineRoutingCodeRequestDTO,
+                rattachements
+            );
+
+            this.log.info("Generating xml file with address lines and routing codes has been done succesfully");
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        } catch (Exception e) {
+            throw new AnnuaireException(
+                "Erreur lors du dépot de multiple de codes routages et de lignes d'annuaire",
+                "Flux13AddressLineRoutingCodeRessource",
+                "serviceError",
+                Status.INTERNAL_SERVER_ERROR
+            );
+        }
     }
 }

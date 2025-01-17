@@ -1,12 +1,12 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.service.dto.custom.flux13.Flux13AddressLineRoutingCodeRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.Flux13AddressLineRoutingCodeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeResponseDTO;
 import java.util.List;
 
 public interface Flux13AddressLineRoutingCodeService {
-    Flux13AddressLineRoutingCodeResponseDTO creaeMultipleRoutingCodesAddressLine(
-        Flux13AddressLineRoutingCodeRequestDTO flux13AddressLineRoutingCodeRequestDTO,
+    AddressLineRoutingCodeResponseDTO creaeMultipleRoutingCodesAddressLine(
+        AddressLineRoutingCodeRequestDTO addressLineRoutingCodeRequestDTO,
         List<String> rattachements
-    );
+    ) throws Exception;
 }
