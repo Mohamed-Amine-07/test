@@ -14,6 +14,7 @@ import tech.jhipster.config.apidoc.customizer.JHipsterOpenApiCustomizer;
 public class OpenApiConfiguration {
 
     public static final String API_FIRST_PACKAGE = "com.generix.legalreferential.web.api";
+    public static final String REST_PACKAGE = "com.generix.legalreferential.web.rest";
 
     @Bean
     @ConditionalOnMissingBean(name = "apiFirstGroupedOpenAPI")
@@ -28,6 +29,19 @@ public class OpenApiConfiguration {
             .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
             .packagesToScan(API_FIRST_PACKAGE)
             .pathsToMatch(properties.getDefaultIncludePattern())
+            .build();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "apiGroupedFlux13")
+    public GroupedOpenApi apiGroupedFlux13(JHipsterOpenApiCustomizer jhipsterOpenApiCustomizer, JHipsterProperties jHipsterProperties) {
+        JHipsterProperties.ApiDocs properties = jHipsterProperties.getApiDocs();
+        return GroupedOpenApi
+            .builder()
+            .group("flux13")
+            .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
+            .packagesToScan(REST_PACKAGE)
+            .pathsToMatch("/flux13/**")
             .build();
     }
 }
