@@ -41,7 +41,7 @@ public interface PPFInterfaceLigneAnnuaire {
     );
 
     @DeleteMapping("/api/v2/ligne-annuaire/id-instance/{id-instance}")
-    ResponseEntity<?> deleteAnnuaireAddresseLine(
+    ResponseEntity<Void> deleteAnnuaireAddresseLine(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance
