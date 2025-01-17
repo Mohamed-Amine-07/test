@@ -3,15 +3,10 @@ package com.generix.legalreferential.service.impl;
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformFlux14Service;
-import com.generix.legalreferential.service.dto.PlatformDTO;
 import com.generix.legalreferential.service.dto.PlatformFlux14DTO;
 import com.generix.legalreferential.service.mapper.PlatformFlux14Mapper;
-import com.generix.legalreferential.service.mapper.PlatformMapper;
-import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
