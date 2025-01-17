@@ -643,8 +643,8 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity<?> deleteAnnuaireAddresseLine(
+    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    public ResponseEntity<Void> deleteAnnuaireAddresseLine(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
         @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" +
@@ -656,21 +656,17 @@ public class AnnuaireAddressLineResource {
         @RequestParam(value = "PPF-Rattachements", required = false)
         @Parameter(
             description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
-
-
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
-        )
-        List<String> rattachements,
+        ) List<String> rattachements,
         @PathVariable(name = "id-instance", required = true)
         @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
-        )
-        Long idInstance) {
-        addressLineService.deleteAnnuaireAddresseLine(language , idInstance);
+        ) Long idInstance) {
+        addressLineService.deleteAnnuaireAddresseLine(language, idInstance);
         log.info("Annuaire address line deleted successfully.");
         return ResponseEntity.noContent().build();
     }

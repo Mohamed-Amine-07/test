@@ -227,7 +227,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 annuaireCodeRoutageResponse = ppfResponse.getBody();
             } else {
                 annuaireCodeRoutageResponse = new AnnuaireCodeRoutageResponse();
-                annuaireCodeRoutageResponse.setIdInstance(routingCodeDTO.getInstanceID());
+                annuaireCodeRoutageResponse.setIdInstance(idInstance);
                 annuaireCodeRoutageResponse.setIdentifiantRoutage(routingCodeDTO.getRoutingCodeID());
                 annuaireCodeRoutageResponse.setSiret(routingCodeDTO.getFkRoutingCodeSiret().getSiret());
             }

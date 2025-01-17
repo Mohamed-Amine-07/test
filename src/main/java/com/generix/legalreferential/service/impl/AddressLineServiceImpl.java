@@ -131,7 +131,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
         try {
             if (ppfEnabled) {
-                ResponseEntity<?> response = ppfInterfaceLigneAnnuaire.deleteAnnuaireAddresseLine(language, null, idInstance);
+                ResponseEntity<Void> response = ppfInterfaceLigneAnnuaire.deleteAnnuaireAddresseLine(language, null, idInstance);
                 if (!response.getStatusCode().is2xxSuccessful()) {
                     throw new AnnuaireException(
                         "Failed to delete Annuaire Address Line via PPF service",
@@ -522,7 +522,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 updateBody.getInformationAnnuaire().getSuffixeAdressage(),
                 updateBody.getPeriodeEffet().getDateDebutEffet(),
                 updateBody.getPeriodeEffet().getDateFinEffet(),
-                Boolean.TRUE
+                Boolean.FALSE
             );
             annuaireAddressLineMapper.hasFkFieldsInRequest(updateBody, existingAddressLine);
 
