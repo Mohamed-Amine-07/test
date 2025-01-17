@@ -105,14 +105,10 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
         annuaireAddressLineDTO.setCreePar(addressLine.getCreationBy());
         annuaireAddressLineDTO.setDateCreation(addressLine.getCreationDate());
         annuaireAddressLineDTO.setDateDebutEffet(addressLine.getEffectBeginDate());
-        annuaireAddressLineDTO.setDateDerniereModification(
-            addressLine.getLastModificationDate().atZone(ZoneId.systemDefault()).toLocalDate()
-        );
         annuaireAddressLineDTO.setDateFinEffet(addressLine.getEffectEndDate());
         annuaireAddressLineDTO.setIdentifiantAdressage(addressLine.getAddressLineID());
-        annuaireAddressLineDTO.setModifieePar(addressLine.getModifiedBy());
         annuaireAddressLineDTO.setSuffixeAdressage(addressLine.getAddressSuffix());
-
+        annuaireAddressLineDTO.setDateFinEffective(addressLine.getEffectiveEndDate());
         RoutingCode routingCode;
         Siret siret;
         Siren siren;

@@ -43,6 +43,7 @@ import javax.persistence.EntityNotFoundException;
 @Service
 @Transactional
 public class SiretServiceImpl implements SiretService {
+    private static final String ENTITY_NAME = "AnnuaireSiret";
 
     private final Logger log = LoggerFactory.getLogger(SiretServiceImpl.class);
 
@@ -152,7 +153,8 @@ public class SiretServiceImpl implements SiretService {
     public SearchAnnuaireSiretResponse searchByCriteria(AnnuaireSiretRequestFiltresDTO searchRequest) {
 
         if (searchRequest == null) {
-            throw new BadRequestAlertException("Search request cannot be null");
+            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull",Status.BAD_REQUEST);
+
         }
         List<Siret> results;
         List<Sort.Order> orders = new ArrayList<>();
@@ -176,7 +178,8 @@ public class SiretServiceImpl implements SiretService {
             Page<Siret> resultsPage = siretRepository.findAll(specification, pageable);
 
         if (resultsPage.isEmpty()) {
-            throw new BadRequestAlertException("No Siret records found for the given criteria.");
+            throw new AnnuaireException("No Siret records found for the given criteria.", ENTITY_NAME, "noSiretFound",Status.NOT_FOUND);
+
         }
 
         results = resultsPage.getContent();

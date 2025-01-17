@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.*;
@@ -204,7 +205,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
-
+        addressLineDTO.setNature(Nature.D);
         return addressLineDTO;
     }
 
