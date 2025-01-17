@@ -1,20 +1,16 @@
 package com.generix.legalreferential.service.impl;
 
-import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretService;
-import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChampRoutingCode;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
-import com.generix.legalreferential.service.dto.custom.filter.*;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
@@ -24,11 +20,9 @@ import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -208,10 +202,10 @@ public class SiretServiceImpl implements SiretService {
     public SiretDTO updateSiretFromFlux14(RequestFlux14SiretDTO requestFlux14SiretDTO) {
         SiretDTO siretDTO = requestFlux14SiretDTOMapper.toSiretDTO(requestFlux14SiretDTO);
         Motif motif = requestFlux14SiretDTO.getMotif();
-
         switch (motif) {
             case C:
             case P:
+                //TODO Should we search for siren and link it?
                 update(siretDTO);
                 return siretDTO;
             case S:

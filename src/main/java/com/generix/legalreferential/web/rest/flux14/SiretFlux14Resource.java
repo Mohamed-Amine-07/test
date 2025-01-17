@@ -3,29 +3,27 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretQueryService;
 import com.generix.legalreferential.service.SiretService;
-import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
-import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.net.URI;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import java.net.URISyntaxException;
-import java.util.Objects;
-import java.util.Optional;
 import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
-import tech.jhipster.web.util.ResponseUtil;
 
 /**
  * REST controller for managing {@link com.generix.legalreferential.domain.Siret}.
@@ -54,12 +52,26 @@ public class SiretFlux14Resource {
         this.siretQueryService = siretQueryService;
     }
 
+    @PutMapping("/siret")
+    @Operation(summary = "Etablissement")
+    @ApiResponses(
+        {
+            @ApiResponse(
+                responseCode = "200",
+                description = "OK - Operation succeeded",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14SiretDTO.class))
+            ),
+            @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
+        }
+    )
     public ResponseEntity<RequestFlux14SiretDTO> patchSiret(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a SIRET record.",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = RequestFlux14SirenDTO.class),
+                schema = @Schema(implementation = RequestFlux14SiretDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
                     "  \"idInstance\": 120,\n" +
@@ -90,12 +102,12 @@ public class SiretFlux14Resource {
             )
         ) @Valid @RequestBody RequestFlux14SiretDTO requestFlux14SiretDTO
     ) throws URISyntaxException {
-        this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SiretDTO);
+        this.log.info("REST request to update Etablissement (siret) : {}", requestFlux14SiretDTO);
 
         if (requestFlux14SiretDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        SirenDTO result = siretService.updateSiretFromFlux14(requestFlux14SiretDTO);
+        SiretDTO result = siretService.updateSiretFromFlux14(requestFlux14SiretDTO);
         requestFlux14SiretDTO.setIdInstance(result.getInstanceID());
 
         if (result != null) {
