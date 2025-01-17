@@ -30,10 +30,6 @@ public class RequestFlux14SiretDTO implements Serializable {
     private String siret;
 
     @NotNull
-    @Size(max = 9)
-    private String siren;
-
-    @NotNull
     private EstablishmentType typeEtablissement;
 
     @NotNull
@@ -43,8 +39,6 @@ public class RequestFlux14SiretDTO implements Serializable {
     private AnnuaireAdresseDTO adresse;
 
     private AnnuaireDonneesB2gDTO donneesB2gComplementaires;
-
-    private AnnuaireSirenWithOutSirenDTO uniteLegale;
 
     public Long getIdInstance() {
         return idInstance;
@@ -76,14 +70,6 @@ public class RequestFlux14SiretDTO implements Serializable {
 
     public void setSiret(String siret) {
         this.siret = siret;
-    }
-
-    public String getSiren() {
-        return siren;
-    }
-
-    public void setSiren(String siren) {
-        this.siren = siren;
     }
 
     public EstablishmentType getTypeEtablissement() {
@@ -118,14 +104,6 @@ public class RequestFlux14SiretDTO implements Serializable {
         this.donneesB2gComplementaires = donneesB2gComplementaires;
     }
 
-    public AnnuaireSirenWithOutSirenDTO getUniteLegale() {
-        return uniteLegale;
-    }
-
-    public void setUniteLegale(AnnuaireSirenWithOutSirenDTO uniteLegale) {
-        this.uniteLegale = uniteLegale;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -135,29 +113,16 @@ public class RequestFlux14SiretDTO implements Serializable {
             Objects.equals(motif, that.motif) &&
             statut == that.statut &&
             Objects.equals(siret, that.siret) &&
-            Objects.equals(siren, that.siren) &&
             typeEtablissement == that.typeEtablissement &&
             Objects.equals(denomination, that.denomination) &&
             Objects.equals(adresse, that.adresse) &&
-            Objects.equals(donneesB2gComplementaires, that.donneesB2gComplementaires) &&
-            Objects.equals(uniteLegale, that.uniteLegale)
+            Objects.equals(donneesB2gComplementaires, that.donneesB2gComplementaires)
         );
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-            idInstance,
-            motif,
-            statut,
-            siret,
-            siren,
-            typeEtablissement,
-            denomination,
-            adresse,
-            donneesB2gComplementaires,
-            uniteLegale
-        );
+        return Objects.hash(idInstance, motif, statut, siret, typeEtablissement, denomination, adresse, donneesB2gComplementaires);
     }
 
     @Override
@@ -174,9 +139,6 @@ public class RequestFlux14SiretDTO implements Serializable {
             ", siret='" +
             siret +
             '\'' +
-            ", siren='" +
-            siren +
-            '\'' +
             ", typeEtablissement=" +
             typeEtablissement +
             ", denomination='" +
@@ -186,8 +148,6 @@ public class RequestFlux14SiretDTO implements Serializable {
             adresse +
             ", donneesB2gComplementaires=" +
             donneesB2gComplementaires +
-            ", uniteLegale=" +
-            uniteLegale +
             '}'
         );
     }
