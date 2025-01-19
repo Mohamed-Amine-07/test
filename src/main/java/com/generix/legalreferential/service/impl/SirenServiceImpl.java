@@ -1,10 +1,9 @@
 package com.generix.legalreferential.service.impl;
 
-import static com.generix.legalreferential.config.Constants.*;
-import static com.generix.legalreferential.config.Constants.SIREN_ROOT;
+import static com.generix.legalreferential.config.Constants.ETAT_ADMINISTRATIF;
+import static com.generix.legalreferential.config.Constants.STATUS;
 
 import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.SirenService;
@@ -12,17 +11,14 @@ import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestSirenTrisDTO;
-import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SirenSpecification;
-import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.mapper.RequestFlux14SirenDTOMapper;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSirenMapper;
+import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -55,18 +51,18 @@ public class SirenServiceImpl implements SirenService {
 
     private final AnnuaireSirenMapper annuaireSirenMapper;
 
-    private final RequestFlux14SirenDTOMapper requestFlux14SirenDTOMapper;
+    private final RequestSirenMapper requestSirenMapper;
 
     public SirenServiceImpl(
         SirenRepository sirenRepository,
         SirenMapper sirenMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
-        RequestFlux14SirenDTOMapper requestFlux14SirenDTOMapper
+        RequestSirenMapper requestSirenMapper
     ) {
         this.sirenRepository = sirenRepository;
         this.sirenMapper = sirenMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
-        this.requestFlux14SirenDTOMapper = requestFlux14SirenDTOMapper;
+        this.requestSirenMapper = requestSirenMapper;
     }
 
     @Override
@@ -195,7 +191,7 @@ public class SirenServiceImpl implements SirenService {
     }
 
     public SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO) {
-        SirenDTO sirenDTO = requestFlux14SirenDTOMapper.toSirenDTO(requestFlux14SirenDTO);
+        SirenDTO sirenDTO = requestSirenMapper.toSirenDTO(requestFlux14SirenDTO);
         Motif motif = requestFlux14SirenDTO.getMotif();
 
         switch (motif) {
@@ -204,8 +200,12 @@ public class SirenServiceImpl implements SirenService {
                 update(sirenDTO);
                 return sirenDTO;
             case S:
-                delete(sirenDTO.getInstanceID());
-                return null; // Return nothing for deletion
+                Optional<SirenDTO> sirenToDelete = this.findOne(sirenDTO.getInstanceID());
+                if (sirenToDelete.isPresent()) {
+                    delete(sirenDTO.getInstanceID());
+                    return null; // Return nothing for deletion
+                }
+                throw new AnnuaireException("NOT FOUND ", "SIREN", "notfound", Status.NOT_FOUND);
             default:
                 throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }

@@ -1,4 +1,4 @@
-package com.generix.legalreferential.service.mapper;
+package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.service.dto.PlatformDTO;
@@ -10,7 +10,7 @@ import org.mapstruct.Mapping;
  * Mapper for the entity {@link Platform} and its DTO {@link PlatformDTO}.
  */
 @Mapper(componentModel = "spring")
-public interface PlatformFlux14Mapper {
+public interface RequestPlatformMapper {
     @Mapping(source = "instanceID", target = "idInstance")
     @Mapping(source = "platformID", target = "motif")
     @Mapping(source = "platformStatus", target = "statut")
@@ -22,7 +22,7 @@ public interface PlatformFlux14Mapper {
     @Mapping(source = "platformContactOrUrl", target = "contactPlateforme")
     @Mapping(source = "registrationBeginDate", target = "dateDebutImmatriculation", dateFormat = "yyyyMMdd")
     @Mapping(source = "registrationEndDate", target = "dateFinImmatriculation", dateFormat = "yyyyMMdd")
-    PlatformFlux14DTO toDtoFromPpf(Platform entity);
+    PlatformFlux14DTO toPlatformDTO(Platform entity);
 
     @Mapping(source = "idInstance", target = "instanceID")
     @Mapping(source = "motif", target = "platformID")
@@ -35,5 +35,5 @@ public interface PlatformFlux14Mapper {
     @Mapping(source = "contactPlateforme", target = "platformContactOrUrl")
     @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
     @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
-    Platform toEntityFromPpf(PlatformFlux14DTO dto);
+    Platform toPlatform(PlatformFlux14DTO dto);
 }

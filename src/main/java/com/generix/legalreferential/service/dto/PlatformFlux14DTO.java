@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto;
 
+import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.PlatformType;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -10,7 +11,7 @@ import java.util.Objects;
 public class PlatformFlux14DTO {
 
     private Long idInstance;
-    private String motif;
+    private Motif motif;
     private String statut;
     private String typePlateforme;
     private String matriculePlateforme;
@@ -29,11 +30,11 @@ public class PlatformFlux14DTO {
         this.idInstance = idInstance;
     }
 
-    public String getMotif() {
+    public Motif getMotif() {
         return motif;
     }
 
-    public void setMotif(String motif) {
+    public void setMotif(Motif motif) {
         this.motif = motif;
     }
 

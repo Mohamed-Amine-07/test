@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URISyntaxException;
 import javax.validation.Valid;
 import org.slf4j.Logger;
@@ -30,7 +31,7 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/flux14/v1")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@Tag(name = "Actualisation annuaire", description = "flux 14")
 public class SiretFlux14Resource {
 
     private final Logger log = LoggerFactory.getLogger(SiretFlux14Resource.class);
@@ -53,7 +54,7 @@ public class SiretFlux14Resource {
     }
 
     @PutMapping("/siret")
-    @Operation(summary = "Etablissement")
+    @Operation(summary = "Etablissement", operationId = "2")
     @ApiResponses(
         {
             @ApiResponse(
@@ -119,12 +120,7 @@ public class SiretFlux14Resource {
             return ResponseEntity
                 .ok()
                 .headers(
-                    HeaderUtil.createEntityDeletionAlert(
-                        applicationName,
-                        true,
-                        "ENTITY_NAME",
-                        requestFlux14SiretDTO.getIdInstance().toString()
-                    )
+                    HeaderUtil.createEntityDeletionAlert(applicationName, true, "SIRET", requestFlux14SiretDTO.getIdInstance().toString())
                 )
                 .build();
         }

@@ -14,9 +14,9 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretRes
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.mapper.RequestFlux14SiretDTOMapper;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
+import com.generix.legalreferential.service.mapper.flux14.RequestSiretMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -49,18 +49,18 @@ public class SiretServiceImpl implements SiretService {
 
     private final AnnuaireSiretMapper annuaireSiretMapper;
 
-    private final RequestFlux14SiretDTOMapper requestFlux14SiretDTOMapper;
+    private final RequestSiretMapper requestSiretMapper;
 
     public SiretServiceImpl(
         SiretRepository siretRepository,
         SiretMapper siretMapper,
         AnnuaireSiretMapper annuaireSiretMapper,
-        RequestFlux14SiretDTOMapper requestFlux14SiretDTOMapper
+        RequestSiretMapper requestSiretMapper
     ) {
         this.siretRepository = siretRepository;
         this.siretMapper = siretMapper;
         this.annuaireSiretMapper = annuaireSiretMapper;
-        this.requestFlux14SiretDTOMapper = requestFlux14SiretDTOMapper;
+        this.requestSiretMapper = requestSiretMapper;
     }
 
     @Override
@@ -200,7 +200,7 @@ public class SiretServiceImpl implements SiretService {
 
     @Override
     public SiretDTO updateSiretFromFlux14(RequestFlux14SiretDTO requestFlux14SiretDTO) {
-        SiretDTO siretDTO = requestFlux14SiretDTOMapper.toSiretDTO(requestFlux14SiretDTO);
+        SiretDTO siretDTO = requestSiretMapper.toSiretDTO(requestFlux14SiretDTO);
         Motif motif = requestFlux14SiretDTO.getMotif();
         switch (motif) {
             case C:
@@ -209,8 +209,12 @@ public class SiretServiceImpl implements SiretService {
                 update(siretDTO);
                 return siretDTO;
             case S:
-                delete(siretDTO.getInstanceID());
-                return null; // Return nothing for deletion
+                Optional<SiretDTO> siretToDelete = this.findOne(siretDTO.getInstanceID());
+                if (siretToDelete.isPresent()) {
+                    delete(siretDTO.getInstanceID());
+                    return null; // Return nothing for deletion
+                }
+                throw new AnnuaireException("NOT FOUND ", "SIRET", "notfound", Status.NOT_FOUND);
             default:
                 throw new AnnuaireException("Invalid Motif", "SIRET", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }

@@ -1,10 +1,12 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.flux14;
 
-import com.generix.legalreferential.service.PlatformFlux14Service;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.dto.PlatformFlux14DTO;
+import com.generix.legalreferential.web.rest.PlatformResource;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +22,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @Hidden
 @RestController
 @RequestMapping("/flux14/v1")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@Tag(name = "Actualisation annuaire", description = "flux 14")
 public class PlatformeFlux14Ressource {
 
     private final Logger log = LoggerFactory.getLogger(PlatformResource.class);
@@ -30,19 +32,20 @@ public class PlatformeFlux14Ressource {
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
 
-    private final PlatformFlux14Service platformFlux14Service;
+    private final PlatformService platformService;
 
-    public PlatformeFlux14Ressource(PlatformFlux14Service platformFlux14Service) {
-        this.platformFlux14Service = platformFlux14Service;
+    public PlatformeFlux14Ressource(PlatformService platformService) {
+        this.platformService = platformService;
     }
 
+    @Operation(summary = "Platform", operationId = "3")
     @PutMapping("/plateforme")
     public ResponseEntity<PlatformFlux14DTO> updatePlatformFromPpf(@Valid @RequestBody PlatformFlux14DTO platformFlux14DTO) {
         this.log.debug("REST request to update Platform from Flux 14 : {}", platformFlux14DTO);
         if (platformFlux14DTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
-        PlatformFlux14DTO result = this.platformFlux14Service.updatePlatformFlux14(platformFlux14DTO);
+        PlatformFlux14DTO result = this.platformService.updatePlatformFlux14(platformFlux14DTO);
         return ResponseEntity
             .ok()
             .headers(

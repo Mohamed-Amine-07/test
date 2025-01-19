@@ -1,4 +1,4 @@
-package com.generix.legalreferential.service.mapper;
+package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
  * Mapper for mapping {@link RequestFlux14SiretDTO} to {@link SiretDTO}.
  */
 @Mapper(componentModel = "spring")
-public interface RequestFlux14SiretDTOMapper {
+public interface RequestSiretMapper {
     @Mapping(source = "idInstance", target = "instanceID")
     @Mapping(source = "statut", target = "status")
     @Mapping(source = "siret", target = "siret")
