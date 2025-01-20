@@ -13,7 +13,7 @@ import com.generix.legalreferential.service.dto.PlatformDTO;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
@@ -25,6 +25,7 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRe
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
@@ -166,15 +167,6 @@ public class AddressLineServiceImpl implements AddressLineService {
         String language
     ) {
         this.log.debug("Request to create AddressLine : {}", annuaireAdressLineRequestBody);
-
-        if (!isRattachementCompatibleWithRequest(annuaireAdressLineRequestBody, rattachements)) {
-            throw new AnnuaireException(
-                "Les rattachements ne sont pas compatibles avec la requête fournie",
-                ENTITY_NAME,
-                "incompatibleRattachement",
-                Status.UNPROCESSABLE_ENTITY
-            );
-        }
         try {
            AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = null;
             if (ppfEnabled) {
@@ -213,31 +205,6 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
-    private Boolean isRattachementCompatibleWithRequest(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements) {
-        if (annuaireAdressLineRequestBody == null || rattachements == null || rattachements.isEmpty()) {
-            return false;
-        }
-
-        InformationAnnuaireDTO infoAnnuaire = annuaireAdressLineRequestBody.getInformationAnnuaire();
-        if (infoAnnuaire == null) {
-            return false;
-        }
-
-        String siren = infoAnnuaire.getSiren();
-        String siret = infoAnnuaire.getSiret();
-        String identifiantRoutage = infoAnnuaire.getIdentifiantRoutage();
-
-        if (rattachements.size() >= 1 && !rattachements.get(SIREN_INDEX).equals(siren)) {
-            return false;
-        }
-        if (rattachements.size() >= 2 && !rattachements.get(SIRET_INDEX).equals(siret)) {
-            return false;
-        }
-        if (rattachements.size() >= 3 && !rattachements.get(ROUTING_CODE_INDEX).equals(identifiantRoutage)) {
-            return false;
-        }
-        return true;
-    }
 
     private AddressLineDTO createAdresseLineDtoFromPPF(
         AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse,
@@ -248,13 +215,13 @@ public class AddressLineServiceImpl implements AddressLineService {
         addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
         addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter));
-        addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage());
+        addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage());
         addressLineDTO.setCreationDate(LocalDate.now());
         addressLineDTO.setCreationBy(currentUser);
         addressLineDTO.setFkAddressLinePlatform(platformService.findByMatricule(
-            annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme()).orElse(null)
+            annuaireAdressLineRequestBody.getInformationAdressage().getMatriculePlateforme()).orElse(null)
         );
-        InformationAnnuaireDTO informationAnnuaire = annuaireAdressLineRequestBody.getInformationAnnuaire();
+        InformationAdressageDTO informationAnnuaire = annuaireAdressLineRequestBody.getInformationAdressage();
         if (informationAnnuaire.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)

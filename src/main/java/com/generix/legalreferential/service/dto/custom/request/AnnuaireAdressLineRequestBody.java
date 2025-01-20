@@ -1,6 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.request;
 
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 
 import java.io.Serializable;
@@ -9,7 +9,7 @@ public class AnnuaireAdressLineRequestBody implements Serializable {
     private static final long serialVersionUID = 1837392748392837483L;
 
     private PeriodeEffetDTO periodeEffet;
-    private InformationAnnuaireDTO informationAnnuaire;
+    private InformationAdressageDTO informationAdressage;
 
     public PeriodeEffetDTO getPeriodeEffet() {
         return periodeEffet;
@@ -19,11 +19,11 @@ public class AnnuaireAdressLineRequestBody implements Serializable {
         this.periodeEffet = periodeEffet;
     }
 
-    public InformationAnnuaireDTO getInformationAnnuaire() {
-        return informationAnnuaire;
+    public InformationAdressageDTO getInformationAdressage() {
+        return informationAdressage;
     }
 
-    public void setInformationAnnuaire(InformationAnnuaireDTO informationAnnuaire) {
-        this.informationAnnuaire = informationAnnuaire;
+    public void setInformationAdressage(InformationAdressageDTO informationAdressage) {
+        this.informationAdressage = informationAdressage;
     }
 }

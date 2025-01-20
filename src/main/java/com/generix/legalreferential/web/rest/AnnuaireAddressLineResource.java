@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineIn
 import com.generix.legalreferential.service.dto.custom.enumeration.AdresseLineFielsToDisplay;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
@@ -394,7 +395,7 @@ public class AnnuaireAddressLineResource {
                     "    \"dateDebutEffet\": \"2023-01-01\",\n" +
                     "    \"dateFinEffet\": \"2023-01-31\"\n" +
                     "  },\n" +
-                    "  \"informationAnnuaire\": {\n" +
+                    "  \"informationAdressage\": {\n" +
                     "    \"siren\": \"702042755\",\n" +
                     "    \"siret\": \"70204275500240\",\n" +
                     "    \"identifiantRoutage\": \"dcsc456sdcsdcs556\",\n" +
@@ -417,7 +418,7 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
         )
         String language,
-        @RequestParam(value = "PPF-Rattachements", required = true)@Parameter(
+        @RequestParam(value = "PPF-Rattachements", required = false)@Parameter(
             description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
@@ -427,11 +428,11 @@ public class AnnuaireAddressLineResource {
         @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest) {
 
         addressLineService.validateRequestForAdresseLine(
-            createAdresseLineRequest.getInformationAnnuaire().getSiren(),
-            createAdresseLineRequest.getInformationAnnuaire().getSiret(),
-            createAdresseLineRequest.getInformationAnnuaire().getIdentifiantRoutage(),
-            createAdresseLineRequest.getInformationAnnuaire().getMatriculePlateforme(),
-            createAdresseLineRequest.getInformationAnnuaire().getSuffixeAdressage(),
+            createAdresseLineRequest.getInformationAdressage().getSiren(),
+            createAdresseLineRequest.getInformationAdressage().getSiret(),
+            createAdresseLineRequest.getInformationAdressage().getIdentifiantRoutage(),
+            createAdresseLineRequest.getInformationAdressage().getMatriculePlateforme(),
+            createAdresseLineRequest.getInformationAdressage().getSuffixeAdressage(),
             createAdresseLineRequest.getPeriodeEffet().getDateDebutEffet(),
             createAdresseLineRequest.getPeriodeEffet().getDateFinEffet(),
             Boolean.TRUE
@@ -873,7 +874,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody) {
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
 
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody ,rattachements , language);
         return ResponseEntity.ok(updatedLine);
@@ -981,14 +982,14 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody) {
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
 
             addressLineService.validateRequestForAdresseLine(
-                updateBody.getInformationAnnuaire().getSiren(),
-                updateBody.getInformationAnnuaire().getSiret(),
-                updateBody.getInformationAnnuaire().getIdentifiantRoutage(),
-                updateBody.getInformationAnnuaire().getMatriculePlateforme(),
-                updateBody.getInformationAnnuaire().getSuffixeAdressage(),
+                updateBody.getInformationAdressage().getSiren(),
+                updateBody.getInformationAdressage().getSiret(),
+                updateBody.getInformationAdressage().getIdentifiantRoutage(),
+                updateBody.getInformationAdressage().getMatriculePlateforme(),
+                updateBody.getInformationAdressage().getSuffixeAdressage(),
                 updateBody.getPeriodeEffet().getDateDebutEffet(),
                 updateBody.getPeriodeEffet().getDateFinEffet(),
                 Boolean.TRUE

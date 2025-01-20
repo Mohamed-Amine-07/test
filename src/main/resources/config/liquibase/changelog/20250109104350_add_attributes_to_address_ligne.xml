@@ -23,17 +23,4 @@
             </column>
         </addColumn>
     </changeSet>
-
-    <changeSet id="20250109104653" author="system">
-        <createIndex tableName="address_line" indexName="idx_address_line_nature">
-            <column name="nature"/>
-        </createIndex>
-    </changeSet>
-
-    <changeSet id="20250109104654" author="system">
-        <createIndex tableName="address_line" indexName="idx_address_line_effective_end_date">
-            <column name="effective_end_date"/>
-        </createIndex>
-    </changeSet>
-
 </databaseChangeLog>
