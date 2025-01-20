@@ -22,6 +22,7 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRe
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
@@ -365,10 +366,10 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     @Override
-    public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements) {
+    public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLinePutRequestBody updateBody , List<String> rattachements) {
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
-        if(updateBody.getPeriodeEffet()==null && updateBody.getInformationAdressage()==null ) {
-            throw new AnnuaireException("Periode et InformationAnnuaire sont obligatoire", ENTITY_NAME, "missingDateInformationAnnuaire", Status.UNPROCESSABLE_ENTITY);
+        if(updateBody.getPeriodeEffet()==null && updateBody.getInformationAdressage()==null && updateBody.getNature()==null ) {
+            throw new AnnuaireException("Periode , Nature et InformationAnnuaire sont obligatoire", ENTITY_NAME, "missingDateInformationAnnuaire", Status.UNPROCESSABLE_ENTITY);
 
         }
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance).orElseThrow(() -> new EntityNotFoundException("Address line not found"));
@@ -391,7 +392,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             updateBody.getInformationAdressage().getSuffixeAdressage(),
             updateBody.getPeriodeEffet().getDateDebutEffet(),
             updateBody.getPeriodeEffet().getDateFinEffet(),
-            Boolean.TRUE
+            Boolean.FALSE
         );
         annuaireAddressLineMapper.hasFkFieldsInRequest(updateBody,existingAddressLine);
         AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
@@ -403,7 +404,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
 
     @Override
-    public AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLineRequestBody updateBody , List<String> rattachements) {
+    public AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLinePutRequestBody updateBody , List<String> rattachements) {
         this.log.debug("Request to update AddressLine : {}", updateBody);
         Optional<AddressLine> existingAddressLine = addressLineRepository.findByInstanceID(idInstance);
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
@@ -413,6 +414,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         } else {
             annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
+            addressLineDTO.setNature(updateBody.getNature());
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
             addressLine.setCreationDate(existingAddressLine.get().getCreationDate());
             this.addressLineRepository.save(addressLine);

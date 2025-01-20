@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineIn
 import com.generix.legalreferential.service.dto.custom.enumeration.AdresseLineFielsToDisplay;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
@@ -830,7 +831,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody) {
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
 
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody ,rattachements);
         return ResponseEntity.ok(updatedLine);
@@ -913,7 +914,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody) {
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
 
             addressLineService.validateRequestForAdresseLine(
                 updateBody.getInformationAdressage().getSiren(),

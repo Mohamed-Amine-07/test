@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -164,34 +165,37 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
 
 
 
-    public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine)  {
-        if (annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage() == null) {
-            annuaireAdressLineRequestBody.getInformationAdressage().setSuffixeAdressage(addressLine.getAddressSuffix());
+    public AnnuaireAdressLinePutRequestBody toRequestBody(AnnuaireAdressLinePutRequestBody annuaireAdressLinePutRequestBody , AddressLine addressLine)  {
+        if (annuaireAdressLinePutRequestBody.getInformationAdressage().getSuffixeAdressage() == null) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSuffixeAdressage(addressLine.getAddressSuffix());
         }
-        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
-            annuaireAdressLineRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
+        if (annuaireAdressLinePutRequestBody.getNature() == null) {
+            annuaireAdressLinePutRequestBody.setNature(addressLine.getNature());
         }
-        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
-            annuaireAdressLineRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
+        if (annuaireAdressLinePutRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
+            annuaireAdressLinePutRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAdressage().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
-            annuaireAdressLineRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiren().getSiren());
+        if (annuaireAdressLinePutRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
+            annuaireAdressLinePutRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAdressage().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
-            annuaireAdressLineRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineSiret().getSiret());
-            annuaireAdressLineRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiren().getSiren());
+        }
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineSiret().getSiret());
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
 
         }
-        if ((annuaireAdressLineRequestBody.getInformationAdressage().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
-            annuaireAdressLineRequestBody.getInformationAdressage().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
-            annuaireAdressLineRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
-            annuaireAdressLineRequestBody.getInformationAdressage().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAdressage().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
-            annuaireAdressLineRequestBody.getInformationAdressage().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
         }
 
-        return annuaireAdressLineRequestBody;
+        return annuaireAdressLinePutRequestBody;
     }
 
 
