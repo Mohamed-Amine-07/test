@@ -3,7 +3,7 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
-import com.generix.legalreferential.service.mapper.RequestFlux14SirenDTOMapper;
+import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,7 +29,6 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/flux14/v1")
-@PreAuthorize("hasAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER)")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
 public class SirenFlux14Resource {
 
@@ -43,18 +41,15 @@ public class SirenFlux14Resource {
 
     private final SirenService sirenService;
 
-    private final RequestFlux14SirenDTOMapper requestFlux14SirenDTOMapper;
+    private final RequestSirenMapper requestSirenMapper;
 
-    public SirenFlux14Resource(SirenService sirenService, RequestFlux14SirenDTOMapper requestFlux14SirenDTOMapper) {
+    public SirenFlux14Resource(SirenService sirenService, RequestSirenMapper requestSirenMapper) {
         this.sirenService = sirenService;
-        this.requestFlux14SirenDTOMapper = requestFlux14SirenDTOMapper;
+        this.requestSirenMapper = requestSirenMapper;
     }
 
     @PutMapping("/siren")
-    @Operation(
-        summary = "Unité légale"/*,
-        description = "Updates an existing Siren entity by ID with the provided data."*/
-    )
+    @Operation(summary = "Unité légale", operationId = "1")
     @ApiResponses(
         {
             @ApiResponse(
@@ -87,13 +82,11 @@ public class SirenFlux14Resource {
         ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
     ) throws URISyntaxException {
         this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
-
+        System.out.println("1111111111111");
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
         SirenDTO result = sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
-        requestFlux14SirenDTO.setIdInstance(result.getInstanceID());
-
         if (result != null) {
             return ResponseEntity
                 .ok()
@@ -103,12 +96,7 @@ public class SirenFlux14Resource {
             return ResponseEntity
                 .ok()
                 .headers(
-                    HeaderUtil.createEntityDeletionAlert(
-                        applicationName,
-                        true,
-                        "ENTITY_NAME",
-                        requestFlux14SirenDTO.getIdInstance().toString()
-                    )
+                    HeaderUtil.createEntityDeletionAlert(applicationName, true, "SIREN", requestFlux14SirenDTO.getIdInstance().toString())
                 )
                 .build();
         }

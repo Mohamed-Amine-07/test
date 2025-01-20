@@ -12,7 +12,6 @@ import javax.validation.constraints.Size;
 /**
  * A DTO responsible for Flux 14  enable to map for the {@link com.generix.legalreferential.domain.Siren} entity.
  */
-@Schema(description = "DTO for the Siren entity")
 public class RequestFlux14SirenDTO implements Serializable {
 
     private static final long serialVersionUID = -8894308011177074723L;
