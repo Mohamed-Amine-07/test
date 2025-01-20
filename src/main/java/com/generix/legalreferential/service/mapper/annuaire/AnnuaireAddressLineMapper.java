@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
-import com.generix.legalreferential.config.WebConfigurer;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
@@ -11,7 +10,6 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseD
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 
 import java.lang.reflect.Field;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -167,8 +165,8 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
 
 
     public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine)  {
-        if (annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage() == null) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSuffixeAdressage(addressLine.getAddressSuffix());
+        if (annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage() == null) {
+            annuaireAdressLineRequestBody.getInformationAdressage().setSuffixeAdressage(addressLine.getAddressSuffix());
         }
         if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
             annuaireAdressLineRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
@@ -176,21 +174,21 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
         if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
             annuaireAdressLineRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiren().getSiren());
+        if ((annuaireAdressLineRequestBody.getInformationAdressage().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
+            annuaireAdressLineRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiren().getSiren());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineSiret().getSiret());
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
+        if ((annuaireAdressLineRequestBody.getInformationAdressage().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
+            annuaireAdressLineRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineSiret().getSiret());
+            annuaireAdressLineRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
 
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
+        if ((annuaireAdressLineRequestBody.getInformationAdressage().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
+            annuaireAdressLineRequestBody.getInformationAdressage().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
+            annuaireAdressLineRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
+            annuaireAdressLineRequestBody.getInformationAdressage().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
+        if ((annuaireAdressLineRequestBody.getInformationAdressage().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
+            annuaireAdressLineRequestBody.getInformationAdressage().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
         }
 
         return annuaireAdressLineRequestBody;
@@ -205,9 +203,9 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
 
             for (String fieldName : RequestFkFields) {
                 try {
-                    Field field = annuaireAdressLineRequestBody.getInformationAnnuaire().getClass().getDeclaredField(fieldName);
+                    Field field = annuaireAdressLineRequestBody.getInformationAdressage().getClass().getDeclaredField(fieldName);
                     field.setAccessible(true);
-                    Object value = field.get(annuaireAdressLineRequestBody.getInformationAnnuaire());
+                    Object value = field.get(annuaireAdressLineRequestBody.getInformationAdressage());
 
                     if (value != null) {
                         for (String fieldAdressLine : FKFields) {
