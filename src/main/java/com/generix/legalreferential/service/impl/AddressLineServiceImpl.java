@@ -429,24 +429,17 @@ public class AddressLineServiceImpl implements AddressLineService {
     @Transactional
     public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(
         Long idInstance,
-        AnnuaireAdressLineRequestBody updateBody,
+        AnnuaireAdressLinePutRequestBody updateBody,
         List<String> rattachements,
         String language
     ) {
-        this.log.debug("Request to patch AddressLine: {}", updateBody);
+        if(updateBody.getPeriodeEffet()==null && updateBody.getInformationAdressage()==null && updateBody.getNature()==null ) {
+            throw new AnnuaireException("Periode , Nature et InformationAnnuaire sont obligatoire", ENTITY_NAME, "missingDateInformationAnnuaire", Status.UNPROCESSABLE_ENTITY);
 
-        if (rattachements != null && !isRattachementCompatibleWithRequest(updateBody, rattachements)) {
-            throw new AnnuaireException(
-                "Les rattachements ne sont pas compatibles avec la requête fournie",
-                ENTITY_NAME,
-                "incompatibleRattachement",
-                Status.UNPROCESSABLE_ENTITY
-            );
         }
+        this.log.debug("Request to patch AddressLine: {}", updateBody);
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance)
             .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
-
-
 
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
@@ -473,8 +466,8 @@ public class AddressLineServiceImpl implements AddressLineService {
                     existingAddressLine.getAddressLineID()
                     ,existingAddressLine.getEffectBeginDate().toString());
             }
-            if (updateBody.getInformationAnnuaire() == null) {
-                updateBody.setInformationAnnuaire(new InformationAnnuaireDTO());
+            if (updateBody.getInformationAdressage() == null) {
+                updateBody.setInformationAdressage(new InformationAdressageDTO());
             }
             if (updateBody.getPeriodeEffet() == null) {
                 updateBody.setPeriodeEffet(new PeriodeEffetDTO());
@@ -482,11 +475,11 @@ public class AddressLineServiceImpl implements AddressLineService {
 
             updateBody = annuaireAddressLineMapper.toRequestBody(updateBody, existingAddressLine);
             validateRequestForAdresseLine(
-                updateBody.getInformationAnnuaire().getSiren(),
-                updateBody.getInformationAnnuaire().getSiret(),
-                updateBody.getInformationAnnuaire().getIdentifiantRoutage(),
-                updateBody.getInformationAnnuaire().getMatriculePlateforme(),
-                updateBody.getInformationAnnuaire().getSuffixeAdressage(),
+                updateBody.getInformationAdressage().getSiren(),
+                updateBody.getInformationAdressage().getSiret(),
+                updateBody.getInformationAdressage().getIdentifiantRoutage(),
+                updateBody.getInformationAdressage().getMatriculePlateforme(),
+                updateBody.getInformationAdressage().getSuffixeAdressage(),
                 updateBody.getPeriodeEffet().getDateDebutEffet(),
                 updateBody.getPeriodeEffet().getDateFinEffet(),
                 Boolean.FALSE
@@ -520,7 +513,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     @Transactional
     public AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(
         Long idInstance,
-        AnnuaireAdressLineRequestBody updateBody,
+        AnnuaireAdressLinePutRequestBody updateBody,
         List<String> rattachements,
         String language
     ) {
@@ -533,14 +526,6 @@ public class AddressLineServiceImpl implements AddressLineService {
             annuaireAddressLineUpdateResponse = createAnnuaireAddresseLine(updateBody, rattachements , language);
 
         } else {
-            if (rattachements != null && !isRattachementCompatibleWithRequest(updateBody, rattachements)) {
-                throw new AnnuaireException(
-                    "Les rattachements ne sont pas compatibles avec la requête fournie",
-                    ENTITY_NAME,
-                    "incompatibleRattachement",
-                    Status.UNPROCESSABLE_ENTITY
-                );
-            }
 
             try {
                 if(ppfEnabled) {
@@ -566,7 +551,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                         ,updateBody.getPeriodeEffet().getDateDebutEffet());
                 }
                 AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
-
+                addressLineDTO.setNature(updateBody.getNature());
                 AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
                 addressLine.setCreationDate(existingAddressLine.get().getCreationDate()); // Preserve the creation date
                 this.addressLineRepository.save(addressLine);
