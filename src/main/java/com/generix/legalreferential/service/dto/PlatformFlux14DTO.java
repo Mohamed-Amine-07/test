@@ -112,39 +112,14 @@ public class PlatformFlux14DTO {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PlatformFlux14DTO that = (PlatformFlux14DTO) o;
-        return (
-            Objects.equals(idInstance, that.idInstance) &&
-            Objects.equals(motif, that.motif) &&
-            Objects.equals(statut, that.statut) &&
-            Objects.equals(typePlateforme, that.typePlateforme) &&
-            Objects.equals(matriculePlateforme, that.matriculePlateforme) &&
-            Objects.equals(sirenPlateforme, that.sirenPlateforme) &&
-            Objects.equals(raisonSociale, that.raisonSociale) &&
-            Objects.equals(appellationCommerciale, that.appellationCommerciale) &&
-            Objects.equals(contactPlateforme, that.contactPlateforme) &&
-            Objects.equals(dateDebutImmatriculation, that.dateDebutImmatriculation) &&
-            Objects.equals(dateFinImmatriculation, that.dateFinImmatriculation)
-        );
+        return Objects.equals(idInstance, that.idInstance);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-            idInstance,
-            motif,
-            statut,
-            typePlateforme,
-            matriculePlateforme,
-            sirenPlateforme,
-            raisonSociale,
-            appellationCommerciale,
-            contactPlateforme,
-            dateDebutImmatriculation,
-            dateFinImmatriculation
-        );
+        return Objects.hashCode(idInstance);
     }
 
     @Override
