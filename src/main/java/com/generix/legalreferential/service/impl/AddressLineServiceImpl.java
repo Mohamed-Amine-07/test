@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -21,6 +22,7 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterEtablissemen
 import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
@@ -37,7 +39,6 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +71,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     private final AddressLineRepository addressLineRepository;
 
     private final AddressLineMapper addressLineMapper;
+
     private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
 
     private PPFService ppfService;
@@ -145,6 +147,61 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         } catch (Exception e) {
             throw new AnnuaireException("Unable to create Annuaire Address Line due to an unexpected error", ENTITY_NAME, "serviceError",Status.BAD_GATEWAY);
+        }
+    }
+    public AddressLineDTO mapToAddressLineDTO(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
+        AddressLineDTO addressLineDTO = new AddressLineDTO();
+        // Simple field mappings
+        addressLineDTO.setInstanceID(requestFlux14AdresseLigneDTO.getIdInstance());
+        addressLineDTO.setAddressLineID(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage());
+        addressLineDTO.setAddressSuffix(requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe());
+        addressLineDTO.setNature(requestFlux14AdresseLigneDTO.getNature());
+
+        addressLineDTO.setEffectBeginDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter));
+        addressLineDTO.setEffectEndDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setEffectiveEndDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective(), formatter));
+        // Complex field mappings (calling services)
+        addressLineDTO.setFkAddressLineRoutingCode(
+            routingCodeService.findByRoutingCodeID(
+                requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantRoutageDestinataire()
+            ).orElse(null)
+        );
+
+        addressLineDTO.setFkAddressLineSiren(
+            sirenService.findBySiern(
+                requestFlux14AdresseLigneDTO.getInformationsAdressage().getSirenDestinataire()
+            ).orElse(null)
+        );
+
+        addressLineDTO.setFkAddressLineSiret(
+            siretService.findBySiret(
+                requestFlux14AdresseLigneDTO.getInformationsAdressage().getSiretDestinataire()
+            ).orElse(null)
+        );
+
+        addressLineDTO.setFkAddressLinePlatform(
+            platformService.findByMatricule(
+                requestFlux14AdresseLigneDTO.getMatriculePlateforme()
+            ).orElse(null)
+        );
+
+        return addressLineDTO;
+    }
+    @Override
+    public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
+        AddressLineDTO addressLineDTO = mapToAddressLineDTO(requestFlux14AdresseLigneDTO);
+        Motif motif = requestFlux14AdresseLigneDTO.getMotif();
+
+        switch (motif) {
+            case C:
+            case P:
+                update(addressLineDTO);
+                return addressLineDTO;
+            case S:
+                delete(addressLineDTO.getInstanceID());
+                return null; // Return nothing for deletion
+            default:
+                throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
     }
 
