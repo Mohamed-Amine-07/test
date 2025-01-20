@@ -12,7 +12,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface RequestPlatformMapper {
     @Mapping(source = "instanceID", target = "idInstance")
-    @Mapping(source = "platformID", target = "motif")
     @Mapping(source = "platformStatus", target = "statut")
     @Mapping(source = "platformType", target = "typePlateforme")
     @Mapping(source = "platformMatricule", target = "matriculePlateforme")
@@ -25,7 +24,6 @@ public interface RequestPlatformMapper {
     PlatformFlux14DTO toPlatformDTO(Platform entity);
 
     @Mapping(source = "idInstance", target = "instanceID")
-    @Mapping(source = "motif", target = "platformID")
     @Mapping(source = "statut", target = "platformStatus")
     @Mapping(source = "typePlateforme", target = "platformType")
     @Mapping(source = "matriculePlateforme", target = "platformMatricule")

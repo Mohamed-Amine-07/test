@@ -202,6 +202,7 @@ public class SirenServiceImpl implements SirenService {
             case S:
                 Optional<SirenDTO> sirenToDelete = this.findOne(sirenDTO.getInstanceID());
                 if (sirenToDelete.isPresent()) {
+                    //TODO DELETE CASCADE
                     delete(sirenDTO.getInstanceID());
                     return null; // Return nothing for deletion
                 }

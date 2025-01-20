@@ -133,4 +133,6 @@ class SirenFlux14ResourceIT {
 
         resultActions.andExpect(status().isOk()); // Assuming it creates a deletion alert when the record is not found
     }
+    //TODO IT CASE for the case of delete
+    //TODO IT CASE for the case of UPDATE
 }

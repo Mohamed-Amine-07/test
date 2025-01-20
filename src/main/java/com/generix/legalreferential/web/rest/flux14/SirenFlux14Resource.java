@@ -82,7 +82,6 @@ public class SirenFlux14Resource {
         ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
     ) throws URISyntaxException {
         this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
-        System.out.println("1111111111111");
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
