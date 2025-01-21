@@ -4,7 +4,6 @@ import static org.hibernate.id.IdentifierGenerator.ENTITY_NAME;
 
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -43,7 +42,6 @@ public class RoutingCodeFlux14Resource {
     public ResponseEntity<RequestFlux14RoutingCodeDTO> updateRoutingCode(
         @Valid @RequestBody RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO
     ) {
-        //routingCodeService.update(requestFlux14RoutingCodeDTO);
         this.log.info("REST request to update Routing Code : {}", requestFlux14RoutingCodeDTO);
 
         if (requestFlux14RoutingCodeDTO.getIdInstance() == null) {
@@ -64,7 +62,7 @@ public class RoutingCodeFlux14Resource {
                     HeaderUtil.createEntityDeletionAlert(
                         applicationName,
                         true,
-                        "SIRET",
+                        "RoutingCodeDTO",
                         requestFlux14RoutingCodeDTO.getIdInstance().toString()
                     )
                 )

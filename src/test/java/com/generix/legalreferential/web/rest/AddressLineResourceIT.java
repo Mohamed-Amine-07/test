@@ -1042,7 +1042,7 @@ class AddressLineResourceIT {
         RoutingCode fkAddressLineRoutingCode;
         if (TestUtil.findAll(this.em, RoutingCode.class).isEmpty()) {
             this.addressLineRepository.saveAndFlush(this.addressLine);
-            fkAddressLineRoutingCode = RoutingCodeResourceIT.createEntity(this.em);
+            fkAddressLineRoutingCode = RoutingCodeResourceIT.createEntity();
         } else {
             fkAddressLineRoutingCode = TestUtil.findAll(this.em, RoutingCode.class).get(0);
         }

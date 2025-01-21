@@ -45,7 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @AutoConfigureMockMvc
 @WithMockUser(authorities = { "LEGALREF_ADMIN" })
-class RoutingCodeResourceIT {
+public class RoutingCodeResourceIT {
 
     private static final String DEFAULT_ROUTING_CODE_ID = "AAAAAAAAAA";
     private static final String UPDATED_ROUTING_CODE_ID = "BBBBBBBBBB";
@@ -121,7 +121,7 @@ class RoutingCodeResourceIT {
      * This is a static method, as tests for other entities might also need it, if they test an entity
      * which requires the current entity.
      */
-    public static RoutingCode createEntity(EntityManager em) {
+    public static RoutingCode createEntity() {
         RoutingCode routingCode = new RoutingCode()
             .routingCodeID(DEFAULT_ROUTING_CODE_ID)
             .status(DEFAULT_STATUS)
@@ -191,7 +191,7 @@ class RoutingCodeResourceIT {
 
     @BeforeEach
     public void initTest() {
-        this.routingCode = createEntity(this.em);
+        this.routingCode = createEntity();
     }
 
     @Test

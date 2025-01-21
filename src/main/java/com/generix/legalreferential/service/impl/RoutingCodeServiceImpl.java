@@ -369,7 +369,6 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     @Override
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
-        // Convert the request DTO to RoutingCodeDTO
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
         Motif motif = requestFlux14RoutingCodeDTO.getMotif();
 

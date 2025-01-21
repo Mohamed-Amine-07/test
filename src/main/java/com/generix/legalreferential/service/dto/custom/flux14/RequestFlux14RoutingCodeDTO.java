@@ -36,6 +36,18 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
 
     private Boolean legalEngagementManagement;
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        RequestFlux14RoutingCodeDTO that = (RequestFlux14RoutingCodeDTO) o;
+        return Objects.equals(idInstance, that.idInstance);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(idInstance);
+    }
+
     public Long getIdInstance() {
         return idInstance;
     }
