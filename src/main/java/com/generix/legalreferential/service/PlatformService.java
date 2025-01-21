@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

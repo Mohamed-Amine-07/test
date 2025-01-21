@@ -1,7 +1,6 @@
-package com.generix.legalreferential.service.dto;
+package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import java.time.LocalDate;
 import java.util.Objects;
 

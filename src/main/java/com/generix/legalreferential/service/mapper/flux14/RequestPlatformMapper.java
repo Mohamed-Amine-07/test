@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

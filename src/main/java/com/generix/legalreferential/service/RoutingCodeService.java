@@ -1,17 +1,17 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import java.util.Optional;
-
+import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -69,15 +69,28 @@ public interface RoutingCodeService {
 
     AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
 
-    AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance (Long idInstance ,List<String> champs);
+    AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance(Long idInstance, List<String> champs);
 
-    AnnuaireCodeRoutageResponse updateCodeRoutage (Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse updateCodeRoutage(Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
 
-    AnnuaireCodeRoutageResponse patchCodeRoutage (Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse patchCodeRoutage(Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
 
-    Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(String siret , String identifiantRoutage, LocalDate dateObservation, List<String> champs, List<String> inclure);
+    Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(
+        String siret,
+        String identifiantRoutage,
+        LocalDate dateObservation,
+        List<String> champs,
+        List<String> inclure
+    );
 
     SearchAnnuaireRoutingCodeResponse searchByCriteria(AnnuaireRoutingCodeFiltresDTO annuaireRoutingCodeFiltresDTO);
-     void validateRequestRoutingcode(String siret, String typeIdentifiantRoutage, String identifiantRoutage, Boolean update, Long routingCodeId);
+    void validateRequestRoutingcode(
+        String siret,
+        String typeIdentifiantRoutage,
+        String identifiantRoutage,
+        Boolean update,
+        Long routingCodeId
+    );
 
+    RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO);
 }

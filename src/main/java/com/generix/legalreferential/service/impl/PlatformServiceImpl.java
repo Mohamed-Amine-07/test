@@ -5,7 +5,7 @@ import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
