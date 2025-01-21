@@ -19,7 +19,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -54,7 +53,7 @@ public class SiretFlux14Resource {
     }
 
     @PutMapping("/siret")
-    @Operation(summary = "Etablissement", operationId = "2")
+    @Operation(summary = "2-Etablissement")
     @ApiResponses(
         {
             @ApiResponse(

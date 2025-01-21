@@ -3,7 +3,6 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
-import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -41,15 +40,12 @@ public class SirenFlux14Resource {
 
     private final SirenService sirenService;
 
-    private final RequestSirenMapper requestSirenMapper;
-
-    public SirenFlux14Resource(SirenService sirenService, RequestSirenMapper requestSirenMapper) {
+    public SirenFlux14Resource(SirenService sirenService) {
         this.sirenService = sirenService;
-        this.requestSirenMapper = requestSirenMapper;
     }
 
     @PutMapping("/siren")
-    @Operation(summary = "Unité légale", operationId = "1")
+    @Operation(summary = "1-Unité légale")
     @ApiResponses(
         {
             @ApiResponse(

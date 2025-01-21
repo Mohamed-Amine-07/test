@@ -1,5 +1,6 @@
 package com.generix.legalreferential.config;
 
+import io.swagger.v3.oas.models.Paths;
 import org.springdoc.core.GroupedOpenApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -42,6 +43,15 @@ public class OpenApiConfiguration {
         return GroupedOpenApi
             .builder()
             .group("flux14")
+            .addOpenApiCustomiser(openApi -> {
+                // Reorder paths explicitly
+                Paths paths = new Paths();
+                paths.addPathItem("/flux14/v1/siren", openApi.getPaths().get("/flux14/v1/siren"));
+                paths.addPathItem("/flux14/v1/siret", openApi.getPaths().get("/flux14/v1/siret"));
+                paths.addPathItem("/flux14/v1/code-routage", openApi.getPaths().get("/flux14/v1/code-routage"));
+                paths.addPathItem("/flux14/v1/plateforme", openApi.getPaths().get("/flux14/v1/plateforme"));
+                openApi.setPaths(paths);
+            })
             .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
             .packagesToScan(REST_PACKAGE)
             .pathsToMatch("/flux14/**")
