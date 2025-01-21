@@ -51,9 +51,8 @@ public class RoutingCodeFlux14Resource {
         }
         routingCodeService.findOne(requestFlux14RoutingCodeDTO.getIdInstance());
         RoutingCodeDTO result = routingCodeService.updateRoutingCodeFromFlux14(requestFlux14RoutingCodeDTO);
-        requestFlux14RoutingCodeDTO.setIdInstance(result.getInstanceID());
-
         if (result != null) {
+            requestFlux14RoutingCodeDTO.setIdInstance(result.getInstanceID());
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
