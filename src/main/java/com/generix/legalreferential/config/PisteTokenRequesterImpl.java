@@ -7,7 +7,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
+
 import java.util.Calendar;
+
 import static java.lang.String.format;
 
 @Service
@@ -17,15 +19,16 @@ public class PisteTokenRequesterImpl implements PisteTokenRequester {
 
     @Value("${piste.client-id}")
     private String clientId;
-   @Value("${piste.scope}")
+    @Value("${piste.scope}")
     private String scope;
 
-   @Value("${piste.client-secret}")
+    @Value("${piste.client-secret}")
     private String clientSecret;
 
     private final static String ACCESS_TOKEN_ENDPOINT = "%s/protocol/openid-connect/token";
 
-    private  TokenResponse accessTokenCache = null;
+    private TokenResponse accessTokenCache = null;
+
     private TokenResponse requestNewAccessToken() {
         RestTemplate restTemplate = new RestTemplate();
 
@@ -54,9 +57,9 @@ public class PisteTokenRequesterImpl implements PisteTokenRequester {
         TokenResponse token;
 
 
-        if (accessTokenCache==null) {
+        if (accessTokenCache == null) {
             token = requestNewAccessToken();
-            accessTokenCache =  token;
+            accessTokenCache = token;
         } else {
             TokenResponse tokenTmp = accessTokenCache;
 
@@ -67,24 +70,11 @@ public class PisteTokenRequesterImpl implements PisteTokenRequester {
                 //token is valid
                 token = tokenTmp;
             } else {
-                calendar = Calendar.getInstance();
-                calendar.add(Calendar.SECOND, -tokenTmp.getRefreshExpiresIn() + 60);
-                if (calendar.getTime().before(tokenTmp.getTokenTime())) {
-                    //refresh token is valid request new one
-                    token = requestNewAccessToken();
-                    accessTokenCache= token;
-                } else {
-                    //refresh token is not valid request new token
-                    token = requestNewAccessToken();
-                    accessTokenCache= token;
-                }
+                token = requestNewAccessToken();
+                accessTokenCache = token;
             }
         }
-
         return token;
-
-
-
 
 
     }

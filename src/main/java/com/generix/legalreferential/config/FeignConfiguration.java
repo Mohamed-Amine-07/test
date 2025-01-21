@@ -5,6 +5,7 @@ import feign.Logger;
 import feign.Retryer;
 import feign.httpclient.ApacheHttpClient;
 import org.apache.http.impl.client.HttpClients;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.cloud.openfeign.FeignClientsConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -17,7 +18,11 @@ import feign.RequestInterceptor;
 @Import(FeignClientsConfiguration.class)
 public class FeignConfiguration {
 
+@Value("${maxAttempts}")
+private int maxAttempts;
 
+    @Value("${backoff}")
+    private int backoff;
 
     private final PisteTokenRequester pisteTokenRequester;
 
@@ -44,6 +49,6 @@ public class FeignConfiguration {
 
     @Bean
     public Retryer retryer() {
-        return new CustomRetryer(3, 1000);
+        return new CustomRetryer(maxAttempts, backoff);
     }
 }

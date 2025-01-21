@@ -114,3 +114,5 @@ piste:
   scope : openid
   client-id: piste-test
   client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
+maxAttempts : 3
+backoff : 1000
