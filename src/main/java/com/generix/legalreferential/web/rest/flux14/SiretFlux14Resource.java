@@ -77,7 +77,7 @@ public class SiretFlux14Resource {
                     "  \"idInstance\": 120,\n" +
                     "  \"motif\": \"C\",\n" +
                     "  \"statut\": \"A\",\n" +
-                    "  \"siret\": \"70204275500240\",\n" +
+                    "  \"siret\": \"12345678999999\",\n" +
                     "  \"typeEtablissement\": \"P\",\n" +
                     "  \"denomination\": \"Boulangerie Pascale\",\n" +
                     "  \"adresse\": {\n" +
@@ -85,7 +85,7 @@ public class SiretFlux14Resource {
                     "    \"ligneAdresse2\": \"string\",\n" +
                     "    \"ligneAdresse3\": \"string\",\n" +
                     "    \"localite\": \"string\",\n" +
-                    "    \"codePostal\": \"string\",\n" +
+                    "    \"codePostal\": \"75000\",\n" +
                     "    \"subDivisionPays\": \"string\",\n" +
                     "    \"codePays\": \"FR\"\n" +
                     "  },\n" +

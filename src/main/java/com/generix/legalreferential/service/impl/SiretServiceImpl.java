@@ -272,7 +272,6 @@ public class SiretServiceImpl implements SiretService {
         if (source.getb2gServiceCodeManagement() != null) target.setb2gServiceCodeManagement(source.getb2gServiceCodeManagement());
         if (source.getDiffusible() != null) target.setDiffusible(source.getDiffusible());
         if (source.getAddressPostalCode() != null) target.setAddressPostalCode(source.getAddressPostalCode());
-        if (source.getFkSiretSiren() != null) target.setFkSiretSiren(source.getFkSiretSiren());
 
         return target;
     }
@@ -286,7 +285,7 @@ public class SiretServiceImpl implements SiretService {
      */
     public static String extractSiren(String siret) {
         if (siret == null || siret.length() != 14 || !siret.matches("\\d{14}")) {
-            throw new IllegalArgumentException("Invalid SIRET: must be a 14-digit numeric string.");
+            throw new AnnuaireException("NOT FOUND", "Siret", "Invalid SIRET: must be a 14-digit numeric string.", Status.BAD_REQUEST);
         }
         return siret.substring(0, 9);
     }
