@@ -232,8 +232,7 @@ public class SiretServiceImpl implements SiretService {
                 siretDTO.setFkSiretSiren(sirenDTO);
                 if (existingSiretDTOOps.isPresent()) {
                     SiretDTO existingSiretDTO = existingSiretDTOOps.get();
-                    updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
-                    return siretDTO;
+                    siretDTO = updateFieldsRetainingOldValues(existingSiretDTO, siretDTO);
                 }
                 return save(siretDTO);
             case S:
@@ -248,7 +247,7 @@ public class SiretServiceImpl implements SiretService {
         }
     }
 
-    private void updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
+    public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
         if (source.getInstanceID() != null) target.setInstanceID(source.getInstanceID());
         if (source.getSiret() != null) target.setSiret(source.getSiret());
         if (source.getStatus() != null) target.setStatus(source.getStatus());
@@ -274,6 +273,8 @@ public class SiretServiceImpl implements SiretService {
         if (source.getDiffusible() != null) target.setDiffusible(source.getDiffusible());
         if (source.getAddressPostalCode() != null) target.setAddressPostalCode(source.getAddressPostalCode());
         if (source.getFkSiretSiren() != null) target.setFkSiretSiren(source.getFkSiretSiren());
+
+        return target;
     }
 
     /**
