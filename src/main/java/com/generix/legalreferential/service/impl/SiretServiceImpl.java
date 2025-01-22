@@ -2,8 +2,11 @@ package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.repository.SiretRepository;
+import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
@@ -45,22 +48,29 @@ public class SiretServiceImpl implements SiretService {
 
     private final SiretRepository siretRepository;
 
+    private final SirenRepository sirenRepository;
+
     private final SiretMapper siretMapper;
 
     private final AnnuaireSiretMapper annuaireSiretMapper;
 
     private final RequestSiretMapper requestSiretMapper;
+    private final SirenService sirenService;
 
     public SiretServiceImpl(
         SiretRepository siretRepository,
+        SirenRepository sirenRepository,
         SiretMapper siretMapper,
         AnnuaireSiretMapper annuaireSiretMapper,
-        RequestSiretMapper requestSiretMapper
+        RequestSiretMapper requestSiretMapper,
+        SirenService sirenService
     ) {
         this.siretRepository = siretRepository;
+        this.sirenRepository = sirenRepository;
         this.siretMapper = siretMapper;
         this.annuaireSiretMapper = annuaireSiretMapper;
         this.requestSiretMapper = requestSiretMapper;
+        this.sirenService = sirenService;
     }
 
     @Override
@@ -201,13 +211,31 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public SiretDTO updateSiretFromFlux14(RequestFlux14SiretDTO requestFlux14SiretDTO) {
         SiretDTO siretDTO = requestSiretMapper.toSiretDTO(requestFlux14SiretDTO);
+        // Verify the SIRET and ensure it exists
+        String siret = requestFlux14SiretDTO.getSiret();
+        if (siret == null) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
+        }
+        String sirenExtracted = extractSiren(siret);
+        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySiren(sirenExtracted);
+        if (!sirenToCheckOpt.isPresent()) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
+        }
+        SirenDTO sirenDTO = sirenToCheckOpt.get();
+
         Motif motif = requestFlux14SiretDTO.getMotif();
         switch (motif) {
             case C:
             case P:
-                //TODO Should we search for siren and link it?
-                update(siretDTO);
-                return siretDTO;
+                //Check if the record exists
+                Optional<SiretDTO> existingSiretDTOOps = findOne(siretDTO.getInstanceID());
+                siretDTO.setFkSiretSiren(sirenDTO);
+                if (existingSiretDTOOps.isPresent()) {
+                    SiretDTO existingSiretDTO = existingSiretDTOOps.get();
+                    updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
+                    return siretDTO;
+                }
+                return save(siretDTO);
             case S:
                 Optional<SiretDTO> siretToDelete = this.findOne(siretDTO.getInstanceID());
                 if (siretToDelete.isPresent()) {
@@ -218,5 +246,47 @@ public class SiretServiceImpl implements SiretService {
             default:
                 throw new AnnuaireException("Invalid Motif", "SIRET", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
+    }
+
+    private void updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
+        if (source.getInstanceID() != null) target.setInstanceID(source.getInstanceID());
+        if (source.getSiret() != null) target.setSiret(source.getSiret());
+        if (source.getStatus() != null) target.setStatus(source.getStatus());
+        if (source.getEstablishmentType() != null) target.setEstablishmentType(source.getEstablishmentType());
+        if (source.getDenomination() != null) target.setDenomination(source.getDenomination());
+        if (source.getAddressLine1() != null) target.setAddressLine1(source.getAddressLine1());
+        if (source.getAddressLine2() != null) target.setAddressLine2(source.getAddressLine2());
+        if (source.getAddressLine3() != null) target.setAddressLine3(source.getAddressLine3());
+        if (source.getAddressCity() != null) target.setAddressCity(source.getAddressCity());
+        if (source.getAddressCountrySubdivision() != null) target.setAddressCountrySubdivision(source.getAddressCountrySubdivision());
+        if (source.getAddressCountryCode() != null) target.setAddressCountryCode(source.getAddressCountryCode());
+        if (source.getAddressCountryLabel() != null) target.setAddressCountryLabel(source.getAddressCountryLabel());
+        if (source.getb2gMoa() != null) target.setb2gMoa(source.getb2gMoa());
+        if (source.getb2gMoaOnly() != null) target.setb2gMoaOnly(source.getb2gMoaOnly());
+        if (source.getb2gPaymentStatusManagement() != null) target.setb2gPaymentStatusManagement(source.getb2gPaymentStatusManagement());
+        if (source.getb2gLegalEngagementManagement() != null) target.setb2gLegalEngagementManagement(
+            source.getb2gLegalEngagementManagement()
+        );
+        if (source.getb2gLegalOrServiceEngagementManagement() != null) target.setb2gLegalOrServiceEngagementManagement(
+            source.getb2gLegalOrServiceEngagementManagement()
+        );
+        if (source.getb2gServiceCodeManagement() != null) target.setb2gServiceCodeManagement(source.getb2gServiceCodeManagement());
+        if (source.getDiffusible() != null) target.setDiffusible(source.getDiffusible());
+        if (source.getAddressPostalCode() != null) target.setAddressPostalCode(source.getAddressPostalCode());
+        if (source.getFkSiretSiren() != null) target.setFkSiretSiren(source.getFkSiretSiren());
+    }
+
+    /**
+     * Extracts the SIREN from a given SIRET.
+     *
+     * @param siret The 14-digit SIRET number.
+     * @return The 9-digit SIREN number.
+     * @throws IllegalArgumentException If the SIRET is null, empty, or not 14 digits.
+     */
+    public static String extractSiren(String siret) {
+        if (siret == null || siret.length() != 14 || !siret.matches("\\d{14}")) {
+            throw new IllegalArgumentException("Invalid SIRET: must be a 14-digit numeric string.");
+        }
+        return siret.substring(0, 9);
     }
 }

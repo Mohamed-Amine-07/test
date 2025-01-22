@@ -110,7 +110,7 @@ public class SirenServiceImpl implements SirenService {
     }
 
     @Override
-    public Optional<SirenDTO> findBySiern(String siren) {
+    public Optional<SirenDTO> findBySiren(String siren) {
         log.debug("Request to get Siren : {}", siren);
         return this.sirenRepository.findBySiren(siren).map(this.sirenMapper::toDto);
     }

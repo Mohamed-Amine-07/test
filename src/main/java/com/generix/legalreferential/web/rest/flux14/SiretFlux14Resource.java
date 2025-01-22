@@ -3,6 +3,7 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretQueryService;
 import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
@@ -107,6 +108,7 @@ public class SiretFlux14Resource {
         if (requestFlux14SiretDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
+
         SiretDTO result = siretService.updateSiretFromFlux14(requestFlux14SiretDTO);
 
         if (result != null) {

@@ -8,6 +8,7 @@ import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
@@ -369,6 +370,13 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     @Override
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
+        // Verify the SIRET and ensure it exists
+        String siret = requestFlux14RoutingCodeDTO.getSiret();
+        Optional<SiretDTO> siretToCheckOpt = siretService.findBySiret(siret);
+        if (siret == null || !siretToCheckOpt.isPresent()) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
+        }
+        SiretDTO siretDTO = siretToCheckOpt.get();
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
         Motif motif = requestFlux14RoutingCodeDTO.getMotif();
 
@@ -377,10 +385,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             case P:
                 // Check if the record exists
                 Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findOne(routingCodeDTO.getInstanceID());
+                routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
                 if (existingRoutingCodeOpt.isPresent()) {
                     // Update existing record, retaining old values for null fields
                     RoutingCodeDTO existingRoutingCode = existingRoutingCodeOpt.get();
                     updateFieldsRetainingOldValues(routingCodeDTO, existingRoutingCode);
+                    routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
                     return update(existingRoutingCode); // Persist the updated record
                 } else {
                     // Create a new record if it doesn't exist

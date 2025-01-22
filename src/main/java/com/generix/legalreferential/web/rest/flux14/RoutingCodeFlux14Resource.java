@@ -47,7 +47,6 @@ public class RoutingCodeFlux14Resource {
         if (requestFlux14RoutingCodeDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        routingCodeService.findOne(requestFlux14RoutingCodeDTO.getIdInstance());
         RoutingCodeDTO result = routingCodeService.updateRoutingCodeFromFlux14(requestFlux14RoutingCodeDTO);
         if (result != null) {
             requestFlux14RoutingCodeDTO.setIdInstance(result.getInstanceID());
