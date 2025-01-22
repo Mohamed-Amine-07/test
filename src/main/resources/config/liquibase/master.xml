@@ -73,4 +73,5 @@
   <include file="/config/liquibase/changelog/20241107123456_add_matricule_paltform.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250121171850_update_routing_code_address_country_label.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20241225095855_update_entites_constraints.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250122112750_update_siret_diffusible.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

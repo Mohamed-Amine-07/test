@@ -108,9 +108,9 @@ public class SiretFlux14Resource {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
         SiretDTO result = siretService.updateSiretFromFlux14(requestFlux14SiretDTO);
-        requestFlux14SiretDTO.setIdInstance(result.getInstanceID());
 
         if (result != null) {
+            requestFlux14SiretDTO.setIdInstance(result.getInstanceID());
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))

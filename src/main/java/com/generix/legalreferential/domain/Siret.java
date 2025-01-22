@@ -99,8 +99,8 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @Column(name = "b_2_g_service_code_management")
     private Boolean b2gServiceCodeManagement;
 
-    @NotNull
-    @Column(name = "diffusible", nullable = false)
+    //@NotNull
+    @Column(name = "diffusible")
     private Boolean diffusible;
 
     @NotNull
