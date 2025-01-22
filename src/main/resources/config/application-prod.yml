@@ -25,6 +25,9 @@ spring:
       enabled: false
     livereload:
       enabled: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:postgresql://localhost:5432/postgres

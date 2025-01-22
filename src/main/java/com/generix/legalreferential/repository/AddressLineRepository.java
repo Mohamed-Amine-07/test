@@ -25,8 +25,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
             "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) AND " +
             "CURRENT_DATE >= adr1.effect_begin_date AND " +
             "( " +
-            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effective_end_date) OR " +
-            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effect_end_date) OR " +
+            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
             "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
             ") " +
             "ORDER BY adr1.instance_id LIMIT ?4 OFFSET ?5",
@@ -48,8 +48,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
             "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) AND " +
             "CURRENT_DATE >= adr1.effect_begin_date AND " +
             "( " +
-            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effective_end_date) OR " +
-            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effect_end_date) OR " +
+            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
             "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
             ")",
         nativeQuery = true
@@ -169,8 +169,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
             "AND " +
             "CURRENT_DATE >= adr1.effect_begin_date AND " +
             "( " +
-            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effective_end_date) OR " +
-            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effect_end_date) OR " +
+            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
             "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
             ")",
         nativeQuery = true
@@ -346,8 +346,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
             "AND " +
             "CURRENT_DATE >= adr1.effect_begin_date AND " +
             "( " +
-            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effective_end_date) OR " +
-            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE <= adr1.effect_end_date) OR " +
+            "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
             "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
             ")",
         nativeQuery = true
@@ -420,8 +420,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
             "adr1.address_line_id = ?1 AND " +
             "?2 >= adr1.effect_begin_date AND " +
             "( " +
-            "   (adr1.effective_end_date IS NOT NULL AND ?2 <= adr1.effective_end_date) OR " +
-            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND ?2 <= adr1.effect_end_date) OR " +
+            "   (adr1.effective_end_date IS NOT NULL AND ?2 < adr1.effective_end_date) OR " +
+            "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND ?2 < adr1.effect_end_date) OR " +
             "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
             ")",
         nativeQuery = true
@@ -452,8 +452,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "AND (" +
         "   ?5 >= al.effectBeginDate AND " +
         "   (" +
-        "       (al.effectiveEndDate IS NOT NULL AND ?6 <= al.effectiveEndDate) OR " +
-        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NOT NULL AND ?6 <= al.effectEndDate) OR " +
+        "       (al.effectiveEndDate IS NOT NULL AND ?6 < al.effectiveEndDate) OR " +
+        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NOT NULL AND ?6 < al.effectEndDate) OR " +
         "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NULL) " +
         "   )" +
         ")")

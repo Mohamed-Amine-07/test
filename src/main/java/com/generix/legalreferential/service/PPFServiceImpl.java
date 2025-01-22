@@ -42,7 +42,8 @@ public class PPFServiceImpl implements PPFService {
         AnnuaireAddressLineRequestResponse response = new AnnuaireAddressLineRequestResponse();
         response.setIdInstance(addressLine.getInstanceID());
         response.setIdentifiantAdressage(addressLine.getAddressLineID());
-        response.setDateDebutEffet(addressLine.getEffectBeginDate().toString());
+        String dateDebut = (updateBody.getPeriodeEffet()!=null && updateBody.getPeriodeEffet().getDateDebutEffet()!=null) ? updateBody.getPeriodeEffet().getDateDebutEffet():addressLine.getEffectBeginDate().toString();
+        response.setDateDebutEffet(dateDebut);
         return response;
     }
 }

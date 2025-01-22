@@ -2,21 +2,20 @@ package com.generix.legalreferential.web.rest.errors;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageConversionException;
 import org.springframework.validation.BindingResult;
@@ -162,6 +161,7 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                     .builder()
                     .withType(type)
                     .with(TITRE_KEY, status.getReasonPhrase())
+                    .withStatus(status)
                     .with(STATUS_KEY, status)
                     .withDetail("Unable to convert http message")
                     .withCause(
@@ -173,6 +173,7 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                     .builder()
                     .withType(type)
                     .with(TITRE_KEY, status.getReasonPhrase())
+                    .withStatus(status)
                     .with(STATUS_KEY, status)
                     .withDetail("Failure during data access")
                     .withCause(
@@ -184,6 +185,7 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                     .builder()
                     .withType(type)
                     .with(TITRE_KEY, status.getReasonPhrase())
+                    .withStatus(status)
                     .with(STATUS_KEY, status)
                     .withDetail("Unexpected runtime exception")
                     .withCause(
@@ -208,4 +210,5 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
         // This list is for sure not complete
         return StringUtils.containsAny(message, "org.", "java.", "net.", "javax.", "com.", "io.", "de.", "com.generix.legalreferential");
     }
+
 }
