@@ -487,7 +487,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             annuaireAddressLineMapper.hasFkFieldsInRequest(updateBody, existingAddressLine);
 
             AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
-
+            addressLineDTO.setNature(updateBody.getNature());
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
             addressLine.setCreationDate(existingAddressLine.getCreationDate());
             this.addressLineRepository.save(addressLine);
@@ -553,7 +553,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
                 addressLineDTO.setNature(updateBody.getNature());
                 AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
-                addressLine.setCreationDate(existingAddressLine.get().getCreationDate()); // Preserve the creation date
+                addressLine.setCreationDate(existingAddressLine.get().getCreationDate());
                 this.addressLineRepository.save(addressLine);
 
             } catch (FeignException e) {
