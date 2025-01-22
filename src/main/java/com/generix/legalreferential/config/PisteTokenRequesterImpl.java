@@ -14,16 +14,17 @@ import static java.lang.String.format;
 
 @Service
 public class PisteTokenRequesterImpl implements PisteTokenRequester {
-    @Value("${piste.base-url}")
-    private String pisteBaseUrl;
 
-    @Value("${piste.client-id}")
-    private String clientId;
-    @Value("${piste.scope}")
-    private String scope;
+    //@Value("${piste.base-url}")
+    private String pisteBaseUrl ="https://auth.staging.apps.generix.biz/auth/realms/legalreferential2";
 
-    @Value("${piste.client-secret}")
-    private String clientSecret;
+    // @Value("${piste.client-id}")
+    private String clientId ="piste-test";
+    //  @Value("${piste.scope}")
+    private String scope ="openid";
+
+    //  @Value("${piste.client-secret}")
+    private String clientSecret ="v7g1xx9edxP6iocqVVyscYLazVD1OhmI";
 
     private final static String ACCESS_TOKEN_ENDPOINT = "%s/protocol/openid-connect/token";
 
