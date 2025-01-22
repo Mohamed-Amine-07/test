@@ -38,6 +38,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
+import javax.validation.Valid;
+
 @RestController
 @RequestMapping("/api/v2/ligne-annuaire")
 @Tag(name = "Ligne annuaire", description = "Ligne annuaire")
@@ -761,7 +763,7 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Succès de la demande.",
-                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineRequestResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -831,7 +833,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
+        @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
 
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody ,rattachements);
         return ResponseEntity.ok(updatedLine);
@@ -848,7 +850,7 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Succès de la demande.",
-                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineRequestResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",

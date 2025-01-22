@@ -396,6 +396,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         );
         annuaireAddressLineMapper.hasFkFieldsInRequest(updateBody,existingAddressLine);
         AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
+        addressLineDTO.setNature(updateBody.getNature());
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
         addressLine.setCreationDate(existingAddressLine.getCreationDate());
         this.addressLineRepository.save(addressLine);
