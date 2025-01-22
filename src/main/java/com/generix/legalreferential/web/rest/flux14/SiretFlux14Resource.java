@@ -3,7 +3,6 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SiretQueryService;
 import com.generix.legalreferential.service.SiretService;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;

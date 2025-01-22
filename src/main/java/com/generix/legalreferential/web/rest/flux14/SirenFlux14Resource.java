@@ -45,7 +45,7 @@ public class SirenFlux14Resource {
     }
 
     @PutMapping("/siren")
-    @Operation(summary = "1-Unité légale")
+    @Operation(summary = "Unité légale")
     @ApiResponses(
         {
             @ApiResponse(
@@ -78,6 +78,7 @@ public class SirenFlux14Resource {
         ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
     ) throws URISyntaxException {
         this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
+
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
