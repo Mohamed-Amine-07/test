@@ -33,7 +33,7 @@ public class OpenApiConfiguration {
             .build();
     }
 
-    @Bean
+    /* @Bean
     @ConditionalOnMissingBean(name = "apiFirstGroupedFlux14")
     public GroupedOpenApi apiFirstGroupedFlux14(
         JHipsterOpenApiCustomizer jhipsterOpenApiCustomizer,
@@ -55,6 +55,20 @@ public class OpenApiConfiguration {
             .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
             .packagesToScan(REST_PACKAGE)
             .pathsToMatch("/flux14/**")
+            .build();
+    }*/
+
+    @Bean
+    @ConditionalOnMissingBean(name = "apiFirstGroupedFlux14")
+    public GroupedOpenApi apiFirstGroupedFlux14(
+        JHipsterOpenApiCustomizer jhipsterOpenApiCustomizer,
+        JHipsterProperties jHipsterProperties
+    ) {
+        return GroupedOpenApi
+            .builder()
+            .group("flux14")
+            .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
+            .packagesToScan(REST_PACKAGE)
             .build();
     }
 }

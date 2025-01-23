@@ -23,8 +23,8 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing routing codes.
  */
 @RestController
-@RequestMapping("/flux14/v1")
-@Tag(name = "Actualisation annuaire", description = "flux 14")
+@RequestMapping("/v1")
+@Tag(name = "Actualisation annuaire", description = "Operations related to Routing code Management in Flux14")
 public class RoutingCodeFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingCodeFlux14Resource.class);

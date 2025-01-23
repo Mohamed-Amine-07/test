@@ -27,8 +27,8 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
  */
 @RestController
-@RequestMapping("/flux14/v1")
-@Tag(name = "Actualisation annuaire", description = "flux 14")
+@RequestMapping("/v1")
+@Tag(name = "Actualisation annuaire", description = "Operations related to Siren Management in Flux14")
 public class SirenFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);

@@ -81,7 +81,7 @@ public class SecurityConfiguration {
             .antMatchers("/management/info").permitAll()
             .antMatchers("/management/prometheus").permitAll()
             .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
-            .antMatchers("/flux14/**").hasAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER.toString())
+            .antMatchers("/v1/**").hasAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER.toString())
         .and()
             .httpBasic()
         .and()

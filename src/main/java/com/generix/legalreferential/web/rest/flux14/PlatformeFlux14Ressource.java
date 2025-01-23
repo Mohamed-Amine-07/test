@@ -24,8 +24,9 @@ import tech.jhipster.web.util.HeaderUtil;
 
 @Hidden
 @RestController
-@RequestMapping("/flux14/v1")
-@Tag(name = "Actualisation annuaire", description = "flux 14")
+//@RequestMapping("/flux14/v1")
+@RequestMapping("/v1")
+@Tag(name = "Actualisation annuaire", description = "Operations related to Platform Management in Flux14")
 public class PlatformeFlux14Ressource {
 
     private final Logger log = LoggerFactory.getLogger(PlatformResource.class);
