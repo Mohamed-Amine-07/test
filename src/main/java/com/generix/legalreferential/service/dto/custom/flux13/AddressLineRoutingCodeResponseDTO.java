@@ -2,16 +2,17 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
 public class AddressLineRoutingCodeResponseDTO implements Serializable {
 
-    private Long idDemandeDepot;
+    private UUID idDemandeDepot;
 
-    public Long getIdDemandeDepot() {
+    public UUID getIdDemandeDepot() {
         return idDemandeDepot;
     }
 
-    public void setIdDemandeDepot(Long idDemandeDepot) {
+    public void setIdDemandeDepot(UUID idDemandeDepot) {
         this.idDemandeDepot = idDemandeDepot;
     }
 }

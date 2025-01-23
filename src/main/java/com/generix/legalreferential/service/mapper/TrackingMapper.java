@@ -1,8 +1,6 @@
 package com.generix.legalreferential.service.mapper;
 
-import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.Tracking;
-import com.generix.legalreferential.service.dto.PlatformDTO;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import org.mapstruct.Mapper;
 

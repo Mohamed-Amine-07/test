@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.UUID;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 
@@ -12,7 +13,7 @@ public class TrackingDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    private Long requestId;
+    private UUID requestId;
 
     @NotNull
     private LocalDateTime requestDate;
@@ -21,6 +22,7 @@ public class TrackingDTO implements Serializable {
     @Size(max = 14)
     private String requesterSiren;
 
+    @NotNull
     private Blob requestContent;
 
     @NotNull
@@ -29,11 +31,11 @@ public class TrackingDTO implements Serializable {
     @Size(max = 255)
     private String comment;
 
-    public Long getRequestId() {
+    public UUID getRequestId() {
         return requestId;
     }
 
-    public void setRequestId(Long requestId) {
+    public void setRequestId(UUID requestId) {
         this.requestId = requestId;
     }
 
@@ -77,25 +79,37 @@ public class TrackingDTO implements Serializable {
         this.comment = comment;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof TrackingDTO)) {
-            return false;
-        }
+    public TrackingDTO() {}
 
-        TrackingDTO trackingDTO = (TrackingDTO) o;
-        if (this.requestId == null) {
-            return false;
-        }
-        return Objects.equals(this.requestId, trackingDTO.requestId);
+    public TrackingDTO(UUID requestId, LocalDateTime requestDate, String requesterSiren, Blob requestContent, RequestStatus requestStatus) {
+        this.requestId = requestId;
+        this.requestDate = requestDate;
+        this.requesterSiren = requesterSiren;
+        this.requestContent = requestContent;
+        this.requestStatus = requestStatus;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.requestId);
+    public TrackingDTO(LocalDateTime requestDate, String requesterSiren, Blob requestContent, RequestStatus requestStatus) {
+        this.requestDate = requestDate;
+        this.requesterSiren = requesterSiren;
+        this.requestContent = requestContent;
+        this.requestStatus = requestStatus;
+    }
+
+    public TrackingDTO(
+        UUID requestId,
+        LocalDateTime requestDate,
+        String requesterSiren,
+        Blob requestContent,
+        RequestStatus requestStatus,
+        String comment
+    ) {
+        this.requestId = requestId;
+        this.requestDate = requestDate;
+        this.requesterSiren = requesterSiren;
+        this.requestContent = requestContent;
+        this.requestStatus = requestStatus;
+        this.comment = comment;
     }
 
     @Override

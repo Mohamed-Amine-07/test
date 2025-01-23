@@ -2,6 +2,7 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -47,12 +48,12 @@ public interface TrackingService {
      * @param id the id of the entity.
      * @return the entity.
      */
-    Optional<TrackingDTO> findOne(Long id);
+    Optional<TrackingDTO> findOne(UUID id);
 
     /**
      * Delete the "id" tracking entity.
      *
      * @param id the id of the entity.
      */
-    void delete(Long id);
+    void delete(UUID id);
 }

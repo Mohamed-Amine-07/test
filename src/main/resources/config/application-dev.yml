@@ -17,7 +17,7 @@ logging:
   level:
     ROOT: DEBUG
     tech.jhipster: DEBUG
-    org.hibernate.SQL: DEBUG
+    org.hibernate.SQL: trace
     com.generix.legalreferential: DEBUG
 
 management:
@@ -38,9 +38,9 @@ spring:
       indent-output: true
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5432/postgres
+    url: jdbc:postgresql://localhost:5432/legalreferential
     username: postgres
-    password: 123456789
+    password: postgres
     hikari:
       poolName: Hikari
       auto-commit: false

@@ -4,34 +4,37 @@ import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import java.io.Serializable;
 import java.sql.Blob;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.Type;
 
 /**
  * A Tracking entity.
  */
 @Entity
 @Table(name = "tracking")
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class Tracking implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "request_id", nullable = false, unique = true)
-    private Long requestId;
+    @GeneratedValue(generator = "UUID")
+    @GenericGenerator(name = "UUID", strategy = "org.hibernate.id.UUIDGenerator")
+    @Column(name = "request_id", updatable = false, nullable = false)
+    private UUID requestId;
 
     @NotNull
-    @Column(name = "request_date", nullable = false)
+    @Column(name = "request_date")
     private LocalDateTime requestDate;
 
     @NotNull
     @Size(max = 14)
-    @Column(name = "requester_siren", length = 14, nullable = false)
+    @Column(name = "requester_siren", length = 14)
     private String requesterSiren;
 
     @Lob
@@ -40,7 +43,7 @@ public class Tracking implements Serializable {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "request_status", length = 20, nullable = false)
+    @Column(name = "request_status", length = 20)
     private RequestStatus requestStatus;
 
     @Size(max = 255)
@@ -48,12 +51,11 @@ public class Tracking implements Serializable {
     private String comment;
 
     // Getters and Setters
-
-    public Long getRequestId() {
+    public UUID getRequestId() {
         return requestId;
     }
 
-    public void setRequestId(Long requestId) {
+    public void setRequestId(UUID requestId) {
         this.requestId = requestId;
     }
 
@@ -99,21 +101,18 @@ public class Tracking implements Serializable {
 
     // Override equals and hashCode
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Tracking)) {
-            return false;
-        }
-        return requestId != null && requestId.equals(((Tracking) o).requestId);
-    }
-
-    @Override
-    public int hashCode() {
-        return getClass().hashCode();
-    }
+    //    @Override
+    //    public boolean equals(Object o) {
+    //        if (this == o) return true;
+    //        if (o == null || getClass() != o.getClass()) return false;
+    //        Tracking tracking = (Tracking) o;
+    //        return Objects.equals(requestId, tracking.requestId);
+    //    }
+    //
+    //    @Override
+    //    public int hashCode() {
+    //        return Objects.hash(requestId);
+    //    }
 
     @Override
     public String toString() {

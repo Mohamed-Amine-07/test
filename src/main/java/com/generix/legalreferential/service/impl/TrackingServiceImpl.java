@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.mapper.TrackingMapper;
 import java.util.Optional;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -71,13 +72,13 @@ public class TrackingServiceImpl implements TrackingService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<TrackingDTO> findOne(Long id) {
+    public Optional<TrackingDTO> findOne(UUID id) {
         log.debug("Request to get Tracking : {}", id);
         return trackingRepository.findById(id).map(trackingMapper::toDto);
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(UUID id) {
         log.debug("Request to delete Tracking : {}", id);
         trackingRepository.deleteById(id);
     }

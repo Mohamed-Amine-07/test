@@ -4,7 +4,6 @@ import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnua
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
@@ -16,7 +15,7 @@ import org.mapstruct.factory.Mappers;
 public interface AddressLineRoutingCodeDtoXmlMapper {
     AddressLineRoutingCodeDtoXmlMapper INSTANCE = Mappers.getMapper(AddressLineRoutingCodeDtoXmlMapper.class);
 
-    @Mapping(source = "etatAdministratif", target = "statut")
+    @Mapping(source = "statut", target = "statut")
     @Mapping(source = "siret", target = "idSIRET")
     @Mapping(source = "identifiantRoutage", target = "idRoutage")
     @Mapping(source = "libelleCodeRoutage", target = "nom")
@@ -27,7 +26,7 @@ public interface AddressLineRoutingCodeDtoXmlMapper {
     @Mapping(source = "adresse.codePostal", target = "cp")
     @Mapping(source = "adresse.subDivisionPays", target = "subdivisionPays")
     @Mapping(source = "adresse.codePays", target = "codePays")
-    CodeRoutageXmlDTO mapToCodeRoutage(AnnuaireCodeRoutageRequest codeRoutageRequest);
+    CodeRoutageXmlDTO mapToCodeRoutage(CodeRoutageRequestDTO codeRoutageRequest);
 
     @Mapping(source = "periodeEffet.dateDebutEffet", target = "dateDebut")
     @Mapping(source = "periodeEffet.dateFinEffet", target = "dateFin")
@@ -42,11 +41,11 @@ public interface AddressLineRoutingCodeDtoXmlMapper {
     @Mapping(source = "informationAnnuaire", target = "identifiant")
     InfoAdressageXmlDTO mapToInfoAdressage(InformationAnnuaireDTO informationAnnuaire);
 
-    //    @Mapping(source = "informationAnnuaire.siren", target = "nature")
+    @Mapping(source = "nature", target = "nature")
     @Mapping(source = "periodeEffet", target = "dateEffet")
-    @Mapping(source = "informationAnnuaire", target = "infoAdressage")
-    @Mapping(source = "informationAnnuaire.matriculePlateforme", target = "idPlateforme")
-    LigneAnnuaireXmlDTO mapToLigneAnnuaire(AnnuaireAdressLineRequestBody adressLineRequestBody);
+    @Mapping(source = "informationAdressage", target = "infoAdressage")
+    @Mapping(source = "informationAdressage.matriculePlateforme", target = "idPlateforme")
+    LigneAnnuaireXmlDTO mapToLigneAnnuaire(LigneAnnuaireRequestDTO adressLineRequestBody);
 
     @Mapping(source = "codesRoutage", target = "blocCodesRoutage.codesRoutage")
     @Mapping(source = "lignesAdressage", target = "blocLignesAnnuaire.lignesAdressage")
