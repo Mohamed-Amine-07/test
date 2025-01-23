@@ -396,7 +396,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 if (existingRoutingCodeOpt.isPresent()) {
                     // Update existing record, retaining old values for null fields
                     RoutingCodeDTO existingRoutingCode = existingRoutingCodeOpt.get();
-                    updateFieldsRetainingOldValues(routingCodeDTO, existingRoutingCode);
+                    routingCodeDTO = updateFieldsRetainingOldValues(routingCodeDTO, existingRoutingCode);
                     routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
                     return update(existingRoutingCode); // Persist the updated record
                 } else {
@@ -415,21 +415,47 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
     }
 
-    private void updateFieldsRetainingOldValues(RoutingCodeDTO source, RoutingCodeDTO target) {
-        if (source.getRoutingCodeID() != null) target.setRoutingCodeID(source.getRoutingCodeID());
-        if (source.getStatus() != null) target.setStatus(source.getStatus());
-        if (source.getRoutingCodeLabel() != null) target.setRoutingCodeLabel(source.getRoutingCodeLabel());
-        if (source.getRoutingCodeType() != null) target.setRoutingCodeType(source.getRoutingCodeType());
-        if (source.getAdministrativeStatus() != null) target.setAdministrativeStatus(source.getAdministrativeStatus());
-        if (source.getLegalEngagementManagement() != null) target.setLegalEngagementManagement(source.getLegalEngagementManagement());
-        if (source.getAddressLine1() != null) target.setAddressLine1(source.getAddressLine1());
-        if (source.getAddressLine2() != null) target.setAddressLine2(source.getAddressLine2());
-        if (source.getAddressLine3() != null) target.setAddressLine3(source.getAddressLine3());
-        if (source.getAddressPostalCode() != null) target.setAddressPostalCode(source.getAddressPostalCode());
-        if (source.getAddressCity() != null) target.setAddressCity(source.getAddressCity());
-        if (source.getAddressCountrySubdivision() != null) target.setAddressCountrySubdivision(source.getAddressCountrySubdivision());
-        if (source.getAddressCountryCode() != null) target.setAddressCountryCode(source.getAddressCountryCode());
-        if (source.getAddressCountryLabel() != null) target.setAddressCountryLabel(source.getAddressCountryLabel());
-        if (source.getFkRoutingCodeSiret() != null) target.setFkRoutingCodeSiret(source.getFkRoutingCodeSiret());
+    private RoutingCodeDTO updateFieldsRetainingOldValues(RoutingCodeDTO source, RoutingCodeDTO target) {
+        RoutingCodeDTO updatedTarget = new RoutingCodeDTO();
+
+        // Copy fields from the original target to the new object
+        updatedTarget.setRoutingCodeID(target.getRoutingCodeID());
+        updatedTarget.setStatus(target.getStatus());
+        updatedTarget.setRoutingCodeLabel(target.getRoutingCodeLabel());
+        updatedTarget.setRoutingCodeType(target.getRoutingCodeType());
+        updatedTarget.setAdministrativeStatus(target.getAdministrativeStatus());
+        updatedTarget.setLegalEngagementManagement(target.getLegalEngagementManagement());
+        updatedTarget.setAddressLine1(target.getAddressLine1());
+        updatedTarget.setAddressLine2(target.getAddressLine2());
+        updatedTarget.setAddressLine3(target.getAddressLine3());
+        updatedTarget.setAddressPostalCode(target.getAddressPostalCode());
+        updatedTarget.setAddressCity(target.getAddressCity());
+        updatedTarget.setAddressCountrySubdivision(target.getAddressCountrySubdivision());
+        updatedTarget.setAddressCountryCode(target.getAddressCountryCode());
+        updatedTarget.setAddressCountryLabel(target.getAddressCountryLabel());
+        updatedTarget.setFkRoutingCodeSiret(target.getFkRoutingCodeSiret());
+
+        // Update the new object based on the non-null values from source
+        if (source.getRoutingCodeID() != null) updatedTarget.setRoutingCodeID(source.getRoutingCodeID());
+        if (source.getStatus() != null) updatedTarget.setStatus(source.getStatus());
+        if (source.getRoutingCodeLabel() != null) updatedTarget.setRoutingCodeLabel(source.getRoutingCodeLabel());
+        if (source.getRoutingCodeType() != null) updatedTarget.setRoutingCodeType(source.getRoutingCodeType());
+        if (source.getAdministrativeStatus() != null) updatedTarget.setAdministrativeStatus(source.getAdministrativeStatus());
+        if (source.getLegalEngagementManagement() != null) updatedTarget.setLegalEngagementManagement(
+            source.getLegalEngagementManagement()
+        );
+        if (source.getAddressLine1() != null) updatedTarget.setAddressLine1(source.getAddressLine1());
+        if (source.getAddressLine2() != null) updatedTarget.setAddressLine2(source.getAddressLine2());
+        if (source.getAddressLine3() != null) updatedTarget.setAddressLine3(source.getAddressLine3());
+        if (source.getAddressPostalCode() != null) updatedTarget.setAddressPostalCode(source.getAddressPostalCode());
+        if (source.getAddressCity() != null) updatedTarget.setAddressCity(source.getAddressCity());
+        if (source.getAddressCountrySubdivision() != null) updatedTarget.setAddressCountrySubdivision(
+            source.getAddressCountrySubdivision()
+        );
+        if (source.getAddressCountryCode() != null) updatedTarget.setAddressCountryCode(source.getAddressCountryCode());
+        if (source.getAddressCountryLabel() != null) updatedTarget.setAddressCountryLabel(source.getAddressCountryLabel());
+        if (source.getFkRoutingCodeSiret() != null) updatedTarget.setFkRoutingCodeSiret(source.getFkRoutingCodeSiret());
+
+        return updatedTarget;
     }
 }

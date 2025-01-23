@@ -234,7 +234,7 @@ public class SiretServiceImpl implements SiretService {
                 siretDTO.setFkSiretSiren(sirenDTO);
                 if (existingSiretDTOOps.isPresent()) {
                     SiretDTO existingSiretDTO = existingSiretDTOOps.get();
-                    siretDTO = updateFieldsRetainingOldValues(existingSiretDTO, siretDTO);
+                    siretDTO = updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
                 }
                 return save(siretDTO);
             case S:
@@ -250,32 +250,60 @@ public class SiretServiceImpl implements SiretService {
     }
 
     public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
-        if (source.getInstanceID() != null) target.setInstanceID(source.getInstanceID());
-        if (source.getSiret() != null) target.setSiret(source.getSiret());
-        if (source.getStatus() != null) target.setStatus(source.getStatus());
-        if (source.getEstablishmentType() != null) target.setEstablishmentType(source.getEstablishmentType());
-        if (source.getDenomination() != null) target.setDenomination(source.getDenomination());
-        if (source.getAddressLine1() != null) target.setAddressLine1(source.getAddressLine1());
-        if (source.getAddressLine2() != null) target.setAddressLine2(source.getAddressLine2());
-        if (source.getAddressLine3() != null) target.setAddressLine3(source.getAddressLine3());
-        if (source.getAddressCity() != null) target.setAddressCity(source.getAddressCity());
-        if (source.getAddressCountrySubdivision() != null) target.setAddressCountrySubdivision(source.getAddressCountrySubdivision());
-        if (source.getAddressCountryCode() != null) target.setAddressCountryCode(source.getAddressCountryCode());
-        if (source.getAddressCountryLabel() != null) target.setAddressCountryLabel(source.getAddressCountryLabel());
-        if (source.getb2gMoa() != null) target.setb2gMoa(source.getb2gMoa());
-        if (source.getb2gMoaOnly() != null) target.setb2gMoaOnly(source.getb2gMoaOnly());
-        if (source.getb2gPaymentStatusManagement() != null) target.setb2gPaymentStatusManagement(source.getb2gPaymentStatusManagement());
-        if (source.getb2gLegalEngagementManagement() != null) target.setb2gLegalEngagementManagement(
+        SiretDTO updatedTarget = new SiretDTO();
+        // Copy fields from the original target to the new object
+        updatedTarget.setInstanceID(target.getInstanceID());
+        updatedTarget.setSiret(target.getSiret());
+        updatedTarget.setStatus(target.getStatus());
+        updatedTarget.setEstablishmentType(target.getEstablishmentType());
+        updatedTarget.setDenomination(target.getDenomination());
+        updatedTarget.setAddressLine1(target.getAddressLine1());
+        updatedTarget.setAddressLine2(target.getAddressLine2());
+        updatedTarget.setAddressLine3(target.getAddressLine3());
+        updatedTarget.setAddressCity(target.getAddressCity());
+        updatedTarget.setAddressCountrySubdivision(target.getAddressCountrySubdivision());
+        updatedTarget.setAddressCountryCode(target.getAddressCountryCode());
+        updatedTarget.setAddressCountryLabel(target.getAddressCountryLabel());
+        updatedTarget.setb2gMoa(target.getb2gMoa());
+        updatedTarget.setb2gMoaOnly(target.getb2gMoaOnly());
+        updatedTarget.setb2gPaymentStatusManagement(target.getb2gPaymentStatusManagement());
+        updatedTarget.setb2gLegalEngagementManagement(target.getb2gLegalEngagementManagement());
+        updatedTarget.setb2gLegalOrServiceEngagementManagement(target.getb2gLegalOrServiceEngagementManagement());
+        updatedTarget.setb2gServiceCodeManagement(target.getb2gServiceCodeManagement());
+        updatedTarget.setDiffusible(target.getDiffusible());
+        updatedTarget.setAddressPostalCode(target.getAddressPostalCode());
+
+        // Update the new object based on the non-null values from source
+        if (source.getInstanceID() != null) updatedTarget.setInstanceID(source.getInstanceID());
+        if (source.getSiret() != null) updatedTarget.setSiret(source.getSiret());
+        if (source.getStatus() != null) updatedTarget.setStatus(source.getStatus());
+        if (source.getEstablishmentType() != null) updatedTarget.setEstablishmentType(source.getEstablishmentType());
+        if (source.getDenomination() != null) updatedTarget.setDenomination(source.getDenomination());
+        if (source.getAddressLine1() != null) updatedTarget.setAddressLine1(source.getAddressLine1());
+        if (source.getAddressLine2() != null) updatedTarget.setAddressLine2(source.getAddressLine2());
+        if (source.getAddressLine3() != null) updatedTarget.setAddressLine3(source.getAddressLine3());
+        if (source.getAddressCity() != null) updatedTarget.setAddressCity(source.getAddressCity());
+        if (source.getAddressCountrySubdivision() != null) updatedTarget.setAddressCountrySubdivision(
+            source.getAddressCountrySubdivision()
+        );
+        if (source.getAddressCountryCode() != null) updatedTarget.setAddressCountryCode(source.getAddressCountryCode());
+        if (source.getAddressCountryLabel() != null) updatedTarget.setAddressCountryLabel(source.getAddressCountryLabel());
+        if (source.getb2gMoa() != null) updatedTarget.setb2gMoa(source.getb2gMoa());
+        if (source.getb2gMoaOnly() != null) updatedTarget.setb2gMoaOnly(source.getb2gMoaOnly());
+        if (source.getb2gPaymentStatusManagement() != null) updatedTarget.setb2gPaymentStatusManagement(
+            source.getb2gPaymentStatusManagement()
+        );
+        if (source.getb2gLegalEngagementManagement() != null) updatedTarget.setb2gLegalEngagementManagement(
             source.getb2gLegalEngagementManagement()
         );
-        if (source.getb2gLegalOrServiceEngagementManagement() != null) target.setb2gLegalOrServiceEngagementManagement(
+        if (source.getb2gLegalOrServiceEngagementManagement() != null) updatedTarget.setb2gLegalOrServiceEngagementManagement(
             source.getb2gLegalOrServiceEngagementManagement()
         );
-        if (source.getb2gServiceCodeManagement() != null) target.setb2gServiceCodeManagement(source.getb2gServiceCodeManagement());
-        if (source.getDiffusible() != null) target.setDiffusible(source.getDiffusible());
-        if (source.getAddressPostalCode() != null) target.setAddressPostalCode(source.getAddressPostalCode());
+        if (source.getb2gServiceCodeManagement() != null) updatedTarget.setb2gServiceCodeManagement(source.getb2gServiceCodeManagement());
+        if (source.getDiffusible() != null) updatedTarget.setDiffusible(source.getDiffusible());
+        if (source.getAddressPostalCode() != null) updatedTarget.setAddressPostalCode(source.getAddressPostalCode());
 
-        return target;
+        return updatedTarget;
     }
 
     /**
