@@ -73,4 +73,5 @@
   <include file="/config/liquibase/changelog/20241107123456_add_matricule_paltform.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20241225090950_change_premissions_for_legalref_business.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20241225095855_update_entites_constraints.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250109104350_add_attributes_to_address_ligne.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

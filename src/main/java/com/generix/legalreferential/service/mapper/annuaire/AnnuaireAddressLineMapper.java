@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
-import com.generix.legalreferential.config.WebConfigurer;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
@@ -11,12 +10,12 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseD
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 
 import java.lang.reflect.Field;
-import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -105,14 +104,10 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
         annuaireAddressLineDTO.setCreePar(addressLine.getCreationBy());
         annuaireAddressLineDTO.setDateCreation(addressLine.getCreationDate());
         annuaireAddressLineDTO.setDateDebutEffet(addressLine.getEffectBeginDate());
-        annuaireAddressLineDTO.setDateDerniereModification(
-            addressLine.getLastModificationDate().atZone(ZoneId.systemDefault()).toLocalDate()
-        );
         annuaireAddressLineDTO.setDateFinEffet(addressLine.getEffectEndDate());
         annuaireAddressLineDTO.setIdentifiantAdressage(addressLine.getAddressLineID());
-        annuaireAddressLineDTO.setModifieePar(addressLine.getModifiedBy());
         annuaireAddressLineDTO.setSuffixeAdressage(addressLine.getAddressSuffix());
-
+        annuaireAddressLineDTO.setDateFinEffective(addressLine.getEffectiveEndDate());
         RoutingCode routingCode;
         Siret siret;
         Siren siren;
@@ -170,34 +165,37 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
 
 
 
-    public AnnuaireAdressLineRequestBody toRequestBody(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody ,AddressLine addressLine)  {
-        if (annuaireAdressLineRequestBody.getInformationAnnuaire().getSuffixeAdressage() == null) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSuffixeAdressage(addressLine.getAddressSuffix());
+    public AnnuaireAdressLinePutRequestBody toRequestBody(AnnuaireAdressLinePutRequestBody annuaireAdressLinePutRequestBody , AddressLine addressLine)  {
+        if (annuaireAdressLinePutRequestBody.getInformationAdressage().getSuffixeAdressage() == null) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSuffixeAdressage(addressLine.getAddressSuffix());
         }
-        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
-            annuaireAdressLineRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
+        if (annuaireAdressLinePutRequestBody.getNature() == null) {
+            annuaireAdressLinePutRequestBody.setNature(addressLine.getNature());
         }
-        if (annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
-            annuaireAdressLineRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
+        if (annuaireAdressLinePutRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
+            annuaireAdressLinePutRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiren().getSiren());
+        if (annuaireAdressLinePutRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
+            annuaireAdressLinePutRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineSiret().getSiret());
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getSiren() == null)&& (addressLine.getFkAddressLineSiren() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiren().getSiren());
+        }
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineSiret().getSiret());
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
 
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getIdentifiantRoutage() == null) && (addressLine.getFkAddressLineRoutingCode() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID()) ;
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(siretService.findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret()).get().getFkSiretSiren().getSiren());
         }
-        if ((annuaireAdressLineRequestBody.getInformationAnnuaire().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
-            annuaireAdressLineRequestBody.getInformationAnnuaire().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
+        if ((annuaireAdressLinePutRequestBody.getInformationAdressage().getMatriculePlateforme() == null) && (addressLine.getFkAddressLinePlatform() != null)) {
+            annuaireAdressLinePutRequestBody.getInformationAdressage().setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
         }
 
-        return annuaireAdressLineRequestBody;
+        return annuaireAdressLinePutRequestBody;
     }
 
 
@@ -209,9 +207,9 @@ public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(Addr
 
             for (String fieldName : RequestFkFields) {
                 try {
-                    Field field = annuaireAdressLineRequestBody.getInformationAnnuaire().getClass().getDeclaredField(fieldName);
+                    Field field = annuaireAdressLineRequestBody.getInformationAdressage().getClass().getDeclaredField(fieldName);
                     field.setAccessible(true);
-                    Object value = field.get(annuaireAdressLineRequestBody.getInformationAnnuaire());
+                    Object value = field.get(annuaireAdressLineRequestBody.getInformationAdressage());
 
                     if (value != null) {
                         for (String fieldAdressLine : FKFields) {
