@@ -62,8 +62,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     private final AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper;
 
     private final RoutingCodeMapper routingCodeMapper;
-  /*  @Value("${ppf.enabled}")*/
-    private boolean ppfEnabled =false ;
+    @Value("${ppf.enabled}")
+    private boolean ppfEnabled ;
 
     public RoutingCodeServiceImpl(RoutingCodeRepository routingCodeRepository, AnnuaireRoutingCodeMapper annuaireCodeRoutageRequest, PPFInterfaceRoutingCode ppfInterfaceRoutingCode, SiretService siretService, ObjectMapper objectMapper, AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper, RoutingCodeMapper routingCodeMapper) {
         this.routingCodeRepository = routingCodeRepository;
