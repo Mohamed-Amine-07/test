@@ -16,7 +16,6 @@ public class PlatformDTO implements Serializable {
     private static final long serialVersionUID = -5284722942851843183L;
     private Long instanceID;
 
-    @NotNull
     @Size(max = 100)
     private String platformID;
 

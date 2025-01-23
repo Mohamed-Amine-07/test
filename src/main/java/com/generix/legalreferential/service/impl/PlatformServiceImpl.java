@@ -5,7 +5,8 @@ import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
@@ -101,19 +102,23 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     @Override
-    public PlatformFlux14DTO updatePlatformFlux14(PlatformFlux14DTO platformFlux14DTO) {
-        log.debug("Request to update Platform with data from ppf: {}", platformFlux14DTO);
-        Platform platform = requestPlatformMapper.toPlatform(platformFlux14DTO);
+    public RequestFlux14PlatformDTO updatePlatformFlux14(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {
+        log.debug("Request to update Platform with data from ppf: {}", requestFlux14PlatformDTO);
+        Platform platform = requestPlatformMapper.toPlatform(requestFlux14PlatformDTO);
 
-        Motif motif = platformFlux14DTO.getMotif();
+        Motif motif = requestFlux14PlatformDTO.getMotif();
         switch (motif) {
             case C:
             case P:
                 platformRepository.save(platform);
-                return platformFlux14DTO;
+                return requestFlux14PlatformDTO;
             case S:
-                delete(platformFlux14DTO.getIdInstance());
-                return null; // Return nothing for deletion
+                Optional<PlatformDTO> PlatformToDelete = this.findOne(platform.getInstanceID());
+                if (PlatformToDelete.isPresent()) {
+                    delete(requestFlux14PlatformDTO.getIdInstance());
+                    return null; // Return nothing for deletion
+                }
+                throw new AnnuaireException("NOT FOUND ", "PLATFORM", "notfound", Status.NOT_FOUND);
             default:
                 throw new AnnuaireException("Invalid Motif", "PLATFORM", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }

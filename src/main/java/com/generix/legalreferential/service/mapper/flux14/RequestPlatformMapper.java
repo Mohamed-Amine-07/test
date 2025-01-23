@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -21,7 +21,7 @@ public interface RequestPlatformMapper {
     @Mapping(source = "platformContactOrUrl", target = "contactPlateforme")
     @Mapping(source = "registrationBeginDate", target = "dateDebutImmatriculation", dateFormat = "yyyyMMdd")
     @Mapping(source = "registrationEndDate", target = "dateFinImmatriculation", dateFormat = "yyyyMMdd")
-    PlatformFlux14DTO toPlatformDTO(Platform entity);
+    RequestFlux14PlatformDTO toPlatformDTO(Platform entity);
 
     @Mapping(source = "idInstance", target = "instanceID")
     @Mapping(source = "statut", target = "platformStatus")
@@ -33,5 +33,5 @@ public interface RequestPlatformMapper {
     @Mapping(source = "contactPlateforme", target = "platformContactOrUrl")
     @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
     @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
-    Platform toPlatform(PlatformFlux14DTO dto);
+    Platform toPlatform(RequestFlux14PlatformDTO dto);
 }

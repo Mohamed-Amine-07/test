@@ -1,11 +1,15 @@
 package com.generix.legalreferential.web.rest.flux14;
 
 import com.generix.legalreferential.service.PlatformService;
-import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.PlatformResource;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import javax.validation.Valid;
 import org.slf4j.Logger;
@@ -39,16 +43,44 @@ public class PlatformeFlux14Ressource {
 
     @Operation(summary = "Platform", operationId = "3")
     @PutMapping("/plateforme")
-    public ResponseEntity<PlatformFlux14DTO> updatePlatformFromPpf(@Valid @RequestBody PlatformFlux14DTO platformFlux14DTO) {
-        this.log.debug("REST request to update Platform from Flux 14 : {}", platformFlux14DTO);
-        if (platformFlux14DTO.getIdInstance() == null) {
+    public ResponseEntity<RequestFlux14PlatformDTO> updatePlatformFromPpf(
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Input data for updating a PLATFORM record.",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = RequestFlux14PlatformDTO.class),
+                examples = @ExampleObject(
+                    value = "{\n" +
+                    "  \"idInstance\": 0,\n" +
+                    "  \"motif\": \"C\",\n" +
+                    "  \"statut\": \"2222\",\n" +
+                    "  \"typePlateforme\": \"PDP\",\n" +
+                    "  \"matriculePlateforme\": \"ss\",\n" +
+                    "  \"sirenPlateforme\": \"ss\",\n" +
+                    "  \"raisonSociale\": \"string\",\n" +
+                    "  \"appellationCommerciale\": \"string\",\n" +
+                    "  \"contactPlateforme\": \"string\",\n" +
+                    "  \"dateDebutImmatriculation\": \"2025-01-23\",\n" +
+                    "  \"dateFinImmatriculation\": \"2025-01-23\"\n" +
+                    "}"
+                )
+            )
+        ) @Valid @RequestBody RequestFlux14PlatformDTO requestFlux14PlatformDTO
+    ) {
+        this.log.debug("REST request to update Platform from Flux 14 : {}", requestFlux14PlatformDTO);
+        if (requestFlux14PlatformDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
-        PlatformFlux14DTO result = this.platformService.updatePlatformFlux14(platformFlux14DTO);
+        RequestFlux14PlatformDTO result = this.platformService.updatePlatformFlux14(requestFlux14PlatformDTO);
         return ResponseEntity
             .ok()
             .headers(
-                HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, platformFlux14DTO.getIdInstance().toString())
+                HeaderUtil.createEntityUpdateAlert(
+                    this.applicationName,
+                    true,
+                    ENTITY_NAME,
+                    requestFlux14PlatformDTO.getIdInstance().toString()
+                )
             )
             .body(result);
     }

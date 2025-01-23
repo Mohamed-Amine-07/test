@@ -9,7 +9,7 @@ import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.security.SecurityUtils;
-import com.generix.legalreferential.service.dto.custom.flux14.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
 import com.generix.legalreferential.web.rest.PlatformResourceIT;
 import com.generix.legalreferential.web.rest.TestUtil;
@@ -54,7 +54,7 @@ class PlatformeFlux14RessourceIT {
 
     private Platform platform;
 
-    private PlatformFlux14DTO platformFlux14DTO;
+    private RequestFlux14PlatformDTO requestFlux14PlatformDTO;
 
     public static MockedStatic<SecurityUtils> mockedStatic;
 
@@ -82,10 +82,10 @@ class PlatformeFlux14RessourceIT {
     }
 
     /**
-     * Create a PlatformFlux14DTO for this test.
+     * Create a RequestFlux14PlatformDTO for this test.
      */
-    public static PlatformFlux14DTO createDTO() {
-        PlatformFlux14DTO dto = new PlatformFlux14DTO();
+    public static RequestFlux14PlatformDTO createDTO() {
+        RequestFlux14PlatformDTO dto = new RequestFlux14PlatformDTO();
         dto.setIdInstance(1L);
         //dto.setPlatformID(DEFAULT_PLATFORM_ID);
         dto.setMotif(DEFAULT_MOTIF);
@@ -98,7 +98,7 @@ class PlatformeFlux14RessourceIT {
     @BeforeEach
     public void initTest() {
         platform = createEntity();
-        platformFlux14DTO = createDTO();
+        requestFlux14PlatformDTO = createDTO();
     }
 
     @Test
@@ -109,15 +109,17 @@ class PlatformeFlux14RessourceIT {
 
         int databaseSizeBeforeUpdate = platformRepository.findAll().size();
 
-        platformFlux14DTO = requestPlatformMapper.toPlatformDTO(platform);
+        requestFlux14PlatformDTO = requestPlatformMapper.toPlatformDTO(platform);
         // Update the platform
-        platformFlux14DTO.setMotif(UPDATED_MOTIF);
-        platformFlux14DTO.setIdInstance(100L);
-        platformFlux14DTO.setSirenPlateforme(SIREN_PLATEFORME);
+        requestFlux14PlatformDTO.setMotif(UPDATED_MOTIF);
+        requestFlux14PlatformDTO.setIdInstance(100L);
+        requestFlux14PlatformDTO.setSirenPlateforme(SIREN_PLATEFORME);
 
         restPlatformMockMvc
             .perform(
-                put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(platformFlux14DTO))
+                put(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestFlux14PlatformDTO))
             )
             .andExpect(status().isOk());
 
@@ -133,11 +135,13 @@ class PlatformeFlux14RessourceIT {
         int databaseSizeBeforeUpdate = platformRepository.findAll().size();
 
         // Set an invalid ID
-        platformFlux14DTO.setIdInstance(null);
+        requestFlux14PlatformDTO.setIdInstance(null);
 
         restPlatformMockMvc
             .perform(
-                put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(platformFlux14DTO))
+                put(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestFlux14PlatformDTO))
             )
             .andExpect(status().isBadRequest());
 
@@ -154,11 +158,13 @@ class PlatformeFlux14RessourceIT {
         int databaseSizeBeforeDelete = platformRepository.findAll().size();
 
         // Set the motif to 'S' (for delete)
-        platformFlux14DTO.setMotif(Motif.S);
+        requestFlux14PlatformDTO.setMotif(Motif.S);
 
         restPlatformMockMvc
             .perform(
-                put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(platformFlux14DTO))
+                put(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestFlux14PlatformDTO))
             )
             .andExpect(status().isOk());
 

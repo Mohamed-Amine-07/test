@@ -26,7 +26,6 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "instance_id")
     private Long instanceID;
 
-    @NotNull
     @Size(max = 100)
     @Column(name = "platform_id", length = 100, nullable = false)
     private String platformID;
@@ -74,7 +73,7 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "registration_end_date", nullable = false)
     private LocalDate registrationEndDate;
 
-    @OneToMany(mappedBy = "fkAddressLinePlatform", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "fkAddressLinePlatform", cascade = CascadeType.ALL, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(
         value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },
