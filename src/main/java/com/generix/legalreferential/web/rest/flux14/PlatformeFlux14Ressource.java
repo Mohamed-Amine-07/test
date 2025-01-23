@@ -24,7 +24,6 @@ import tech.jhipster.web.util.HeaderUtil;
 
 @Hidden
 @RestController
-//@RequestMapping("/flux14/v1")
 @RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "Operations related to Platform Management in Flux14")
 public class PlatformeFlux14Ressource {
@@ -42,7 +41,7 @@ public class PlatformeFlux14Ressource {
         this.platformService = platformService;
     }
 
-    @Operation(summary = "Platform", operationId = "3")
+    @Operation(summary = "Platform", operationId = "4")
     @PutMapping("/plateforme")
     public ResponseEntity<RequestFlux14PlatformDTO> updatePlatformFromPpf(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(

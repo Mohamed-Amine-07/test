@@ -1,7 +1,12 @@
 package com.generix.legalreferential.config;
 
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.springdoc.core.GroupedOpenApi;
+import org.springdoc.core.customizers.OpenApiCustomiser;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,31 +38,6 @@ public class OpenApiConfiguration {
             .build();
     }
 
-    /* @Bean
-    @ConditionalOnMissingBean(name = "apiFirstGroupedFlux14")
-    public GroupedOpenApi apiFirstGroupedFlux14(
-        JHipsterOpenApiCustomizer jhipsterOpenApiCustomizer,
-        JHipsterProperties jHipsterProperties
-    ) {
-        JHipsterProperties.ApiDocs properties = jHipsterProperties.getApiDocs();
-        return GroupedOpenApi
-            .builder()
-            .group("flux14")
-            .addOpenApiCustomiser(openApi -> {
-                // Reorder paths explicitly
-                Paths paths = new Paths();
-                paths.addPathItem("/flux14/v1/siren", openApi.getPaths().get("/flux14/v1/siren"));
-                paths.addPathItem("/flux14/v1/siret", openApi.getPaths().get("/flux14/v1/siret"));
-                paths.addPathItem("/flux14/v1/code-routage", openApi.getPaths().get("/flux14/v1/code-routage"));
-                paths.addPathItem("/flux14/v1/plateforme", openApi.getPaths().get("/flux14/v1/plateforme"));
-                openApi.setPaths(paths);
-            })
-            .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
-            .packagesToScan(REST_PACKAGE)
-            .pathsToMatch("/flux14/**")
-            .build();
-    }*/
-
     @Bean
     @ConditionalOnMissingBean(name = "apiFirstGroupedFlux14")
     public GroupedOpenApi apiFirstGroupedFlux14(
@@ -68,7 +48,31 @@ public class OpenApiConfiguration {
             .builder()
             .group("flux14")
             .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
+            .addOpenApiCustomiser(sortOperationsByOperationId()) // Add custom sorter
             .packagesToScan(REST_PACKAGE)
             .build();
+    }
+
+    private OpenApiCustomiser sortOperationsByOperationId() {
+        return openApi -> {
+            if (openApi.getPaths() != null) {
+                // Sort paths by operationId
+                Map<String, PathItem> sortedPaths = new LinkedHashMap<>();
+                openApi
+                    .getPaths()
+                    .entrySet()
+                    .stream()
+                    .sorted((e1, e2) -> {
+                        Operation op1 = e1.getValue().readOperations().get(0);
+                        Operation op2 = e2.getValue().readOperations().get(0);
+                        return op1.getOperationId().compareTo(op2.getOperationId());
+                    })
+                    .forEachOrdered(entry -> sortedPaths.put(entry.getKey(), entry.getValue()));
+
+                // Replace paths with the sorted version
+                openApi.setPaths(new Paths());
+                sortedPaths.forEach(openApi.getPaths()::addPathItem);
+            }
+        };
     }
 }

@@ -40,7 +40,7 @@ public class RoutingCodeFlux14Resource {
     }
 
     @PutMapping("/code-routage")
-    @Operation(summary = "Code routage")
+    @Operation(summary = "Code routage", operationId = "3")
     public ResponseEntity<RequestFlux14RoutingCodeDTO> updateRoutingCode(
         @Valid @RequestBody RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO
     ) {

@@ -54,7 +54,7 @@ public class SiretFlux14Resource {
     }
 
     @PutMapping("/siret")
-    @Operation(summary = "Etablissement")
+    @Operation(summary = "Etablissement", operationId = "2")
     @ApiResponses(
         {
             @ApiResponse(
