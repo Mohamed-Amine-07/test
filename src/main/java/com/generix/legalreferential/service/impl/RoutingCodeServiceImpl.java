@@ -48,6 +48,8 @@ import org.zalando.problem.Status;
 @Transactional
 public class RoutingCodeServiceImpl implements RoutingCodeService {
 
+    private static final String ENTITY_NAME = "AnnuaireRoutingCode";
+
     private final Logger log = LoggerFactory.getLogger(RoutingCodeServiceImpl.class);
     private final RoutingCodeRepository routingCodeRepository;
 
@@ -217,7 +219,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         List<String> inclure
     ) {
         return Optional.ofNullable(
-            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(siret, identifiantRoutage, dateObservation)
+            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, dateObservation)
                 .map(routingCode ->
                     this.annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(
                             routingCode,
@@ -233,7 +235,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     @Override
     public SearchAnnuaireRoutingCodeResponse searchByCriteria(AnnuaireRoutingCodeFiltresDTO searchRequest) {
         if (searchRequest == null) {
-            throw new BadRequestAlertException("Search request cannot be null");
+            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
         }
         List<RoutingCode> results;
         List<Sort.Order> orders = new ArrayList<>();
@@ -255,7 +257,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         Specification<RoutingCode> specification = RoutingCodeSpecification.buildSpecification(searchRequest);
         Page<RoutingCode> resultsPage = routingCodeRepository.findAll(specification, pageable);
         if (resultsPage.isEmpty()) {
-            throw new BadRequestAlertException("No Routing Code records found for the given criteria.");
+            throw new AnnuaireException(
+                "No Routing Code records found for the given criteria.",
+                ENTITY_NAME,
+                "noRoutingCodeFound",
+                Status.NOT_FOUND
+            );
         }
         results = resultsPage.getContent();
         SearchAnnuaireRoutingCodeResponse response = new SearchAnnuaireRoutingCodeResponse();
@@ -339,8 +346,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
         if (!update) {
             Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(
-                siret,
                 identifiantRoutage,
+                siret,
                 LocalDate.now()
             );
             if (existingRoutingCode.isPresent()) {
@@ -353,8 +360,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             }
         } else {
             Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(
-                siret,
                 identifiantRoutage,
+                siret,
                 LocalDate.now()
             );
             if (existingRoutingCode.isPresent() && !existingRoutingCode.get().getInstanceID().equals(routingCodeId)) {

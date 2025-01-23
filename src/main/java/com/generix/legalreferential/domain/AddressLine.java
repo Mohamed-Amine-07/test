@@ -1,15 +1,12 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.validation.AddressLineConstraint;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
@@ -48,6 +45,15 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "effect_end_date", columnDefinition = "DATE")
     private LocalDate effectEndDate;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    @Column(name = "effective_end_date", columnDefinition = "DATE")
+    private LocalDate effectiveEndDate;
+
+    @NotNull
+    @Column(name = "nature", length = 1, nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Nature nature;
 
     @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd")
@@ -243,6 +249,22 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
         return this;
     }
 
+    public LocalDate getEffectiveEndDate() {
+        return effectiveEndDate;
+    }
+
+    public void setEffectiveEndDate(LocalDate effectiveEndDate) {
+        this.effectiveEndDate = effectiveEndDate;
+    }
+
+    public Nature getNature() {
+        return nature;
+    }
+
+    public void setNature(Nature nature) {
+        this.nature = nature;
+    }
+
     public Platform getFkAddressLinePlatform() {
         return this.fkAddressLinePlatform;
     }
@@ -275,19 +297,45 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
         return getClass().hashCode();
     }
 
-    // prettier-ignore
     @Override
     public String toString() {
-        return "AddressLine{" +
-            "id=" + getInstanceID() +
-            ", addressLineID='" + getAddressLineID() + "'" +
-            ", addressSuffix='" + getAddressSuffix() + "'" +
-            ", effectBeginDate='" + getEffectBeginDate() + "'" +
-            ", effectEndDate='" + getEffectEndDate() + "'" +
-            ", creationDate='" + getCreationDate() + "'" +
-            ", creationBy='" + getCreationBy() + "'" +
-            ", lastModificationDate='" + getLastModificationDate() + "'" +
-            ", modifiedBy='" + getModifiedBy() + "'" +
-            "}";
+        return (
+            "AddressLine{" +
+            "instanceID=" +
+            instanceID +
+            ", addressLineID='" +
+            addressLineID +
+            '\'' +
+            ", addressSuffix='" +
+            addressSuffix +
+            '\'' +
+            ", effectBeginDate=" +
+            effectBeginDate +
+            ", effectEndDate=" +
+            effectEndDate +
+            ", effectiveEndDate=" +
+            effectiveEndDate +
+            ", nature=" +
+            nature +
+            ", creationDate=" +
+            creationDate +
+            ", creationBy='" +
+            creationBy +
+            '\'' +
+            ", lastModificationDate=" +
+            lastModificationDate +
+            ", modifiedBy='" +
+            modifiedBy +
+            '\'' +
+            ", fkAddressLineRoutingCode=" +
+            fkAddressLineRoutingCode +
+            ", fkAddressLineSiren=" +
+            fkAddressLineSiren +
+            ", fkAddressLineSiret=" +
+            fkAddressLineSiret +
+            ", fkAddressLinePlatform=" +
+            fkAddressLinePlatform +
+            '}'
+        );
     }
 }
