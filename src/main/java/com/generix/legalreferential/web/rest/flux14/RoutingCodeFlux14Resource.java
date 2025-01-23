@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import javax.validation.Valid;
 import org.slf4j.Logger;
@@ -39,6 +40,7 @@ public class RoutingCodeFlux14Resource {
     }
 
     @PutMapping("/code-routage")
+    @Operation(summary = "Code routage")
     public ResponseEntity<RequestFlux14RoutingCodeDTO> updateRoutingCode(
         @Valid @RequestBody RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO
     ) {
