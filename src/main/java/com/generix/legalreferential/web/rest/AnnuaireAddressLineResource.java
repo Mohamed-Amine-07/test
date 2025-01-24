@@ -986,17 +986,7 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @RequestBody AnnuaireAdressLinePutRequestBody updateBody) {
 
-            addressLineService.validateRequestForAdresseLine(
-                updateBody.getInformationAdressage().getSiren(),
-                updateBody.getInformationAdressage().getSiret(),
-                updateBody.getInformationAdressage().getIdentifiantRoutage(),
-                updateBody.getInformationAdressage().getMatriculePlateforme(),
-                updateBody.getInformationAdressage().getSuffixeAdressage(),
-                updateBody.getPeriodeEffet().getDateDebutEffet(),
-                updateBody.getPeriodeEffet().getDateFinEffet(),
-                Boolean.FALSE
-            );
-            AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(idInstance, updateBody , rattachements , language);
+            AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody , rattachements , language);
             return ResponseEntity.ok(updatedLine);
     }
 

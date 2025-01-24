@@ -87,5 +87,4 @@ public interface AddressLineService {
 
     AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLinePutRequestBody updateBody , List<String> rattachements , String language);
 
-    AnnuaireAddressLineRequestResponse updateAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLinePutRequestBody updateBody, List<String> rattachements , String language);
 }

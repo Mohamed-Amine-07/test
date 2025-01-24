@@ -3,6 +3,7 @@ package com.generix.legalreferential.domain.feignClient.Interfaces;
 import com.generix.legalreferential.config.FeignConfiguration;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
@@ -63,7 +64,7 @@ public interface PPFInterfaceLigneAnnuaire {
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     );
 
     @PutMapping("/api/v2/ligne-annuaire/id-instance/{id-instance}")
@@ -71,6 +72,6 @@ public interface PPFInterfaceLigneAnnuaire {
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     );
 }

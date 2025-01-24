@@ -1,5 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+
 import java.io.Serializable;
 
 public class InformationAdressageDTO implements Serializable {
@@ -51,5 +53,27 @@ public class InformationAdressageDTO implements Serializable {
     public void setMatriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
     }
+    public String generateIdentifantAdressage(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody) {
+        if (annuaireAdressLineRequestBody == null || annuaireAdressLineRequestBody.getInformationAdressage() == null) {
+            throw new IllegalArgumentException("L'objet AnnuaireAdressLineRequestBody ou InformationAdressageDTO ne peut pas être null.");
+        }
 
+        InformationAdressageDTO info = annuaireAdressLineRequestBody.getInformationAdressage();
+        StringBuilder identifiant = new StringBuilder();
+
+        if (info.getSiren() == null) {
+            throw new IllegalArgumentException("Le SIREN ne peut pas être null.");
+        }
+        identifiant.append(info.getSiren());
+
+        if (info.getSiret() != null) {
+            identifiant.append(info.getSiret());
+        }
+
+        if (info.getIdentifiantRoutage() != null) {
+            identifiant.append(info.getIdentifiantRoutage());
+        }
+
+        return identifiant.toString();
+    }
 }
