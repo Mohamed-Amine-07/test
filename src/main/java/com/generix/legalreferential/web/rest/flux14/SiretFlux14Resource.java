@@ -7,6 +7,7 @@ import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -21,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
@@ -29,32 +31,37 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siret}.
  */
 @RestController
-@Tag(name = "Actualisation annuaire", description = "flux 14")
-@RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "Operations related to Siret Management in Flux14")
+@RequestMapping("/v1")
 public class SiretFlux14Resource {
 
     private final Logger log = LoggerFactory.getLogger(SiretFlux14Resource.class);
 
-    private static final String ENTITY_NAME = "legalReferentialSiret";
+    private static final String ENTITY_NAME = "SIRET";
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
 
     private final SiretService siretService;
 
-    private final SiretRepository siretRepository;
-
-    private final SiretQueryService siretQueryService;
-
-    public SiretFlux14Resource(SiretService siretService, SiretRepository siretRepository, SiretQueryService siretQueryService) {
+    public SiretFlux14Resource(SiretService siretService) {
         this.siretService = siretService;
-        this.siretRepository = siretRepository;
-        this.siretQueryService = siretQueryService;
     }
 
     @PutMapping("/siret")
-    @Operation(summary = "Etablissement", operationId = "2")
+    @Operation(
+        summary = "Etablissement",
+        operationId = "2",
+        parameters = {
+            @Parameter(
+                name = "RequestIdHeader",
+                description = "Request ID Header",
+                required = true,
+                schema = @Schema(type = "string"),
+                ref = "https://api.swaggerhub.com/domains/Generixgroup8/gnx-common/1.4.0-WORKING#/components/parameters/RequestIdHeader"
+            ),
+        }
+    )
     @ApiResponses(
         {
             @ApiResponse(
@@ -63,7 +70,7 @@ public class SiretFlux14Resource {
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14SiretDTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
-            @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "403", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
@@ -101,9 +108,10 @@ public class SiretFlux14Resource {
                     "}"
                 )
             )
-        ) @Valid @RequestBody RequestFlux14SiretDTO requestFlux14SiretDTO
+        ) @Valid @RequestBody RequestFlux14SiretDTO requestFlux14SiretDTO,
+        @RequestHeader(value = "RequestIdHeader", required = true) String requestIdHeader
     ) throws URISyntaxException {
-        this.log.info("REST request to update Etablissement (siret) : {}", requestFlux14SiretDTO);
+        this.log.info("REST request to update Etablissement (siret) with RequestIdHeader {} : {}", requestIdHeader, requestFlux14SiretDTO);
 
         if (requestFlux14SiretDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");

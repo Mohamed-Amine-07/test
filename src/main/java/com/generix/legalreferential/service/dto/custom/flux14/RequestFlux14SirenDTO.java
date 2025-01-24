@@ -24,7 +24,7 @@ public class RequestFlux14SirenDTO implements Serializable {
     private String siren;
 
     @NotNull
-    @Size(max = 100)
+    @Size(max = 150)
     private String raisonSociale;
 
     @NotNull

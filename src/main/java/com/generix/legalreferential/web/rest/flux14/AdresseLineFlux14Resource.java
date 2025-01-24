@@ -2,7 +2,7 @@ package com.generix.legalreferential.web.rest.flux14;
 
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -50,19 +50,19 @@ public class AdresseLineFlux14Resource {
             @ApiResponse(
                 responseCode = "200",
                 description = "OK - Operation succeeded",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = Flux14RequestAdresseLigneDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
-    public ResponseEntity<Flux14RequestAdresseLigneDTO> updateAdressLigne(
+    public ResponseEntity<RequestAdresseLigneFlux14DTO> updateAdressLigne(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a Adresse ligne record.",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = Flux14RequestAdresseLigneDTO.class),
+                schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
                     "  \"idInstance\": 120,\n" +
@@ -90,20 +90,20 @@ public class AdresseLineFlux14Resource {
             description = "Header parameter used to correlate logs from several components",
             schema = @Schema(type = "string", format = "uuid")
         ) String requestId,
-        @Valid @RequestBody Flux14RequestAdresseLigneDTO flux14RequestAdresseLigneDTO
+        @Valid @RequestBody RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO
     ) throws URISyntaxException {
-        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", flux14RequestAdresseLigneDTO);
+        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", requestAdresseLigneFlux14DTO);
 
-        if (flux14RequestAdresseLigneDTO.getIdInstance() == null) {
+        if (requestAdresseLigneFlux14DTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(flux14RequestAdresseLigneDTO);
+        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(requestAdresseLigneFlux14DTO);
 
         if (result != null) {
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
-                .body(flux14RequestAdresseLigneDTO);
+                .body(requestAdresseLigneFlux14DTO);
         } else {
             return ResponseEntity
                 .ok()
@@ -112,7 +112,7 @@ public class AdresseLineFlux14Resource {
                         applicationName,
                         true,
                         "ENTITY_NAME",
-                        flux14RequestAdresseLigneDTO.getIdInstance().toString()
+                        requestAdresseLigneFlux14DTO.getIdInstance().toString()
                     )
                 )
                 .build();
