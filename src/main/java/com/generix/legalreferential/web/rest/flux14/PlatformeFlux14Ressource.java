@@ -46,13 +46,7 @@ public class PlatformeFlux14Ressource {
         summary = "Platform",
         operationId = "5",
         parameters = {
-            @Parameter(
-                name = "RequestIdHeader",
-                description = "Request ID Header",
-                required = true,
-                schema = @Schema(type = "string"),
-                ref = "https://api.swaggerhub.com/domains/Generixgroup8/gnx-common/1.4.0-WORKING#/components/parameters/RequestIdHeader"
-            ),
+            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
         }
     )
     @PutMapping("/plateforme")
