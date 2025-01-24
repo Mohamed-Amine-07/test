@@ -333,7 +333,7 @@ public class AnnuaireAddressLineMapper {
     }
 
 
-    public AddressLineDTO mapToAddressLineDTOAndDeteleExisting(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO , Optional<AddressLineDTO> exisitingAddressLineDTO) {
+    public AddressLineDTO mapToAddressLineDTO(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO , Optional<AddressLineDTO> exisitingAddressLineDTO) {
         AddressLineDTO addressLineDTO = new AddressLineDTO();
         String currentUser = SecurityUtils.getCurrentUserLogin().get();
         addressLineDTO.setInstanceID(requestFlux14AdresseLigneDTO.getIdInstance());

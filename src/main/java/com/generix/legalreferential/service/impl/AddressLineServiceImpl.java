@@ -3,16 +3,10 @@ package com.generix.legalreferential.service.impl;
 import static com.generix.legalreferential.config.Constants.*;
 
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
-import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
@@ -25,7 +19,6 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterEtablissemen
 import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
@@ -33,10 +26,9 @@ import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLin
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
-import java.time.Instant;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -186,7 +178,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 adressLineBeginDate)
             .map(this.addressLineMapper::toDto);
 
-        AddressLineDTO addressLineDTO = annuaireAddressLineMapper.mapToAddressLineDTOAndDeteleExisting(requestFlux14AdresseLigneDTO , exisitingAddressLineDTO);
+        AddressLineDTO addressLineDTO = annuaireAddressLineMapper.mapToAddressLineDTO(requestFlux14AdresseLigneDTO , exisitingAddressLineDTO);
 
         MotifEtendu motif = requestFlux14AdresseLigneDTO.getMotif();
         switch (motif) {
@@ -202,19 +194,21 @@ public class AddressLineServiceImpl implements AddressLineService {
             case S:
            if(exisitingAddressLineDTO.isPresent()){
                delete(exisitingAddressLineDTO.get().getInstanceID());
+               return null ;
            }
            else {
                Optional<AddressLine> adresseLineWithID = this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance());
                if(adresseLineWithID.isPresent()) {
                    delete(addressLineDTO.getInstanceID());
+
                }
+               throw new AnnuaireException("NOT FOUND", ENTITY_NAME, "notfound", Status.NOT_FOUND);
            }
-           return null ;
+
             default:
-                throw new AnnuaireException("Invalid Motif", "Adresse Ligne", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+                throw new AnnuaireException("Invalid Motif", ENTITY_NAME, "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
     }
-
 
 
     public void validateRequestForAdresseLine(
