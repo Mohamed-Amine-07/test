@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -58,4 +59,5 @@ public interface PlatformService {
 
     Optional<PlatformDTO> findByMatricule(String matricule);
 
+    RequestFlux14PlatformDTO updatePlatformFlux14(RequestFlux14PlatformDTO requestFlux14PlatformDTO);
 }

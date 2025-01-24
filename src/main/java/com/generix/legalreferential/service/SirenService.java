@@ -5,7 +5,6 @@ import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenReque
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -56,7 +55,7 @@ public interface SirenService {
      */
     Optional<SirenDTO> findOne(Long id);
 
-    Optional<SirenDTO> findBySiern(String siren);
+    Optional<SirenDTO> findBySiren(String siren);
 
     /**
      * Delete the "id" siren.

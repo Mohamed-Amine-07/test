@@ -33,7 +33,7 @@ public class AnnuaireSiretResponse implements Serializable {
     @Enumerated(EnumType.STRING)
     private EstablishmentType typeEtablissement;
 
-    @NotNull
+    //@NotNull
     @Size(max = 1)
     private String diffusible;
 

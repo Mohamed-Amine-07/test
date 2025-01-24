@@ -1,29 +1,31 @@
 package com.generix.legalreferential.service.impl;
 
-import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.repository.SiretRepository;
+import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChampRoutingCode;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
-import com.generix.legalreferential.service.dto.custom.filter.*;
+import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
+import com.generix.legalreferential.service.mapper.flux14.RequestSiretMapper;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -35,28 +37,42 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
 
-import javax.persistence.EntityNotFoundException;
-
 /**
  * Service Implementation for managing {@link Siret}.
  */
 @Service
 @Transactional
 public class SiretServiceImpl implements SiretService {
+
     private static final String ENTITY_NAME = "AnnuaireSiret";
 
     private final Logger log = LoggerFactory.getLogger(SiretServiceImpl.class);
 
     private final SiretRepository siretRepository;
 
+    private final SirenRepository sirenRepository;
+
     private final SiretMapper siretMapper;
 
     private final AnnuaireSiretMapper annuaireSiretMapper;
 
-    public SiretServiceImpl(SiretRepository siretRepository, SiretMapper siretMapper, AnnuaireSiretMapper annuaireSiretMapper) {
+    private final RequestSiretMapper requestSiretMapper;
+    private final SirenService sirenService;
+
+    public SiretServiceImpl(
+        SiretRepository siretRepository,
+        SirenRepository sirenRepository,
+        SiretMapper siretMapper,
+        AnnuaireSiretMapper annuaireSiretMapper,
+        RequestSiretMapper requestSiretMapper,
+        SirenService sirenService
+    ) {
         this.siretRepository = siretRepository;
+        this.sirenRepository = sirenRepository;
         this.siretMapper = siretMapper;
         this.annuaireSiretMapper = annuaireSiretMapper;
+        this.requestSiretMapper = requestSiretMapper;
+        this.sirenService = sirenService;
     }
 
     @Override
@@ -70,7 +86,10 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public SiretDTO findBysiret(String siret) {
         this.log.debug("Request to get by Siret : {}", siret);
-        return this.siretMapper.toDto(this.siretRepository.findBySiret(siret).orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY)));
+        return this.siretMapper.toDto(
+                this.siretRepository.findBySiret(siret)
+                    .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY))
+            );
     }
 
     @Override
@@ -151,10 +170,8 @@ public class SiretServiceImpl implements SiretService {
 
     @Override
     public SearchAnnuaireSiretResponse searchByCriteria(AnnuaireSiretRequestFiltresDTO searchRequest) {
-
         if (searchRequest == null) {
-            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull",Status.BAD_REQUEST);
-
+            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
         }
         List<Siret> results;
         List<Sort.Order> orders = new ArrayList<>();
@@ -169,34 +186,137 @@ public class SiretServiceImpl implements SiretService {
         Sort sort = Sort.by(orders);
         Pageable pageable = PageRequest.of(
             searchRequest.getIgnorer() != null ? searchRequest.getIgnorer().intValue() : 0,
-            searchRequest.getLimite() != null && searchRequest.getLimite() > 0
-                ?  searchRequest.getLimite().intValue()
-                : Integer.MAX_VALUE,
+            searchRequest.getLimite() != null && searchRequest.getLimite() > 0 ? searchRequest.getLimite().intValue() : Integer.MAX_VALUE,
             sort
         );
-            Specification<Siret> specification = SiretSpecification.buildSpecification(searchRequest);
-            Page<Siret> resultsPage = siretRepository.findAll(specification, pageable);
+        Specification<Siret> specification = SiretSpecification.buildSpecification(searchRequest);
+        Page<Siret> resultsPage = siretRepository.findAll(specification, pageable);
 
         if (resultsPage.isEmpty()) {
-            throw new AnnuaireException("No Siret records found for the given criteria.", ENTITY_NAME, "noSiretFound",Status.NOT_FOUND);
-
+            throw new AnnuaireException("No Siret records found for the given criteria.", ENTITY_NAME, "noSiretFound", Status.NOT_FOUND);
         }
 
         results = resultsPage.getContent();
-            SearchAnnuaireSiretResponse response = new SearchAnnuaireSiretResponse();
-            response.setRecherche(searchRequest);
-            response.setResultats(results.stream()
-                .map(annuaireSiretMapper::siretToAnnuaireSiretWithSirenDTO)
-                .collect(Collectors.toList()));
-            response.setNombre_total_resultats((long)results.size());
-            return response;
-
+        SearchAnnuaireSiretResponse response = new SearchAnnuaireSiretResponse();
+        response.setRecherche(searchRequest);
+        response.setResultats(results.stream().map(annuaireSiretMapper::siretToAnnuaireSiretWithSirenDTO).collect(Collectors.toList()));
+        response.setNombre_total_resultats((long) results.size());
+        return response;
     }
-
 
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {
         this.log.debug("Request to get Siret : {}", siret);
         return this.siretRepository.findBySiret(siret).map(this.siretMapper::toDto);
+    }
+
+    @Override
+    public SiretDTO updateSiretFromFlux14(RequestFlux14SiretDTO requestFlux14SiretDTO) {
+        SiretDTO siretDTO = requestSiretMapper.toSiretDTO(requestFlux14SiretDTO);
+        // Verify the SIRET and ensure it exists
+        String siret = requestFlux14SiretDTO.getSiret();
+        if (siret == null) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
+        }
+        String sirenExtracted = extractSiren(siret);
+        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySiren(sirenExtracted);
+        if (!sirenToCheckOpt.isPresent()) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
+        }
+        SirenDTO sirenDTO = sirenToCheckOpt.get();
+
+        Motif motif = requestFlux14SiretDTO.getMotif();
+        switch (motif) {
+            case C:
+            case P:
+                //Check if the record exists
+                Optional<SiretDTO> existingSiretDTOOps = findOne(siretDTO.getInstanceID());
+                siretDTO.setFkSiretSiren(sirenDTO);
+                if (existingSiretDTOOps.isPresent()) {
+                    SiretDTO existingSiretDTO = existingSiretDTOOps.get();
+                    siretDTO = updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
+                }
+                return save(siretDTO);
+            case S:
+                Optional<SiretDTO> siretToDelete = this.findOne(siretDTO.getInstanceID());
+                if (siretToDelete.isPresent()) {
+                    delete(siretDTO.getInstanceID());
+                    return null; // Return nothing for deletion
+                }
+                throw new AnnuaireException("NOT FOUND ", "SIRET", "notfound", Status.NOT_FOUND);
+            default:
+                throw new AnnuaireException("Invalid Motif", "SIRET", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+        }
+    }
+
+    public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
+        SiretDTO updatedTarget = new SiretDTO();
+        // Copy fields from the original target to the new object
+        updatedTarget.setInstanceID(target.getInstanceID());
+        updatedTarget.setSiret(target.getSiret());
+        updatedTarget.setStatus(target.getStatus());
+        updatedTarget.setEstablishmentType(target.getEstablishmentType());
+        updatedTarget.setDenomination(target.getDenomination());
+        updatedTarget.setAddressLine1(target.getAddressLine1());
+        updatedTarget.setAddressLine2(target.getAddressLine2());
+        updatedTarget.setAddressLine3(target.getAddressLine3());
+        updatedTarget.setAddressCity(target.getAddressCity());
+        updatedTarget.setAddressCountrySubdivision(target.getAddressCountrySubdivision());
+        updatedTarget.setAddressCountryCode(target.getAddressCountryCode());
+        updatedTarget.setAddressCountryLabel(target.getAddressCountryLabel());
+        updatedTarget.setb2gMoa(target.getb2gMoa());
+        updatedTarget.setb2gMoaOnly(target.getb2gMoaOnly());
+        updatedTarget.setb2gPaymentStatusManagement(target.getb2gPaymentStatusManagement());
+        updatedTarget.setb2gLegalEngagementManagement(target.getb2gLegalEngagementManagement());
+        updatedTarget.setb2gLegalOrServiceEngagementManagement(target.getb2gLegalOrServiceEngagementManagement());
+        updatedTarget.setb2gServiceCodeManagement(target.getb2gServiceCodeManagement());
+        updatedTarget.setDiffusible(target.getDiffusible());
+        updatedTarget.setAddressPostalCode(target.getAddressPostalCode());
+
+        // Update the new object based on the non-null values from source
+        if (source.getInstanceID() != null) updatedTarget.setInstanceID(source.getInstanceID());
+        if (source.getSiret() != null) updatedTarget.setSiret(source.getSiret());
+        if (source.getStatus() != null) updatedTarget.setStatus(source.getStatus());
+        if (source.getEstablishmentType() != null) updatedTarget.setEstablishmentType(source.getEstablishmentType());
+        if (source.getDenomination() != null) updatedTarget.setDenomination(source.getDenomination());
+        if (source.getAddressLine1() != null) updatedTarget.setAddressLine1(source.getAddressLine1());
+        if (source.getAddressLine2() != null) updatedTarget.setAddressLine2(source.getAddressLine2());
+        if (source.getAddressLine3() != null) updatedTarget.setAddressLine3(source.getAddressLine3());
+        if (source.getAddressCity() != null) updatedTarget.setAddressCity(source.getAddressCity());
+        if (source.getAddressCountrySubdivision() != null) updatedTarget.setAddressCountrySubdivision(
+            source.getAddressCountrySubdivision()
+        );
+        if (source.getAddressCountryCode() != null) updatedTarget.setAddressCountryCode(source.getAddressCountryCode());
+        if (source.getAddressCountryLabel() != null) updatedTarget.setAddressCountryLabel(source.getAddressCountryLabel());
+        if (source.getb2gMoa() != null) updatedTarget.setb2gMoa(source.getb2gMoa());
+        if (source.getb2gMoaOnly() != null) updatedTarget.setb2gMoaOnly(source.getb2gMoaOnly());
+        if (source.getb2gPaymentStatusManagement() != null) updatedTarget.setb2gPaymentStatusManagement(
+            source.getb2gPaymentStatusManagement()
+        );
+        if (source.getb2gLegalEngagementManagement() != null) updatedTarget.setb2gLegalEngagementManagement(
+            source.getb2gLegalEngagementManagement()
+        );
+        if (source.getb2gLegalOrServiceEngagementManagement() != null) updatedTarget.setb2gLegalOrServiceEngagementManagement(
+            source.getb2gLegalOrServiceEngagementManagement()
+        );
+        if (source.getb2gServiceCodeManagement() != null) updatedTarget.setb2gServiceCodeManagement(source.getb2gServiceCodeManagement());
+        if (source.getDiffusible() != null) updatedTarget.setDiffusible(source.getDiffusible());
+        if (source.getAddressPostalCode() != null) updatedTarget.setAddressPostalCode(source.getAddressPostalCode());
+
+        return updatedTarget;
+    }
+
+    /**
+     * Extracts the SIREN from a given SIRET.
+     *
+     * @param siret The 14-digit SIRET number.
+     * @return The 9-digit SIREN number.
+     * @throws IllegalArgumentException If the SIRET is null, empty, or not 14 digits.
+     */
+    public static String extractSiren(String siret) {
+        if (siret == null || siret.length() != 14 || !siret.matches("\\d{14}")) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "Invalid SIRET: must be a 14-digit numeric string.", Status.BAD_REQUEST);
+        }
+        return siret.substring(0, 9);
     }
 }
