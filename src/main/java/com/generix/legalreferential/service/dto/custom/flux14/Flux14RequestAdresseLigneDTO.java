@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * A DTO responsible for Flux 14  enable to map for the {@link com.generix.legalreferential.domain.Siren} entity.
+ * A DTO responsible for Flux 14  enable to map for the {@link com.generix.legalreferential.domain.AddressLine} entity.
  */
 @Schema(description = "DTO for the ligne adresse entity")
 public class Flux14RequestAdresseLigneDTO implements Serializable {

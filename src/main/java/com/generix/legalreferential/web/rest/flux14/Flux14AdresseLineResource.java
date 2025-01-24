@@ -3,7 +3,6 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -63,10 +62,10 @@ public class Flux14AdresseLineResource {
     )
     public ResponseEntity<Flux14RequestAdresseLigneDTO> updateAdressLigne(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
-            description = "Input data for updating a SIREN record.",
+            description = "Input data for updating a Adresse ligne record.",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = RequestFlux14SirenDTO.class),
+                schema = @Schema(implementation = Flux14RequestAdresseLigneDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
                         "  \"idInstance\": 120,\n" +
