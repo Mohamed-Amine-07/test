@@ -104,8 +104,8 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     private Boolean diffusible;
 
     @NotNull
-    @Size(min = 2, max = 5)
-    @Column(name = "address_postal_code", length = 5, nullable = false)
+    @Size(min = 2, max = 10)
+    @Column(name = "address_postal_code", length = 10, nullable = false)
     private String addressPostalCode;
 
     @OneToMany(mappedBy = "fkRoutingCodeSiret", cascade = CascadeType.REMOVE, orphanRemoval = true)
