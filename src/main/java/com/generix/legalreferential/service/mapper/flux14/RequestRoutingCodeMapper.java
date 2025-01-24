@@ -24,6 +24,6 @@ public interface RequestRoutingCodeMapper {
     @Mapping(source = "adresse.codePostal", target = "addressPostalCode")
     @Mapping(source = "adresse.subDivisionPays", target = "addressCountrySubdivision")
     @Mapping(source = "adresse.codePays", target = "addressCountryCode")
-    @Mapping(source = "legalEngagementManagement", target = "legalEngagementManagement")
+    @Mapping(source = "gestionEngagementJuridique", target = "legalEngagementManagement")
     RoutingCodeDTO toRoutingCodeDTO(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO);
 }

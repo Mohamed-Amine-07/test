@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -18,7 +19,11 @@ public class RequestFlux14PlatformDTO {
     private String raisonSociale;
     private String appellationCommerciale;
     private String contactPlateforme;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyyMMdd")
     private LocalDate dateDebutImmatriculation;
+
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyyMMdd")
     private LocalDate dateFinImmatriculation;
 
     public Long getIdInstance() {

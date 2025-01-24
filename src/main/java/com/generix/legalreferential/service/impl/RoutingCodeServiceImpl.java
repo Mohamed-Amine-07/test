@@ -22,7 +22,6 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireRoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestRoutingCodeMapper;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +48,7 @@ import org.zalando.problem.Status;
 public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     private static final String ENTITY_NAME = "AnnuaireRoutingCode";
+    public static final String DEFAULT_ROUTING_CODE_TYPE = "0224";
 
     private final Logger log = LoggerFactory.getLogger(RoutingCodeServiceImpl.class);
     private final RoutingCodeRepository routingCodeRepository;
@@ -385,6 +385,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
         SiretDTO siretDTO = siretToCheckOpt.get();
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
+        routingCodeDTO.setRoutingCodeType(DEFAULT_ROUTING_CODE_TYPE);
         Motif motif = requestFlux14RoutingCodeDTO.getMotif();
 
         switch (motif) {
