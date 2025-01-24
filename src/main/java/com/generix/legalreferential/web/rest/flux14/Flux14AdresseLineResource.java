@@ -25,7 +25,7 @@ import javax.validation.Valid;
 import java.net.URISyntaxException;
 
 /**
- * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
+ * REST controller for managing {@link com.generix.legalreferential.domain.AddressLine}.
  */
 @RestController
 @RequestMapping("/v1")
@@ -45,11 +45,9 @@ public class Flux14AdresseLineResource {
     public Flux14AdresseLineResource(AddressLineService addressLineService) {
         this.addressLineService = addressLineService;
     }
-
     @PutMapping("/adresse-Ligne")
     @Operation(
-        summary = "Adresse Ligne"/*,
-        description = "Updates an existing Siren entity by ID with the provided data."*/
+        summary = "Adresse Ligne", operationId = "4"
     )
     @ApiResponses(
         {
