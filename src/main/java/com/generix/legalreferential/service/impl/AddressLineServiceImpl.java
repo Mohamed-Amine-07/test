@@ -182,7 +182,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         );
 
         addressLineDTO.setFkAddressLineSiren(
-            sirenService.findBySiern(
+            sirenService.findBySiren(
                 requestFlux14AdresseLigneDTO.getInformationsAdressage().getSirenDestinataire()
             ).orElse(null)
         );
@@ -215,7 +215,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 delete(addressLineDTO.getInstanceID());
                 return null; // Return nothing for deletion
             default:
-                throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+                throw new AnnuaireException("Invalid Motif", "Adresse Ligne", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
     }
 

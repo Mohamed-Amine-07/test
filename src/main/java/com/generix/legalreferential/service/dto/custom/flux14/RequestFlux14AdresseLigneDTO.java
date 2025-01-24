@@ -2,14 +2,9 @@ package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Nature;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -28,7 +23,7 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
     @NotNull
     private Nature nature;
     private Flux14PeriodeEffetDTO periodeEffet;
-    private Flux14InformationAnnuaireDTO informationsAdressage;
+    private Flux14InformationAdressageDTO informationsAdressage;
 
     private String matriculePlateforme;
 
@@ -64,11 +59,11 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
         this.periodeEffet = periodeEffet;
     }
 
-    public Flux14InformationAnnuaireDTO getInformationsAdressage() {
+    public Flux14InformationAdressageDTO getInformationsAdressage() {
         return informationsAdressage;
     }
 
-    public void setInformationsAdressage(Flux14InformationAnnuaireDTO informationsAdressage) {
+    public void setInformationsAdressage(Flux14InformationAdressageDTO informationsAdressage) {
         this.informationsAdressage = informationsAdressage;
     }
 
