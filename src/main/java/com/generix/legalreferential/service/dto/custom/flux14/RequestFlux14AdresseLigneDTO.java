@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -19,7 +20,7 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
     @NotNull
     private Long idInstance;
     @NotNull
-    private Motif motif;
+    private MotifEtendu motif;
     @NotNull
     private Nature nature;
     private Flux14PeriodeEffetDTO periodeEffet;
@@ -35,11 +36,11 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
         this.idInstance = idInstance;
     }
 
-    public Motif getMotif() {
+    public MotifEtendu getMotif() {
         return motif;
     }
 
-    public void setMotif(Motif motif) {
+    public void setMotif(MotifEtendu motif) {
         this.motif = motif;
     }
 

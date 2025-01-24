@@ -8,6 +8,8 @@ import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14Adres
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,10 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 
 import javax.validation.Valid;
@@ -32,8 +31,7 @@ import java.net.URISyntaxException;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
  */
 @RestController
-@RequestMapping("/flux14/v1")
-@PreAuthorize("hasAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER)")
+@RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
 public class AdresseLineFlux14Resource {
 
@@ -80,9 +78,9 @@ public class AdresseLineFlux14Resource {
                         "  \"motif\": \"C\",\n" +
                         "  \"nature\": \"D\",\n" +
                         "  \"periodeEffet\": {\n" +
-                        "    \"dateDebutEffet\": \"20250101\",\n" +
-                        "    \"dateFinEffet\": \"20250101\",\n" +
-                        "    \"datefinEffective\": \"20250101\"\n" +
+                        "    \"dateDebutEffet\": \"2025-01-01\",\n" +
+                        "    \"dateFinEffet\": \"2025-01-01\",\n" +
+                        "    \"datefinEffective\": \"2025-01-01\"\n" +
                         "  },\n" +
                         "  \"informationsAdressage\": {\n" +
                         "    \"identifiantAdressage\": \"string\",\n" +
@@ -95,15 +93,23 @@ public class AdresseLineFlux14Resource {
                         "}"
                 )
             )
-        ) @Valid @RequestBody RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO
+        )
+        @RequestHeader(name = "Request-Id",value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid")
+        ) String requestId,
+        @Valid @RequestBody RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO
     ) throws URISyntaxException {
-        this.log.info("REST request to update Lelgal entity (Adresse Ligne) : {}", requestFlux14AdresseLigneDTO);
+        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", requestFlux14AdresseLigneDTO);
 
         if (requestFlux14AdresseLigneDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
         AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(requestFlux14AdresseLigneDTO);
-        requestFlux14AdresseLigneDTO.setIdInstance(result.getInstanceID());
 
         if (result != null) {
             return ResponseEntity

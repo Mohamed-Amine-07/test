@@ -4,6 +4,7 @@ import static com.generix.legalreferential.config.Constants.*;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -24,6 +25,7 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterEtablissemen
 import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
@@ -150,7 +152,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 );
             }
 
-            AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineRequestResponse, annuaireAdressLineRequestBody);
+            AddressLineDTO addressLineDTO = annuaireAddressLineMapper.createAdresseLineDtoFromPPF(annuaireAddressLineRequestResponse, annuaireAdressLineRequestBody);
             save(addressLineDTO);
 
             return annuaireAddressLineRequestResponse;
@@ -163,93 +165,57 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
     }
-    public AddressLineDTO mapToAddressLineDTO(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
-        AddressLineDTO addressLineDTO = new AddressLineDTO();
-        // Simple field mappings
-        addressLineDTO.setInstanceID(requestFlux14AdresseLigneDTO.getIdInstance());
-        addressLineDTO.setAddressLineID(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage());
-        addressLineDTO.setAddressSuffix(requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe());
-        addressLineDTO.setNature(requestFlux14AdresseLigneDTO.getNature());
 
-        addressLineDTO.setEffectBeginDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(), formatter));
-        addressLineDTO.setEffectiveEndDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective(), formatter));
-        // Complex field mappings (calling services)
-        addressLineDTO.setFkAddressLineRoutingCode(
-            routingCodeService.findByRoutingCodeID(
-                requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantRoutageDestinataire()
-            ).orElse(null)
-        );
 
-        addressLineDTO.setFkAddressLineSiren(
-            sirenService.findBySiren(
-                requestFlux14AdresseLigneDTO.getInformationsAdressage().getSirenDestinataire()
-            ).orElse(null)
-        );
-
-        addressLineDTO.setFkAddressLineSiret(
-            siretService.findBySiret(
-                requestFlux14AdresseLigneDTO.getInformationsAdressage().getSiretDestinataire()
-            ).orElse(null)
-        );
-
-        addressLineDTO.setFkAddressLinePlatform(
-            platformService.findByMatricule(
-                requestFlux14AdresseLigneDTO.getMatriculePlateforme()
-            ).orElse(null)
-        );
-
-        return addressLineDTO;
-    }
     @Override
     public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
-        AddressLineDTO addressLineDTO = mapToAddressLineDTO(requestFlux14AdresseLigneDTO);
-        Motif motif = requestFlux14AdresseLigneDTO.getMotif();
+        validateRequestForAdresseLine(
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSirenDestinataire(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSiretDestinataire(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantRoutageDestinataire(),
+            requestFlux14AdresseLigneDTO.getMatriculePlateforme(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe(),
+            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
+            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
+            Boolean.FALSE
+        );
 
+        LocalDate adressLineBeginDate = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
+        Optional<AddressLineDTO> exisitingAddressLineDTO = this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(
+                requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage(),
+                adressLineBeginDate)
+            .map(this.addressLineMapper::toDto);
+
+        AddressLineDTO addressLineDTO = annuaireAddressLineMapper.mapToAddressLineDTOAndDeteleExisting(requestFlux14AdresseLigneDTO , exisitingAddressLineDTO);
+
+        MotifEtendu motif = requestFlux14AdresseLigneDTO.getMotif();
         switch (motif) {
             case C:
             case P:
-                update(addressLineDTO);
+            case V:
+            case N:
+                if(exisitingAddressLineDTO.isPresent()){
+                    delete(exisitingAddressLineDTO.get().getInstanceID());
+                }
+                save(addressLineDTO);
                 return addressLineDTO;
             case S:
-                delete(addressLineDTO.getInstanceID());
-                return null; // Return nothing for deletion
+           if(exisitingAddressLineDTO.isPresent()){
+               delete(exisitingAddressLineDTO.get().getInstanceID());
+           }
+           else {
+               Optional<AddressLine> adresseLineWithID = this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance());
+               if(adresseLineWithID.isPresent()) {
+                   delete(addressLineDTO.getInstanceID());
+               }
+           }
+           return null ;
             default:
                 throw new AnnuaireException("Invalid Motif", "Adresse Ligne", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
     }
 
-    private AddressLineDTO createAdresseLineDtoFromPPF(
-        AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse,
-        AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody
-    ) {
-        AddressLineDTO addressLineDTO = new AddressLineDTO();
-        String currentUser = SecurityUtils.getCurrentUserLogin().get();
-        addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
-        addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
-        addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter));
-        addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage());
-        addressLineDTO.setCreationDate(LocalDate.now());
-        addressLineDTO.setCreationBy(currentUser);
-        addressLineDTO.setFkAddressLinePlatform(
-            platformService.findByMatricule(annuaireAdressLineRequestBody.getInformationAdressage().getMatriculePlateforme()).orElse(null)
-        );
-        InformationAdressageDTO informationAnnuaire = annuaireAdressLineRequestBody.getInformationAdressage();
-        if (informationAnnuaire.getIdentifiantRoutage() != null) {
-            addressLineDTO.setFkAddressLineRoutingCode(
-                routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
-            );
-        } else if (informationAnnuaire.getSiret() != null) {
-            addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(informationAnnuaire.getSiret()).orElse(null));
-        } else if (informationAnnuaire.getSiren() != null) {
-            addressLineDTO.setFkAddressLineSiren(sirenService.findBySiren(informationAnnuaire.getSiren()).orElse(null));
-        }
-        addressLineDTO.setLastModificationDate(Instant.now());
-        addressLineDTO.setModifiedBy(currentUser);
-        addressLineDTO.setNature(Nature.D);
-        return addressLineDTO;
-    }
+
 
     public void validateRequestForAdresseLine(
         String sirenValue,
@@ -548,7 +514,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             Boolean.FALSE
         );
         annuaireAddressLineMapper.hasFkFieldsInRequest(updateBody, existingAddressLine);
-        AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
+        AddressLineDTO addressLineDTO = annuaireAddressLineMapper.createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
         addressLineDTO.setNature(updateBody.getNature());
         AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
         addressLine.setCreationDate(existingAddressLine.getCreationDate());
@@ -570,7 +536,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             annuaireAddressLineUpdateResponse = createAnnuaireAddresseLine(updateBody, rattachements);
         } else {
             annuaireAddressLineUpdateResponse = ppfService.patchLigneAnnuaireAdresseLine(idInstance, updateBody, existingAddressLine.get());
-            AddressLineDTO addressLineDTO = createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
+            AddressLineDTO addressLineDTO = annuaireAddressLineMapper.createAdresseLineDtoFromPPF(annuaireAddressLineUpdateResponse, updateBody);
             addressLineDTO.setNature(updateBody.getNature());
             AddressLine addressLine = this.addressLineMapper.toEntity(addressLineDTO);
             addressLine.setCreationDate(existingAddressLine.get().getCreationDate());

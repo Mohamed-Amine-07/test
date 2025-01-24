@@ -458,4 +458,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         LocalDate endDate,
         String matriculePlatform
     );
+
+    Optional<AddressLine> findByAddressLineIDAndEffectBeginDate(String addressLineID, LocalDate effectBeginDate);
+
 }
