@@ -10,6 +10,12 @@ public class Flux14PeriodeEffetDTO implements Serializable {
     private String dateFinEffet;
     private String datefinEffective;
 
+    public Flux14PeriodeEffetDTO(String dateDebutEffet, String dateFinEffet, String datefinEffective) {
+        this.dateDebutEffet = dateDebutEffet;
+        this.dateFinEffet = dateFinEffet;
+        this.datefinEffective = datefinEffective;
+    }
+
     public String getDateDebutEffet() {
         return dateDebutEffet;
     }

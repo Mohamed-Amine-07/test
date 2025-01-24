@@ -13,6 +13,14 @@ public class Flux14InformationAdressageDTO implements Serializable {
     private String identifiantRoutageDestinataire;
     private String suffixe;
 
+    public Flux14InformationAdressageDTO(String identifiantAdressage, String sirenDestinataire, String siretDestinataire, String identifiantRoutageDestinataire, String suffixe) {
+        this.identifiantAdressage = identifiantAdressage;
+        this.sirenDestinataire = sirenDestinataire;
+        this.siretDestinataire = siretDestinataire;
+        this.identifiantRoutageDestinataire = identifiantRoutageDestinataire;
+        this.suffixe = suffixe;
+    }
+
     public String getIdentifiantAdressage() {
         return identifiantAdressage;
     }
