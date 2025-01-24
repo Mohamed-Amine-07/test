@@ -1,10 +1,8 @@
 package com.generix.legalreferential.web.rest.flux14;
 
 import com.generix.legalreferential.service.AddressLineService;
-import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 
@@ -33,9 +30,9 @@ import java.net.URISyntaxException;
 @RestController
 @RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
-public class AdresseLineFlux14Resource {
+public class Flux14AdresseLineResource {
 
-    private static final Logger log = LoggerFactory.getLogger(AdresseLineFlux14Resource.class);
+    private static final Logger log = LoggerFactory.getLogger(Flux14AdresseLineResource.class);
 
     private static final String ENTITY_NAME = "legalReferentialAdresseLigne";
 
@@ -45,7 +42,7 @@ public class AdresseLineFlux14Resource {
     private final AddressLineService addressLineService;
 
 
-    public AdresseLineFlux14Resource( AddressLineService addressLineService) {
+    public Flux14AdresseLineResource(AddressLineService addressLineService) {
         this.addressLineService = addressLineService;
     }
 
@@ -59,14 +56,14 @@ public class AdresseLineFlux14Resource {
             @ApiResponse(
                 responseCode = "200",
                 description = "OK - Operation succeeded",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14AdresseLigneDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = Flux14RequestAdresseLigneDTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
-    public ResponseEntity<RequestFlux14AdresseLigneDTO> updateAdressLigne(
+    public ResponseEntity<Flux14RequestAdresseLigneDTO> updateAdressLigne(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a SIREN record.",
             content = @Content(
@@ -102,20 +99,20 @@ public class AdresseLineFlux14Resource {
                 type = "string",
                 format = "uuid")
         ) String requestId,
-        @Valid @RequestBody RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO
+        @Valid @RequestBody Flux14RequestAdresseLigneDTO flux14RequestAdresseLigneDTO
     ) throws URISyntaxException {
-        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", requestFlux14AdresseLigneDTO);
+        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", flux14RequestAdresseLigneDTO);
 
-        if (requestFlux14AdresseLigneDTO.getIdInstance() == null) {
+        if (flux14RequestAdresseLigneDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(requestFlux14AdresseLigneDTO);
+        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(flux14RequestAdresseLigneDTO);
 
         if (result != null) {
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
-                .body(requestFlux14AdresseLigneDTO);
+                .body(flux14RequestAdresseLigneDTO);
         } else {
             return ResponseEntity
                 .ok()
@@ -124,7 +121,7 @@ public class AdresseLineFlux14Resource {
                         applicationName,
                         true,
                         "ENTITY_NAME",
-                        requestFlux14AdresseLigneDTO.getIdInstance().toString()
+                        flux14RequestAdresseLigneDTO.getIdInstance().toString()
                     )
                 )
                 .build();

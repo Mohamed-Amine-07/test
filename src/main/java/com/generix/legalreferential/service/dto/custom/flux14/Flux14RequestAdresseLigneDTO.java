@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
-import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,8 +11,8 @@ import java.util.Objects;
 /**
  * A DTO responsible for Flux 14  enable to map for the {@link com.generix.legalreferential.domain.Siren} entity.
  */
-@Schema(description = "DTO for the Siren entity")
-public class RequestFlux14AdresseLigneDTO implements Serializable {
+@Schema(description = "DTO for the ligne adresse entity")
+public class Flux14RequestAdresseLigneDTO implements Serializable {
 
     private static final long serialVersionUID = -8894308011177074723L;
 
@@ -91,7 +90,7 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        RequestFlux14AdresseLigneDTO that = (RequestFlux14AdresseLigneDTO) o;
+        Flux14RequestAdresseLigneDTO that = (Flux14RequestAdresseLigneDTO) o;
         return Objects.equals(idInstance, that.idInstance);
     }
 

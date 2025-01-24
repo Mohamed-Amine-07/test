@@ -19,7 +19,7 @@ import com.generix.legalreferential.service.dto.custom.filter.FilterEtablissemen
 import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
@@ -160,27 +160,27 @@ public class AddressLineServiceImpl implements AddressLineService {
 
 
     @Override
-    public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
+    public AddressLineDTO updateAdressLigneFromFlux14(Flux14RequestAdresseLigneDTO flux14RequestAdresseLigneDTO) {
         validateRequestForAdresseLine(
-            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSirenDestinataire(),
-            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSiretDestinataire(),
-            requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantRoutageDestinataire(),
-            requestFlux14AdresseLigneDTO.getMatriculePlateforme(),
-            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe(),
-            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
-            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
+            flux14RequestAdresseLigneDTO.getInformationsAdressage().getSirenDestinataire(),
+            flux14RequestAdresseLigneDTO.getInformationsAdressage().getSiretDestinataire(),
+            flux14RequestAdresseLigneDTO.getInformationsAdressage().getIdentifiantRoutageDestinataire(),
+            flux14RequestAdresseLigneDTO.getMatriculePlateforme(),
+            flux14RequestAdresseLigneDTO.getInformationsAdressage().getSuffixe(),
+            flux14RequestAdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
+            flux14RequestAdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
             Boolean.FALSE
         );
 
-        LocalDate adressLineBeginDate = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
+        LocalDate adressLineBeginDate = LocalDate.parse(flux14RequestAdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
         Optional<AddressLineDTO> exisitingAddressLineDTO = this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(
-                requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage(),
+                flux14RequestAdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage(),
                 adressLineBeginDate)
             .map(this.addressLineMapper::toDto);
 
-        AddressLineDTO addressLineDTO = annuaireAddressLineMapper.mapToAddressLineDTO(requestFlux14AdresseLigneDTO , exisitingAddressLineDTO);
+        AddressLineDTO addressLineDTO = annuaireAddressLineMapper.mapToAddressLineDTO(flux14RequestAdresseLigneDTO, exisitingAddressLineDTO);
 
-        MotifEtendu motif = requestFlux14AdresseLigneDTO.getMotif();
+        MotifEtendu motif = flux14RequestAdresseLigneDTO.getMotif();
         switch (motif) {
             case C:
             case P:
@@ -197,7 +197,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                return null ;
            }
            else {
-               Optional<AddressLine> adresseLineWithID = this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance());
+               Optional<AddressLine> adresseLineWithID = this.addressLineRepository.findById(flux14RequestAdresseLigneDTO.getIdInstance());
                if(adresseLineWithID.isPresent()) {
                    delete(addressLineDTO.getInstanceID());
 
