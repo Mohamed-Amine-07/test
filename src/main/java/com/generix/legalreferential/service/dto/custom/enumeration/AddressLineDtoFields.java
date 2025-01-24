@@ -5,10 +5,9 @@ public enum AddressLineDtoFields {
     siren,
     siret,
     suffixeAdressage,
-    dateDerniereModification,
     dateCreation,
     dateFinEffet,
-    modifieePar,
     dateDebutEffet,
     creePar,
+    dateFinEffective,
 }

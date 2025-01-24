@@ -3,7 +3,6 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
-import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -17,6 +16,7 @@ import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,9 +27,10 @@ import tech.jhipster.web.util.HeaderUtil;
 /**
  * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
  */
+@Order(1)
 @RestController
-@RequestMapping("/flux14/v1")
-@Tag(name = "Actualisation annuaire", description = "flux 14")
+@RequestMapping("/v1")
+@Tag(name = "Actualisation annuaire", description = "Operations related to Siren Management in Flux14")
 public class SirenFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);
@@ -41,11 +42,8 @@ public class SirenFlux14Resource {
 
     private final SirenService sirenService;
 
-    private final RequestSirenMapper requestSirenMapper;
-
-    public SirenFlux14Resource(SirenService sirenService, RequestSirenMapper requestSirenMapper) {
+    public SirenFlux14Resource(SirenService sirenService) {
         this.sirenService = sirenService;
-        this.requestSirenMapper = requestSirenMapper;
     }
 
     @PutMapping("/siren")
@@ -82,7 +80,7 @@ public class SirenFlux14Resource {
         ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
     ) throws URISyntaxException {
         this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
-        System.out.println("1111111111111");
+
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }

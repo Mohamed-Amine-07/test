@@ -1,14 +1,13 @@
-package com.generix.legalreferential.service.dto;
+package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import java.time.LocalDate;
 import java.util.Objects;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Platform} entity.
  */
-public class PlatformFlux14DTO {
+public class RequestFlux14PlatformDTO {
 
     private Long idInstance;
     private Motif motif;
@@ -113,7 +112,7 @@ public class PlatformFlux14DTO {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        PlatformFlux14DTO that = (PlatformFlux14DTO) o;
+        RequestFlux14PlatformDTO that = (RequestFlux14PlatformDTO) o;
         return Objects.equals(idInstance, that.idInstance);
     }
 
@@ -125,7 +124,7 @@ public class PlatformFlux14DTO {
     @Override
     public String toString() {
         return (
-            "PlatformFlux14DTO{" +
+            "RequestFlux14PlatformDTO{" +
             "idInstance=" +
             idInstance +
             ", motif='" +

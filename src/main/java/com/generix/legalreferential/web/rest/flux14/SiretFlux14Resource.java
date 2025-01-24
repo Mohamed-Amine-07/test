@@ -19,7 +19,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,8 +29,9 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siret}.
  */
 @RestController
-@RequestMapping("/flux14/v1")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
+@RequestMapping("/v1")
+@Tag(name = "Actualisation annuaire", description = "Operations related to Siret Management in Flux14")
 public class SiretFlux14Resource {
 
     private final Logger log = LoggerFactory.getLogger(SiretFlux14Resource.class);
@@ -78,7 +78,7 @@ public class SiretFlux14Resource {
                     "  \"idInstance\": 120,\n" +
                     "  \"motif\": \"C\",\n" +
                     "  \"statut\": \"A\",\n" +
-                    "  \"siret\": \"70204275500240\",\n" +
+                    "  \"siret\": \"12345678999999\",\n" +
                     "  \"typeEtablissement\": \"P\",\n" +
                     "  \"denomination\": \"Boulangerie Pascale\",\n" +
                     "  \"adresse\": {\n" +
@@ -86,7 +86,7 @@ public class SiretFlux14Resource {
                     "    \"ligneAdresse2\": \"string\",\n" +
                     "    \"ligneAdresse3\": \"string\",\n" +
                     "    \"localite\": \"string\",\n" +
-                    "    \"codePostal\": \"string\",\n" +
+                    "    \"codePostal\": \"75000\",\n" +
                     "    \"subDivisionPays\": \"string\",\n" +
                     "    \"codePays\": \"FR\"\n" +
                     "  },\n" +
@@ -108,10 +108,11 @@ public class SiretFlux14Resource {
         if (requestFlux14SiretDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
+
         SiretDTO result = siretService.updateSiretFromFlux14(requestFlux14SiretDTO);
-        requestFlux14SiretDTO.setIdInstance(result.getInstanceID());
 
         if (result != null) {
+            requestFlux14SiretDTO.setIdInstance(result.getInstanceID());
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))

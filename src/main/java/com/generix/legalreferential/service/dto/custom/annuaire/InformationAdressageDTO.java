@@ -2,7 +2,8 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import java.io.Serializable;
 
-public class InformationAnnuaireDTO implements Serializable {
+public class InformationAdressageDTO implements Serializable {
+
     private static final long serialVersionUID = 1297957682455532574L;
 
     private String siren;
@@ -51,5 +52,4 @@ public class InformationAnnuaireDTO implements Serializable {
     public void setMatriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
     }
-
 }

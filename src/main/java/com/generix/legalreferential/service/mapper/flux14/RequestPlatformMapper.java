@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.PlatformFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -12,7 +12,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface RequestPlatformMapper {
     @Mapping(source = "instanceID", target = "idInstance")
-    @Mapping(source = "platformID", target = "motif")
     @Mapping(source = "platformStatus", target = "statut")
     @Mapping(source = "platformType", target = "typePlateforme")
     @Mapping(source = "platformMatricule", target = "matriculePlateforme")
@@ -22,10 +21,9 @@ public interface RequestPlatformMapper {
     @Mapping(source = "platformContactOrUrl", target = "contactPlateforme")
     @Mapping(source = "registrationBeginDate", target = "dateDebutImmatriculation", dateFormat = "yyyyMMdd")
     @Mapping(source = "registrationEndDate", target = "dateFinImmatriculation", dateFormat = "yyyyMMdd")
-    PlatformFlux14DTO toPlatformDTO(Platform entity);
+    RequestFlux14PlatformDTO toPlatformDTO(Platform entity);
 
     @Mapping(source = "idInstance", target = "instanceID")
-    @Mapping(source = "motif", target = "platformID")
     @Mapping(source = "statut", target = "platformStatus")
     @Mapping(source = "typePlateforme", target = "platformType")
     @Mapping(source = "matriculePlateforme", target = "platformMatricule")
@@ -35,5 +33,5 @@ public interface RequestPlatformMapper {
     @Mapping(source = "contactPlateforme", target = "platformContactOrUrl")
     @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
     @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
-    Platform toPlatform(PlatformFlux14DTO dto);
+    Platform toPlatform(RequestFlux14PlatformDTO dto);
 }

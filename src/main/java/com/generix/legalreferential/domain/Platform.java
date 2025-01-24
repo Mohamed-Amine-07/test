@@ -6,13 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.Id;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
@@ -32,7 +26,6 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "instance_id")
     private Long instanceID;
 
-    @NotNull
     @Size(max = 100)
     @Column(name = "platform_id", length = 100, nullable = false)
     private String platformID;
@@ -46,10 +39,12 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Size(max = 100)
     @Column(name = "platform_status", length = 100, nullable = false)
     private String platformStatus;
+
     @NotNull
     @Size(max = 100)
     @Column(name = "platform_matricule", length = 100, nullable = false)
     private String platformMatricule;
+
     @NotNull
     @Size(max = 100)
     @Column(name = "platform_siren", length = 100, nullable = false)
@@ -78,7 +73,7 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "registration_end_date", nullable = false)
     private LocalDate registrationEndDate;
 
-    @OneToMany(mappedBy = "fkAddressLinePlatform")
+    @OneToMany(mappedBy = "fkAddressLinePlatform", cascade = CascadeType.ALL, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(
         value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },

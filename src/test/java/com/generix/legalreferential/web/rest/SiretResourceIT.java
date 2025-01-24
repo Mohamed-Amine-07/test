@@ -1686,7 +1686,7 @@ class SiretResourceIT {
         RoutingCode pkRoutingCode;
         if (TestUtil.findAll(this.em, RoutingCode.class).isEmpty()) {
             this.siretRepository.saveAndFlush(this.siret);
-            pkRoutingCode = RoutingCodeResourceIT.createEntity(this.em);
+            pkRoutingCode = RoutingCodeResourceIT.createEntity();
         } else {
             pkRoutingCode = TestUtil.findAll(this.em, RoutingCode.class).get(0);
         }

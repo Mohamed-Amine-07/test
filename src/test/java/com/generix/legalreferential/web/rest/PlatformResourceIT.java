@@ -47,7 +47,7 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @AutoConfigureMockMvc
 @WithMockUser(authorities = { "LEGALREF_ADMIN" })
-class PlatformResourceIT {
+public class PlatformResourceIT {
 
     private static final String DEFAULT_PLATFORM_ID = "AAAAAAAAAA";
     private static final String UPDATED_PLATFORM_ID = "BBBBBBBBBB";
@@ -69,6 +69,7 @@ class PlatformResourceIT {
 
     private static final String DEFAULT_PLATFORM_CONTACT_OR_URL = "AAAAAAAAAA";
     private static final String UPDATED_PLATFORM_CONTACT_OR_URL = "BBBBBBBBBB";
+    private static final String PLATFORM_MATRICULE = "CCCCCCCCCCCC";
 
     private static final LocalDate DEFAULT_REGISTRATION_BEGIN_DATE = LocalDate.ofEpochDay(0L);
     private static final LocalDate UPDATED_REGISTRATION_BEGIN_DATE = LocalDate.now(ZoneId.systemDefault());
@@ -113,7 +114,7 @@ class PlatformResourceIT {
      * This is a static method, as tests for other entities might also need it, if they test an entity
      * which requires the current entity.
      */
-    public static Platform createEntity(EntityManager em) {
+    public static Platform createEntity() {
         Platform platform = new Platform()
             .platformID(DEFAULT_PLATFORM_ID)
             .platformType(DEFAULT_PLATFORM_TYPE)
@@ -124,6 +125,7 @@ class PlatformResourceIT {
             .platformContactOrUrl(DEFAULT_PLATFORM_CONTACT_OR_URL)
             .registrationBeginDate(DEFAULT_REGISTRATION_BEGIN_DATE)
             .registrationEndDate(DEFAULT_REGISTRATION_END_DATE);
+        platform.setPlatformMatricule(PLATFORM_MATRICULE);
         platform.setIssuer(PlatformResourceIT.DEFAULT_ISSUER);
         platform.setClientID(PlatformResourceIT.DEFAULT_CLIENTID);
         platform.setOwner(PlatformResourceIT.DEFAULT_OWNER);
@@ -173,7 +175,7 @@ class PlatformResourceIT {
 
     @BeforeEach
     public void initTest() {
-        this.platform = createEntity(this.em);
+        this.platform = createEntity();
     }
 
     @Test

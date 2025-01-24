@@ -10,7 +10,6 @@ import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSi
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import javax.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

@@ -20,11 +20,24 @@ public interface SiretRepository extends JpaRepository<Siret, Long>, JpaSpecific
         "LEFT JOIN address_line ad2 ON ad2.fk_address_line_routing_code_instance_id = rt1.instance_id " +
         "WHERE " +
         "st.siret = ?1 " +
-        "and ( " +
-        "(ad1.effect_begin_date < ?2 AND (ad1.effect_end_date IS NULL OR  ad1.effect_end_date > ?2 )) " +
-        "OR " +
-        "(ad2.effect_begin_date < ?2 AND (ad2.effect_end_date IS NULL OR  ad2.effect_end_date > ?2 )) " +
-        ") ",
+        "AND (" +
+        "   (" +
+        "       ad1.effect_begin_date <= ?2 AND " +
+        "       (" +
+        "           (ad1.effective_end_date IS NOT NULL AND ?2 <= ad1.effective_end_date) OR " +
+        "           (ad1.effective_end_date IS NULL AND ad1.effect_end_date IS NOT NULL AND ?2 <= ad1.effect_end_date) OR " +
+        "           (ad1.effective_end_date IS NULL AND ad1.effect_end_date IS NULL) " +
+        "       )" +
+        "   ) OR " +
+        "   (" +
+        "       ad2.effect_begin_date <= ?2 AND " +
+        "       (" +
+        "           (ad2.effective_end_date IS NOT NULL AND ?2 <= ad2.effective_end_date) OR " +
+        "           (ad2.effective_end_date IS NULL AND ad2.effect_end_date IS NOT NULL AND ?2 <= ad2.effect_end_date) OR " +
+        "           (ad2.effective_end_date IS NULL AND ad2.effect_end_date IS NULL) " +
+        "       )" +
+        "   )" +
+        ")",
         nativeQuery = true
     )
     Optional<Siret> findByCodeInseeAndEnvigueur(String codeInsee, LocalDate dateObservation);
