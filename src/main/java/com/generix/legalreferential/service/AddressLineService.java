@@ -2,6 +2,7 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
@@ -27,10 +28,8 @@ public interface AddressLineService {
 
     void deleteAnnuaireAddresseLine(Long idInstance);
 
-    AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(
-        AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody,
-        List<String> rattachements
-    );
+    AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, List<String> rattachements);
+    AddressLineDTO updateAdressLigneFromFlux14(Flux14RequestAdresseLigneDTO flux14RequestAdresseLigneDTO) ;
 
     void validateRequestForAdresseLine(
         String sirenValue,
