@@ -33,7 +33,7 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
 
     @NotNull
     @Size(max = 100)
-    @Column(name = "company_name", length = 100, nullable = false)
+    @Column(name = "company_name", length = 150, nullable = false)
     private String companyName;
 
     @NotNull

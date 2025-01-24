@@ -10,8 +10,9 @@ import org.mapstruct.Mapping;
  */
 @Mapper(componentModel = "spring")
 public interface RequestSirenMapper {
-    @Mapping(source = "siren", target = "siren")
     @Mapping(source = "idInstance", target = "instanceID")
+    @Mapping(source = "statut", target = "status")
+    @Mapping(source = "siren", target = "siren")
     @Mapping(source = "raisonSociale", target = "companyName")
     @Mapping(source = "typeEntite", target = "entityType")
     SirenDTO toSirenDTO(RequestFlux14SirenDTO requestFlux14SirenDTO);

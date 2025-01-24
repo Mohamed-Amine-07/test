@@ -13,6 +13,7 @@ import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.TypeEntiteDestinataireFlux14DTO;
 import com.generix.legalreferential.web.rest.TestUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -37,7 +38,7 @@ class SirenFlux14ResourceIT {
     private static final Long DEFAULT_ID_INSTANCE = 12345L;
     private static final String DEFAULT_SIREN = "123456789";
     private static final String DEFAULT_RAISON_SOCIALE = "Company ABC";
-    private static final TypeEntiteDestinataire DEFAULT_TYPE_ENTITE = TypeEntiteDestinataire.PUBLIQUE;
+    private static final String DEFAULT_TYPE_ENTITE = TypeEntiteDestinataireFlux14DTO.P.name();
     private static final Statut DEFAULT_STATUS = Statut.A;
     private static final Motif DEFAULT_MOTIF = Motif.C;
 
@@ -59,8 +60,8 @@ class SirenFlux14ResourceIT {
         requestDTO.setIdInstance(DEFAULT_ID_INSTANCE);
         requestDTO.setSiren(DEFAULT_SIREN);
         requestDTO.setRaisonSociale(DEFAULT_RAISON_SOCIALE);
-        requestDTO.setTypeEntite(DEFAULT_TYPE_ENTITE);
-        requestDTO.setStatus(DEFAULT_STATUS);
+        requestDTO.setTypeEntite(TypeEntiteDestinataireFlux14DTO.get(DEFAULT_TYPE_ENTITE));
+        requestDTO.setStatut(DEFAULT_STATUS);
         requestDTO.setMotif(DEFAULT_MOTIF);
         return requestDTO;
     }
@@ -70,7 +71,7 @@ class SirenFlux14ResourceIT {
         siren.setInstanceID(DEFAULT_ID_INSTANCE);
         siren.setSiren(DEFAULT_SIREN);
         siren.setCompanyName(DEFAULT_RAISON_SOCIALE);
-        siren.setEntityType(DEFAULT_TYPE_ENTITE);
+        siren.setEntityType(TypeEntiteDestinataire.get(DEFAULT_TYPE_ENTITE));
         siren.setStatus(DEFAULT_STATUS);
         return siren;
     }

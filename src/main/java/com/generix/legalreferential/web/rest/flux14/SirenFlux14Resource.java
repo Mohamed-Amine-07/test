@@ -68,12 +68,12 @@ public class SirenFlux14Resource {
                 schema = @Schema(implementation = RequestFlux14SirenDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
+                    "  \"idInstance\": 120,\n" +
                     "  \"motif\": \"C\",\n" +
-                    "  \"status\": \"A\",\n" +
-                    "  \"idInstance\": 12345,\n" +
-                    "  \"siren\": \"string\",\n" +
-                    "  \"raisonSociale\": \"string\",\n" +
-                    "  \"typeEntite\": \"PUBLIQUE\"\n" +
+                    "  \"statut\": \"A\",\n" +
+                    "  \"siren\": \"702042755\",\n" +
+                    "  \"raisonSociale\": \"Boulangerie Pascale\",\n" +
+                    "  \"typeEntite\": \"P\"\n" +
                     "}"
                 )
             )
