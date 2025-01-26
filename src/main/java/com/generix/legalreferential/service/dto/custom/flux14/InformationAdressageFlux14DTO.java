@@ -1,14 +1,17 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
-import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import javax.validation.constraints.NotNull;
 
 public class Flux14InformationAdressageDTO implements Serializable {
     private static final long serialVersionUID = 1297957682455532844L;
+
     @NotNull
     private String identifiantAdressage;
+
     @NotNull
     private String sirenDestinataire;
+
     private String siretDestinataire;
     private String identifiantRoutageDestinataire;
     private String suffixe;

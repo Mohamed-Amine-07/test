@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,18 +17,13 @@ import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 
 /**
  * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
  */
-@Order(1)
 @RestController
 @RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "Operations related to Siren Management in Flux14")
@@ -47,7 +43,13 @@ public class SirenFlux14Resource {
     }
 
     @PutMapping("/siren")
-    @Operation(summary = "Unité légale", operationId = "1")
+    @Operation(
+        summary = "Unité légale",
+        operationId = "1",
+        parameters = {
+            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
+        }
+    )
     @ApiResponses(
         {
             @ApiResponse(
@@ -68,18 +70,19 @@ public class SirenFlux14Resource {
                 schema = @Schema(implementation = RequestFlux14SirenDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
+                    "  \"idInstance\": 120,\n" +
                     "  \"motif\": \"C\",\n" +
-                    "  \"status\": \"A\",\n" +
-                    "  \"idInstance\": 12345,\n" +
-                    "  \"siren\": \"string\",\n" +
-                    "  \"raisonSociale\": \"string\",\n" +
-                    "  \"typeEntite\": \"PUBLIQUE\"\n" +
+                    "  \"statut\": \"A\",\n" +
+                    "  \"siren\": \"702042755\",\n" +
+                    "  \"raisonSociale\": \"Boulangerie Pascale\",\n" +
+                    "  \"typeEntite\": \"P\"\n" +
                     "}"
                 )
             )
-        ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO
+        ) @Valid @RequestBody RequestFlux14SirenDTO requestFlux14SirenDTO,
+        @RequestHeader(value = "RequestIdHeader", required = true) String requestIdHeader
     ) throws URISyntaxException {
-        this.log.info("REST request to update Lelgal entity (siren) : {}", requestFlux14SirenDTO);
+        this.log.info("REST request to update Legal entity (siren) with RequestIdHeader {} : {}", requestIdHeader, requestFlux14SirenDTO);
 
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");

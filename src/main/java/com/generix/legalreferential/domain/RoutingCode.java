@@ -44,7 +44,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @NotNull
     @Size(max = 100)
     @Column(name = "routing_code_type", length = 100, nullable = false)
-    private String routingCodeType;
+    private String routingCodeType = "0224";
 
     @NotNull
     @Size(max = 100)

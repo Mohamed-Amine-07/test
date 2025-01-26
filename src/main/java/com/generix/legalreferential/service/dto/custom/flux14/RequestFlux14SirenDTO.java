@@ -24,14 +24,14 @@ public class RequestFlux14SirenDTO implements Serializable {
     private String siren;
 
     @NotNull
-    @Size(max = 100)
+    @Size(max = 150)
     private String raisonSociale;
 
     @NotNull
-    private TypeEntiteDestinataire typeEntite;
+    private TypeEntiteDestinataireFlux14DTO typeEntite;
 
     @NotNull
-    private Statut status;
+    private Statut statut;
 
     @NotNull
     private Motif motif;
@@ -60,20 +60,12 @@ public class RequestFlux14SirenDTO implements Serializable {
         this.raisonSociale = raisonSociale;
     }
 
-    public TypeEntiteDestinataire getTypeEntite() {
+    public TypeEntiteDestinataireFlux14DTO getTypeEntite() {
         return typeEntite;
     }
 
-    public void setTypeEntite(TypeEntiteDestinataire typeEntite) {
+    public void setTypeEntite(TypeEntiteDestinataireFlux14DTO typeEntite) {
         this.typeEntite = typeEntite;
-    }
-
-    public Statut getStatus() {
-        return status;
-    }
-
-    public void setStatus(Statut status) {
-        this.status = status;
     }
 
     public Motif getMotif() {
@@ -82,6 +74,14 @@ public class RequestFlux14SirenDTO implements Serializable {
 
     public void setMotif(Motif motif) {
         this.motif = motif;
+    }
+
+    public Statut getStatut() {
+        return statut;
+    }
+
+    public void setStatut(Statut statut) {
+        this.statut = statut;
     }
 
     @Override
@@ -111,7 +111,7 @@ public class RequestFlux14SirenDTO implements Serializable {
             ", typeEntite=" +
             typeEntite +
             ", status=" +
-            status +
+            statut +
             ", motif=" +
             motif +
             '}'

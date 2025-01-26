@@ -2,11 +2,11 @@ package com.generix.legalreferential.web.rest.flux14;
 
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.PlatformResource;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
@@ -41,7 +42,13 @@ public class PlatformeFlux14Ressource {
         this.platformService = platformService;
     }
 
-    @Operation(summary = "Platform", operationId = "5")
+    @Operation(
+        summary = "Platform",
+        operationId = "5",
+        parameters = {
+            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
+        }
+    )
     @PutMapping("/plateforme")
     public ResponseEntity<RequestFlux14PlatformDTO> updatePlatformFromPpf(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
@@ -51,23 +58,28 @@ public class PlatformeFlux14Ressource {
                 schema = @Schema(implementation = RequestFlux14PlatformDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
-                    "  \"idInstance\": 0,\n" +
+                    "  \"idInstance\": 120,\n" +
                     "  \"motif\": \"C\",\n" +
-                    "  \"statut\": \"2222\",\n" +
-                    "  \"typePlateforme\": \"PDP\",\n" +
-                    "  \"matriculePlateforme\": \"ss\",\n" +
-                    "  \"sirenPlateforme\": \"ss\",\n" +
-                    "  \"raisonSociale\": \"string\",\n" +
+                    "  \"statut\": \"A\",\n" +
+                    "  \"typePlateforme\": \"PPF\",\n" +
+                    "  \"matriculePlateforme\": \"0145\",\n" +
+                    "  \"sirenPlateforme\": \"702042755\",\n" +
+                    "  \"raisonSociale\": \"Raison sociale plateforme\",\n" +
                     "  \"appellationCommerciale\": \"string\",\n" +
                     "  \"contactPlateforme\": \"string\",\n" +
-                    "  \"dateDebutImmatriculation\": \"2025-01-23\",\n" +
-                    "  \"dateFinImmatriculation\": \"2025-01-23\"\n" +
+                    "  \"dateDebutImmatriculation\": \"20250101\",\n" +
+                    "  \"dateFinImmatriculation\": \"20250101\"\n" +
                     "}"
                 )
             )
-        ) @Valid @RequestBody RequestFlux14PlatformDTO requestFlux14PlatformDTO
+        ) @Valid @RequestBody RequestFlux14PlatformDTO requestFlux14PlatformDTO,
+        @RequestHeader(value = "RequestIdHeader", required = true) String requestIdHeader
     ) {
-        this.log.debug("REST request to update Platform from Flux 14 : {}", requestFlux14PlatformDTO);
+        this.log.debug(
+                "REST request to update Platform from Flux 14 with RequestIdHeader {}: {}",
+                requestIdHeader,
+                requestFlux14PlatformDTO
+            );
         if (requestFlux14PlatformDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }

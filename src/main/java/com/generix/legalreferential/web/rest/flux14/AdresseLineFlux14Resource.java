@@ -2,7 +2,7 @@ package com.generix.legalreferential.web.rest.flux14;
 
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,6 +13,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.net.URISyntaxException;
+import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,18 +22,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 
-import javax.validation.Valid;
-import java.net.URISyntaxException;
-
 /**
  * REST controller for managing {@link com.generix.legalreferential.domain.AddressLine}.
  */
 @RestController
 @RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "flux 14")
-public class Flux14AdresseLineResource {
+public class AdresseLineFlux14Resource {
 
-    private static final Logger log = LoggerFactory.getLogger(Flux14AdresseLineResource.class);
+    private static final Logger log = LoggerFactory.getLogger(AdresseLineFlux14Resource.class);
 
     private static final String ENTITY_NAME = "legalReferentialAdresseLigne";
 
@@ -40,76 +39,71 @@ public class Flux14AdresseLineResource {
 
     private final AddressLineService addressLineService;
 
-
-    public Flux14AdresseLineResource(AddressLineService addressLineService) {
+    public AdresseLineFlux14Resource(AddressLineService addressLineService) {
         this.addressLineService = addressLineService;
     }
+
     @PutMapping("/adresse-Ligne")
-    @Operation(
-        summary = "Adresse Ligne", operationId = "4"
-    )
+    @Operation(summary = "Adresse Ligne", operationId = "4")
     @ApiResponses(
         {
             @ApiResponse(
                 responseCode = "200",
                 description = "OK - Operation succeeded",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = Flux14RequestAdresseLigneDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
-    public ResponseEntity<Flux14RequestAdresseLigneDTO> updateAdressLigne(
+    public ResponseEntity<RequestAdresseLigneFlux14DTO> updateAdressLigne(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a Adresse ligne record.",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = Flux14RequestAdresseLigneDTO.class),
+                schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
-                        "  \"idInstance\": 120,\n" +
-                        "  \"motif\": \"C\",\n" +
-                        "  \"nature\": \"D\",\n" +
-                        "  \"periodeEffet\": {\n" +
-                        "    \"dateDebutEffet\": \"2025-01-01\",\n" +
-                        "    \"dateFinEffet\": \"2025-01-01\",\n" +
-                        "    \"datefinEffective\": \"2025-01-01\"\n" +
-                        "  },\n" +
-                        "  \"informationsAdressage\": {\n" +
-                        "    \"identifiantAdressage\": \"string\",\n" +
-                        "    \"sirenDestinataire\": \"702042755\",\n" +
-                        "    \"siretDestinataire\": \"702042755\",\n" +
-                        "    \"identifiantRoutageDestinataire\": \"dcsc456sdcsdcs556\",\n" +
-                        "    \"suffixe\": \"string\"\n" +
-                        "  },\n" +
-                        "  \"matriculePlateforme\": \"0145\"\n" +
-                        "}"
+                    "  \"idInstance\": 120,\n" +
+                    "  \"motif\": \"C\",\n" +
+                    "  \"nature\": \"D\",\n" +
+                    "  \"periodeEffet\": {\n" +
+                    "    \"dateDebutEffet\": \"2025-01-01\",\n" +
+                    "    \"dateFinEffet\": \"2025-01-01\",\n" +
+                    "    \"datefinEffective\": \"2025-01-01\"\n" +
+                    "  },\n" +
+                    "  \"informationsAdressage\": {\n" +
+                    "    \"identifiantAdressage\": \"string\",\n" +
+                    "    \"sirenDestinataire\": \"702042755\",\n" +
+                    "    \"siretDestinataire\": \"702042755\",\n" +
+                    "    \"identifiantRoutageDestinataire\": \"dcsc456sdcsdcs556\",\n" +
+                    "    \"suffixe\": \"string\"\n" +
+                    "  },\n" +
+                    "  \"matriculePlateforme\": \"0145\"\n" +
+                    "}"
                 )
             )
-        )
-        @RequestHeader(name = "Request-Id",value = "Request-Id", required = false) @Parameter(
+        ) @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
             in = ParameterIn.HEADER,
             name = "Request-Id",
             description = "Header parameter used to correlate logs from several components",
-            schema = @Schema(
-                type = "string",
-                format = "uuid")
+            schema = @Schema(type = "string", format = "uuid")
         ) String requestId,
-        @Valid @RequestBody Flux14RequestAdresseLigneDTO flux14RequestAdresseLigneDTO
+        @Valid @RequestBody RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO
     ) throws URISyntaxException {
-        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", flux14RequestAdresseLigneDTO);
+        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", requestAdresseLigneFlux14DTO);
 
-        if (flux14RequestAdresseLigneDTO.getIdInstance() == null) {
+        if (requestAdresseLigneFlux14DTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(flux14RequestAdresseLigneDTO);
+        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(requestAdresseLigneFlux14DTO);
 
         if (result != null) {
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
-                .body(flux14RequestAdresseLigneDTO);
+                .body(requestAdresseLigneFlux14DTO);
         } else {
             return ResponseEntity
                 .ok()
@@ -118,7 +112,7 @@ public class Flux14AdresseLineResource {
                         applicationName,
                         true,
                         "ENTITY_NAME",
-                        flux14RequestAdresseLigneDTO.getIdInstance().toString()
+                        requestAdresseLigneFlux14DTO.getIdInstance().toString()
                     )
                 )
                 .build();

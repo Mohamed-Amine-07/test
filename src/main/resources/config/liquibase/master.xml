@@ -74,6 +74,7 @@
   <include file="/config/liquibase/changelog/20250121171850_update_routing_code_address_country_label.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20241225095855_update_entites_constraints.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250109104350_add_attributes_to_address_ligne.xml" relativeToChangelogFile="false"/>
-  <include file="/config/liquibase/changelog/20250122112750_update_siret_diffusible.xml" relativeToChangelogFile="false"/>
-    <include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250122112750_update_siret_diffusible.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250124163250_update_siret_code_postal.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250124182250_update_siren_company_name.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

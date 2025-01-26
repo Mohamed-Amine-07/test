@@ -1,12 +1,14 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
-import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import javax.validation.constraints.NotNull;
 
 public class Flux14PeriodeEffetDTO implements Serializable {
     private static final long serialVersionUID = 1570828984716527492L;
+
     @NotNull
     private String dateDebutEffet;
+
     private String dateFinEffet;
     private String datefinEffective;
 

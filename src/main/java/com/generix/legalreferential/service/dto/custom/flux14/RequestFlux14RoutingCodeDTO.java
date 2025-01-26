@@ -31,7 +31,7 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
 
     private AnnuaireAdresseDTO adresse;
 
-    private Boolean legalEngagementManagement;
+    private Boolean gestionEngagementJuridique;
 
     @Override
     public boolean equals(Object o) {
@@ -109,11 +109,11 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
         this.adresse = adresse;
     }
 
-    public Boolean getLegalEngagementManagement() {
-        return legalEngagementManagement;
+    public Boolean getGestionEngagementJuridique() {
+        return gestionEngagementJuridique;
     }
 
-    public void setLegalEngagementManagement(Boolean legalEngagementManagement) {
-        this.legalEngagementManagement = legalEngagementManagement;
+    public void setGestionEngagementJuridique(Boolean gestionEngagementJuridique) {
+        this.gestionEngagementJuridique = gestionEngagementJuridique;
     }
 }

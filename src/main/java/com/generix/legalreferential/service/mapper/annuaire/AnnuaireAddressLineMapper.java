@@ -19,10 +19,11 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseD
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14RequestAdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.InformationAdressageFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -31,8 +32,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -60,7 +59,10 @@ public class AnnuaireAddressLineMapper {
         AnnuaireSirenMapper annuaireSirenMapper,
         AnnuairePlatformMapper annuairePlatformMapper,
         SiretService siretService,
-        SirenService sirenService, RoutingCodeService routingCodeService, PlatformService platformService) {
+        SirenService sirenService,
+        RoutingCodeService routingCodeService,
+        PlatformService platformService
+    ) {
         this.annuaireSiretMapper = annuaireSiretMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
         this.annuairePlatformMapper = annuairePlatformMapper;
@@ -299,7 +301,6 @@ public class AnnuaireAddressLineMapper {
         return addressLine;
     }
 
-
     public AddressLineDTO createAdresseLineDtoFromPPF(
         AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse,
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody
@@ -332,37 +333,44 @@ public class AnnuaireAddressLineMapper {
         return addressLineDTO;
     }
 
-
-    public AddressLineDTO mapToAddressLineDTO(Flux14RequestAdresseLigneDTO flux14RequestAdresseLigneDTO, Optional<AddressLineDTO> exisitingAddressLineDTO) {
+    public AddressLineDTO mapToAddressLineDTO(
+        RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO,
+        Optional<AddressLineDTO> exisitingAddressLineDTO
+    ) {
         AddressLineDTO addressLineDTO = new AddressLineDTO();
         String currentUser = SecurityUtils.getCurrentUserLogin().get();
-        addressLineDTO.setInstanceID(flux14RequestAdresseLigneDTO.getIdInstance());
-        addressLineDTO.setAddressLineID(flux14RequestAdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage());
-        addressLineDTO.setEffectBeginDate(LocalDate.parse(flux14RequestAdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(flux14RequestAdresseLigneDTO.getPeriodeEffet().getDateFinEffet(), formatter));
-        addressLineDTO.setEffectiveEndDate(LocalDate.parse(flux14RequestAdresseLigneDTO.getPeriodeEffet().getDatefinEffective(), formatter));
-        addressLineDTO.setAddressSuffix(flux14RequestAdresseLigneDTO.getInformationsAdressage().getSuffixe());
-        if(exisitingAddressLineDTO.isPresent()){
+        addressLineDTO.setInstanceID(requestAdresseLigneFlux14DTO.getIdInstance());
+        addressLineDTO.setAddressLineID(requestAdresseLigneFlux14DTO.getInformationsAdressage().getIdentifiantAdressage());
+        addressLineDTO.setEffectBeginDate(LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateDebutEffet(), formatter));
+        addressLineDTO.setEffectEndDate(LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setEffectiveEndDate(
+            LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDatefinEffective(), formatter)
+        );
+        addressLineDTO.setAddressSuffix(requestAdresseLigneFlux14DTO.getInformationsAdressage().getSuffixe());
+        if (exisitingAddressLineDTO.isPresent()) {
             addressLineDTO.setCreationDate(exisitingAddressLineDTO.get().getCreationDate());
             addressLineDTO.setCreationBy(exisitingAddressLineDTO.get().getCreationBy());
-        }
-        else {
+        } else {
             addressLineDTO.setCreationDate(LocalDate.now());
             addressLineDTO.setCreationBy(currentUser);
         }
 
         addressLineDTO.setFkAddressLinePlatform(
-            platformService.findByMatricule(flux14RequestAdresseLigneDTO.getMatriculePlateforme()).orElse(null)
+            platformService.findByMatricule(requestAdresseLigneFlux14DTO.getMatriculePlateforme()).orElse(null)
         );
-        Flux14InformationAdressageDTO flux14InformationAdressageDTO = flux14RequestAdresseLigneDTO.getInformationsAdressage();
-        if (flux14InformationAdressageDTO.getIdentifiantRoutageDestinataire() != null) {
+        InformationAdressageFlux14DTO informationAdressageFlux14DTO = requestAdresseLigneFlux14DTO.getInformationsAdressage();
+        if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
-                routingCodeService.findByRoutingCodeID(flux14InformationAdressageDTO.getIdentifiantRoutageDestinataire()).orElse(null)
+                routingCodeService.findByRoutingCodeID(informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire()).orElse(null)
             );
-        } else if (flux14InformationAdressageDTO.getSiretDestinataire() != null) {
-            addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(flux14InformationAdressageDTO.getSiretDestinataire()).orElse(null));
-        } else if (flux14InformationAdressageDTO.getSirenDestinataire() != null) {
-            addressLineDTO.setFkAddressLineSiren(sirenService.findBySiren(flux14InformationAdressageDTO.getSirenDestinataire()).orElse(null));
+        } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
+            addressLineDTO.setFkAddressLineSiret(
+                siretService.findBySiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
+            );
+        } else if (informationAdressageFlux14DTO.getSirenDestinataire() != null) {
+            addressLineDTO.setFkAddressLineSiren(
+                sirenService.findBySiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
+            );
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
