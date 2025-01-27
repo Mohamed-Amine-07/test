@@ -96,8 +96,8 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private PlatformService platformService;
 
-   // @Value("${ppf.enabled}")
-    private boolean ppfEnabled = false;
+ @Value("${ppf.enabled}")
+    private boolean ppfEnabled;
 
     public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, ObjectMapper objectMapper, PlatformService platformService) {
         this.addressLineRepository = addressLineRepository;
@@ -133,10 +133,10 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
         if (annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now())) {
             throw new AnnuaireException(
-                "can not delete ",
+                "Impossible de supprimer une ligne d'adresse déjà commencée",
                 ENTITY_NAME,
-                "nullResponse",
-                Status.BAD_GATEWAY
+                "Suppression_impossible",
+                Status.BAD_REQUEST
             );
         }
         try {
