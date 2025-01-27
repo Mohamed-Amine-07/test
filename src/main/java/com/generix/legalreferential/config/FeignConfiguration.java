@@ -17,12 +17,11 @@ import feign.RequestInterceptor;
 @EnableFeignClients(basePackages = "com.generix.legalreferential")
 @Import(FeignClientsConfiguration.class)
 public class FeignConfiguration {
+//@Value("${maxAttempts}")
+private int maxAttempts = 3;
 
-@Value("${maxAttempts}")
-private int maxAttempts;
-
-    @Value("${backoff}")
-    private int backoff;
+    //@Value("${backoff}")
+    private int backoff = 1000;
 
     private final PisteTokenRequester pisteTokenRequester;
 
