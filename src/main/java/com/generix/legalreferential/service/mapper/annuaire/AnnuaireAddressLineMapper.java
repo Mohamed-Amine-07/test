@@ -19,7 +19,7 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseD
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
-import com.generix.legalreferential.service.dto.custom.flux14.InformationAdressageFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
@@ -358,7 +358,7 @@ public class AnnuaireAddressLineMapper {
         addressLineDTO.setFkAddressLinePlatform(
             platformService.findByMatricule(requestAdresseLigneFlux14DTO.getMatriculePlateforme()).orElse(null)
         );
-        InformationAdressageFlux14DTO informationAdressageFlux14DTO = requestAdresseLigneFlux14DTO.getInformationsAdressage();
+        Flux14InformationAdressageDTO informationAdressageFlux14DTO = requestAdresseLigneFlux14DTO.getInformationsAdressage();
         if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService.findByRoutingCodeID(informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire()).orElse(null)

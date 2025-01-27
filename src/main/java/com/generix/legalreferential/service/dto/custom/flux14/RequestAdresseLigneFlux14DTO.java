@@ -24,8 +24,8 @@ public class RequestAdresseLigneFlux14DTO implements Serializable {
     @NotNull
     private Nature nature;
 
-    private PeriodeEffetFlux14DTO periodeEffet;
-    private InformationAdressageFlux14DTO informationsAdressage;
+    private Flux14PeriodeEffetDTO periodeEffet;
+    private Flux14InformationAdressageDTO informationsAdressage;
 
     private String matriculePlateforme;
 
@@ -53,19 +53,19 @@ public class RequestAdresseLigneFlux14DTO implements Serializable {
         this.nature = nature;
     }
 
-    public PeriodeEffetFlux14DTO getPeriodeEffet() {
+    public Flux14PeriodeEffetDTO getPeriodeEffet() {
         return periodeEffet;
     }
 
-    public void setPeriodeEffet(PeriodeEffetFlux14DTO periodeEffet) {
+    public void setPeriodeEffet(Flux14PeriodeEffetDTO periodeEffet) {
         this.periodeEffet = periodeEffet;
     }
 
-    public InformationAdressageFlux14DTO getInformationsAdressage() {
+    public Flux14InformationAdressageDTO getInformationsAdressage() {
         return informationsAdressage;
     }
 
-    public void setInformationsAdressage(InformationAdressageFlux14DTO informationsAdressage) {
+    public void setInformationsAdressage(Flux14InformationAdressageDTO informationsAdressage) {
         this.informationsAdressage = informationsAdressage;
     }
 
