@@ -32,13 +32,6 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@OpenAPIDefinition(
-    info = @Info(
-        title = "B2B GIS Legal Referential PPF Synchronization",
-        version = "1.0.0-WORKING",
-        description = "Description of Generix's internal API for the integration of the daily differential and weekly full files transmitted by EDI from the PPF (PDP flow 14)"
-    )
-)
 public class SirenFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);
@@ -59,7 +52,12 @@ public class SirenFlux14Resource {
         summary = "Unité légale",
         operationId = "1",
         parameters = {
-            @Parameter(name = "Request-Id", description = "Request ID Header", schema = @Schema(type = "string", format = "uuid")),
+            @Parameter(
+                name = "Request-Id",
+                description = "Request ID Header",
+                schema = @Schema(type = "string", format = "uuid"),
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce"
+            ),
         }
     )
     @ApiResponses(
@@ -110,14 +108,14 @@ public class SirenFlux14Resource {
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        // Validate the "motif" field
+        /* // Validate the "motif" field
         if (
             !Motif.P.equals(requestFlux14SirenDTO.getMotif()) &&
             !Motif.C.equals(requestFlux14SirenDTO.getMotif()) &&
             !Motif.S.equals(requestFlux14SirenDTO.getMotif())
         ) {
             throw new BadRequestAlertException("Invalid motif value. Allowed values are P, C, or S", ENTITY_NAME, "invalidmotif");
-        }
+        }*/
         SirenDTO result = sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
         if (result != null) {
             return ResponseEntity

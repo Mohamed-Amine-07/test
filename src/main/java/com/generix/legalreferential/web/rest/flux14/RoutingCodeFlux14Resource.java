@@ -48,13 +48,7 @@ public class RoutingCodeFlux14Resource {
     }
 
     @PutMapping("/code-routage")
-    @Operation(
-        summary = "Code routage",
-        operationId = "3",
-        parameters = {
-            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
-        }
-    )
+    @Operation(summary = "Code routage", operationId = "3")
     @ApiResponses(
         {
             @ApiResponse(

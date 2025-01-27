@@ -49,13 +49,7 @@ public class SiretFlux14Resource {
     }
 
     @PutMapping("/siret")
-    @Operation(
-        summary = "Etablissement",
-        operationId = "2",
-        parameters = {
-            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
-        }
-    )
+    @Operation(summary = "Etablissement", operationId = "2")
     @ApiResponses(
         {
             @ApiResponse(
