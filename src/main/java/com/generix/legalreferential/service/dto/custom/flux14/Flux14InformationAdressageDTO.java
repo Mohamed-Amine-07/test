@@ -3,8 +3,7 @@ package com.generix.legalreferential.service.dto.custom.flux14;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
 
-public class InformationAdressageFlux14DTO implements Serializable {
-
+public class Flux14InformationAdressageDTO implements Serializable {
     private static final long serialVersionUID = 1297957682455532844L;
 
     @NotNull
@@ -17,13 +16,10 @@ public class InformationAdressageFlux14DTO implements Serializable {
     private String identifiantRoutageDestinataire;
     private String suffixe;
 
-    public InformationAdressageFlux14DTO(
-        String identifiantAdressage,
-        String sirenDestinataire,
-        String siretDestinataire,
-        String identifiantRoutageDestinataire,
-        String suffixe
-    ) {
+    public Flux14InformationAdressageDTO() {
+    }
+
+    public Flux14InformationAdressageDTO(String identifiantAdressage, String sirenDestinataire, String siretDestinataire, String identifiantRoutageDestinataire, String suffixe) {
         this.identifiantAdressage = identifiantAdressage;
         this.sirenDestinataire = sirenDestinataire;
         this.siretDestinataire = siretDestinataire;

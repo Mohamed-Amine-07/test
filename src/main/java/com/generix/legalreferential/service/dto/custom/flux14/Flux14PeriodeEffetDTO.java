@@ -3,8 +3,7 @@ package com.generix.legalreferential.service.dto.custom.flux14;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
 
-public class PeriodeEffetFlux14DTO implements Serializable {
-
+public class Flux14PeriodeEffetDTO implements Serializable {
     private static final long serialVersionUID = 1570828984716527492L;
 
     @NotNull
@@ -13,7 +12,10 @@ public class PeriodeEffetFlux14DTO implements Serializable {
     private String dateFinEffet;
     private String datefinEffective;
 
-    public PeriodeEffetFlux14DTO(String dateDebutEffet, String dateFinEffet, String datefinEffective) {
+    public Flux14PeriodeEffetDTO() {
+    }
+
+    public Flux14PeriodeEffetDTO(String dateDebutEffet, String dateFinEffet, String datefinEffective) {
         this.dateDebutEffet = dateDebutEffet;
         this.dateFinEffet = dateFinEffet;
         this.datefinEffective = datefinEffective;
