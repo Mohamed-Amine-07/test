@@ -1,5 +1,7 @@
 package com.generix.legalreferential.domain;
 
+import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
@@ -52,7 +54,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @NotNull
     @Size(max = 100)
     @Column(name = "routing_code_type", length = 100, nullable = false)
-    private String routingCodeType = "0224";
+    private String routingCodeType = TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
     @NotNull
     @Size(max = 100)

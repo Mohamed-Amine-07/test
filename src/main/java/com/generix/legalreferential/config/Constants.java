@@ -31,10 +31,7 @@ public final class Constants {
     public static final String COMPANY_NAME = "companyName";
     public static final String ENTITY_TYPE = "entityType";
 
-
-    public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "224";
-
-
+    public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "0224";
 
     private Constants() {}
 }
