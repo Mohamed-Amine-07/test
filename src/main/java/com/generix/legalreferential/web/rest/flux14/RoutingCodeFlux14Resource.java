@@ -31,7 +31,7 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "Operations related to Routing code Management in Flux14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public class RoutingCodeFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingCodeFlux14Resource.class);

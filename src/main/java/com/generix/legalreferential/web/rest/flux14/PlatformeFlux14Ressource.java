@@ -25,10 +25,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
 
-@Hidden
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "Operations related to Platform Management in Flux14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public class PlatformeFlux14Ressource {
 
     private final Logger log = LoggerFactory.getLogger(PlatformResource.class);

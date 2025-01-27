@@ -6,9 +6,11 @@ import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,7 +31,14 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "Operations related to Siren Management in Flux14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
+@OpenAPIDefinition(
+    info = @Info(
+        title = "B2B GIS Legal Referential PPF Synchronization",
+        version = "1.0.0-WORKING",
+        description = "Description of Generix's internal API for the integration of the daily differential and weekly full files transmitted by EDI from the PPF (PDP flow 14)"
+    )
+)
 public class SirenFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);
@@ -61,7 +70,8 @@ public class SirenFlux14Resource {
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14SirenDTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
-            @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "403", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "404", description = "Error 404 : Resource Not Found.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
