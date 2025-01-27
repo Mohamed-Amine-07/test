@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.flux14;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
@@ -88,11 +89,12 @@ public class AdresseLineFlux14Resource {
             in = ParameterIn.HEADER,
             name = "Request-Id",
             description = "Header parameter used to correlate logs from several components",
-            schema = @Schema(type = "string", format = "uuid")
+            schema = @Schema(type = "string", format = "uuid", example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce")
         ) String requestId,
         @Valid @RequestBody RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO
     ) throws URISyntaxException {
-        this.log.info("REST request to update Legal entity (Adresse Ligne) : {}", requestAdresseLigneFlux14DTO);
+        requestId = RequestIdAspect.getRequestId();
+        this.log.info("REST request to update adress line  from Flux 14 with requestId {}: {}", requestId, requestAdresseLigneFlux14DTO);
 
         if (requestAdresseLigneFlux14DTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");

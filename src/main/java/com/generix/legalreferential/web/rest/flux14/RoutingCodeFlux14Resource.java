@@ -1,11 +1,13 @@
 package com.generix.legalreferential.web.rest.flux14;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -93,9 +95,19 @@ public class RoutingCodeFlux14Resource {
                 )
             )
         ) @Valid @RequestBody RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO,
-        @RequestHeader(value = "RequestIdHeader", required = true) String requestIdHeader
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        this.log.info("REST request to update Routing Code with RequestIdHeader {}: {}", requestIdHeader, requestFlux14RoutingCodeDTO);
+        requestId = RequestIdAspect.getRequestId();
+        this.log.info("REST request to update Routing Code with requestId {}: {}", requestId, requestFlux14RoutingCodeDTO);
 
         if (requestFlux14RoutingCodeDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");

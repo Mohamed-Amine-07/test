@@ -1,13 +1,13 @@
 package com.generix.legalreferential.web.rest.flux14;
 
-import com.generix.legalreferential.repository.SiretRepository;
-import com.generix.legalreferential.service.SiretQueryService;
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -103,9 +103,19 @@ public class SiretFlux14Resource {
                 )
             )
         ) @Valid @RequestBody RequestFlux14SiretDTO requestFlux14SiretDTO,
-        @RequestHeader(value = "RequestIdHeader", required = true) String requestIdHeader
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) throws URISyntaxException {
-        this.log.info("REST request to update Etablissement (siret) with RequestIdHeader {} : {}", requestIdHeader, requestFlux14SiretDTO);
+        requestId = RequestIdAspect.getRequestId();
+        this.log.info("REST request to update Etablissement (siret) with requestId {} : {}", requestId, requestFlux14SiretDTO);
 
         if (requestFlux14SiretDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
