@@ -192,7 +192,9 @@ public class AddressLineServiceImpl implements AddressLineService {
                 }
                 annuaireAddressLineRequestResponse = ppfResponse.getBody();
             } else {
-                annuaireAddressLineRequestResponse = new AnnuaireAddressLineRequestResponse(addressLineRepository.getMaxInstanceId()+1,
+                long randomIdInstance = ThreadLocalRandom.current().nextLong(1000, 10000000);
+
+                annuaireAddressLineRequestResponse = new AnnuaireAddressLineRequestResponse(randomIdInstance,
                     annuaireAdressLineRequestBody.getInformationAdressage().generateIdentifantAdressage(annuaireAdressLineRequestBody),annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() );
             }
 
@@ -221,7 +223,8 @@ public class AddressLineServiceImpl implements AddressLineService {
         addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
         addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setEffectEndDate(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() != null
+            ?LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter):null);
         addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage());
         addressLineDTO.setCreationDate(LocalDate.now());
         addressLineDTO.setCreationBy(currentUser);
@@ -332,7 +335,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate , String matriculePlateforme) {
-        return isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter), LocalDate.parse(endDate, formatter),matriculePlateforme);
+        return isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter),endDate!=null? LocalDate.parse(endDate, formatter):null,matriculePlateforme);
     }
 
     public boolean isUniqueForPeriod(
@@ -478,7 +481,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 annuaireAddressLineUpdateResponse = UpdateResponse.getBody();
             }
             else {
-                long randomIdInstance = ThreadLocalRandom.current().nextLong();
+                long randomIdInstance = ThreadLocalRandom.current().nextLong(1000, 10000000);
                 annuaireAddressLineUpdateResponse= new AnnuaireAddressLineRequestResponse(randomIdInstance,
                     existingAddressLine.getAddressLineID()
                     ,existingAddressLine.getEffectBeginDate().toString());
