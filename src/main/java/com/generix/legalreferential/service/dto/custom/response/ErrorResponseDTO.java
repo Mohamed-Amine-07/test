@@ -1,14 +1,14 @@
-package com.generix.legalreferential.service.dto;
+package com.generix.legalreferential.service.dto.custom.response;
 
-public class ErrorDTO {
+import org.springframework.http.HttpStatus;
+
+public class ErrorResponseDTO {
 
     private String errorCode;
     private String errorMessage;
 
-    public ErrorDTO() {}
-
-    public ErrorDTO(String errorCode, String errorMessage) {
-        this.errorCode = errorCode;
+    public ErrorResponseDTO(HttpStatus status, String errorMessage) {
+        this.errorCode = String.valueOf(status.value());
         this.errorMessage = errorMessage;
     }
 

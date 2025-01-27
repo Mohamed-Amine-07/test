@@ -1,11 +1,15 @@
-package com.generix.legalreferential.service.mapper;
+package com.generix.legalreferential.service.mapper.flux13;
 
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.enumeration.Nature;
+import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import java.util.Map;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
 
 /**
@@ -15,7 +19,26 @@ import org.mapstruct.factory.Mappers;
 public interface AddressLineRoutingCodeDtoXmlMapper {
     AddressLineRoutingCodeDtoXmlMapper INSTANCE = Mappers.getMapper(AddressLineRoutingCodeDtoXmlMapper.class);
 
-    @Mapping(source = "statut", target = "statut")
+    @Named("convertToStatut")
+    default Statut convertToStatut(Statut etatAdministratif) {
+        Map<Statut, Statut> statutMap = Map.of(Statut.F, Statut.I, Statut.A, Statut.A);
+        return etatAdministratif != null ? statutMap.get(etatAdministratif) : null;
+    }
+
+    @Named("convertToNature")
+    default Nature convertToNature(Operation operation) {
+        Map<Operation, Nature> operationMap = Map.of(
+            Operation.Creation,
+            Nature.D,
+            Operation.Modification,
+            Nature.D,
+            Operation.Annulation,
+            Nature.M
+        );
+        return operation != null ? operationMap.get(operation) : null;
+    }
+
+    @Mapping(source = "etatAdministratif", target = "statut", qualifiedByName = "convertToStatut")
     @Mapping(source = "siret", target = "idSIRET")
     @Mapping(source = "identifiantRoutage", target = "idRoutage")
     @Mapping(source = "libelleCodeRoutage", target = "nom")
@@ -41,7 +64,7 @@ public interface AddressLineRoutingCodeDtoXmlMapper {
     @Mapping(source = "informationAnnuaire", target = "identifiant")
     InfoAdressageXmlDTO mapToInfoAdressage(InformationAnnuaireDTO informationAnnuaire);
 
-    @Mapping(source = "nature", target = "nature")
+    @Mapping(source = "operation", target = "nature", qualifiedByName = "convertToNature")
     @Mapping(source = "periodeEffet", target = "dateEffet")
     @Mapping(source = "informationAdressage", target = "infoAdressage")
     @Mapping(source = "informationAdressage.matriculePlateforme", target = "idPlateforme")

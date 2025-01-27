@@ -5,7 +5,9 @@ package com.generix.legalreferential.domain.enumeration;
  */
 public enum Statut {
     A("ACTIF"),
-    I("INACTIF");
+    I("INACTIF"),
+    F("Fermé"),
+    C("Cessé");
 
     private final String value;
 

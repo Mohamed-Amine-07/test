@@ -4,36 +4,20 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseD
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.Nature;
+import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import java.io.Serializable;
 import javax.validation.Valid;
 
-public class LigneAnnuaireRequestDTO implements Serializable {
+public class LigneAnnuaireRequestDTO extends AnnuaireAdressLineRequestBody implements Serializable {
 
-    private Nature nature;
-    private PeriodeEffetDTO periodeEffet;
-    private InformationAnnuaireDTO informationAdressage;
+    private Operation operation;
 
-    public Nature getNature() {
-        return nature;
+    public Operation getOperation() {
+        return operation;
     }
 
-    public void setNature(Nature nature) {
-        this.nature = nature;
-    }
-
-    public PeriodeEffetDTO getPeriodeEffet() {
-        return periodeEffet;
-    }
-
-    public void setPeriodeEffet(PeriodeEffetDTO periodeEffet) {
-        this.periodeEffet = periodeEffet;
-    }
-
-    public InformationAnnuaireDTO getInformationAdressage() {
-        return informationAdressage;
-    }
-
-    public void setInformationAdressage(InformationAnnuaireDTO informationAdressage) {
-        this.informationAdressage = informationAdressage;
+    public void setOperation(Operation operation) {
+        this.operation = operation;
     }
 }

@@ -11,7 +11,7 @@ import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.mapper.AddressLineRoutingCodeDtoXmlMapper;
+import com.generix.legalreferential.service.mapper.flux13.AddressLineRoutingCodeDtoXmlMapper;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
