@@ -225,7 +225,9 @@ public class AnnuaireAddressLineMapper {
         addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
         addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setEffectEndDate(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet()!=null ?
+            LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter)
+            :null);
         addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage());
         addressLineDTO.setCreationDate(LocalDate.now());
         addressLineDTO.setCreationBy(currentUser);
