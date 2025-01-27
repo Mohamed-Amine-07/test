@@ -1,29 +1,30 @@
 package com.generix.legalreferential.service.impl;
 
+import static com.generix.legalreferential.config.Constants.ETAT_ADMINISTRATIF;
+import static com.generix.legalreferential.config.Constants.STATUS;
+
 import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestSirenTrisDTO;
-import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SirenSpecification;
-import com.generix.legalreferential.service.dto.custom.specification.SiretSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSirenMapper;
+import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -35,9 +36,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
 
-import static com.generix.legalreferential.config.Constants.*;
-import static com.generix.legalreferential.config.Constants.SIREN_ROOT;
-
 /**
  * Service Implementation for managing {@link Siren}.
  */
@@ -45,7 +43,7 @@ import static com.generix.legalreferential.config.Constants.SIREN_ROOT;
 @Transactional
 public class SirenServiceImpl implements SirenService {
 
-    private final Logger log = LoggerFactory.getLogger(SirenServiceImpl.class);
+    private static final Logger log = LoggerFactory.getLogger(SirenServiceImpl.class);
     private static final String ENTITY_NAME = "AnnuaireSiren";
 
     private final SirenRepository sirenRepository;
@@ -54,15 +52,23 @@ public class SirenServiceImpl implements SirenService {
 
     private final AnnuaireSirenMapper annuaireSirenMapper;
 
-    public SirenServiceImpl(SirenRepository sirenRepository, SirenMapper sirenMapper, AnnuaireSirenMapper annuaireSirenMapper) {
+    private final RequestSirenMapper requestSirenMapper;
+
+    public SirenServiceImpl(
+        SirenRepository sirenRepository,
+        SirenMapper sirenMapper,
+        AnnuaireSirenMapper annuaireSirenMapper,
+        RequestSirenMapper requestSirenMapper
+    ) {
         this.sirenRepository = sirenRepository;
         this.sirenMapper = sirenMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
+        this.requestSirenMapper = requestSirenMapper;
     }
 
     @Override
     public SirenDTO save(SirenDTO sirenDTO) {
-        this.log.debug("Request to save Siren : {}", sirenDTO);
+        log.debug("Request to save Siren : {}", sirenDTO);
         Siren siren = this.sirenMapper.toEntity(sirenDTO);
         siren = this.sirenRepository.save(siren);
         return this.sirenMapper.toDto(siren);
@@ -70,7 +76,7 @@ public class SirenServiceImpl implements SirenService {
 
     @Override
     public SirenDTO update(SirenDTO sirenDTO) {
-        this.log.debug("Request to update Siren : {}", sirenDTO);
+        log.debug("Request to update Siren : {}", sirenDTO);
         Siren siren = this.sirenMapper.toEntity(sirenDTO);
         siren = this.sirenRepository.save(siren);
         return this.sirenMapper.toDto(siren);
@@ -78,7 +84,7 @@ public class SirenServiceImpl implements SirenService {
 
     @Override
     public Optional<SirenDTO> partialUpdate(SirenDTO sirenDTO) {
-        this.log.debug("Request to partially update Siren : {}", sirenDTO);
+        log.debug("Request to partially update Siren : {}", sirenDTO);
 
         return this.sirenRepository.findById(sirenDTO.getInstanceID())
             .map(existingSiren -> {
@@ -93,32 +99,32 @@ public class SirenServiceImpl implements SirenService {
     @Override
     @Transactional(readOnly = true)
     public Page<SirenDTO> findAll(Pageable pageable) {
-        this.log.debug("Request to get all Sirens");
+        log.debug("Request to get all Sirens");
         return this.sirenRepository.findAll(pageable).map(this.sirenMapper::toDto);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<SirenDTO> findOne(Long id) {
-        this.log.debug("Request to get Siren : {}", id);
+        log.debug("Request to get Siren : {}", id);
         return this.sirenRepository.findById(id).map(this.sirenMapper::toDto);
     }
 
     @Override
-    public Optional<SirenDTO> findBySiern(String siren) {
-        this.log.debug("Request to get Siren : {}", siren);
+    public Optional<SirenDTO> findBySiren(String siren) {
+        log.debug("Request to get Siren : {}", siren);
         return this.sirenRepository.findBySiren(siren).map(this.sirenMapper::toDto);
     }
 
     @Override
     public void delete(Long id) {
-        this.log.debug("Request to delete Siren : {}", id);
+        log.debug("Request to delete Siren : {}", id);
         this.sirenRepository.deleteById(id);
     }
 
     @Override
     public Optional<AnnuaireSirenResponse> findByCodeInseeAndEnvigueur(String siren, LocalDate dateObservation, List<String> champs) {
-        this.log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
+        log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
         if (champs != null && !champs.isEmpty()) {
             return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation)
                 .map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs));
@@ -130,13 +136,14 @@ public class SirenServiceImpl implements SirenService {
 
     @Override
     public Optional<AnnuaireSirenResponse> findByIdInstance(Long instanceID, List<String> champs) {
-        this.log.debug("Request to get Siren by idInstance : {},[{}]", instanceID, champs);
+        log.debug("Request to get Siren by idInstance : {},[{}]", instanceID, champs);
         if (champs != null && !champs.isEmpty()) {
             return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs));
         } else {
             return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
         }
     }
+
     private String mapRequestFieldToEntityPath(String requestField) {
         switch (requestField) {
             case ETAT_ADMINISTRATIF:
@@ -145,12 +152,11 @@ public class SirenServiceImpl implements SirenService {
                 return requestField;
         }
     }
+
     @Override
     public SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
-
         if (annuaireSirenRequestFiltresDTO == null) {
-            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull",Status.BAD_REQUEST);
-
+            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
         }
         List<Siren> results;
         List<Sort.Order> orders = new ArrayList<>();
@@ -166,7 +172,7 @@ public class SirenServiceImpl implements SirenService {
         Pageable pageable = PageRequest.of(
             annuaireSirenRequestFiltresDTO.getIgnorer() != null ? annuaireSirenRequestFiltresDTO.getIgnorer().intValue() : 0,
             annuaireSirenRequestFiltresDTO.getLimite() != null && annuaireSirenRequestFiltresDTO.getLimite() > 0
-                ?  annuaireSirenRequestFiltresDTO.getLimite().intValue()
+                ? annuaireSirenRequestFiltresDTO.getLimite().intValue()
                 : Integer.MAX_VALUE,
             sort
         );
@@ -180,11 +186,30 @@ public class SirenServiceImpl implements SirenService {
         results = resultsPage.getContent();
         SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
         response.setRecherche(annuaireSirenRequestFiltresDTO);
-        response.setResultats(results.stream()
-            .map(annuaireSirenMapper::sirenToAnnuaireSirenDTO)
-            .collect(Collectors.toList()));
-        response.setNombre_total_resultats((long)results.size());
+        response.setResultats(results.stream().map(annuaireSirenMapper::sirenToAnnuaireSirenDTO).collect(Collectors.toList()));
+        response.setNombre_total_resultats((long) results.size());
         return response;
+    }
 
+    public SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+        SirenDTO sirenDTO = requestSirenMapper.toSirenDTO(requestFlux14SirenDTO);
+        Motif motif = requestFlux14SirenDTO.getMotif();
+
+        switch (motif) {
+            case C:
+            case P:
+                update(sirenDTO);
+                return sirenDTO;
+            case S:
+                Optional<SirenDTO> sirenToDelete = this.findOne(sirenDTO.getInstanceID());
+                if (sirenToDelete.isPresent()) {
+                    //TODO DELETE CASCADE
+                    delete(sirenDTO.getInstanceID());
+                    return null; // Return nothing for deletion
+                }
+                throw new AnnuaireException("NOT FOUND ", "SIREN", "notfound", Status.NOT_FOUND);
+            default:
+                throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+        }
     }
 }

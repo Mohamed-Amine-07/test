@@ -70,7 +70,7 @@ public class SiretDTO implements Serializable {
 
     private Boolean b2gServiceCodeManagement;
 
-    @NotNull
+    //@NotNull
     private Boolean diffusible;
 
     @NotNull

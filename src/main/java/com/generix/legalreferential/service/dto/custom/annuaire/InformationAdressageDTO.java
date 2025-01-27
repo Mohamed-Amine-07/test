@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLin
 import java.io.Serializable;
 
 public class InformationAdressageDTO implements Serializable {
+
     private static final long serialVersionUID = 1297957682455532574L;
 
     private String siren;

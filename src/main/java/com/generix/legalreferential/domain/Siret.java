@@ -6,14 +6,7 @@ import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.Id;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
@@ -106,21 +99,21 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @Column(name = "b_2_g_service_code_management")
     private Boolean b2gServiceCodeManagement;
 
-    @NotNull
-    @Column(name = "diffusible", nullable = false)
+    //@NotNull
+    @Column(name = "diffusible")
     private Boolean diffusible;
 
     @NotNull
-    @Size(min = 2, max = 5)
-    @Column(name = "address_postal_code", length = 5, nullable = false)
+    @Size(min = 2, max = 10)
+    @Column(name = "address_postal_code", length = 10, nullable = false)
     private String addressPostalCode;
 
-    @OneToMany(mappedBy = "fkRoutingCodeSiret")
+    @OneToMany(mappedBy = "fkRoutingCodeSiret", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "pkAddressLines", "fkRoutingCodeSiret" }, allowSetters = true)
     private Set<RoutingCode> pkRoutingCodes = new HashSet<>();
 
-    @OneToMany(mappedBy = "fkAddressLineSiret")
+    @OneToMany(mappedBy = "fkAddressLineSiret", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(
         value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },
