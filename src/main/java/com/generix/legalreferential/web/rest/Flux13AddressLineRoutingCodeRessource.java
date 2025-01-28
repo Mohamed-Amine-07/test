@@ -38,65 +38,20 @@ public class Flux13AddressLineRoutingCodeRessource {
     @PostMapping("")
     @ApiResponses(
         value = {
-            @ApiResponse(
-                responseCode = "202",
-                description = "Réponse à une demande d'insertion par lot",
-                content = @Content(
-                    mediaType = "application/json",
-                    schema = @Schema(implementation = AddressLineRoutingCodeResponseDTO.class)
-                )
-            ),
-            @ApiResponse(
-                responseCode = "400",
-                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "401",
-                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "403",
-                description = "Non autorisé. Le serveur comprend la requête mais la refuse ou l'accès n'est pas autorisé.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "404",
-                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "408",
-                description = "Délai de la requête dépassé.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "422",
-                description = "Erreur de validation des données.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "429",
-                description = "Le client a émis trop d'appels dans un délai donné.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
-            @ApiResponse(
-                responseCode = "500",
-                description = "Erreur interne du serveur.",
-                content = @Content(schema = @Schema(hidden = true))
-            ),
+            //@formatter:off
+            @ApiResponse(responseCode = "202", description = "Réponse à une demande d'insertion par lot", content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddressLineRoutingCodeResponseDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur comprend la requête mais la refuse ou l'accès n'est pas autorisé.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "422", description = "Erreur de validation des données.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.", content = @Content(schema = @Schema(hidden = true))),
             @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(hidden = true))),
             @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(hidden = true))),
-            @ApiResponse(
-                responseCode = "default",
-                description = "Une erreur est survenue - Voir le code de statut et la réponse JSON pour plus d'information.",
-                content = @Content(
-                    schema = @Schema(
-                        example = "{\n\"type\": \"/chemin/url-de-reference\",\n  \"titre\": \"Le titre de l’erreur\",\n  \"statut\": xxx,\n  \"detail\": \"La description de l’erreur\",\n  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n}"
-                    )
-                )
-            ),
+            @ApiResponse(responseCode = "default", description = "Une erreur est survenue - Voir le code de statut et la réponse JSON pour plus d'information.", content = @Content(schema = @Schema(example = "{\n\"type\": \"/chemin/url-de-reference\",\n  \"titre\": \"Le titre de l’erreur\",\n  \"statut\": xxx,\n  \"detail\": \"La description de l’erreur\",\n  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n}"))),
+            //@formatter:on
         }
     )
     @Operation(
