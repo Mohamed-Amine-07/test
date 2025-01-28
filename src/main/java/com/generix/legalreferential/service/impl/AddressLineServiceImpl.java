@@ -526,13 +526,13 @@ public class AddressLineServiceImpl implements AddressLineService {
         AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance)
             .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
         if (existingAddressLine.getEffectEndDate() != null) {
-            throw new AnnuaireException("date de fin existe déja , elle ne pas etre modifié ", ENTITY_NAME, "endDateCanNotBeModified", Status.UNPROCESSABLE_ENTITY);
+            throw new AnnuaireException("La date de fin est déjà définie et ne peut pas être modifiée.", ENTITY_NAME, "endDateCanNotBeModified", Status.UNPROCESSABLE_ENTITY);
 
         }
         if(existingAddressLine.getEffectBeginDate().isBefore(LocalDate.now()) &&
             !existingAddressLine.getFkAddressLinePlatform().getPlatformMatricule()
                 .equals(updateBody.getMatriculePlateforme())){
-            throw new AnnuaireException("matricule Paltforme non conforme ", ENTITY_NAME, "wrongmatricule", Status.UNPROCESSABLE_ENTITY);
+            throw new AnnuaireException("Le matricule ne correspond pas à la plateforme enregistrée.", ENTITY_NAME, "wrongmatricule", Status.UNPROCESSABLE_ENTITY);
 
         }
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
