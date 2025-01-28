@@ -2,10 +2,14 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 
 import java.io.Serializable;
 import java.util.List;
+import javax.validation.Valid;
 
 public class AddressLineRoutingCodeRequestDTO implements Serializable {
 
+    @Valid
     private List<CodeRoutageRequestDTO> codesRoutage;
+
+    @Valid
     private List<LigneAnnuaireRequestDTO> lignesAdressage;
 
     public List<CodeRoutageRequestDTO> getCodesRoutage() {

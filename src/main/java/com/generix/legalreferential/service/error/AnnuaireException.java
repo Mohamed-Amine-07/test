@@ -1,34 +1,25 @@
 package com.generix.legalreferential.service.error;
 
-import org.zalando.problem.AbstractThrowableProblem;
-import org.zalando.problem.Status;
-
+import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.zalando.problem.AbstractThrowableProblem;
+import org.zalando.problem.Status;
+import org.zalando.problem.StatusType;
+import org.zalando.problem.ThrowableProblem;
 
 public class AnnuaireException extends AbstractThrowableProblem {
 
     private static final long serialVersionUID = 1L;
 
-    private final String entityName;
+    public AnnuaireException(String entityName, String errorKey) {}
 
-    private final String errorKey;
-
-    public AnnuaireException(String entityName, String errorKey) {
-        this.entityName = entityName;
-        this.errorKey = errorKey;
+    public AnnuaireException(String defaultMessage, String entityName, String errorKey, Status status) {
+        super(ErrorConstants.DEFAULT_TYPE, defaultMessage, status, null, null, null);
     }
 
-    public AnnuaireException(String defaultMessage, String entityName, String errorKey , Status status) {
-        super(ErrorConstants.DEFAULT_TYPE, defaultMessage, status, null, null, null, getAlertParameters(entityName, errorKey));
-        this.entityName = entityName;
-        this.errorKey = errorKey;
-    }
-
-    private static Map<String, Object> getAlertParameters(String entityName, String errorKey) {
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("message", "error." + errorKey);
-        parameters.put("params", entityName);
-        return parameters;
+    public AnnuaireException(Status status, String detail, @Nullable URI instance, @Nullable ThrowableProblem cause) {
+        super(ErrorConstants.DEFAULT_TYPE, status.getReasonPhrase(), status, detail, instance, cause);
     }
 }
