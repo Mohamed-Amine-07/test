@@ -6,9 +6,11 @@ import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,7 +31,7 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "Operations related to Siren Management in Flux14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public class SirenFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14Resource.class);
@@ -50,7 +52,12 @@ public class SirenFlux14Resource {
         summary = "Unité légale",
         operationId = "1",
         parameters = {
-            @Parameter(name = "Request-Id", description = "Request ID Header", schema = @Schema(type = "string", format = "uuid")),
+            @Parameter(
+                name = "Request-Id",
+                description = "Request ID Header",
+                schema = @Schema(type = "string", format = "uuid"),
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce"
+            ),
         }
     )
     @ApiResponses(
@@ -61,7 +68,8 @@ public class SirenFlux14Resource {
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14SirenDTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
-            @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "403", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
+            @ApiResponse(responseCode = "404", description = "Error 404 : Resource Not Found.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
@@ -100,14 +108,14 @@ public class SirenFlux14Resource {
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        // Validate the "motif" field
+        /* // Validate the "motif" field
         if (
             !Motif.P.equals(requestFlux14SirenDTO.getMotif()) &&
             !Motif.C.equals(requestFlux14SirenDTO.getMotif()) &&
             !Motif.S.equals(requestFlux14SirenDTO.getMotif())
         ) {
             throw new BadRequestAlertException("Invalid motif value. Allowed values are P, C, or S", ENTITY_NAME, "invalidmotif");
-        }
+        }*/
         SirenDTO result = sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
         if (result != null) {
             return ResponseEntity

@@ -31,8 +31,8 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siret}.
  */
 @RestController
-@Tag(name = "Actualisation annuaire", description = "Operations related to Siret Management in Flux14")
 @RequestMapping("/v1")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public class SiretFlux14Resource {
 
     private final Logger log = LoggerFactory.getLogger(SiretFlux14Resource.class);
@@ -49,13 +49,7 @@ public class SiretFlux14Resource {
     }
 
     @PutMapping("/siret")
-    @Operation(
-        summary = "Etablissement",
-        operationId = "2",
-        parameters = {
-            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
-        }
-    )
+    @Operation(summary = "Etablissement", operationId = "2")
     @ApiResponses(
         {
             @ApiResponse(

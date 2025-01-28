@@ -31,7 +31,7 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "Operations related to Routing code Management in Flux14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public class RoutingCodeFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingCodeFlux14Resource.class);
@@ -48,13 +48,7 @@ public class RoutingCodeFlux14Resource {
     }
 
     @PutMapping("/code-routage")
-    @Operation(
-        summary = "Code routage",
-        operationId = "3",
-        parameters = {
-            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
-        }
-    )
+    @Operation(summary = "Code routage", operationId = "3")
     @ApiResponses(
         {
             @ApiResponse(

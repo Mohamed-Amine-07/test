@@ -25,10 +25,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
 
-@Hidden
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "Operations related to Platform Management in Flux14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public class PlatformeFlux14Ressource {
 
     private final Logger log = LoggerFactory.getLogger(PlatformResource.class);
@@ -44,13 +43,7 @@ public class PlatformeFlux14Ressource {
         this.platformService = platformService;
     }
 
-    @Operation(
-        summary = "Platform",
-        operationId = "5",
-        parameters = {
-            @Parameter(name = "RequestIdHeader", description = "Request ID Header", required = true, schema = @Schema(type = "string")),
-        }
-    )
+    @Operation(summary = "Platform", operationId = "5")
     @PutMapping("/plateforme")
     public ResponseEntity<RequestFlux14PlatformDTO> updatePlatformFromPpf(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(

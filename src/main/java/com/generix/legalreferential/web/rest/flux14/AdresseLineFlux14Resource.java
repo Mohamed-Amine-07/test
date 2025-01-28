@@ -28,7 +28,7 @@ import tech.jhipster.web.util.HeaderUtil;
  */
 @RestController
 @RequestMapping("/v1")
-@Tag(name = "Actualisation annuaire", description = "flux 14")
+@Tag(name = "Actualisation annuaire", description = "Ligne d'adressage 14")
 public class AdresseLineFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(AdresseLineFlux14Resource.class);
