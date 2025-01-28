@@ -1,5 +1,7 @@
 package com.generix.legalreferential.service.mapper.flux13;
 
+import static com.generix.legalreferential.config.Constants.*;
+
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAnnuaireDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
@@ -7,6 +9,8 @@ import com.generix.legalreferential.service.dto.custom.enumeration.Nature;
 import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import java.util.Map;
+import java.util.function.Consumer;
+import org.apache.logging.log4j.util.TriConsumer;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -55,11 +59,31 @@ public interface AddressLineRoutingCodeDtoXmlMapper {
     @Mapping(source = "periodeEffet.dateFinEffet", target = "dateFin")
     DateEffetXmlDTO mapToDateEffet(PeriodeEffetDTO periodeEffet);
 
+    private void setIdentifiantElement(String value, String qualifiant, Consumer<IdentifiantElementXmlDTO> setter) {
+        if (value != null && !value.isEmpty()) {
+            setter.accept(new IdentifiantElementXmlDTO(value, qualifiant));
+        }
+    }
+
     @Mapping(source = "siren", target = "idLinSIREN")
     @Mapping(source = "siret", target = "idLinSIRET")
     @Mapping(source = "identifiantRoutage", target = "idLinRoutage")
     @Mapping(source = "suffixeAdressage", target = "suffixe")
-    IdentifiantXmlDTO mapToIdentifiant(InformationAnnuaireDTO informationAnnuaire);
+    default IdentifiantXmlDTO mapToIdentifiant(InformationAnnuaireDTO informationAnnuaire) {
+        IdentifiantXmlDTO identifiantXmlDTO = new IdentifiantXmlDTO();
+
+        setIdentifiantElement(informationAnnuaire.getSiren(), TYPE_IDENTIFIANT_SIREN, identifiantXmlDTO::setIdLinSIREN);
+        setIdentifiantElement(informationAnnuaire.getSiret(), TYPE_IDENTIFIANT_SIRET, identifiantXmlDTO::setIdLinSIRET);
+        setIdentifiantElement(
+            informationAnnuaire.getIdentifiantRoutage(),
+            TYPE_IDENTIFIANT_ROUTAGE_CODE,
+            identifiantXmlDTO::setIdLinRoutage
+        );
+
+        identifiantXmlDTO.setSuffixe(informationAnnuaire.getSuffixeAdressage());
+
+        return identifiantXmlDTO;
+    }
 
     @Mapping(source = "informationAnnuaire", target = "identifiant")
     InfoAdressageXmlDTO mapToInfoAdressage(InformationAnnuaireDTO informationAnnuaire);

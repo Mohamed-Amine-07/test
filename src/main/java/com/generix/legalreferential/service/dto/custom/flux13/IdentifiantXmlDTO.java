@@ -1,46 +1,49 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
+import static com.generix.legalreferential.config.Constants.*;
+
 import java.io.Serializable;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
+import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlElement;
 
 @XmlAccessorType(XmlAccessType.FIELD)
 public class IdentifiantXmlDTO implements Serializable {
 
     @XmlElement(name = "IdLinSIREN")
-    private String idLinSIREN;
+    private IdentifiantElementXmlDTO idLinSIREN;
 
     @XmlElement(name = "IdLinSIRET")
-    private String idLinSIRET;
+    private IdentifiantElementXmlDTO idLinSIRET;
 
     @XmlElement(name = "IdLinRoutage")
-    private String idLinRoutage;
+    private IdentifiantElementXmlDTO idLinRoutage;
 
     @XmlElement(name = "Suffixe")
     private String suffixe;
 
-    public String getIdLinSIREN() {
+    public IdentifiantElementXmlDTO getIdLinSIREN() {
         return idLinSIREN;
     }
 
-    public void setIdLinSIREN(String idLinSIREN) {
+    public void setIdLinSIREN(IdentifiantElementXmlDTO idLinSIREN) {
         this.idLinSIREN = idLinSIREN;
     }
 
-    public String getIdLinSIRET() {
+    public IdentifiantElementXmlDTO getIdLinSIRET() {
         return idLinSIRET;
     }
 
-    public void setIdLinSIRET(String idLinSIRET) {
+    public void setIdLinSIRET(IdentifiantElementXmlDTO idLinSIRET) {
         this.idLinSIRET = idLinSIRET;
     }
 
-    public String getIdLinRoutage() {
+    public IdentifiantElementXmlDTO getIdLinRoutage() {
         return idLinRoutage;
     }
 
-    public void setIdLinRoutage(String idLinRoutage) {
+    public void setIdLinRoutage(IdentifiantElementXmlDTO idLinRoutage) {
         this.idLinRoutage = idLinRoutage;
     }
 

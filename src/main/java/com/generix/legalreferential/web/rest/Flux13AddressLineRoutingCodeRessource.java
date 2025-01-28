@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRouting
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeResponseDTO;
 import com.generix.legalreferential.service.dto.custom.response.ErrorResponseDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
+import com.sun.xml.bind.v2.runtime.IllegalAnnotationsException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -15,6 +16,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
+import java.util.stream.Collectors;
 import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.zalando.problem.Status;
 
@@ -100,7 +104,7 @@ public class Flux13AddressLineRoutingCodeRessource {
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
     public ResponseEntity<?> createMultipleRoutingCodesAddressLineRest(
-        @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur", required = true) @Valid String sirenDemandeur,
+        @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur", required = true) String sirenDemandeur,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid String requestId,
         @RequestBody @Valid AddressLineRoutingCodeRequestDTO addressLineRoutingCodeRequestDTO
     ) {
@@ -118,16 +122,10 @@ public class Flux13AddressLineRoutingCodeRessource {
             addressLineRoutingCodeResponseDTO.setIdDemandeDepot(trackingDTO.getRequestId());
 
             return ResponseEntity.status(HttpStatus.ACCEPTED).body(addressLineRoutingCodeResponseDTO);
-        } //        catch (MethodArgumentNotValidException e){
-        //            List<String> errors = e.getBindingResult().getFieldErrors().stream()
-        //                .map(error -> error.getField() + ": " + (!error.getDefaultMessage().isEmpty() ? error.getDefaultMessage() : "Invalid field"))
-        //                .collect(Collectors.toList());
-        //
-        //            String errorMessage = String.join(", ", errors);
-        //            ErrorResponseDTO errorResponse = new ErrorResponseDTO(HttpStatus.BAD_REQUEST, errorMessage);
-        //            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-        //        }
-        catch (Exception e) {
+        } catch (Exception e) {
+            if (e instanceof IllegalAnnotationsException) {
+                System.out.println(((IllegalAnnotationsException) e).getErrors());
+            }
             throw new AnnuaireException(
                 "Erreur lors du dépot de multiple de codes routages et de lignes d'annuaire",
                 "Flux13AddressLineRoutingCodeRessource",
