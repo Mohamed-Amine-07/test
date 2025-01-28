@@ -435,7 +435,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             );
         } else if (!typeIdentifiantRoutage.equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
             throw new AnnuaireException(
-                "Type Identifiant Routage doit être 224",
+                "Type Identifiant Routage doit être"+TYPE_IDENTIFIANT_ROUTAGE_CODE,
                 "Routing Code",
                 "TypeIdentifiantRoutage",
                 Status.UNPROCESSABLE_ENTITY

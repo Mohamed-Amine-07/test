@@ -443,8 +443,8 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "AND (" +
         "   ?5 >= al.effectBeginDate AND " +
         "   (" +
-        "       (al.effectiveEndDate IS NOT NULL AND ?6 < al.effectiveEndDate) OR " +
-        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NOT NULL AND ?6 < al.effectEndDate) OR " +
+        "       (al.effectiveEndDate IS NOT NULL AND ?6 <= al.effectiveEndDate) OR " +
+        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NOT NULL AND ?6 <= al.effectEndDate) OR " +
         "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NULL) " +
         "   )" +
         ")"

@@ -40,6 +40,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
@@ -397,9 +398,18 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
-    private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate , String matriculePlateforme) {
-        return isUniqueForPeriod(siret!=null ?null :siren, suffixe, routingCode!=null?null: siret, routingCode, LocalDate.parse(startDate, formatter),endDate!=null? LocalDate.parse(endDate, formatter):null,matriculePlateforme);
+    private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate, String matriculePlateforme) {
+        return isUniqueForPeriod(
+            Objects.isNull(siret) ? siren : null ,
+            suffixe,
+            Objects.isNull(routingCode) ?siret  : null,
+            routingCode,
+            LocalDate.parse(startDate, formatter),
+            Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter),
+            matriculePlateforme
+        );
     }
+
 
     public boolean isUniqueForPeriod(
         String siren,
