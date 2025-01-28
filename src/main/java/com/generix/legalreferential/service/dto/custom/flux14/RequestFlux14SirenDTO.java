@@ -2,11 +2,10 @@ package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
-import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 /**
@@ -20,7 +19,7 @@ public class RequestFlux14SirenDTO implements Serializable {
     private Long idInstance;
 
     @NotNull
-    @Size(max = 9)
+    @Pattern(regexp = "\\d{9}", message = "Siren must contain exactly 9 digits")
     private String siren;
 
     @NotNull
