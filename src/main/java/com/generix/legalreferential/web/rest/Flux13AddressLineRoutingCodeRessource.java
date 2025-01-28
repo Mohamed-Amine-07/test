@@ -1,5 +1,7 @@
 package com.generix.legalreferential.web.rest;
 
+import static com.generix.legalreferential.config.Constants.POST_FLUX13_BODY_EXAMPLE;
+
 import com.generix.legalreferential.service.Flux13AddressLineRoutingCodeService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
@@ -60,7 +62,7 @@ public class Flux13AddressLineRoutingCodeRessource {
             @Parameter(in = ParameterIn.HEADER, name = "Siren-Demandeur", description = "Indique le numéro de la SIREN", schema = @Schema(type = "string", example = "702042755", maxLength = 9, pattern = "^([0-9]{9})$")),
             @Parameter(in = ParameterIn.HEADER, name = "Request-Id", description = "Header parameter used to correlate logs from several components", schema = @Schema(type = "string", format = "uuid")),
         },
-        requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AddressLineRoutingCodeRequestDTO.class), examples = @ExampleObject(value = "{\"codesRoutage\":[{\"natureEtablissement\":\"Privée\",\"identifiantRoutage\":\"dcsc456sdcsdcs556\",\"siret\":\"70204275500240\",\"typeIdentifiantRoutage\":\"0224\",\"libelleCodeRoutage\":\"Libellé Code routage\",\"gestionEngagementJuridique\":true,\"etatAdministratif\":\"A\",\"adresse\":{\"ligneAdresse1\":\"16 BIS RUE HENRI BARBUSSE\",\"ligneAdresse2\":\"CEDEX 1\",\"ligneAdresse3\":\"Bâtiment le Callipso\",\"codePostal\":\"38100\",\"subDivisionPays\":\"Bretagne\",\"localite\":\"Grenoble\",\"codePays\":\"FR\"}}],\"lignesAdressage\":[{\"periodeEffet\":{\"dateDebutEffet\":\"2023-01-01\",\"dateFinEffet\":\"2023-01-31\"},\"informationAdressage\":{\"siren\":\"702042755\",\"siret\":\"70204275500240\",\"identifiantRoutage\":\"dcsc456sdcsdcs556\",\"suffixeAdressage\":\"dcsc456sdcsdcs556\",\"matriculePlateforme\":\"0145\"},\"operation\":\"Creation\"}]}\n")))
+        requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AddressLineRoutingCodeRequestDTO.class), examples = @ExampleObject(value = POST_FLUX13_BODY_EXAMPLE)))
     )
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
