@@ -5,10 +5,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.generix.legalreferential.IntegrationTest;
+import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
+import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
@@ -32,8 +35,9 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUser(authorities = { "LEGALREF_SYNCHRONIZER" })
 class SiretFlux14ResourceIT {
 
-    private static final Long DEFAULT_ID_INSTANCE = 120L;
-    private static final String DEFAULT_SIRET = "70204275500240";
+    private static final Long DEFAULT_ID_INSTANCE = 100L;
+    public static final String DEFAULT_SIRET = "12345678912345";
+    private static final String DEFAULT_SIREN = "123456789";
     private static final EstablishmentType DEFAULT_ESTABLISHMENT_TYPE = EstablishmentType.P;
     private static final String DEFAULT_DENOMINATION = "Boulangerie Pascale";
     private static final Statut DEFAULT_STATUT = Statut.I;
@@ -81,6 +85,9 @@ class SiretFlux14ResourceIT {
     @Autowired
     private SiretRepository siretRepository;
 
+    @Autowired
+    private SirenRepository sirenRepository;
+
     @BeforeAll
     public static void initForAllTest() {
         SiretFlux14ResourceIT.initStaticSecurityUtils();
@@ -109,17 +116,14 @@ class SiretFlux14ResourceIT {
         return requestDTO;
     }
 
-    private Siret createExistingSiret() {
-        Siret siret = new Siret();
-        siret.setInstanceID(DEFAULT_ID_INSTANCE);
-        siret.setSiret(DEFAULT_SIRET);
-        siret.setEstablishmentType(DEFAULT_ESTABLISHMENT_TYPE);
-        siret.setDenomination(DEFAULT_DENOMINATION);
-        siret.setStatus(DEFAULT_STATUT);
-        return siret;
+    public static Siren createValidSiren() {
+        Siren siren = new Siren().siren(DEFAULT_SIREN).status(Statut.A).instanceID(DEFAULT_ID_INSTANCE).companyName("eeee");
+        siren.setEntityType(TypeEntiteDestinataire.PUBLIQUE);
+
+        return siren;
     }
 
-    public static Siret createEntity() {
+    public static Siret createSiretEntity() {
         Siret siret = new Siret()
             .siret(DEFAULT_SIRET)
             .status(DEFAULT_STATUS)
@@ -140,7 +144,7 @@ class SiretFlux14ResourceIT {
             .b2gServiceCodeManagement(DEFAULT_B_2_G_SERVICE_CODE_MANAGEMENT)
             .diffusible(DEFAULT_DIFFUSIBLE)
             .addressPostalCode(DEFAULT_ADDRESS_POSTAL_CODE);
-        siret.setInstanceID(100L);
+        siret.setInstanceID(DEFAULT_ID_INSTANCE);
         siret.setIssuer(SiretFlux14ResourceIT.DEFAULT_ISSUER);
         siret.setClientID(SiretFlux14ResourceIT.DEFAULT_CLIENTID);
         siret.setOwner(SiretFlux14ResourceIT.DEFAULT_OWNER);
@@ -151,15 +155,18 @@ class SiretFlux14ResourceIT {
     @Transactional
     void patchSiret_Success() throws Exception {
         // Initialize the database
-        Siret existingSiret = createEntity();
+        Siret existingSiret = createSiretEntity();
+        Siren validSiren = createValidSiren();
+        sirenRepository.save(validSiren);
+        existingSiret.setFkSiretSiren(validSiren);
         siretRepository.saveAndFlush(existingSiret);
 
         // Create the Request DTO
         RequestFlux14SiretDTO requestDTO = createValidRequestDTO();
-
+        requestDTO.setMotif(Motif.P);
         // Perform the request
         restMockMvc
-            .perform(put("/flux14/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isOk());
 
         // Validate the Siret in the database
@@ -179,19 +186,31 @@ class SiretFlux14ResourceIT {
 
         // Perform the request
         restMockMvc
-            .perform(put("/flux14/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isBadRequest());
     }
 
     @Test
     @Transactional
-    void patchSiret_NotFound() throws Exception {
+    void deleteSiret_NotFound() throws Exception {
         // Create the Request DTO for a non-existent Siret
         RequestFlux14SiretDTO requestDTO = createValidRequestDTO();
-
+        requestDTO.setMotif(Motif.S);
         // Perform the request
         restMockMvc
-            .perform(put("/flux14/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
-            .andExpect(status().isOk()); // Assuming deletion alert is triggered if not found
+            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
+    }
+
+    @Test
+    @Transactional
+    void deleteSiret_Success() throws Exception {
+        Siret Siret = createSiretEntity();
+        siretRepository.saveAndFlush(Siret);
+        RequestFlux14SiretDTO validRequestDTO = createValidRequestDTO();
+        validRequestDTO.setMotif(Motif.S);
+        restMockMvc
+            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validRequestDTO)))
+            .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
     }
 }

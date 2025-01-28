@@ -20,7 +20,6 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestSiretMapper;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

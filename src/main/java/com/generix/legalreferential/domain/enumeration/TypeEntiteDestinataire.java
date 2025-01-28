@@ -8,9 +8,7 @@ import java.util.Map;
  */
 public enum TypeEntiteDestinataire {
     PUBLIQUE("Publique"),
-    ASSUJETTI("Privée assujettie"),
-    P("Publique"),
-    A("Privée assujettie");
+    ASSUJETTI("Privée assujettie");
 
     private static final Map<String, TypeEntiteDestinataire> lookup = new HashMap<String, TypeEntiteDestinataire>();
 

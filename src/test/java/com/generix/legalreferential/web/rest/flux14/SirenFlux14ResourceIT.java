@@ -38,7 +38,7 @@ class SirenFlux14ResourceIT {
     private static final Long DEFAULT_ID_INSTANCE = 12345L;
     private static final String DEFAULT_SIREN = "123456789";
     private static final String DEFAULT_RAISON_SOCIALE = "Company ABC";
-    private static final TypeEntiteDestinataire DEFAULT_TYPE_ENTITE = TypeEntiteDestinataire.P;
+    private static final TypeEntiteDestinataire DEFAULT_TYPE_ENTITE = TypeEntiteDestinataire.PUBLIQUE;
     private static final Statut DEFAULT_STATUS = Statut.A;
     private static final Motif DEFAULT_MOTIF = Motif.C;
 
@@ -105,7 +105,7 @@ class SirenFlux14ResourceIT {
         Siren updatedSiren = sirenRepository.findById(DEFAULT_ID_INSTANCE).orElseThrow();
         assertThat(updatedSiren.getSiren()).isEqualTo(DEFAULT_SIREN);
         assertThat(updatedSiren.getCompanyName()).isEqualTo(DEFAULT_RAISON_SOCIALE);
-        assertThat(updatedSiren.getEntityType().toString()).isEqualTo(DEFAULT_TYPE_ENTITE.toString());
+        assertThat(updatedSiren.getEntityType()).isEqualTo(DEFAULT_TYPE_ENTITE);
         assertThat(updatedSiren.getStatus()).isEqualTo(DEFAULT_STATUS);
     }
 
