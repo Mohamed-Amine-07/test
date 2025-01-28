@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUser(authorities = { "LEGALREF_SYNCHRONIZER" })
 class PlatformeFlux14RessourceIT {
 
-    private static final String ENTITY_API_URL = "/flux14/v1/plateforme";
+    private static final String ENTITY_API_URL = "/v1/plateforme";
 
     private static final String DEFAULT_PLATFORM_ID = "AAAAAAAAAA";
     private static final String UPDATED_PLATFORM_ID = "BBBBBBBBBB";
@@ -179,6 +179,6 @@ class PlatformeFlux14RessourceIT {
         String invalidJsonPayload = "{" + "\"idInstance\": 1," + "\"platformID\": \"AAAAAAAAAA\"," + "\"motif\": \"INVALID\"" + "}";
         restPlatformMockMvc
             .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(invalidJsonPayload))
-            .andExpect(status().isUnprocessableEntity());
+            .andExpect(status().isBadRequest());
     }
 }
