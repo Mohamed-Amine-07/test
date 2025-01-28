@@ -4,9 +4,6 @@ import com.generix.legalreferential.service.Flux13AddressLineRoutingCodeService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeResponseDTO;
-import com.generix.legalreferential.service.dto.custom.response.ErrorResponseDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.sun.xml.bind.v2.runtime.IllegalAnnotationsException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -16,8 +13,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.List;
-import java.util.stream.Collectors;
 import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,9 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
-import org.zalando.problem.Status;
 
 @RestController
 @RequestMapping("/api/v1/lignes-annuaire-et-codes-routage")
@@ -47,7 +40,7 @@ public class Flux13AddressLineRoutingCodeRessource {
         value = {
             @ApiResponse(
                 responseCode = "202",
-                description = "Reponse a une demande d'insertion par lot",
+                description = "Réponse à une demande d'insertion par lot",
                 content = @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = AddressLineRoutingCodeResponseDTO.class)
@@ -55,23 +48,54 @@ public class Flux13AddressLineRoutingCodeRessource {
             ),
             @ApiResponse(
                 responseCode = "400",
-                description = "Error 400 : Bad request.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(hidden = true))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(hidden = true))
             ),
             @ApiResponse(
                 responseCode = "403",
-                description = "Error 403 : Forbidden.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+                description = "Non autorisé. Le serveur comprend la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(hidden = true))
             ),
             @ApiResponse(
                 responseCode = "404",
-                description = "Error 404 : Resource Not Found.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(hidden = true))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(hidden = true))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(hidden = true))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(hidden = true))
             ),
             @ApiResponse(
                 responseCode = "500",
-                description = "Error 500 : Server Internal Error.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponseDTO.class))
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(hidden = true))
+            ),
+            @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse JSON pour plus d'information.",
+                content = @Content(
+                    schema = @Schema(
+                        example = "{\n\"type\": \"/chemin/url-de-reference\",\n  \"titre\": \"Le titre de l’erreur\",\n  \"statut\": xxx,\n  \"detail\": \"La description de l’erreur\",\n  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n}"
+                    )
+                )
             ),
         }
     )
@@ -104,34 +128,22 @@ public class Flux13AddressLineRoutingCodeRessource {
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
     public ResponseEntity<?> createMultipleRoutingCodesAddressLineRest(
-        @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur", required = true) String sirenDemandeur,
+        @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") String sirenDemandeur,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid String requestId,
         @RequestBody @Valid AddressLineRoutingCodeRequestDTO addressLineRoutingCodeRequestDTO
-    ) {
+    ) throws Exception {
         this.log.debug("REST request to generate an xml file with multiple routing codes and address lines");
 
-        try {
-            TrackingDTO trackingDTO = flux13AddressLineRoutingCodeService.createMultipleRoutingCodesAddressLine(
-                addressLineRoutingCodeRequestDTO,
-                sirenDemandeur
-            );
+        TrackingDTO trackingDTO = flux13AddressLineRoutingCodeService.createMultipleRoutingCodesAddressLine(
+            addressLineRoutingCodeRequestDTO,
+            sirenDemandeur
+        );
 
-            this.log.info("Generating xml file with address lines and routing codes has been done succesfully");
+        this.log.info("Generating xml file with address lines and routing codes has been done succesfully");
 
-            AddressLineRoutingCodeResponseDTO addressLineRoutingCodeResponseDTO = new AddressLineRoutingCodeResponseDTO();
-            addressLineRoutingCodeResponseDTO.setIdDemandeDepot(trackingDTO.getRequestId());
+        AddressLineRoutingCodeResponseDTO addressLineRoutingCodeResponseDTO = new AddressLineRoutingCodeResponseDTO();
+        addressLineRoutingCodeResponseDTO.setIdDemandeDepot(trackingDTO.getRequestId());
 
-            return ResponseEntity.status(HttpStatus.ACCEPTED).body(addressLineRoutingCodeResponseDTO);
-        } catch (Exception e) {
-            if (e instanceof IllegalAnnotationsException) {
-                System.out.println(((IllegalAnnotationsException) e).getErrors());
-            }
-            throw new AnnuaireException(
-                "Erreur lors du dépot de multiple de codes routages et de lignes d'annuaire",
-                "Flux13AddressLineRoutingCodeRessource",
-                "serviceError",
-                Status.INTERNAL_SERVER_ERROR
-            );
-        }
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(addressLineRoutingCodeResponseDTO);
     }
 }
