@@ -231,11 +231,11 @@ public class SiretServiceImpl implements SiretService {
             case P:
                 //Check if the record exists
                 Optional<SiretDTO> existingSiretDTOOps = findOne(siretDTO.getInstanceID());
-                siretDTO.setFkSiretSiren(sirenDTO);
                 if (existingSiretDTOOps.isPresent()) {
                     SiretDTO existingSiretDTO = existingSiretDTOOps.get();
                     siretDTO = updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
                 }
+                siretDTO.setFkSiretSiren(sirenDTO);
                 return save(siretDTO);
             case S:
                 Optional<SiretDTO> siretToDelete = this.findOne(siretDTO.getInstanceID());
