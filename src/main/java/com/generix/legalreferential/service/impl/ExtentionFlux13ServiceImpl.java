@@ -32,9 +32,9 @@ import org.zalando.problem.Status;
  */
 @Service
 @Transactional
-public class Flux13AddressLineRoutingCodeServiceImpl implements Flux13AddressLineRoutingCodeService {
+public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
-    private final Logger log = LoggerFactory.getLogger(Flux13AddressLineRoutingCodeServiceImpl.class);
+    private final Logger log = LoggerFactory.getLogger(ExtentionFlux13ServiceImpl.class);
 
     private final TrackingService trackingService;
 
@@ -42,7 +42,7 @@ public class Flux13AddressLineRoutingCodeServiceImpl implements Flux13AddressLin
 
     private static final String FILE_NAME_PATH = "%s/flux13_RequestId_%s!_%s.xml";
 
-    Flux13AddressLineRoutingCodeServiceImpl(TrackingService trackingService, ApplicationProperties applicationProperties) {
+    ExtentionFlux13ServiceImpl(TrackingService trackingService, ApplicationProperties applicationProperties) {
         this.trackingService = trackingService;
         this.applicationProperties = applicationProperties;
     }

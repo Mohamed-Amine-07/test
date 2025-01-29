@@ -2,28 +2,21 @@ package com.generix.legalreferential.web.rest;
 
 import static com.generix.legalreferential.config.Constants.POST_FLUX13_BODY_EXAMPLE;
 
-import com.generix.legalreferential.service.Flux13AddressLineRoutingCodeService;
+import com.generix.legalreferential.service.ExtentionFlux13Service;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeResponseDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.extensions.Extension;
-import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.net.URI;
-import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import javax.validation.Validator;
-import javax.validation.constraints.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,26 +24,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.validation.BindingResult;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.HttpRequestHandler;
 import org.springframework.web.bind.annotation.*;
-import org.zalando.problem.Status;
 
 @RestController
-@RequestMapping("/api/v1/lignes-annuaire-et-codes-routage")
+@RequestMapping("/lignes-annuaire-et-codes-routage")
 @Tag(name = "Extensions Flux 13", description = "Extensions Flux 13")
-public class Flux13AddressLineRoutingCodeRessource {
+public class ExtentionFlux13Ressource {
 
-    private final Logger log = LoggerFactory.getLogger(Flux13AddressLineRoutingCodeRessource.class);
+    private final Logger log = LoggerFactory.getLogger(ExtentionFlux13Ressource.class);
 
-    private final Flux13AddressLineRoutingCodeService flux13AddressLineRoutingCodeService;
+    private final ExtentionFlux13Service extentionFlux13Service;
 
     @Autowired
     private Validator validator;
 
-    public Flux13AddressLineRoutingCodeRessource(Flux13AddressLineRoutingCodeService flux13AddressLineRoutingCodeService) {
-        this.flux13AddressLineRoutingCodeService = flux13AddressLineRoutingCodeService;
+    public ExtentionFlux13Ressource(ExtentionFlux13Service extentionFlux13Service) {
+        this.extentionFlux13Service = extentionFlux13Service;
     }
 
     @PostMapping("")
@@ -89,7 +78,7 @@ public class Flux13AddressLineRoutingCodeRessource {
     ) throws Exception {
         log.info("REST request to generate an xml file with multiple routing codes and address lines");
 
-        TrackingDTO trackingDTO = flux13AddressLineRoutingCodeService.createMultipleRoutingCodesAddressLine(
+        TrackingDTO trackingDTO = extentionFlux13Service.createMultipleRoutingCodesAddressLine(
             addressLineRoutingCodeRequestDTO,
             sirenDemandeur
         );
