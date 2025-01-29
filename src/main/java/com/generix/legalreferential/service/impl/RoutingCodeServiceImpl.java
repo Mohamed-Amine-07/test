@@ -479,7 +479,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
         // Verify the SIRET and ensure it exists
         String siret = requestFlux14RoutingCodeDTO.getSiret();
-        Optional<SiretDTO> siretToCheckOpt = siretService.findBySiret(siret);
+        Optional<SiretDTO> siretToCheckOpt = siretService.findBySiretLatest(siret);
         if (siret == null || !siretToCheckOpt.isPresent()) {
             throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
         }

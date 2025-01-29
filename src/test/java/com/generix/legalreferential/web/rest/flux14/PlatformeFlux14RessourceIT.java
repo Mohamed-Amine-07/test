@@ -13,6 +13,7 @@ import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14Platf
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
 import com.generix.legalreferential.web.rest.PlatformResourceIT;
 import com.generix.legalreferential.web.rest.TestUtil;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,7 @@ class PlatformeFlux14RessourceIT {
     private static final Motif UPDATED_MOTIF = Motif.P;
     private static final Motif DELETE_MOTIF = Motif.S;
     public static final String SIREN_PLATEFORME = "Raison Sociale2";
+    public static final long DEFAULT_ID_INSTANCE = 100L;
 
     @Autowired
     private PlatformRepository platformRepository;
@@ -64,13 +66,15 @@ class PlatformeFlux14RessourceIT {
     }
 
     private static void initStaticSecurityUtils() {
-        PlatformeFlux14RessourceIT.mockedStatic = Mockito.mockStatic(SecurityUtils.class);
+        if (mockedStatic == null) { // Prevent re-registering
+            mockedStatic = Mockito.mockStatic(SecurityUtils.class);
 
-        PlatformeFlux14RessourceIT.mockedStatic
-            .when(() -> SecurityUtils.getIssuerCurrentUser())
-            .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
-        PlatformeFlux14RessourceIT.mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
-        PlatformeFlux14RessourceIT.mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
+            mockedStatic
+                .when(() -> SecurityUtils.getIssuerCurrentUser())
+                .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
+            mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
+            mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
+        }
     }
 
     /**
@@ -86,7 +90,7 @@ class PlatformeFlux14RessourceIT {
      */
     public static RequestFlux14PlatformDTO createDTO() {
         RequestFlux14PlatformDTO dto = new RequestFlux14PlatformDTO();
-        dto.setIdInstance(1L);
+        dto.setIdInstance(DEFAULT_ID_INSTANCE);
         //dto.setPlatformID(DEFAULT_PLATFORM_ID);
         dto.setMotif(DEFAULT_MOTIF);
         return dto;
@@ -112,7 +116,7 @@ class PlatformeFlux14RessourceIT {
         requestFlux14PlatformDTO = requestPlatformMapper.toPlatformDTO(platform);
         // Update the platform
         requestFlux14PlatformDTO.setMotif(UPDATED_MOTIF);
-        requestFlux14PlatformDTO.setIdInstance(100L);
+        requestFlux14PlatformDTO.setIdInstance(DEFAULT_ID_INSTANCE);
         requestFlux14PlatformDTO.setSirenPlateforme(SIREN_PLATEFORME);
 
         restPlatformMockMvc
@@ -151,7 +155,7 @@ class PlatformeFlux14RessourceIT {
 
     @Test
     @Transactional
-    void deletePlatformFromPpf() throws Exception {
+    void deletePlatformFromPpf_NotFound() throws Exception {
         // Initialize the database
         platformRepository.saveAndFlush(platform);
 
@@ -159,7 +163,27 @@ class PlatformeFlux14RessourceIT {
 
         // Set the motif to 'S' (for delete)
         requestFlux14PlatformDTO.setMotif(Motif.S);
+        requestFlux14PlatformDTO.setIdInstance(1L);
+        restPlatformMockMvc
+            .perform(
+                put(ENTITY_API_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestFlux14PlatformDTO))
+            )
+            .andExpect(status().isNotFound());
 
+        // Validate the database no longer contains the platform
+        assertThat(platformRepository.findAll()).hasSize(databaseSizeBeforeDelete);
+    }
+
+    @Test
+    @Transactional
+    void deletePlatformFromPpf_Success() throws Exception {
+        // Initialize the database
+        platformRepository.saveAndFlush(platform);
+        int databaseSizeBeforeDelete = platformRepository.findAll().size();
+        // Set the motif to 'S' (for delete)
+        requestFlux14PlatformDTO.setMotif(Motif.S);
         restPlatformMockMvc
             .perform(
                 put(ENTITY_API_URL)
@@ -180,5 +204,13 @@ class PlatformeFlux14RessourceIT {
         restPlatformMockMvc
             .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(invalidJsonPayload))
             .andExpect(status().isBadRequest());
+    }
+
+    @AfterAll
+    public static void tearDown() {
+        if (PlatformeFlux14RessourceIT.mockedStatic != null) {
+            PlatformeFlux14RessourceIT.mockedStatic.close();
+            PlatformeFlux14RessourceIT.mockedStatic = null;
+        }
     }
 }

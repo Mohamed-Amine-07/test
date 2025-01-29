@@ -218,7 +218,7 @@ public class SiretServiceImpl implements SiretService {
             throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
         }
         String sirenExtracted = extractSiren(siret);
-        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySiren(sirenExtracted);
+        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySirenLatest(sirenExtracted);
         if (!sirenToCheckOpt.isPresent()) {
             throw new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND);
         }
@@ -317,5 +317,13 @@ public class SiretServiceImpl implements SiretService {
             throw new AnnuaireException("NOT FOUND", "Siret", "Invalid SIRET: must be a 14-digit numeric string.", Status.BAD_REQUEST);
         }
         return siret.substring(0, 9);
+    }
+
+    @Override
+    public Optional<SiretDTO> findBySiretLatest(String siret) {
+        log.debug("Request to get Siret : {}", siret);
+        List<Siret> latestSiret = this.siretRepository.findLatestSiret(siret);
+
+        return latestSiret.isEmpty() ? Optional.empty() : Optional.of(this.siretMapper.toDto(latestSiret.get(0)));
     }
 }

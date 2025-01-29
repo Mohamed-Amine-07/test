@@ -16,6 +16,7 @@ import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.web.rest.TestUtil;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -94,13 +95,15 @@ class SiretFlux14ResourceIT {
     }
 
     private static void initStaticSecurityUtils() {
-        SirenFlux14ResourceIT.mockedStatic = Mockito.mockStatic(SecurityUtils.class);
+        if (mockedStatic == null) { // Prevent re-registering
+            mockedStatic = Mockito.mockStatic(SecurityUtils.class);
 
-        SirenFlux14ResourceIT.mockedStatic
-            .when(() -> SecurityUtils.getIssuerCurrentUser())
-            .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
-        SirenFlux14ResourceIT.mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
-        SirenFlux14ResourceIT.mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
+            mockedStatic
+                .when(() -> SecurityUtils.getIssuerCurrentUser())
+                .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
+            mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
+            mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
+        }
     }
 
     public static MockedStatic<SecurityUtils> mockedStatic;
@@ -212,5 +215,13 @@ class SiretFlux14ResourceIT {
         restMockMvc
             .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validRequestDTO)))
             .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
+    }
+
+    @AfterAll
+    public static void tearDown() {
+        if (SiretFlux14ResourceIT.mockedStatic != null) {
+            SiretFlux14ResourceIT.mockedStatic.close();
+            SiretFlux14ResourceIT.mockedStatic = null;
+        }
     }
 }
