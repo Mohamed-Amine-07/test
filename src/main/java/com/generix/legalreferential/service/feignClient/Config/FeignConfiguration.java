@@ -1,6 +1,5 @@
-package com.generix.legalreferential.config;
+package com.generix.legalreferential.service.feignClient.Config;
 
-import com.generix.legalreferential.domain.feignClient.Config.CustomRetryer;
 import feign.Logger;
 import feign.Retryer;
 import feign.httpclient.ApacheHttpClient;

@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import static com.generix.legalreferential.config.Constants.*;
 
 import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.feignClient.Interfaces.PPFInterfaceRoutingCode;
+import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.RoutingCodeService;
@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.generix.legalreferential.service.mapper.annuaire.AnnuaireRoutingCodeMapper;
 import feign.FeignException;
 import javax.persistence.EntityNotFoundException;
 import javax.validation.Valid;

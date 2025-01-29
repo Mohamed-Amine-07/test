@@ -1,4 +1,4 @@
-package com.generix.legalreferential.config;
+package com.generix.legalreferential.service.feignClient.Config;
 
 import com.generix.legalreferential.service.dto.TokenResponse;
 

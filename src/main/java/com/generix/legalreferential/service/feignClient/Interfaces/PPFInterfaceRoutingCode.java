@@ -1,9 +1,7 @@
-package com.generix.legalreferential.domain.feignClient.Interfaces;
+package com.generix.legalreferential.service.feignClient.Interfaces;
 
-import com.generix.legalreferential.config.FeignConfiguration;
+import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeInclureInSiretAndSiren;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.response.*;

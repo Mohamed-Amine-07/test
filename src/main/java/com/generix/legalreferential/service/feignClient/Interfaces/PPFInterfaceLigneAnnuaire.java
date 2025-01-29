@@ -1,14 +1,12 @@
-package com.generix.legalreferential.domain.feignClient.Interfaces;
+package com.generix.legalreferential.service.feignClient.Interfaces;
 
-import com.generix.legalreferential.config.FeignConfiguration;
+import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

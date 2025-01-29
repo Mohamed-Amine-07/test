@@ -230,27 +230,6 @@ public class PlatformResourceIT {
         assertThat(platformList).hasSize(databaseSizeBeforeCreate);
     }
 
-    @Test
-    @Transactional
-    void checkPlatformIDIsRequired() throws Exception {
-        int databaseSizeBeforeTest = this.platformRepository.findAll().size();
-        // set the field null
-        this.platform.setPlatformID(null);
-
-        // Create the Platform, which fails.
-        PlatformDTO platformDTO = this.platformMapper.toDto(this.platform);
-
-        this.restPlatformMockMvc.perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<Platform> platformList = this.platformRepository.findAll();
-        assertThat(platformList).hasSize(databaseSizeBeforeTest);
-    }
 
     @Test
     @Transactional

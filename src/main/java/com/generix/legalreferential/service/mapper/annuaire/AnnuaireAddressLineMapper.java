@@ -291,7 +291,7 @@ public class AnnuaireAddressLineMapper {
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
-        addressLineDTO.setNature(Nature.D);
+        addressLineDTO.setNature(requestAdresseLigneFlux14DTO.getNature());
         return addressLineDTO;
     }
 }

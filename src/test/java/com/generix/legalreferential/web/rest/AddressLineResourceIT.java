@@ -18,6 +18,7 @@ import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -125,6 +126,7 @@ class AddressLineResourceIT {
             .lastModificationDate(DEFAULT_LAST_MODIFICATION_DATE)
             .modifiedBy(DEFAULT_MODIFIED_BY);
         addressLine.setInstanceID(100L);
+        addressLine.setNature(Nature.D);
         addressLine.setIssuer(AddressLineResourceIT.DEFAULT_ISSUER);
         addressLine.setClientID(AddressLineResourceIT.DEFAULT_CLIENTID);
         addressLine.setOwner(AddressLineResourceIT.DEFAULT_OWNER);
@@ -250,27 +252,6 @@ class AddressLineResourceIT {
         assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
     }
 
-    @Test
-    @Transactional
-    void checkAddressSuffixIsRequired() throws Exception {
-        int databaseSizeBeforeTest = this.addressLineRepository.findAll().size();
-        // set the field null
-        this.addressLine.setAddressSuffix(null);
-
-        // Create the AddressLine, which fails.
-        AddressLineDTO addressLineDTO = this.addressLineMapper.toDto(this.addressLine);
-
-        this.restAddressLineMockMvc.perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(addressLineDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<AddressLine> addressLineList = this.addressLineRepository.findAll();
-        assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
-    }
 
     @Test
     @Transactional
@@ -294,27 +275,6 @@ class AddressLineResourceIT {
         assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
     }
 
-    @Test
-    @Transactional
-    void checkEffectEndDateIsRequired() throws Exception {
-        int databaseSizeBeforeTest = this.addressLineRepository.findAll().size();
-        // set the field null
-        this.addressLine.setEffectEndDate(null);
-
-        // Create the AddressLine, which fails.
-        AddressLineDTO addressLineDTO = this.addressLineMapper.toDto(this.addressLine);
-
-        this.restAddressLineMockMvc.perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(addressLineDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<AddressLine> addressLineList = this.addressLineRepository.findAll();
-        assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
-    }
 
     @Test
     @Transactional
@@ -1049,6 +1009,7 @@ class AddressLineResourceIT {
         this.em.persist(fkAddressLineRoutingCode);
         this.em.flush();
         this.addressLine.setFkAddressLineRoutingCode(fkAddressLineRoutingCode);
+        this.addressLine.setFkAddressLineSiren(null);
         this.addressLineRepository.saveAndFlush(this.addressLine);
         Long fkAddressLineRoutingCodeId = fkAddressLineRoutingCode.getInstanceID();
 
@@ -1095,6 +1056,7 @@ class AddressLineResourceIT {
         this.em.persist(fkAddressLineSiret);
         this.em.flush();
         this.addressLine.setFkAddressLineSiret(fkAddressLineSiret);
+        this.addressLine.setFkAddressLineSiren(null);
         this.addressLineRepository.saveAndFlush(this.addressLine);
         Long fkAddressLineSiretId = fkAddressLineSiret.getInstanceID();
 

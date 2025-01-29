@@ -1,4 +1,4 @@
-package com.generix.legalreferential.domain.feignClient.Config;
+package com.generix.legalreferential.service.feignClient.Config;
 
 import feign.RetryableException;
 import feign.Retryer;
