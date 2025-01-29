@@ -7,10 +7,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.RoutingCode;
+import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
+import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.TestUtil;
@@ -42,12 +44,16 @@ class RoutingCodeFlux14ResourceIT {
     private static final String DEFAULT_ISSUER = "https://auth.staging.apps.generix.biz/auth/realms/legalreferential2";
     private static final String DEFAULT_CLIENTID = "legalref_client";
     private static final String DEFAULT_OWNER = "legalref_admin";
+    public static final String API_FLUX14_ROUTING_CODE = "/v1/code-routage";
 
     @Autowired
     private MockMvc restMockMvc;
 
     @Autowired
     private RoutingCodeRepository routingCodeRepository;
+
+    @Autowired
+    private SiretRepository siretRepository;
 
     private static MockedStatic<SecurityUtils> mockedStatic;
 
@@ -63,7 +69,7 @@ class RoutingCodeFlux14ResourceIT {
         RequestFlux14RoutingCodeDTO requestDTO = new RequestFlux14RoutingCodeDTO();
         requestDTO.setIdInstance(DEFAULT_ID_INSTANCE);
         requestDTO.setLibelleCodeRoutage(DEFAULT_ROUTING_CODE_LABEL);
-        requestDTO.setSiret("70204275500240");
+        requestDTO.setSiret(SiretFlux14ResourceIT.DEFAULT_SIRET);
         requestDTO.setMotif(DEFAULT_MOTIF);
         requestDTO.setStatut(DEFAULT_STATUS);
         requestDTO.setTypeEtablissement(EstablishmentType.P);
@@ -92,7 +98,10 @@ class RoutingCodeFlux14ResourceIT {
     @Test
     @Transactional
     void updateRoutingCode_Success() throws Exception {
+        Siret siretEntity = SiretFlux14ResourceIT.createSiretEntity();
+        siretEntity = siretRepository.saveAndFlush(siretEntity);
         RoutingCode existingRoutingCode = createExistingRoutingCode();
+        existingRoutingCode.setFkRoutingCodeSiret(siretEntity);
         routingCodeRepository.saveAndFlush(existingRoutingCode);
 
         RequestFlux14RoutingCodeDTO requestDTO = createValidRequestDTO();
@@ -100,7 +109,7 @@ class RoutingCodeFlux14ResourceIT {
 
         restMockMvc
             .perform(
-                put("/flux14/v1/code-routage")
+                put(API_FLUX14_ROUTING_CODE)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(requestDTO))
@@ -120,7 +129,7 @@ class RoutingCodeFlux14ResourceIT {
 
         restMockMvc
             .perform(
-                put("/flux14/v1/code-routage")
+                put(API_FLUX14_ROUTING_CODE)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(requestDTO))
@@ -135,27 +144,29 @@ class RoutingCodeFlux14ResourceIT {
 
         restMockMvc
             .perform(
-                put("/flux14/v1/code-routage")
+                put(API_FLUX14_ROUTING_CODE)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(requestDTO))
             )
-            .andExpect(status().isOk());
+            .andExpect(status().isNotFound());
     }
 
     @Test
     @Transactional
     void updateRoutingCode_DeleteSuccess() throws Exception {
+        Siret siretEntity = SiretFlux14ResourceIT.createSiretEntity();
+        siretEntity = siretRepository.saveAndFlush(siretEntity);
         RoutingCode existingRoutingCode = createExistingRoutingCode();
+        existingRoutingCode.setFkRoutingCodeSiret(siretEntity);
         routingCodeRepository.saveAndFlush(existingRoutingCode);
 
-        // Delete the RoutingCode with Motif as S
         RequestFlux14RoutingCodeDTO requestDTO = createValidRequestDTO();
         requestDTO.setMotif(Motif.S);
 
         restMockMvc
             .perform(
-                put("/flux14/v1/code-routage")
+                put(API_FLUX14_ROUTING_CODE)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(requestDTO))

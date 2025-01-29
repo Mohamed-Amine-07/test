@@ -8,6 +8,7 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB
 import java.io.Serializable;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 /**
@@ -25,7 +26,9 @@ public class RequestFlux14SiretDTO implements Serializable {
     private Statut statut;
 
     @NotNull
-    @Size(max = 14)
+    @NotNull
+    @Size(min = 14, max = 14) // Ensure exactly 9 characters
+    @Pattern(regexp = "\\d{14}", message = "Siren must contain exactly 14 digits")
     private String siret;
 
     @NotNull

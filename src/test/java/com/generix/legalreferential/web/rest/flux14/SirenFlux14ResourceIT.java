@@ -38,7 +38,7 @@ class SirenFlux14ResourceIT {
     private static final Long DEFAULT_ID_INSTANCE = 12345L;
     private static final String DEFAULT_SIREN = "123456789";
     private static final String DEFAULT_RAISON_SOCIALE = "Company ABC";
-    private static final String DEFAULT_TYPE_ENTITE = TypeEntiteDestinataireFlux14DTO.P.name();
+    private static final TypeEntiteDestinataire DEFAULT_TYPE_ENTITE = TypeEntiteDestinataire.PUBLIQUE;
     private static final Statut DEFAULT_STATUS = Statut.A;
     private static final Motif DEFAULT_MOTIF = Motif.C;
 
@@ -60,7 +60,7 @@ class SirenFlux14ResourceIT {
         requestDTO.setIdInstance(DEFAULT_ID_INSTANCE);
         requestDTO.setSiren(DEFAULT_SIREN);
         requestDTO.setRaisonSociale(DEFAULT_RAISON_SOCIALE);
-        requestDTO.setTypeEntite(TypeEntiteDestinataireFlux14DTO.get(DEFAULT_TYPE_ENTITE));
+        requestDTO.setTypeEntite(TypeEntiteDestinataireFlux14DTO.P);
         requestDTO.setStatut(DEFAULT_STATUS);
         requestDTO.setMotif(DEFAULT_MOTIF);
         return requestDTO;
@@ -71,7 +71,7 @@ class SirenFlux14ResourceIT {
         siren.setInstanceID(DEFAULT_ID_INSTANCE);
         siren.setSiren(DEFAULT_SIREN);
         siren.setCompanyName(DEFAULT_RAISON_SOCIALE);
-        siren.setEntityType(TypeEntiteDestinataire.get(DEFAULT_TYPE_ENTITE));
+        siren.setEntityType(DEFAULT_TYPE_ENTITE);
         siren.setStatus(DEFAULT_STATUS);
         return siren;
     }
@@ -97,10 +97,7 @@ class SirenFlux14ResourceIT {
 
         restMockMvc
             .perform(
-                put("/flux14/v1/siren")
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(requestDTO))
+                put("/v1/siren").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
             )
             .andExpect(status().isOk());
 
@@ -119,7 +116,7 @@ class SirenFlux14ResourceIT {
         RequestFlux14SirenDTO requestDTO = createValidRequestDTO();
         requestDTO.setIdInstance(null);
         restMockMvc
-            .perform(put("/flux14/v1/siren").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put("/v1/siren").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isBadRequest());
     }
 
@@ -129,7 +126,7 @@ class SirenFlux14ResourceIT {
         // Create the Request DTO for a non-existent Siren
         RequestFlux14SirenDTO requestDTO = createValidRequestDTO();
         ResultActions resultActions = restMockMvc.perform(
-            put("/flux14/v1/siren").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
+            put("/v1/siren").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
         );
 
         resultActions.andExpect(status().isOk()); // Assuming it creates a deletion alert when the record is not found

@@ -1,16 +1,13 @@
 package com.generix.legalreferential.web.rest.flux14;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
-import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
-import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -108,14 +105,6 @@ public class SirenFlux14Resource {
         if (requestFlux14SirenDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        /* // Validate the "motif" field
-        if (
-            !Motif.P.equals(requestFlux14SirenDTO.getMotif()) &&
-            !Motif.C.equals(requestFlux14SirenDTO.getMotif()) &&
-            !Motif.S.equals(requestFlux14SirenDTO.getMotif())
-        ) {
-            throw new BadRequestAlertException("Invalid motif value. Allowed values are P, C, or S", ENTITY_NAME, "invalidmotif");
-        }*/
         SirenDTO result = sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
         if (result != null) {
             return ResponseEntity

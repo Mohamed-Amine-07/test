@@ -20,7 +20,6 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestSiretMapper;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -221,7 +220,7 @@ public class SiretServiceImpl implements SiretService {
         String sirenExtracted = extractSiren(siret);
         Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySiren(sirenExtracted);
         if (!sirenToCheckOpt.isPresent()) {
-            throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
+            throw new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND);
         }
         SirenDTO sirenDTO = sirenToCheckOpt.get();
 
@@ -231,11 +230,11 @@ public class SiretServiceImpl implements SiretService {
             case P:
                 //Check if the record exists
                 Optional<SiretDTO> existingSiretDTOOps = findOne(siretDTO.getInstanceID());
-                siretDTO.setFkSiretSiren(sirenDTO);
                 if (existingSiretDTOOps.isPresent()) {
                     SiretDTO existingSiretDTO = existingSiretDTOOps.get();
                     siretDTO = updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
                 }
+                siretDTO.setFkSiretSiren(sirenDTO);
                 return save(siretDTO);
             case S:
                 Optional<SiretDTO> siretToDelete = this.findOne(siretDTO.getInstanceID());

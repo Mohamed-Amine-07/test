@@ -494,13 +494,13 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             case P:
                 // Check if the record exists
                 Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findOne(routingCodeDTO.getInstanceID());
-                routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
                 if (existingRoutingCodeOpt.isPresent()) {
                     // Update existing record, retaining old values for null fields
                     RoutingCodeDTO existingRoutingCode = existingRoutingCodeOpt.get();
                     routingCodeDTO = updateFieldsRetainingOldValues(routingCodeDTO, existingRoutingCode);
                     routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
-                    return update(existingRoutingCode); // Persist the updated record
+                    // Update record
+                    return update(routingCodeDTO);
                 } else {
                     // Create a new record if it doesn't exist
                     return save(routingCodeDTO);
@@ -521,6 +521,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         RoutingCodeDTO updatedTarget = new RoutingCodeDTO();
 
         // Copy fields from the original target to the new object
+        updatedTarget.setInstanceID(target.getInstanceID());
         updatedTarget.setRoutingCodeID(target.getRoutingCodeID());
         updatedTarget.setStatus(target.getStatus());
         updatedTarget.setRoutingCodeLabel(target.getRoutingCodeLabel());
@@ -538,6 +539,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         updatedTarget.setFkRoutingCodeSiret(target.getFkRoutingCodeSiret());
 
         // Update the new object based on the non-null values from source
+        if (source.getInstanceID() != null) updatedTarget.setInstanceID(source.getInstanceID());
         if (source.getRoutingCodeID() != null) updatedTarget.setRoutingCodeID(source.getRoutingCodeID());
         if (source.getStatus() != null) updatedTarget.setStatus(source.getStatus());
         if (source.getRoutingCodeLabel() != null) updatedTarget.setRoutingCodeLabel(source.getRoutingCodeLabel());
