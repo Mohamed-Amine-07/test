@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -342,9 +343,15 @@ public class AnnuaireAddressLineMapper {
         addressLineDTO.setInstanceID(requestAdresseLigneFlux14DTO.getIdInstance());
         addressLineDTO.setAddressLineID(requestAdresseLigneFlux14DTO.getInformationsAdressage().getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setEffectEndDate(
+            Objects.isNull(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet())
+                ? null
+                : LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet(), formatter)
+        );
         addressLineDTO.setEffectiveEndDate(
-            LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDatefinEffective(), formatter)
+            Objects.isNull(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDatefinEffective())
+                ? null
+                : LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDatefinEffective(), formatter)
         );
         addressLineDTO.setAddressSuffix(requestAdresseLigneFlux14DTO.getInformationsAdressage().getSuffixe());
         if (exisitingAddressLineDTO.isPresent()) {
