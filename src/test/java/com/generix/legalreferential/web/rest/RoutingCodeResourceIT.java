@@ -1493,6 +1493,7 @@ public class RoutingCodeResourceIT {
         }
         this.em.persist(pkAddressLine);
         this.em.flush();
+        pkAddressLine.setFkAddressLineSiret(null);
         this.routingCode.addPkAddressLine(pkAddressLine);
         this.routingCodeRepository.saveAndFlush(this.routingCode);
         Long pkAddressLineId = pkAddressLine.getInstanceID();
