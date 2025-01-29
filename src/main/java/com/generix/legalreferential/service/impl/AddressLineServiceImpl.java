@@ -90,8 +90,8 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private PlatformService platformService;
 
- @Value("${ppf.enabled}")
-    private boolean ppfEnabled;
+ //@Value("${ppf.enabled}")
+    private boolean ppfEnabled =false;
 
     public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, ObjectMapper objectMapper, PlatformService platformService) {
         this.addressLineRepository = addressLineRepository;
