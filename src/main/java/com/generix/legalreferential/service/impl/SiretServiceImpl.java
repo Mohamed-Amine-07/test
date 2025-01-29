@@ -218,7 +218,7 @@ public class SiretServiceImpl implements SiretService {
             throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
         }
         String sirenExtracted = extractSiren(siret);
-        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySiren(sirenExtracted);
+        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySirenLatest(sirenExtracted);
         if (!sirenToCheckOpt.isPresent()) {
             throw new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND);
         }

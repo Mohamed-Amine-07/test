@@ -2,10 +2,12 @@ package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.Siren;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -57,4 +59,7 @@ public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecific
     Optional<Siren> findByCodeInseeAndEnvigueur(String sirenNum, LocalDate dateObservation);
 
     Optional<Siren> findBySiren(String siren);
+
+    @Query("SELECT s FROM Siren s WHERE s.siren = :siren ORDER BY s.createdDate DESC")
+    List<Siren> findLatestSiren(@Param("siren") String siren);
 }

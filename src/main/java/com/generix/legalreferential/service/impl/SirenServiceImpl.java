@@ -19,7 +19,6 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSirenMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -114,6 +113,14 @@ public class SirenServiceImpl implements SirenService {
     public Optional<SirenDTO> findBySiren(String siren) {
         log.debug("Request to get Siren : {}", siren);
         return this.sirenRepository.findBySiren(siren).map(this.sirenMapper::toDto);
+    }
+
+    @Override
+    public Optional<SirenDTO> findBySirenLatest(String siren) {
+        log.debug("Request to get Siren : {}", siren);
+        List<Siren> latestSiren = this.sirenRepository.findLatestSiren(siren);
+
+        return latestSiren.isEmpty() ? Optional.empty() : Optional.of(this.sirenMapper.toDto(latestSiren.get(0)));
     }
 
     @Override
