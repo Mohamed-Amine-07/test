@@ -116,14 +116,6 @@ public class SirenServiceImpl implements SirenService {
     }
 
     @Override
-    public Optional<SirenDTO> findBySirenLatest(String siren) {
-        log.debug("Request to get Siren : {}", siren);
-        List<Siren> latestSiren = this.sirenRepository.findLatestSiren(siren);
-
-        return latestSiren.isEmpty() ? Optional.empty() : Optional.of(this.sirenMapper.toDto(latestSiren.get(0)));
-    }
-
-    @Override
     public void delete(Long id) {
         log.debug("Request to delete Siren : {}", id);
         this.sirenRepository.deleteById(id);
@@ -217,5 +209,13 @@ public class SirenServiceImpl implements SirenService {
             default:
                 throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
+    }
+
+    @Override
+    public Optional<SirenDTO> findBySirenLatest(String siren) {
+        log.debug("Request to get Siren : {}", siren);
+        List<Siren> latestSiren = this.sirenRepository.findLatestSiren(siren);
+
+        return latestSiren.isEmpty() ? Optional.empty() : Optional.of(this.sirenMapper.toDto(latestSiren.get(0)));
     }
 }

@@ -57,8 +57,6 @@ public interface SirenService {
 
     Optional<SirenDTO> findBySiren(String siren);
 
-    Optional<SirenDTO> findBySirenLatest(String siren);
-
     /**
      * Delete the "id" siren.
      *
@@ -90,4 +88,6 @@ public interface SirenService {
      * @return
      */
     SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO);
+
+    Optional<SirenDTO> findBySirenLatest(String siren);
 }

@@ -318,4 +318,12 @@ public class SiretServiceImpl implements SiretService {
         }
         return siret.substring(0, 9);
     }
+
+    @Override
+    public Optional<SiretDTO> findBySiretLatest(String siret) {
+        log.debug("Request to get Siret : {}", siret);
+        List<Siret> latestSiret = this.siretRepository.findLatestSiret(siret);
+
+        return latestSiret.isEmpty() ? Optional.empty() : Optional.of(this.siretMapper.toDto(latestSiret.get(0)));
+    }
 }
