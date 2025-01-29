@@ -16,6 +16,7 @@ import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.web.rest.TestUtil;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -174,5 +175,13 @@ class RoutingCodeFlux14ResourceIT {
             .andExpect(status().isOk());
 
         assertThat(routingCodeRepository.findById(DEFAULT_ID_INSTANCE)).isEmpty();
+    }
+
+    @AfterAll
+    public static void tearDown() {
+        if (RoutingCodeFlux14ResourceIT.mockedStatic != null) {
+            RoutingCodeFlux14ResourceIT.mockedStatic.close();
+            RoutingCodeFlux14ResourceIT.mockedStatic = null;
+        }
     }
 }

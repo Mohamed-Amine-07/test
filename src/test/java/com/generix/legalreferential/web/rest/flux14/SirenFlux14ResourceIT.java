@@ -15,6 +15,7 @@ import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.TypeEntiteDestinataireFlux14DTO;
 import com.generix.legalreferential.web.rest.TestUtil;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -77,13 +78,15 @@ class SirenFlux14ResourceIT {
     }
 
     private static void initStaticSecurityUtils() {
-        SirenFlux14ResourceIT.mockedStatic = Mockito.mockStatic(SecurityUtils.class);
+        if (mockedStatic == null) { // Prevent re-registering
+            mockedStatic = Mockito.mockStatic(SecurityUtils.class);
 
-        SirenFlux14ResourceIT.mockedStatic
-            .when(() -> SecurityUtils.getIssuerCurrentUser())
-            .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
-        SirenFlux14ResourceIT.mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
-        SirenFlux14ResourceIT.mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
+            mockedStatic
+                .when(() -> SecurityUtils.getIssuerCurrentUser())
+                .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
+            mockedStatic.when(() -> SecurityUtils.getClientIDCurrentUser()).thenReturn("client_app");
+            mockedStatic.when(() -> SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("admin");
+        }
     }
 
     @Test
@@ -131,6 +134,15 @@ class SirenFlux14ResourceIT {
 
         resultActions.andExpect(status().isOk()); // Assuming it creates a deletion alert when the record is not found
     }
+
     //TODO IT CASE for the case of delete
     //TODO IT CASE for the case of UPDATE
+
+    @AfterAll
+    public static void tearDown() {
+        if (SirenFlux14ResourceIT.mockedStatic != null) {
+            SirenFlux14ResourceIT.mockedStatic.close();
+            SirenFlux14ResourceIT.mockedStatic = null;
+        }
+    }
 }
