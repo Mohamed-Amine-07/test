@@ -1,11 +1,10 @@
 package com.generix.legalreferential.service.impl;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static com.generix.legalreferential.config.Constants.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceLigneAnnuaire;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.*;
@@ -27,9 +26,10 @@ import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLin
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceLigneAnnuaire;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
-
+import feign.FeignException;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -40,8 +40,6 @@ import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import javax.persistence.EntityNotFoundException;
-
-import feign.FeignException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,21 +77,31 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private final PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire;
 
-
     private SirenService sirenService;
 
     private SiretService siretService;
 
     private RoutingCodeService routingCodeService;
 
-    private final ObjectMapper objectMapper ;
+    private final ObjectMapper objectMapper;
 
     private PlatformService platformService;
 
- @Value("${ppf.enabled}")
+    @Value("${ppf.enabled}")
     private boolean ppfEnabled;
 
-    public AddressLineServiceImpl(AddressLineRepository addressLineRepository, AddressLineMapper addressLineMapper, AnnuaireAddressLineMapper annuaireAddressLineMapper, PPFService ppfService, PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire, SirenService sirenService, SiretService siretService, RoutingCodeService routingCodeService, ObjectMapper objectMapper, PlatformService platformService) {
+    public AddressLineServiceImpl(
+        AddressLineRepository addressLineRepository,
+        AddressLineMapper addressLineMapper,
+        AnnuaireAddressLineMapper annuaireAddressLineMapper,
+        PPFService ppfService,
+        PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire,
+        SirenService sirenService,
+        SiretService siretService,
+        RoutingCodeService routingCodeService,
+        ObjectMapper objectMapper,
+        PlatformService platformService
+    ) {
         this.addressLineRepository = addressLineRepository;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapper = annuaireAddressLineMapper;
@@ -160,6 +168,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
     }
+
     @Transactional
     @Override
     public AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(
@@ -169,7 +178,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     ) {
         this.log.debug("Request to create AddressLine : {}", annuaireAdressLineRequestBody);
         try {
-           AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = null;
+            AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse = null;
             if (ppfEnabled) {
                 ResponseEntity<AnnuaireAddressLineRequestResponse> ppfResponse = ppfInterfaceLigneAnnuaire.createLigneAnnuaire(
                     language,
@@ -188,8 +197,12 @@ public class AddressLineServiceImpl implements AddressLineService {
             } else {
                 long randomIdInstance = ThreadLocalRandom.current().nextLong(1000, 10000000);
 
-                annuaireAddressLineRequestResponse = new AnnuaireAddressLineRequestResponse(randomIdInstance,
-                    annuaireAdressLineRequestBody.getInformationAdressage().generateIdentifantAdressage(annuaireAdressLineRequestBody),annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet() );
+                annuaireAddressLineRequestResponse =
+                    new AnnuaireAddressLineRequestResponse(
+                        randomIdInstance,
+                        annuaireAdressLineRequestBody.getInformationAdressage().generateIdentifantAdressage(annuaireAdressLineRequestBody),
+                        annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet()
+                    );
             }
 
             AddressLineDTO addressLineDTO = annuaireAddressLineMapper.createAdresseLineDtoFromPPF(
@@ -293,7 +306,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
 
         SirenDTO siren = sirenService
-            .findBySiren(sirenValue)
+            .findBySirenLatest(sirenValue)
             .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren", Status.BAD_REQUEST));
 
         if (suffixe != null && !suffixe.isEmpty() && siretValue != null && !siretValue.isEmpty()) {
@@ -318,7 +331,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         if (siretValue != null && !siretValue.isEmpty()) {
             SiretDTO siretDTO = siretService
-                .findBySiret(siretValue)
+                .findBySiretLatest(siretValue)
                 .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
 
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
@@ -392,18 +405,25 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
-    private boolean isAddressLineUnique(String siren, String suffixe, String siret, String routingCode, String startDate, String endDate, String matriculePlateforme) {
+    private boolean isAddressLineUnique(
+        String siren,
+        String suffixe,
+        String siret,
+        String routingCode,
+        String startDate,
+        String endDate,
+        String matriculePlateforme
+    ) {
         return isUniqueForPeriod(
-            Objects.isNull(siret) ? siren : null ,
+            Objects.isNull(siret) ? siren : null,
             suffixe,
-            Objects.isNull(routingCode) ?siret  : null,
+            Objects.isNull(routingCode) ? siret : null,
             routingCode,
             LocalDate.parse(startDate, formatter),
             Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter),
             matriculePlateforme
         );
     }
-
 
     public boolean isUniqueForPeriod(
         String siren,
@@ -522,26 +542,40 @@ public class AddressLineServiceImpl implements AddressLineService {
         List<String> rattachements,
         String language
     ) {
-        if(updateBody.getDateFinEffet()==null || updateBody.getMatriculePlateforme()==null ) {
-            throw new AnnuaireException("Date fin d'effect et matricule Platforme sont obligatoire", ENTITY_NAME, "missingDateInformationAnnuaire", Status.UNPROCESSABLE_ENTITY);
-
+        if (updateBody.getDateFinEffet() == null || updateBody.getMatriculePlateforme() == null) {
+            throw new AnnuaireException(
+                "Date fin d'effect et matricule Platforme sont obligatoire",
+                ENTITY_NAME,
+                "missingDateInformationAnnuaire",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
         this.log.debug("Request to patch AddressLine: {}", updateBody);
-        AddressLine existingAddressLine = addressLineRepository.findByInstanceID(idInstance)
+        AddressLine existingAddressLine = addressLineRepository
+            .findByInstanceID(idInstance)
             .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
         if (existingAddressLine.getEffectEndDate() != null) {
-            throw new AnnuaireException("La date de fin est déjà définie et ne peut pas être modifiée.", ENTITY_NAME, "endDateCanNotBeModified", Status.UNPROCESSABLE_ENTITY);
-
+            throw new AnnuaireException(
+                "La date de fin est déjà définie et ne peut pas être modifiée.",
+                ENTITY_NAME,
+                "endDateCanNotBeModified",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
-        if(existingAddressLine.getEffectBeginDate().isBefore(LocalDate.now()) &&
-            !existingAddressLine.getFkAddressLinePlatform().getPlatformMatricule()
-                .equals(updateBody.getMatriculePlateforme())){
-            throw new AnnuaireException("Le matricule ne correspond pas à la plateforme enregistrée.", ENTITY_NAME, "wrongmatricule", Status.UNPROCESSABLE_ENTITY);
-
+        if (
+            existingAddressLine.getEffectBeginDate().isBefore(LocalDate.now()) &&
+            !existingAddressLine.getFkAddressLinePlatform().getPlatformMatricule().equals(updateBody.getMatriculePlateforme())
+        ) {
+            throw new AnnuaireException(
+                "Le matricule ne correspond pas à la plateforme enregistrée.",
+                ENTITY_NAME,
+                "wrongmatricule",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
-            if(ppfEnabled) {
+            if (ppfEnabled) {
                 ResponseEntity<AnnuaireAddressLineRequestResponse> UpdateResponse = ppfInterfaceLigneAnnuaire.updatePatchLigneAnnuaire(
                     language,
                     rattachements,
@@ -558,12 +592,14 @@ public class AddressLineServiceImpl implements AddressLineService {
                     );
                 }
                 annuaireAddressLineUpdateResponse = UpdateResponse.getBody();
-            }
-            else {
+            } else {
                 long randomIdInstance = ThreadLocalRandom.current().nextLong(1000, 10000000);
-                annuaireAddressLineUpdateResponse= new AnnuaireAddressLineRequestResponse(randomIdInstance,
-                    existingAddressLine.getAddressLineID()
-                    ,existingAddressLine.getEffectBeginDate().toString());
+                annuaireAddressLineUpdateResponse =
+                    new AnnuaireAddressLineRequestResponse(
+                        randomIdInstance,
+                        existingAddressLine.getAddressLineID(),
+                        existingAddressLine.getEffectBeginDate().toString()
+                    );
             }
             AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
             newAddressLineDTO.setEffectEndDate(LocalDate.parse(updateBody.getDateFinEffet(), formatter));
@@ -585,7 +621,6 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         return annuaireAddressLineUpdateResponse;
     }
-
 
     /*@Override
     @Transactional
@@ -654,12 +689,17 @@ public class AddressLineServiceImpl implements AddressLineService {
         try {
             String responseBody = e.contentUTF8();
             JsonNode jsonNode = objectMapper.readTree(responseBody);
-            return new AnnuaireException(jsonNode.path("title").asText() , ENTITY_NAME ,jsonNode.path("detail").asText() , Status.valueOf(e.status()));
-
+            return new AnnuaireException(
+                jsonNode.path("title").asText(),
+                ENTITY_NAME,
+                jsonNode.path("detail").asText(),
+                Status.valueOf(e.status())
+            );
         } catch (IOException ex) {
-            return new AnnuaireException("error" , ENTITY_NAME ,"error" , Status.valueOf(e.status()));
+            return new AnnuaireException("error", ENTITY_NAME, "error", Status.valueOf(e.status()));
         }
     }
+
     private AnnuaireAddressLineResponse getListByAllFilters(
         AnnuaireAddressLineResponse result,
         AnnuaireAddressLineRequest addressLineRequest

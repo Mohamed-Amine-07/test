@@ -11,7 +11,6 @@ import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.impl.AddressLineServiceImpl;
-
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
@@ -112,7 +111,7 @@ public class AnnuaireAddressLineResourceIT {
     void whenSuffixeAndSiretAreProvided() {
         PlatformDTO mockPlatform = new PlatformDTO();
         SirenDTO mockSirenDTO = new SirenDTO();
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
 
         var exception = assertThrows(
@@ -144,9 +143,9 @@ public class AnnuaireAddressLineResourceIT {
         RoutingCodeDTO mockroutingCodeDTO = new RoutingCodeDTO();
         mockroutingCodeDTO.setFkRoutingCodeSiret(mocksiretDTO);
 
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
-        when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
+        when(siretService.findBySiretLatest("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
 
         var exception = assertThrows(
@@ -178,9 +177,9 @@ public class AnnuaireAddressLineResourceIT {
         RoutingCodeDTO mockroutingCodeDTO = new RoutingCodeDTO();
         mockroutingCodeDTO.setFkRoutingCodeSiret(mocksiretDTO);
 
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
-        when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
+        when(siretService.findBySiretLatest("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
         var exception = assertThrows(
             AnnuaireException.class,
@@ -215,20 +214,23 @@ public class AnnuaireAddressLineResourceIT {
         mockRoutingCodeDTO.setFkRoutingCodeSiret(mockSiretDTO);
 
         // Mocked services behavior
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
-        when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mockSiretDTO));
+        when(siretService.findBySiretLatest("12345678901234")).thenReturn(Optional.of(mockSiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockRoutingCodeDTO));
         List<Long> mockInstanceIds = Arrays.asList(1L, 2L, 3L);
-        when(addressLineRepository.findMatchingInstanceIds(
-            eq("123456789"),
-            isNull(),
-            eq(null),
-            eq(null),
-            eq(LocalDate.of(2024, 1, 1)),
-            eq(LocalDate.of(2024, 12, 31)),
-            eq("MP123")
-        )).thenReturn(mockInstanceIds);
+        when(
+            addressLineRepository.findMatchingInstanceIds(
+                eq("123456789"),
+                isNull(),
+                eq(null),
+                eq(null),
+                eq(LocalDate.of(2024, 1, 1)),
+                eq(LocalDate.of(2024, 12, 31)),
+                eq("MP123")
+            )
+        )
+            .thenReturn(mockInstanceIds);
 
         assertFalse(
             addressLineServiceImpl.isUniqueForPeriod(
@@ -244,21 +246,18 @@ public class AnnuaireAddressLineResourceIT {
 
         var exception = assertThrows(
             AnnuaireException.class,
-            () -> addressLineServiceImpl.validateRequestForAdresseLine(
-                "123456789",
-                null,
-                null,
-                "MP123",
-                null,
-                LocalDate.of(2024, 1, 1).toString(),
-                LocalDate.of(2024, 12, 31).toString(),
-                true
-            )
+            () ->
+                addressLineServiceImpl.validateRequestForAdresseLine(
+                    "123456789",
+                    null,
+                    null,
+                    "MP123",
+                    null,
+                    LocalDate.of(2024, 1, 1).toString(),
+                    LocalDate.of(2024, 12, 31).toString(),
+                    true
+                )
         );
-        assertEquals(
-            "La ligne d'adresse doit être unique pour la période et la combinaison données",
-            exception.getTitle()
-        );
+        assertEquals("La ligne d'adresse doit être unique pour la période et la combinaison données", exception.getTitle());
     }
-
 }

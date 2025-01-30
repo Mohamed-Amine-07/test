@@ -216,7 +216,6 @@ public class AnnuaireAddressLineMapper {
         return annuaireAdresseDTO;
     }
 
-
     public AddressLineDTO createAdresseLineDtoFromPPF(
         AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse,
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody
@@ -226,9 +225,11 @@ public class AnnuaireAddressLineMapper {
         addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
         addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet()!=null ?
-            LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter)
-            :null);
+        addressLineDTO.setEffectEndDate(
+            annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() != null
+                ? LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter)
+                : null
+        );
         addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage());
         addressLineDTO.setCreationDate(LocalDate.now());
         addressLineDTO.setCreationBy(currentUser);
@@ -241,9 +242,9 @@ public class AnnuaireAddressLineMapper {
                 routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
-            addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(informationAnnuaire.getSiret()).orElse(null));
+            addressLineDTO.setFkAddressLineSiret(siretService.findBySiretLatest(informationAnnuaire.getSiret()).orElse(null));
         } else if (informationAnnuaire.getSiren() != null) {
-            addressLineDTO.setFkAddressLineSiren(sirenService.findBySiren(informationAnnuaire.getSiren()).orElse(null));
+            addressLineDTO.setFkAddressLineSiren(sirenService.findBySirenLatest(informationAnnuaire.getSiren()).orElse(null));
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
