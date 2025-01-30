@@ -44,7 +44,7 @@ public class AdresseLineFlux14Resource {
         this.addressLineService = addressLineService;
     }
 
-    @PutMapping("/adresse-Ligne")
+    @PutMapping("/ligne-adressage")
     @Operation(summary = "Adresse Ligne", operationId = "4")
     @ApiResponses(
         {
