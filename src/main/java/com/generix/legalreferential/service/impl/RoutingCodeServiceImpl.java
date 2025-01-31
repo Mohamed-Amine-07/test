@@ -501,6 +501,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                     // Update record
                     return update(routingCodeDTO);
                 } else {
+                    routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
                     // Create a new record if it doesn't exist
                     return save(routingCodeDTO);
                 }
