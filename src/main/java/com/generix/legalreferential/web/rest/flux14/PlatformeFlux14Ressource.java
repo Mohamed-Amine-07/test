@@ -43,7 +43,7 @@ public class PlatformeFlux14Ressource {
         this.platformService = platformService;
     }
 
-    @Operation(summary = "Platform", operationId = "5")
+    @Operation(summary = "Plateformes PDP", operationId = "5")
     @PutMapping("/plateforme")
     public ResponseEntity<RequestFlux14PlatformDTO> updatePlatformFromPpf(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
