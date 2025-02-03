@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
@@ -73,7 +72,6 @@ class RoutingCodeFlux14ResourceIT {
         requestDTO.setSiret(SiretFlux14ResourceIT.DEFAULT_SIRET);
         requestDTO.setMotif(DEFAULT_MOTIF);
         requestDTO.setStatut(DEFAULT_STATUS);
-        requestDTO.setTypeEtablissement(EstablishmentType.P);
         return requestDTO;
     }
 

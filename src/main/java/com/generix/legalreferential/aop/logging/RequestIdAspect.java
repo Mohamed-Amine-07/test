@@ -13,6 +13,19 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+/**
+ * Aspect to manage and ensure the presence of a unique Request-Id for each HTTP request handled by REST controllers.
+ * <p>
+ * This aspect intercepts all methods within classes annotated with {@code @RestController} and performs the following:
+ * <ul>
+ *     <li>Checks if the incoming HTTP request contains a "Request-Id" header.</li>
+ *     <li>If not present, generates a new UUID and sets it as the "Request-Id" header in the response.</li>
+ *     <li>Stores the Request-Id in a ThreadLocal variable for easy retrieval within the request lifecycle.</li>
+ *     <li>Logs the Request-Id for correlation purposes.</li>
+ * </ul>
+ * The Request-Id is cleared from ThreadLocal after the request is processed.
+ * </p>
+ */
 @Aspect
 @Component
 public class RequestIdAspect {

@@ -16,7 +16,6 @@ public interface RequestRoutingCodeMapper {
     @Mapping(source = "statut", target = "administrativeStatus")
     @Mapping(source = "identifiantRoutage", target = "routingCodeID")
     @Mapping(source = "libelleCodeRoutage", target = "routingCodeLabel")
-    @Mapping(source = "typeEtablissement", target = "routingCodeType")
     @Mapping(source = "adresse.ligneAdresse1", target = "addressLine1")
     @Mapping(source = "adresse.ligneAdresse2", target = "addressLine2")
     @Mapping(source = "adresse.ligneAdresse3", target = "addressLine3")

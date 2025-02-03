@@ -27,8 +27,6 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
 
     private String libelleCodeRoutage;
 
-    private EstablishmentType typeEtablissement;
-
     private AnnuaireAdresseDTO adresse;
 
     private Boolean gestionEngagementJuridique;
@@ -91,14 +89,6 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
 
     public void setLibelleCodeRoutage(String libelleCodeRoutage) {
         this.libelleCodeRoutage = libelleCodeRoutage;
-    }
-
-    public EstablishmentType getTypeEtablissement() {
-        return typeEtablissement;
-    }
-
-    public void setTypeEtablissement(EstablishmentType typeEtablissement) {
-        this.typeEtablissement = typeEtablissement;
     }
 
     public AnnuaireAdresseDTO getAdresse() {
