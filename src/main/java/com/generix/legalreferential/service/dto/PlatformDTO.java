@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.PlatformType;
+import com.generix.legalreferential.domain.enumeration.Statut;
+
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
@@ -23,8 +25,7 @@ public class PlatformDTO implements Serializable {
     private PlatformType platformType;
 
     @NotNull
-    @Size(max = 100)
-    private String platformStatus;
+    private Statut platformStatus;
 
     @NotNull
     @Size(max = 100)
@@ -76,11 +77,11 @@ public class PlatformDTO implements Serializable {
         this.platformType = platformType;
     }
 
-    public String getPlatformStatus() {
+    public Statut getPlatformStatus() {
         return this.platformStatus;
     }
 
-    public void setPlatformStatus(String platformStatus) {
+    public void setPlatformStatus(Statut platformStatus) {
         this.platformStatus = platformStatus;
     }
 

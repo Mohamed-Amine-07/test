@@ -2,6 +2,8 @@ package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.domain.enumeration.Statut;
+
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -12,7 +14,7 @@ public class RequestFlux14PlatformDTO {
 
     private Long idInstance;
     private Motif motif;
-    private String statut;
+    private Statut statut;
     private String typePlateforme;
     private String matriculePlateforme;
     private String sirenPlateforme;
@@ -42,11 +44,11 @@ public class RequestFlux14PlatformDTO {
         this.motif = motif;
     }
 
-    public String getStatut() {
+    public Statut getStatut() {
         return statut;
     }
 
-    public void setStatut(String statut) {
+    public void setStatut(Statut statut) {
         this.statut = statut;
     }
 

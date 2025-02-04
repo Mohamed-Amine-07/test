@@ -16,6 +16,8 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+
+import com.generix.legalreferential.domain.enumeration.Statut;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -43,9 +45,9 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     private PlatformType platformType;
 
     @NotNull
-    @Size(max = 100)
     @Column(name = "platform_status", length = 100, nullable = false)
-    private String platformStatus;
+    @Enumerated(EnumType.STRING)
+    private Statut platformStatus;
 
     @NotNull
     @Size(max = 100)
@@ -130,16 +132,17 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
         this.platformType = platformType;
     }
 
-    public String getPlatformStatus() {
-        return this.platformStatus;
-    }
 
-    public Platform platformStatus(String platformStatus) {
+    public Platform platformStatus(Statut platformStatus) {
         this.setPlatformStatus(platformStatus);
         return this;
     }
 
-    public void setPlatformStatus(String platformStatus) {
+    public Statut getPlatformStatus() {
+        return platformStatus;
+    }
+
+    public void setPlatformStatus(Statut platformStatus) {
         this.platformStatus = platformStatus;
     }
 
