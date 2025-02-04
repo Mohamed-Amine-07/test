@@ -84,7 +84,7 @@ public class AnnuaireAddressLineResourceIT {
     @Test
     void whenSirenNotFound() {
         PlatformDTO mockPlatform = new PlatformDTO();
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.empty());
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.empty());
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
         var exception = assertThrows(
             AnnuaireException.class,
@@ -107,7 +107,7 @@ public class AnnuaireAddressLineResourceIT {
     void whenSuffixeAndSiretAreProvided() {
         PlatformDTO mockPlatform = new PlatformDTO();
         SirenDTO mockSirenDTO = new SirenDTO();
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
 
         var exception = assertThrows(
@@ -139,9 +139,9 @@ public class AnnuaireAddressLineResourceIT {
         RoutingCodeDTO mockroutingCodeDTO = new RoutingCodeDTO();
         mockroutingCodeDTO.setFkRoutingCodeSiret(mocksiretDTO);
 
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
-        when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
+        when(siretService.findBySiretLatest("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
 
         var exception = assertThrows(
@@ -173,9 +173,9 @@ public class AnnuaireAddressLineResourceIT {
         RoutingCodeDTO mockroutingCodeDTO = new RoutingCodeDTO();
         mockroutingCodeDTO.setFkRoutingCodeSiret(mocksiretDTO);
 
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
-        when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
+        when(siretService.findBySiretLatest("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
         var exception = assertThrows(
             AnnuaireException.class,
@@ -206,9 +206,9 @@ public class AnnuaireAddressLineResourceIT {
         RoutingCodeDTO mockroutingCodeDTO = new RoutingCodeDTO();
         mockroutingCodeDTO.setFkRoutingCodeSiret(mocksiretDTO);
 
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
-        when(siretService.findBySiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
+        when(siretService.findBySiretLatest("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
         when(addressLineServiceImpl.isUniqueForPeriod(any(), any(), any(), any(), any(), any(), any())).thenReturn(false);
 

@@ -242,7 +242,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
 
         SirenDTO siren = sirenService
-            .findBySiren(sirenValue)
+            .findBySirenLatest(sirenValue)
             .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren", Status.BAD_REQUEST));
 
         if (suffixe != null && !suffixe.isEmpty() && siretValue != null && !siretValue.isEmpty()) {
@@ -267,7 +267,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         if (siretValue != null && !siretValue.isEmpty()) {
             SiretDTO siretDTO = siretService
-                .findBySiret(siretValue)
+                .findBySiretLatest(siretValue)
                 .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
 
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
