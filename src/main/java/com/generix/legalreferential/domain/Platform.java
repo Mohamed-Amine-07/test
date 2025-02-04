@@ -6,6 +6,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -15,6 +16,8 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
+
+import com.generix.legalreferential.domain.enumeration.Statut;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -32,7 +35,6 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "instance_id")
     private Long instanceID;
 
-    @NotNull
     @Size(max = 100)
     @Column(name = "platform_id", length = 100, nullable = false)
     private String platformID;
@@ -43,13 +45,15 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     private PlatformType platformType;
 
     @NotNull
-    @Size(max = 100)
     @Column(name = "platform_status", length = 100, nullable = false)
-    private String platformStatus;
+    @Enumerated(EnumType.STRING)
+    private Statut platformStatus;
+
     @NotNull
     @Size(max = 100)
     @Column(name = "platform_matricule", length = 100, nullable = false)
     private String platformMatricule;
+
     @NotNull
     @Size(max = 100)
     @Column(name = "platform_siren", length = 100, nullable = false)
@@ -78,7 +82,7 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "registration_end_date", nullable = false)
     private LocalDate registrationEndDate;
 
-    @OneToMany(mappedBy = "fkAddressLinePlatform")
+    @OneToMany(mappedBy = "fkAddressLinePlatform", cascade = CascadeType.ALL, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(
         value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },
@@ -128,16 +132,17 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
         this.platformType = platformType;
     }
 
-    public String getPlatformStatus() {
-        return this.platformStatus;
-    }
 
-    public Platform platformStatus(String platformStatus) {
+    public Platform platformStatus(Statut platformStatus) {
         this.setPlatformStatus(platformStatus);
         return this;
     }
 
-    public void setPlatformStatus(String platformStatus) {
+    public Statut getPlatformStatus() {
+        return platformStatus;
+    }
+
+    public void setPlatformStatus(Statut platformStatus) {
         this.platformStatus = platformStatus;
     }
 

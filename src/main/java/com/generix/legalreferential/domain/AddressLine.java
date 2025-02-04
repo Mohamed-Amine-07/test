@@ -49,6 +49,7 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "effective_end_date", columnDefinition = "DATE")
     private LocalDate effectiveEndDate;
+
     @NotNull
     @Column(name = "nature", length = 1, nullable = false)
     @Enumerated(EnumType.STRING)
@@ -298,22 +299,43 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
 
     @Override
     public String toString() {
-        return "AddressLine{" +
-            "instanceID=" + instanceID +
-            ", addressLineID='" + addressLineID + '\'' +
-            ", addressSuffix='" + addressSuffix + '\'' +
-            ", effectBeginDate=" + effectBeginDate +
-            ", effectEndDate=" + effectEndDate +
-            ", effectiveEndDate=" + effectiveEndDate +
-            ", nature=" + nature +
-            ", creationDate=" + creationDate +
-            ", creationBy='" + creationBy + '\'' +
-            ", lastModificationDate=" + lastModificationDate +
-            ", modifiedBy='" + modifiedBy + '\'' +
-            ", fkAddressLineRoutingCode=" + fkAddressLineRoutingCode +
-            ", fkAddressLineSiren=" + fkAddressLineSiren +
-            ", fkAddressLineSiret=" + fkAddressLineSiret +
-            ", fkAddressLinePlatform=" + fkAddressLinePlatform +
-            '}';
+        return (
+            "AddressLine{" +
+            "instanceID=" +
+            instanceID +
+            ", addressLineID='" +
+            addressLineID +
+            '\'' +
+            ", addressSuffix='" +
+            addressSuffix +
+            '\'' +
+            ", effectBeginDate=" +
+            effectBeginDate +
+            ", effectEndDate=" +
+            effectEndDate +
+            ", effectiveEndDate=" +
+            effectiveEndDate +
+            ", nature=" +
+            nature +
+            ", creationDate=" +
+            creationDate +
+            ", creationBy='" +
+            creationBy +
+            '\'' +
+            ", lastModificationDate=" +
+            lastModificationDate +
+            ", modifiedBy='" +
+            modifiedBy +
+            '\'' +
+            ", fkAddressLineRoutingCode=" +
+            fkAddressLineRoutingCode +
+            ", fkAddressLineSiren=" +
+            fkAddressLineSiren +
+            ", fkAddressLineSiret=" +
+            fkAddressLineSiret +
+            ", fkAddressLinePlatform=" +
+            fkAddressLinePlatform +
+            '}'
+        );
     }
 }

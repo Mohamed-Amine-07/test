@@ -3,11 +3,11 @@ package com.generix.legalreferential.service.dto.custom.request;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-
 import java.io.Serializable;
-@JsonIgnoreProperties(ignoreUnknown = false)
 
+@JsonIgnoreProperties(ignoreUnknown = false)
 public class AnnuaireAdressLineRequestBody implements Serializable {
+
     private static final long serialVersionUID = 1837392748392837483L;
 
     private PeriodeEffetDTO periodeEffet;

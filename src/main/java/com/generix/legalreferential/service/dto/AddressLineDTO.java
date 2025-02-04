@@ -1,13 +1,12 @@
 package com.generix.legalreferential.service.dto;
 
+import com.generix.legalreferential.domain.enumeration.Nature;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Objects;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
-
-import com.generix.legalreferential.domain.enumeration.Nature;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
@@ -22,7 +21,6 @@ public class AddressLineDTO implements Serializable {
     @NotNull
     @Size(max = 125)
     private String addressLineID;
-
 
     @Size(max = 100)
     private String addressSuffix;
@@ -51,6 +49,7 @@ public class AddressLineDTO implements Serializable {
 
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate effectiveEndDate;
+
     @NotNull
     private Nature nature;
 

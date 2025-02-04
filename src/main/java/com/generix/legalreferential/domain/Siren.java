@@ -6,6 +6,7 @@ import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -38,8 +39,8 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
     private String siren;
 
     @NotNull
-    @Size(max = 100)
-    @Column(name = "company_name", length = 100, nullable = false)
+    @Size(max = 150)
+    @Column(name = "company_name", length = 150, nullable = false)
     private String companyName;
 
     @NotNull
@@ -52,12 +53,12 @@ public class Siren extends AbstractAuditingEntity implements Serializable {
     @Column(name = "status", nullable = false)
     private Statut status;
 
-    @OneToMany(mappedBy = "fkSiretSiren")
+    @OneToMany(mappedBy = "fkSiretSiren", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "pkRoutingCodes", "pkAddressLines", "fkSiretSiren" }, allowSetters = true)
     private Set<Siret> pkSirets = new HashSet<>();
 
-    @OneToMany(mappedBy = "fkAddressLineSiren")
+    @OneToMany(mappedBy = "fkAddressLineSiren", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(
         value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },
