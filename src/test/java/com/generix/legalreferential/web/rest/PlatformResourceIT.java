@@ -17,6 +17,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.enumeration.PlatformType;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -55,8 +56,8 @@ public class PlatformResourceIT {
     private static final PlatformType DEFAULT_PLATFORM_TYPE = PlatformType.PPF;
     private static final PlatformType UPDATED_PLATFORM_TYPE = PlatformType.PDP;
 
-    private static final String DEFAULT_PLATFORM_STATUS = "AAAAAAAAAA";
-    private static final String UPDATED_PLATFORM_STATUS = "BBBBBBBBBB";
+    private static final Statut DEFAULT_PLATFORM_STATUS = Statut.A ;
+    private static final Statut UPDATED_PLATFORM_STATUS = Statut.I;
 
     private static final String DEFAULT_PLATFORM_SIREN = "AAAAAAAAAA";
     private static final String UPDATED_PLATFORM_SIREN = "BBBBBBBBBB";
@@ -229,8 +230,6 @@ public class PlatformResourceIT {
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeCreate);
     }
-
-
     @Test
     @Transactional
     void checkPlatformTypeIsRequired() throws Exception {
@@ -420,7 +419,7 @@ public class PlatformResourceIT {
             .andExpect(jsonPath("$.[*].instanceID").value(hasItem(this.platform.getInstanceID().intValue())))
             .andExpect(jsonPath("$.[*].platformID").value(hasItem(DEFAULT_PLATFORM_ID)))
             .andExpect(jsonPath("$.[*].platformType").value(hasItem(DEFAULT_PLATFORM_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].platformStatus").value(hasItem(DEFAULT_PLATFORM_STATUS)))
+            .andExpect(jsonPath("$.[*].platformStatus").value(hasItem(DEFAULT_PLATFORM_STATUS.toString())))
             .andExpect(jsonPath("$.[*].platformSiren").value(hasItem(DEFAULT_PLATFORM_SIREN)))
             .andExpect(jsonPath("$.[*].platformCompanyName").value(hasItem(DEFAULT_PLATFORM_COMPANY_NAME)))
             .andExpect(jsonPath("$.[*].platformCommercialName").value(hasItem(DEFAULT_PLATFORM_COMMERCIAL_NAME)))
@@ -442,7 +441,7 @@ public class PlatformResourceIT {
             .andExpect(jsonPath("$.instanceID").value(this.platform.getInstanceID().intValue()))
             .andExpect(jsonPath("$.platformID").value(DEFAULT_PLATFORM_ID))
             .andExpect(jsonPath("$.platformType").value(DEFAULT_PLATFORM_TYPE.toString()))
-            .andExpect(jsonPath("$.platformStatus").value(DEFAULT_PLATFORM_STATUS))
+            .andExpect(jsonPath("$.platformStatus").value(DEFAULT_PLATFORM_STATUS.toString()))
             .andExpect(jsonPath("$.platformSiren").value(DEFAULT_PLATFORM_SIREN))
             .andExpect(jsonPath("$.platformCompanyName").value(DEFAULT_PLATFORM_COMPANY_NAME))
             .andExpect(jsonPath("$.platformCommercialName").value(DEFAULT_PLATFORM_COMMERCIAL_NAME))
@@ -619,10 +618,10 @@ public class PlatformResourceIT {
         this.platformRepository.saveAndFlush(this.platform);
 
         // Get all the platformList where platformStatus contains DEFAULT_PLATFORM_STATUS
-        defaultPlatformShouldBeFound("platformStatus.contains=" + DEFAULT_PLATFORM_STATUS);
+        defaultPlatformShouldBeFound("platformStatus.equals=" + DEFAULT_PLATFORM_STATUS);
 
         // Get all the platformList where platformStatus contains UPDATED_PLATFORM_STATUS
-        defaultPlatformShouldNotBeFound("platformStatus.contains=" + UPDATED_PLATFORM_STATUS);
+        defaultPlatformShouldNotBeFound("platformStatus.equals=" + UPDATED_PLATFORM_STATUS);
     }
 
     @Test
@@ -632,10 +631,10 @@ public class PlatformResourceIT {
         this.platformRepository.saveAndFlush(this.platform);
 
         // Get all the platformList where platformStatus does not contain DEFAULT_PLATFORM_STATUS
-        defaultPlatformShouldNotBeFound("platformStatus.doesNotContain=" + DEFAULT_PLATFORM_STATUS);
+        defaultPlatformShouldNotBeFound("platformStatus.equals=" + DEFAULT_PLATFORM_STATUS);
 
         // Get all the platformList where platformStatus does not contain UPDATED_PLATFORM_STATUS
-        defaultPlatformShouldBeFound("platformStatus.doesNotContain=" + UPDATED_PLATFORM_STATUS);
+        defaultPlatformShouldBeFound("platformStatus.equals=" + UPDATED_PLATFORM_STATUS);
     }
 
     @Test
@@ -1117,7 +1116,7 @@ public class PlatformResourceIT {
             .andExpect(jsonPath("$.[*].instanceID").value(hasItem(this.platform.getInstanceID().intValue())))
             .andExpect(jsonPath("$.[*].platformID").value(hasItem(DEFAULT_PLATFORM_ID)))
             .andExpect(jsonPath("$.[*].platformType").value(hasItem(DEFAULT_PLATFORM_TYPE.toString())))
-            .andExpect(jsonPath("$.[*].platformStatus").value(hasItem(DEFAULT_PLATFORM_STATUS)))
+            .andExpect(jsonPath("$.[*].platformStatus").value(hasItem(DEFAULT_PLATFORM_STATUS.toString())))
             .andExpect(jsonPath("$.[*].platformSiren").value(hasItem(DEFAULT_PLATFORM_SIREN)))
             .andExpect(jsonPath("$.[*].platformCompanyName").value(hasItem(DEFAULT_PLATFORM_COMPANY_NAME)))
             .andExpect(jsonPath("$.[*].platformCommercialName").value(hasItem(DEFAULT_PLATFORM_COMMERCIAL_NAME)))

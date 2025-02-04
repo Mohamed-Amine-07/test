@@ -102,8 +102,9 @@ public class PlatformQueryService extends QueryService<Platform> {
                 specification = specification.and(buildSpecification(criteria.getPlatformType(), Platform_.platformType));
             }
             if (criteria.getPlatformStatus() != null) {
-                specification = specification.and(buildStringSpecification(criteria.getPlatformStatus(), Platform_.platformStatus));
+                specification = specification.and(buildSpecification(criteria.getPlatformStatus(), Platform_.platformStatus));
             }
+
             if (criteria.getPlatformSiren() != null) {
                 specification = specification.and(buildStringSpecification(criteria.getPlatformSiren(), Platform_.platformSiren));
             }

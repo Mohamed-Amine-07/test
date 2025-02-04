@@ -129,6 +129,7 @@ class AddressLineResourceIT {
         addressLine.setNature(Nature.D);
         addressLine.setIssuer(AddressLineResourceIT.DEFAULT_ISSUER);
         addressLine.setClientID(AddressLineResourceIT.DEFAULT_CLIENTID);
+        addressLine.setNature(Nature.D);
         addressLine.setOwner(AddressLineResourceIT.DEFAULT_OWNER);
         return addressLine;
     }
