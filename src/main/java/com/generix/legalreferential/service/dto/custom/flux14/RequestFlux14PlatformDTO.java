@@ -28,8 +28,10 @@ public class RequestFlux14PlatformDTO {
     @NotNull
     private String sirenPlateforme;
     @NotNull
+    @Size(min = 1 , max = 100)
     private String raisonSociale;
     @NotNull
+    @Size(min = 1 , max = 99)
     private String appellationCommerciale;
     @NotNull
     private String contactPlateforme;
