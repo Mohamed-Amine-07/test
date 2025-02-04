@@ -290,11 +290,11 @@ public class AnnuaireAddressLineMapper {
             );
         } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiret(
-                siretService.findBySiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
+                siretService.findBySiretLatest(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
             );
         } else if (informationAdressageFlux14DTO.getSirenDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiren(
-                sirenService.findBySiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
+                sirenService.findBySirenLatest(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
             );
         }
         addressLineDTO.setLastModificationDate(Instant.now());

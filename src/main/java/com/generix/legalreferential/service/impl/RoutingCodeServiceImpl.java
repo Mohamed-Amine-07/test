@@ -420,7 +420,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     ) {
         if (siret != null && !siret.isEmpty()) {
             siretService
-                .findBySiret(siret)
+                .findBySiretLatest(siret)
                 .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY));
         }
 

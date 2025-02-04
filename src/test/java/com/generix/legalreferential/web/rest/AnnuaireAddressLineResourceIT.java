@@ -88,7 +88,7 @@ public class AnnuaireAddressLineResourceIT {
     @Test
     void whenSirenNotFound() {
         PlatformDTO mockPlatform = new PlatformDTO();
-        when(sirenService.findBySiren("123456789")).thenReturn(Optional.empty());
+        when(sirenService.findBySirenLatest("123456789")).thenReturn(Optional.empty());
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
         var exception = assertThrows(
             AnnuaireException.class,
