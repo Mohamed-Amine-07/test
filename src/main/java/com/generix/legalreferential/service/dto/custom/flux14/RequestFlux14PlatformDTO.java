@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -11,15 +14,24 @@ import java.util.Objects;
  * A DTO for the {@link com.generix.legalreferential.domain.Platform} entity.
  */
 public class RequestFlux14PlatformDTO {
-
+    @NotNull
     private Long idInstance;
+    @NotNull
     private Motif motif;
+    @NotNull
     private Statut statut;
+    @NotNull
     private String typePlateforme;
+    @NotNull
+    @Pattern(regexp = "\\d{4}", message = "matricule plateforme must contain exactly 4 digits")
     private String matriculePlateforme;
+    @NotNull
     private String sirenPlateforme;
+    @NotNull
     private String raisonSociale;
+    @NotNull
     private String appellationCommerciale;
+    @NotNull
     private String contactPlateforme;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyyMMdd")

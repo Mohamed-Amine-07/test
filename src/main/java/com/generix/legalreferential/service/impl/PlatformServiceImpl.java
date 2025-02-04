@@ -4,7 +4,9 @@ import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
+import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
@@ -27,7 +29,7 @@ import org.zalando.problem.Status;
 public class PlatformServiceImpl implements PlatformService {
 
     private final Logger log = LoggerFactory.getLogger(PlatformServiceImpl.class);
-
+    private SirenService sirenService;
     private final PlatformRepository platformRepository;
 
     private final PlatformMapper platformMapper;
@@ -37,10 +39,12 @@ public class PlatformServiceImpl implements PlatformService {
     public PlatformServiceImpl(
         PlatformRepository platformRepository,
         PlatformMapper platformMapper,
+        SirenService sirenService,
         RequestPlatformMapper platformFlux14Mapper
     ) {
         this.platformRepository = platformRepository;
         this.platformMapper = platformMapper;
+        this.sirenService = sirenService;
         this.requestPlatformMapper = platformFlux14Mapper;
     }
 
@@ -100,10 +104,18 @@ public class PlatformServiceImpl implements PlatformService {
         log.debug("Request to get Platform : {}", matricule);
         return platformRepository.findByPlatformMatricule(matricule).map(platformMapper::toDto);
     }
-
+        public void validatePlatformPayload(String sirenValue){
+            if (sirenValue == null || sirenValue.isEmpty()) {
+                throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
+            }
+            sirenService
+                .findBySirenLatest(sirenValue)
+                .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+        }
     @Override
     public RequestFlux14PlatformDTO updatePlatformFlux14(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {
         log.debug("Request to update Platform with data from ppf: {}", requestFlux14PlatformDTO);
+        validatePlatformPayload(requestFlux14PlatformDTO.getSirenPlateforme());
         Platform platform = requestPlatformMapper.toPlatform(requestFlux14PlatformDTO);
 
         Motif motif = requestFlux14PlatformDTO.getMotif();
