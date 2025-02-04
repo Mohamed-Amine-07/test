@@ -26,7 +26,6 @@ public class RequestFlux14SiretDTO implements Serializable {
     private Statut statut;
 
     @NotNull
-    @NotNull
     @Size(min = 14, max = 14) // Ensure exactly 9 characters
     @Pattern(regexp = "\\d{14}", message = "Siren must contain exactly 14 digits")
     private String siret;
