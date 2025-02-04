@@ -259,7 +259,7 @@ public class AnnuaireAddressLineMapper {
                 .getInformationAdressage()
                 .setSiren(
                     siretService
-                        .findBySiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret())
+                        .findBySiretLatest(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret())
                         .get()
                         .getFkSiretSiren()
                         .getSiren()
@@ -324,9 +324,9 @@ public class AnnuaireAddressLineMapper {
                 routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
-            addressLineDTO.setFkAddressLineSiret(siretService.findBySiret(informationAnnuaire.getSiret()).orElse(null));
+            addressLineDTO.setFkAddressLineSiret(siretService.findBySiretLatest(informationAnnuaire.getSiret()).orElse(null));
         } else if (informationAnnuaire.getSiren() != null) {
-            addressLineDTO.setFkAddressLineSiren(sirenService.findBySiren(informationAnnuaire.getSiren()).orElse(null));
+            addressLineDTO.setFkAddressLineSiren(sirenService.findBySirenLatest(informationAnnuaire.getSiren()).orElse(null));
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
@@ -372,11 +372,11 @@ public class AnnuaireAddressLineMapper {
             );
         } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiret(
-                siretService.findBySiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
+                siretService.findBySiretLatest(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
             );
         } else if (informationAdressageFlux14DTO.getSirenDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiren(
-                sirenService.findBySiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
+                sirenService.findBySirenLatest(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
             );
         }
         addressLineDTO.setLastModificationDate(Instant.now());
