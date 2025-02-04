@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.feignClient.Interfaces;
 
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
@@ -34,7 +35,7 @@ public interface PPFInterfaceRoutingCode {
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,
-        @RequestBody AnnuaireCodeRoutageRequest updateBody
+        @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
     );
 
     @PatchMapping("/api/v2/code-routage/code-routage/{id-instance}")
@@ -42,7 +43,7 @@ public interface PPFInterfaceRoutingCode {
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,
-        @RequestBody AnnuaireCodeRoutageRequest updateBody
+        @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
     );
 
 

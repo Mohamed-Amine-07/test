@@ -7,6 +7,7 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseD
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.mapper.SiretMapper;
 import org.springframework.stereotype.Service;
 
@@ -45,9 +46,33 @@ public class AnnuaireRoutingCodeMapper {
             routingCode.setAddressCountrySubdivision(annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays());
             routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse().getLocalite());
             routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
-            routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getNatureEtablissement());
+            routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
             routingCode.setFkRoutingCodeSiret(siretService.findBysiret(annuaireCodeRoutageRequest.getSiret()));
 
+            return routingCode;
+        } else {
+            return null;
+        }
+    }
+
+    public RoutingCodeDTO AnnuaireCodeRoutageUpdateRequestToDto(RoutingCode existingRoutingCode , AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageUpdateRequest) {
+        if (null != annuaireCodeRoutageUpdateRequest) {
+            RoutingCodeDTO routingCode = new RoutingCodeDTO();
+            routingCode.setRoutingCodeID(existingRoutingCode.getRoutingCodeID());
+            routingCode.setFkRoutingCodeSiret(siretService.findBysiret(existingRoutingCode.getFkRoutingCodeSiret().getSiret()));
+            routingCode.setStatus(annuaireCodeRoutageUpdateRequest.getEtatAdministratif());
+            routingCode.setRoutingCodeLabel(annuaireCodeRoutageUpdateRequest.getLibelleCodeRoutage());
+            routingCode.setAddressLine1(annuaireCodeRoutageUpdateRequest.getAdresse().getLigneAdresse1());
+            routingCode.setAddressLine2(annuaireCodeRoutageUpdateRequest.getAdresse().getLigneAdresse2());
+            routingCode.setAddressLine3(annuaireCodeRoutageUpdateRequest.getAdresse().getLigneAdresse3());
+            routingCode.setAddressCountryCode(annuaireCodeRoutageUpdateRequest.getAdresse().getCodePays());
+            routingCode.setAddressCountryLabel(annuaireCodeRoutageUpdateRequest.getAdresse().getLibellePays());
+            routingCode.setAddressPostalCode(annuaireCodeRoutageUpdateRequest.getAdresse().getCodePostal());
+            routingCode.setRoutingCodeType(annuaireCodeRoutageUpdateRequest.getTypeIdentifiantRoutage());
+            routingCode.setAddressCountrySubdivision(annuaireCodeRoutageUpdateRequest.getAdresse().getSubDivisionPays());
+            routingCode.setAddressCity(annuaireCodeRoutageUpdateRequest.getAdresse().getLocalite());
+            routingCode.setAdministrativeStatus(annuaireCodeRoutageUpdateRequest.getEtatAdministratif().name());
+            routingCode.setLegalEngagementManagement(annuaireCodeRoutageUpdateRequest.getGestionEngagementJuridique());
             return routingCode;
         } else {
             return null;
@@ -125,12 +150,12 @@ public class AnnuaireRoutingCodeMapper {
 
 
 
-    public RoutingCodeDTO AnnuaireCodeRoutageRequestToEntity(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest, RoutingCode existingRoutingCode) {
+    public RoutingCodeDTO AnnuaireCodeRoutageRequestToEntity(AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageRequest, RoutingCode existingRoutingCode) {
         RoutingCodeDTO routingCode = new RoutingCodeDTO();
         if (annuaireCodeRoutageRequest == null) {
             return routingCode;
         }
-        routingCode.setRoutingCodeID(annuaireCodeRoutageRequest.getIdentifiantRoutage() != null ? annuaireCodeRoutageRequest.getIdentifiantRoutage() : existingRoutingCode.getRoutingCodeID());
+        routingCode.setRoutingCodeID(existingRoutingCode.getRoutingCodeID());
         routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif() != null ? annuaireCodeRoutageRequest.getEtatAdministratif() : existingRoutingCode.getStatus());
         routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage() != null ? annuaireCodeRoutageRequest.getLibelleCodeRoutage() : existingRoutingCode.getRoutingCodeLabel());
         routingCode.setAddressLine1(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() != null ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() : existingRoutingCode.getAddressLine1());
@@ -143,8 +168,8 @@ public class AnnuaireRoutingCodeMapper {
         routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getLocalite() != null ? annuaireCodeRoutageRequest.getAdresse().getLocalite() : existingRoutingCode.getAddressCity());
         routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() != null ? annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() : existingRoutingCode.getRoutingCodeType());
         routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique() != null ? annuaireCodeRoutageRequest.getGestionEngagementJuridique() : existingRoutingCode.getLegalEngagementManagement());
-        routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getNatureEtablissement() != null ? annuaireCodeRoutageRequest.getNatureEtablissement() : existingRoutingCode.getAdministrativeStatus());
-        routingCode.setFkRoutingCodeSiret(siretService.findBysiret(annuaireCodeRoutageRequest.getSiret()!= null ? annuaireCodeRoutageRequest.getSiret() : existingRoutingCode.getFkRoutingCodeSiret().getSiret()));
+        routingCode.setAdministrativeStatus(existingRoutingCode.getAdministrativeStatus());
+        routingCode.setFkRoutingCodeSiret(siretService.findBysiret(existingRoutingCode.getFkRoutingCodeSiret().getSiret()));
         routingCode.setInstanceID(existingRoutingCode.getInstanceID());
         return routingCode;
     }

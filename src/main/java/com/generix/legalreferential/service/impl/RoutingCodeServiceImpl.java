@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import static com.generix.legalreferential.config.Constants.*;
 
 import com.generix.legalreferential.domain.RoutingCode;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
@@ -211,17 +212,17 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     @Override
     @Transactional
-    public AnnuaireCodeRoutageResponse updateCodeRoutage(String language , Long idInstance, @Valid AnnuaireCodeRoutageRequest updateBody,
+    public AnnuaireCodeRoutageResponse updateCodeRoutage(String language , Long idInstance, @Valid AnnuaireCodeRoutageUpdateRequest updateBody,
         List<String> rattachements
     ) {
         log.debug("Request to update Code routage: {}", updateBody);
 
         try {
             // Update the routing code locally
-        RoutingCodeDTO routingCodeDTO =
-            routingCodeRepository.findByInstanceID(idInstance)
-                .map(el -> annuaireRoutingCodeMapper.AnnuaireCodeRoutageRequestToDto(updateBody))
-                .orElseThrow(() -> new EntityNotFoundException("Routing code not found"));
+            RoutingCodeDTO routingCodeDTO =
+                routingCodeRepository.findByInstanceID(idInstance)
+                    .map(el -> annuaireRoutingCodeMapper.AnnuaireCodeRoutageUpdateRequestToDto(el, updateBody))
+                    .orElseThrow(() -> new EntityNotFoundException("Routing code not found"));
             AnnuaireCodeRoutageResponse annuaireCodeRoutageResponse = null;
 
             if (ppfEnabled) {
@@ -260,7 +261,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     @Override
     @Transactional
-    public AnnuaireCodeRoutageResponse patchCodeRoutage( String language , Long idInstance, @Valid AnnuaireCodeRoutageRequest updateBody, List<String> rattachements) {
+    public AnnuaireCodeRoutageResponse patchCodeRoutage( String language , Long idInstance, @Valid AnnuaireCodeRoutageUpdateRequest updateBody, List<String> rattachements) {
         log.debug("Request to partially update Routing Code: {}", updateBody);
 
         try {
@@ -382,15 +383,13 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return response;
     }
 
-    private void checkBodyForPatch(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest) {
+    private void checkBodyForPatch(AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageRequest) {
         if (
             annuaireCodeRoutageRequest.getAdresse() == null &&
-            annuaireCodeRoutageRequest.getIdentifiantRoutage() == null &&
             annuaireCodeRoutageRequest.getGestionEngagementJuridique() == null &&
             annuaireCodeRoutageRequest.getLibelleCodeRoutage() == null &&
             annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() == null &&
-            annuaireCodeRoutageRequest.getEtatAdministratif() == null &&
-            annuaireCodeRoutageRequest.getNatureEtablissement() == null
+            annuaireCodeRoutageRequest.getEtatAdministratif() == null
         ) {
             throw new AnnuaireException(
                 "Les corps du request n'est pas valide ",
@@ -434,7 +433,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             );
         } else if (!typeIdentifiantRoutage.equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
             throw new AnnuaireException(
-                "Type Identifiant Routage doit être"+TYPE_IDENTIFIANT_ROUTAGE_CODE,
+                "Type Identifiant Routage doit être "+TYPE_IDENTIFIANT_ROUTAGE_CODE,
                 "Routing Code",
                 "TypeIdentifiantRoutage",
                 Status.UNPROCESSABLE_ENTITY

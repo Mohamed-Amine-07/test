@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingC
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import java.time.LocalDate;
@@ -69,9 +70,9 @@ public interface RoutingCodeService {
 
     AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance(Long idInstance, List<String> champs);
 
-    AnnuaireCodeRoutageResponse updateCodeRoutage(String language , Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse updateCodeRoutage(String language , Long idInstance, AnnuaireCodeRoutageUpdateRequest updateBody, List<String> rattachements);
 
-    AnnuaireCodeRoutageResponse patchCodeRoutage(String language , Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse patchCodeRoutage(String language , Long idInstance, AnnuaireCodeRoutageUpdateRequest updateBody, List<String> rattachements);
 
     Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(
         String siret,

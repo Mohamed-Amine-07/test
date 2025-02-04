@@ -6,7 +6,9 @@ import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeR
 import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeInclureInSiretAndSiren;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,6 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.zalando.problem.Status;
 import tech.jhipster.web.util.ResponseUtil;
 
 import javax.validation.Valid;
@@ -33,6 +36,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
 @RestController
 @RequestMapping("/api/v2/code-routage")
@@ -381,10 +386,16 @@ public class AnnuaireRoutingCodeResource {
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
 
-        @Valid @RequestBody AnnuaireCodeRoutageRequest updateBody) {
+        @Valid @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody) {
 
-        routingCodeService.validateRequestRoutingcode(updateBody.getSiret(),updateBody.getTypeIdentifiantRoutage(),updateBody.getIdentifiantRoutage(),true,idInstance);
-        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(language ,idInstance, updateBody, rattachements);
+        if (!updateBody.getTypeIdentifiantRoutage().equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
+            throw new AnnuaireException(
+                "Type Identifiant Routage doit être "+TYPE_IDENTIFIANT_ROUTAGE_CODE,
+                "Routing Code",
+                "TypeIdentifiantRoutage",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(language ,idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(updatedCodeRoutage);
     }
@@ -506,7 +517,7 @@ public class AnnuaireRoutingCodeResource {
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
 
-        @RequestBody AnnuaireCodeRoutageRequest updateBody) {
+        @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody) {
 
         AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(language ,idInstance, updateBody, rattachements);
 
