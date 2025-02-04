@@ -66,13 +66,15 @@ public class InformationAdressageDTO implements Serializable {
             throw new IllegalArgumentException("Le SIREN ne peut pas être null.");
         }
         identifiant.append(info.getSiren());
-
+        if (info.getSuffixeAdressage() != null) {
+            identifiant.append("_").append(info.getSuffixeAdressage());
+        }
         if (info.getSiret() != null) {
-            identifiant.append(info.getSiret());
+            identifiant.append("_").append(info.getSiret());
         }
 
         if (info.getIdentifiantRoutage() != null) {
-            identifiant.append(info.getIdentifiantRoutage());
+            identifiant.append("_").append(info.getIdentifiantRoutage());
         }
 
         return identifiant.toString();
