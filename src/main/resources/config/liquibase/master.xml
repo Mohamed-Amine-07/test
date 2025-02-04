@@ -78,5 +78,5 @@
   <include file="/config/liquibase/changelog/20250124163250_update_siret_code_postal.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250124182250_update_siren_company_name.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250203103710_update_platform_status_type.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
-
+  <include file="/config/liquibase/changelog/20250204143310_update_platform_type_size.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
