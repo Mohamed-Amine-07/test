@@ -1,10 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import java.io.Serializable;
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlRootElement;
+import javax.xml.bind.annotation.*;
 
 @XmlRootElement(name = "AnnuaireActualisation")
 @XmlAccessorType(XmlAccessType.FIELD)
@@ -15,6 +12,12 @@ public class AnnuaireActualisationXmlDTO implements Serializable {
 
     @XmlElement(name = "BlocLignesAnnuaire")
     private BlocLignesAnnuaireXmlDTO blocLignesAnnuaire;
+
+    @XmlAttribute(name = "xmlns:ac")
+    private String xmlnsAc = "annuaire-common";
+
+    @XmlAttribute(name = "xmlns:xsi")
+    private String xmlnsXsi = "http://www.w3.org/2001/XMLSchema-instance";
 
     public BlocCodesRoutageXmlDTO getBlocCodesRoutage() {
         return blocCodesRoutage;
@@ -30,5 +33,21 @@ public class AnnuaireActualisationXmlDTO implements Serializable {
 
     public void setBlocLignesAnnuaire(BlocLignesAnnuaireXmlDTO blocLignesAnnuaire) {
         this.blocLignesAnnuaire = blocLignesAnnuaire;
+    }
+
+    public String getXmlnsAc() {
+        return xmlnsAc;
+    }
+
+    public void setXmlnsAc(String xmlnsAc) {
+        this.xmlnsAc = xmlnsAc;
+    }
+
+    public String getXmlnsXsi() {
+        return xmlnsXsi;
+    }
+
+    public void setXmlnsXsi(String xmlnsXsi) {
+        this.xmlnsXsi = xmlnsXsi;
     }
 }
