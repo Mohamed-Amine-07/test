@@ -6,4 +6,6 @@ package com.generix.legalreferential.domain.enumeration;
 public enum PlatformType {
     PPF,
     PDP,
+    CPRO,
+    NA,
 }

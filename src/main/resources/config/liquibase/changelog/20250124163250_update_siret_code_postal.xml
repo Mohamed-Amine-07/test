@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+    ">
+
+    <changeSet id="20250124163250_update_siret_code_postal" author="Mansour SRIDI">
+        <modifyDataType
+            tableName="siret"
+            columnName="address_postal_code"
+            newDataType="varchar(10)"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,11 +1,9 @@
 package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.AddressLine;
-
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -21,7 +19,14 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         value = "SELECT adr1.instance_id " +
         "FROM address_line adr1 " +
         "WHERE " +
-        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) " +
+        "adr1.nature = 'D' AND " +
+        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) AND " +
+        "CURRENT_DATE >= adr1.effect_begin_date AND " +
+        "( " +
+        "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
+        ") " +
         "ORDER BY adr1.instance_id LIMIT ?4 OFFSET ?5",
         nativeQuery = true
     )
@@ -37,7 +42,14 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         value = "SELECT count(adr1.instance_id) " +
         "FROM address_line adr1 " +
         "WHERE " +
-        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) ",
+        "adr1.nature = 'D' AND " +
+        "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) AND " +
+        "CURRENT_DATE >= adr1.effect_begin_date AND " +
+        "( " +
+        "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
+        ")",
         nativeQuery = true
     )
     Long findAllIdByJustFieldsCount(boolean emptySuffixeAdressage, boolean suffixeAdressageOperator, String suffixeAdressage);
@@ -53,6 +65,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "LEFT JOIN siret st2 ON st2.instance_id = rt.fk_routing_code_siret_instance_id " +
         "LEFT JOIN siren sn3 ON sn3.instance_id = st2.fk_siret_siren_instance_id " +
         "WHERE " +
+        "adr1.nature = 'D' AND " +
         "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) " +
         "AND " +
         "( (true = ?4 ) OR ( (true = ?5) AND (pl.platform_type = ?6)) OR ( (false = ?5) AND ( upper(pl.platform_type) LIKE upper(?6) ) ) ) " +
@@ -147,7 +160,14 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "( (true = ?55 ) OR ( (true = ?56) AND (sn2.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn2.entity_type) LIKE upper(?57) ) ) ) " +
         "OR " +
         "( (true = ?55 ) OR ( (true = ?56) AND (sn3.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn3.entity_type) LIKE upper(?57) ) ) ) " +
-        ") ",
+        ") " +
+        "AND " +
+        "CURRENT_DATE >= adr1.effect_begin_date AND " +
+        "( " +
+        "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
+        ")",
         nativeQuery = true
     )
     List<Long> findAllIdsByAllFilters(
@@ -222,6 +242,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "LEFT JOIN siret st2 ON st2.instance_id = rt.fk_routing_code_siret_instance_id " +
         "LEFT JOIN siren sn3 ON sn3.instance_id = st2.fk_siret_siren_instance_id " +
         "WHERE " +
+        "adr1.nature = 'D' AND " +
         "( (true = ?1 ) OR ( (true = ?2) AND ( adr1.address_suffix = ?3)) OR ( (false = ?2) AND (upper(adr1.address_suffix) LIKE upper(?3) ) ) ) " +
         "AND " +
         "( (true = ?4 ) OR ( (true = ?5) AND (pl.platform_type = ?6)) OR ( (false = ?5) AND ( upper(pl.platform_type) LIKE upper(?6) ) ) ) " +
@@ -316,7 +337,14 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "( (true = ?55 ) OR ( (true = ?56) AND (sn2.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn2.entity_type) LIKE upper(?57) ) ) ) " +
         "OR " +
         "( (true = ?55 ) OR ( (true = ?56) AND (sn3.entity_type = ?57)) OR ( (false = ?56) AND ( upper(sn3.entity_type) LIKE upper(?57) ) ) ) " +
-        ") ",
+        ") " +
+        "AND " +
+        "CURRENT_DATE >= adr1.effect_begin_date AND " +
+        "( " +
+        "   (adr1.effective_end_date IS NOT NULL AND CURRENT_DATE < adr1.effective_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND CURRENT_DATE < adr1.effect_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
+        ")",
         nativeQuery = true
     )
     Long findAllIdsByAllFiltersCount(
@@ -383,44 +411,53 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         value = "SELECT adr1.* " +
         "FROM address_line adr1 " +
         "WHERE " +
-        "adr1.address_line_id = ?1 " +
-        "and " +
-        "(adr1.effect_begin_date < ?2 AND (adr1.effect_end_date IS NULL OR  adr1.effect_end_date > ?2 )) ",
+        "adr1.nature = 'D' AND " +
+        "adr1.address_line_id = ?1 AND " +
+        "?2 >= adr1.effect_begin_date AND " +
+        "( " +
+        "   (adr1.effective_end_date IS NOT NULL AND ?2 < adr1.effective_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NOT NULL AND ?2 < adr1.effect_end_date) OR " +
+        "   (adr1.effective_end_date IS NULL AND adr1.effect_end_date IS NULL) " +
+        ")",
         nativeQuery = true
     )
     Optional<AddressLine> findByIdentifiantAdressage(String identifiantAdressage, LocalDate dateObservation);
 
     Optional<AddressLine> findByInstanceID(Long instanceId);
 
-    @Query(
-        value = "SELECT MAX(adr1.instance_id) " +
-            "FROM address_line adr1",
-        nativeQuery = true
-    )
+    @Query(value = "SELECT MAX(adr1.instance_id) " + "FROM address_line adr1", nativeQuery = true)
     Long getMaxInstanceId();
 
-
-
-    @Query("SELECT al.instanceID " +
+    @Query(
+        "SELECT al.instanceID " +
         "FROM AddressLine al " +
         "LEFT JOIN al.fkAddressLineSiren siren " +
         "LEFT JOIN al.fkAddressLineSiret siret " +
         "LEFT JOIN al.fkAddressLineRoutingCode routingCode " +
-        "WHERE (?1 IS NULL OR siren.siren = ?1 )" +
+        "WHERE (?1 IS NULL OR siren.siren = ?1) " +
         "AND al.fkAddressLinePlatform.platformMatricule = ?7 " +
         "AND (?2 IS NULL OR al.addressSuffix = ?2) " +
         "AND (?3 IS NULL OR siret.siret = ?3) " +
         "AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
-        "AND ((al.effectBeginDate <= ?6 AND al.effectEndDate >= ?5) " +
-        "     OR (al.effectBeginDate <= ?5 AND al.effectEndDate >= ?6) " +
-        "     OR (al.effectBeginDate >= ?5 AND al.effectEndDate <= ?6))")
-    List<Long> findMatchingInstanceIds(String siren,
-                              String suffixe,
-                              String siret,
-                              String routingCode,
-                              LocalDate startDate,
-                              LocalDate endDate,
-                              String matriculePlatform);
+        "AND al.nature = 'D' " +
+        "AND (" +
+        "   ?5 >= al.effectBeginDate AND " +
+        "   (" +
+        "       (al.effectiveEndDate IS NOT NULL AND ?6 < al.effectiveEndDate) OR " +
+        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NOT NULL AND ?6 < al.effectEndDate) OR " +
+        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NULL) " +
+        "   )" +
+        ")"
+    )
+    List<Long> findMatchingInstanceIds(
+        String siren,
+        String suffixe,
+        String siret,
+        String routingCode,
+        LocalDate startDate,
+        LocalDate endDate,
+        String matriculePlatform
+    );
 
-
+    Optional<AddressLine> findByAddressLineIDAndEffectBeginDate(String addressLineID, LocalDate effectBeginDate);
 }

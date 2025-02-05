@@ -18,6 +18,7 @@ import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -127,6 +128,7 @@ class AddressLineResourceIT {
         addressLine.setInstanceID(100L);
         addressLine.setIssuer(AddressLineResourceIT.DEFAULT_ISSUER);
         addressLine.setClientID(AddressLineResourceIT.DEFAULT_CLIENTID);
+        addressLine.setNature(Nature.D);
         addressLine.setOwner(AddressLineResourceIT.DEFAULT_OWNER);
         return addressLine;
     }
@@ -1042,7 +1044,7 @@ class AddressLineResourceIT {
         RoutingCode fkAddressLineRoutingCode;
         if (TestUtil.findAll(this.em, RoutingCode.class).isEmpty()) {
             this.addressLineRepository.saveAndFlush(this.addressLine);
-            fkAddressLineRoutingCode = RoutingCodeResourceIT.createEntity(this.em);
+            fkAddressLineRoutingCode = RoutingCodeResourceIT.createEntity();
         } else {
             fkAddressLineRoutingCode = TestUtil.findAll(this.em, RoutingCode.class).get(0);
         }
@@ -1111,7 +1113,7 @@ class AddressLineResourceIT {
         Platform fkAddressLinePlatform;
         if (TestUtil.findAll(this.em, Platform.class).isEmpty()) {
             this.addressLineRepository.saveAndFlush(this.addressLine);
-            fkAddressLinePlatform = PlatformResourceIT.createEntity(this.em);
+            fkAddressLinePlatform = PlatformResourceIT.createEntity();
         } else {
             fkAddressLinePlatform = TestUtil.findAll(this.em, Platform.class).get(0);
         }

@@ -1,10 +1,13 @@
 package com.generix.legalreferential.domain;
 
+import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -51,7 +54,7 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @NotNull
     @Size(max = 100)
     @Column(name = "routing_code_type", length = 100, nullable = false)
-    private String routingCodeType;
+    private String routingCodeType = TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
     @NotNull
     @Size(max = 100)
@@ -97,12 +100,12 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @Column(name = "address_country_code", length = 10, nullable = false)
     private String addressCountryCode;
 
-    @NotNull
-    @Size(min = 0, max = 2, message = "The size must be between 0 and 2")
+    //@NotNull
+    //@Size(min = 0, max = 2, message = "The size must be between 0 and 2")
     @Column(name = "address_country_label", length = 2, nullable = false)
     private String addressCountryLabel;
 
-    @OneToMany(mappedBy = "fkAddressLineRoutingCode")
+    @OneToMany(mappedBy = "fkAddressLineRoutingCode", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(
         value = { "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLinePlatform" },

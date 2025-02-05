@@ -32,10 +32,6 @@ public final class Constants {
     public static final String ENTITY_TYPE = "entityType";
 
     public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "0224";
-    public static final String TYPE_IDENTIFIANT_SIREN = "0002";
-    public static final String TYPE_IDENTIFIANT_SIRET = "0009";
-    public static final String POST_FLUX13_BODY_EXAMPLE =
-        "{\"codesRoutage\":[{\"natureEtablissement\":\"Privée\",\"identifiantRoutage\":\"dcsc456sdcsdcs556\",\"siret\":\"70204275500240\",\"typeIdentifiantRoutage\":\"0224\",\"libelleCodeRoutage\":\"Libellé Code routage\",\"gestionEngagementJuridique\":true,\"etatAdministratif\":\"A\",\"adresse\":{\"ligneAdresse1\":\"16 BIS RUE HENRI BARBUSSE\",\"ligneAdresse2\":\"CEDEX 1\",\"ligneAdresse3\":\"Bâtiment le Callipso\",\"codePostal\":\"38100\",\"subDivisionPays\":\"Bretagne\",\"localite\":\"Grenoble\",\"codePays\":\"FR\"}}],\"lignesAdressage\":[{\"periodeEffet\":{\"dateDebutEffet\":\"2023-01-01\",\"dateFinEffet\":\"2023-01-31\"},\"informationAdressage\":{\"siren\":\"702042755\",\"siret\":\"70204275500240\",\"identifiantRoutage\":\"dcsc456sdcsdcs556\",\"suffixeAdressage\":\"dcsc456sdcsdcs556\",\"matriculePlateforme\":\"0145\"},\"operation\":\"Creation\"}]}\n";
 
     private Constants() {}
 }

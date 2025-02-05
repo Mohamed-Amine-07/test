@@ -65,8 +65,8 @@ public class RoutingCodeDTO implements Serializable {
     @Size(max = 10)
     private String addressCountryCode;
 
-    @NotNull
-    @Size(max = 2)
+    //@NotNull
+    //@Size(max = 2)
     private String addressCountryLabel;
 
     private SiretDTO fkRoutingCodeSiret;

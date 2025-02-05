@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.criteria;
 
 import com.generix.legalreferential.domain.enumeration.PlatformType;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
@@ -42,6 +43,22 @@ public class PlatformCriteria implements Serializable, Criteria {
         }
     }
 
+    public static class PlatformStatusFilter extends Filter<Statut> {
+
+        private static final long serialVersionUID = 6353750652191955202L;
+
+        public PlatformStatusFilter() {}
+
+        public PlatformStatusFilter(PlatformStatusFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public PlatformStatusFilter copy() {
+            return new PlatformStatusFilter(this);
+        }
+    }
+
     private static final long serialVersionUID = -264804075932648174L;
 
     private LongFilter instanceID;
@@ -50,7 +67,7 @@ public class PlatformCriteria implements Serializable, Criteria {
 
     private PlatformTypeFilter platformType;
 
-    private StringFilter platformStatus;
+    private PlatformStatusFilter platformStatus;
 
     private StringFilter platformSiren;
 
@@ -135,18 +152,18 @@ public class PlatformCriteria implements Serializable, Criteria {
         this.platformType = platformType;
     }
 
-    public StringFilter getPlatformStatus() {
-        return this.platformStatus;
+    public PlatformStatusFilter getPlatformStatus() {
+        return platformStatus;
     }
 
-    public StringFilter platformStatus() {
+    public PlatformStatusFilter platformStatus() {
         if (this.platformStatus == null) {
-            this.platformStatus = new StringFilter();
+            this.platformStatus = new PlatformStatusFilter();
         }
         return this.platformStatus;
     }
 
-    public void setPlatformStatus(StringFilter platformStatus) {
+    public void setPlatformStatus(PlatformStatusFilter platformStatus) {
         this.platformStatus = platformStatus;
     }
 

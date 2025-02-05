@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto;
 
+import com.generix.legalreferential.domain.enumeration.Nature;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -20,7 +21,6 @@ public class AddressLineDTO implements Serializable {
     @NotNull
     @Size(max = 125)
     private String addressLineID;
-
 
     @Size(max = 100)
     private String addressSuffix;
@@ -46,6 +46,12 @@ public class AddressLineDTO implements Serializable {
     @NotNull
     @Size(max = 50)
     private String modifiedBy;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate effectiveEndDate;
+
+    @NotNull
+    private Nature nature;
 
     private RoutingCodeDTO fkAddressLineRoutingCode;
 
@@ -157,6 +163,22 @@ public class AddressLineDTO implements Serializable {
 
     public void setFkAddressLinePlatform(PlatformDTO fkAddressLinePlatform) {
         this.fkAddressLinePlatform = fkAddressLinePlatform;
+    }
+
+    public LocalDate getEffectiveEndDate() {
+        return effectiveEndDate;
+    }
+
+    public Nature getNature() {
+        return nature;
+    }
+
+    public void setEffectiveEndDate(LocalDate effectiveEndDate) {
+        this.effectiveEndDate = effectiveEndDate;
+    }
+
+    public void setNature(Nature nature) {
+        this.nature = nature;
     }
 
     @Override

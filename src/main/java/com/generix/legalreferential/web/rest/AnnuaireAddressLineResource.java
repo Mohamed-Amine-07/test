@@ -6,6 +6,7 @@ import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineIn
 import com.generix.legalreferential.service.dto.custom.enumeration.AdresseLineFielsToDisplay;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
@@ -26,6 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -384,7 +386,7 @@ public class AnnuaireAddressLineResource {
                 "    \"dateDebutEffet\": \"2023-01-01\",\n" +
                 "    \"dateFinEffet\": \"2023-01-31\"\n" +
                 "  },\n" +
-                "  \"informationAnnuaire\": {\n" +
+                "  \"informationAdressage\": {\n" +
                 "    \"siren\": \"702042755\",\n" +
                 "    \"siret\": \"70204275500240\",\n" +
                 "    \"identifiantRoutage\": \"dcsc456sdcsdcs556\",\n" +
@@ -402,7 +404,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String language,
-        @RequestParam(value = "PPF-Rattachements", required = true) @Parameter(
+        @RequestParam(value = "PPF-Rattachements", required = false) @Parameter(
             description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
@@ -732,7 +734,7 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Succès de la demande.",
-                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineRequestResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -793,7 +795,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody
+        @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     ) {
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody, rattachements);
         return ResponseEntity.ok(updatedLine);
@@ -806,7 +808,7 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Succès de la demande.",
-                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineDTO.class))
+                content = @Content(schema = @Schema(implementation = AnnuaireAddressLineRequestResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -867,7 +869,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLineRequestBody updateBody
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     ) {
         addressLineService.validateRequestForAdresseLine(
             updateBody.getInformationAdressage().getSiren(),
@@ -877,7 +879,7 @@ public class AnnuaireAddressLineResource {
             updateBody.getInformationAdressage().getSuffixeAdressage(),
             updateBody.getPeriodeEffet().getDateDebutEffet(),
             updateBody.getPeriodeEffet().getDateFinEffet(),
-            Boolean.TRUE
+            Boolean.FALSE
         );
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(
             idInstance,

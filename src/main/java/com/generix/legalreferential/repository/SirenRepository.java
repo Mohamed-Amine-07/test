@@ -2,10 +2,12 @@ package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.Siren;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -23,17 +25,41 @@ public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecific
         "LEFT JOIN address_line ad3 ON ad3.fk_address_line_routing_code_instance_id = rt1.instance_id " +
         "WHERE " +
         "sn.siren = ?1 " +
-        "and ( " +
-        "(ad1.effect_begin_date < ?2 AND (ad1.effect_end_date IS NULL OR  ad1.effect_end_date > ?2 )) " +
-        "OR " +
-        "(ad2.effect_begin_date < ?2 AND (ad2.effect_end_date IS NULL OR  ad2.effect_end_date > ?2 )) " +
-        "OR " +
-        "(ad3.effect_begin_date < ?2 AND (ad3.effect_end_date IS NULL OR  ad3.effect_end_date > ?2 )) " +
-        ") ",
+        "AND (" +
+        "   (" +
+        "       (ad1.effect_begin_date <= ?2 AND " +
+        "           (" +
+        "               (ad1.effective_end_date IS NOT NULL AND ?2 <= ad1.effective_end_date) OR " +
+        "               (ad1.effective_end_date IS NULL AND ad1.effect_end_date IS NOT NULL AND ?2 <= ad1.effect_end_date) OR " +
+        "               (ad1.effective_end_date IS NULL AND ad1.effect_end_date IS NULL) " +
+        "           )" +
+        "       )" +
+        "   ) OR " +
+        "   (" +
+        "       (ad2.effect_begin_date <= ?2 AND " +
+        "           (" +
+        "               (ad2.effective_end_date IS NOT NULL AND ?2 <= ad2.effective_end_date) OR " +
+        "               (ad2.effective_end_date IS NULL AND ad2.effect_end_date IS NOT NULL AND ?2 <= ad2.effect_end_date) OR " +
+        "               (ad2.effective_end_date IS NULL AND ad2.effect_end_date IS NULL) " +
+        "           )" +
+        "       )" +
+        "   ) OR " +
+        "   (" +
+        "       (ad3.effect_begin_date <= ?2 AND " +
+        "           (" +
+        "               (ad3.effective_end_date IS NOT NULL AND ?2 <= ad3.effective_end_date) OR " +
+        "               (ad3.effective_end_date IS NULL AND ad3.effect_end_date IS NOT NULL AND ?2 <= ad3.effect_end_date) OR " +
+        "               (ad3.effective_end_date IS NULL AND ad3.effect_end_date IS NULL) " +
+        "           )" +
+        "       )" +
+        "   )" +
+        ")",
         nativeQuery = true
     )
     Optional<Siren> findByCodeInseeAndEnvigueur(String sirenNum, LocalDate dateObservation);
 
+    Optional<Siren> findBySiren(String siren);
 
-    Optional<Siren> findBySiren (String siren);
+    @Query("SELECT s FROM Siren s WHERE s.siren = :siren ORDER BY s.instanceID DESC")
+    List<Siren> findLatestSiren(@Param("siren") String siren);
 }
