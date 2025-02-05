@@ -377,6 +377,17 @@
       <scope>test</scope>
     </dependency>
     <!-- jhipster-needle-maven-add-dependency -->
+
+      <dependency>
+          <groupId>org.springframework.cloud</groupId>
+          <artifactId>spring-cloud-starter-openfeign</artifactId>
+      </dependency>
+      <dependency>
+          <groupId>com.hierynomus</groupId>
+          <artifactId>sshj</artifactId>
+          <version>0.38.0</version>
+      </dependency>
+
   </dependencies>
 
   <build>

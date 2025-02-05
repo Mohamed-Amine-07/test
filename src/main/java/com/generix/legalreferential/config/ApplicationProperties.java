@@ -1,6 +1,5 @@
 package com.generix.legalreferential.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -13,7 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class ApplicationProperties {
 
     private final Csp csp = new Csp();
-    private final Data data = new Data();
+    private final Data data = new Data(); // Ajout de la configuration 'data'
     private String code;
 
     public Csp getCsp() {
@@ -45,16 +44,80 @@ public class ApplicationProperties {
         }
     }
 
+    // Nouvelle classe pour les propriétés 'application.data'
     public static class Data {
 
-        private String dir;
+        private String localErrorDirectory;
+        private String localOutDirectory;
+        private final Sftp sftp = new Sftp();
 
-        public String getDir() {
-            return dir;
+        public String getLocalErrorDirectory() {
+            return localErrorDirectory;
         }
 
-        public void setDir(String dir) {
-            this.dir = dir;
+        public void setLocalErrorDirectory(String localErrorDirectory) {
+            this.localErrorDirectory = localErrorDirectory;
+        }
+
+        public String getLocalOutDirectory() {
+            return localOutDirectory;
+        }
+
+        public void setLocalOutDirectory(String localOutDirectory) {
+            this.localOutDirectory = localOutDirectory;
+        }
+
+        public Sftp getSftp() {
+            return sftp;
+        }
+
+        public static class Sftp {
+
+            private String host;
+            private int port;
+            private String username;
+            private String password;
+            private String remoteDirectory;
+
+            public String getHost() {
+                return host;
+            }
+
+            public void setHost(String host) {
+                this.host = host;
+            }
+
+            public int getPort() {
+                return port;
+            }
+
+            public void setPort(int port) {
+                this.port = port;
+            }
+
+            public String getUsername() {
+                return username;
+            }
+
+            public void setUsername(String username) {
+                this.username = username;
+            }
+
+            public String getPassword() {
+                return password;
+            }
+
+            public void setPassword(String password) {
+                this.password = password;
+            }
+
+            public String getRemoteDirectory() {
+                return remoteDirectory;
+            }
+
+            public void setRemoteDirectory(String remoteDirectory) {
+                this.remoteDirectory = remoteDirectory;
+            }
         }
     }
 }

@@ -312,6 +312,16 @@ jhipster:
 application:
   csp:
     url_auth_server: staging_url
+  data:
+    local-out-directory: /c:/generyxWs/legalreferential/out
+    local-error-directory: /c:/generyxWs/legalreferential/error
+    sftp:
+      host: eu-central-1.sftpcloud.io
+      port: 22
+      username: b5cfeb967750452cafeecb0a09216378
+      password: 4Vj4RxjbY8ZNeacess8ts8JvF00c9Cz1
+      remote-directory: /flux13/in/
+  code: 'CCCCCC'
 ppf:
   base-url: https://legalref-api.test.apps.generix.biz/
   enabled: true

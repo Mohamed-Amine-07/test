@@ -3,7 +3,7 @@ package com.generix.legalreferential.service.impl;
 import static java.lang.String.format;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.generix.legalreferential.config.ApplicationProperties;
+import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.service.*;
@@ -24,6 +24,7 @@ import javax.xml.bind.JAXBContext;
 import javax.xml.bind.Marshaller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
@@ -35,17 +36,20 @@ import org.zalando.problem.Status;
 @Transactional
 public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
+    @Value("${application.code}")
+    private String applicationCode;
+
     private final Logger log = LoggerFactory.getLogger(ExtentionFlux13ServiceImpl.class);
 
     private final TrackingService trackingService;
 
-    private final ApplicationProperties applicationProperties;
+    private SftpServiceConfiguration sftpServiceConfiguration;
 
-    private static final String FILE_NAME_PATH = "%s/flux13_RequestId_%s_%s.xml";
+    private static final String FILE_NAME_PATH = "flux13_RequestId_%s_%s.xml";
 
-    ExtentionFlux13ServiceImpl(TrackingService trackingService, ApplicationProperties applicationProperties) {
+    ExtentionFlux13ServiceImpl(TrackingService trackingService, SftpServiceConfiguration sftpServiceConfiguration) {
         this.trackingService = trackingService;
-        this.applicationProperties = applicationProperties;
+        this.sftpServiceConfiguration = sftpServiceConfiguration;
     }
 
     @Override
@@ -64,28 +68,27 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         }
 
         // 2. create flux 13 xml file
-        File directory = new File(applicationProperties.getData().getDir());
-
-        if (!directory.exists()) {
-            boolean created = directory.mkdirs();
-            if (!created) {
-                throw new IOException("Failed to create directory: " + applicationProperties.getData().getDir());
-            }
-        }
+        //        File directory = new File(applicationProperties.getData().getDir());
+        //
+        //        if (!directory.exists()) {
+        //            boolean created = directory.mkdirs();
+        //            if (!created) {
+        //                throw new IOException("Failed to create directory: " + applicationProperties.getData().getDir());
+        //            }
+        //        }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-        String filePath = String.format(
-            FILE_NAME_PATH,
-            applicationProperties.getData().getDir(),
-            currentDate.format(formatter),
-            applicationProperties.getCode()
-        );
-        File xmlFile = convertJsonToXmlFile(annuaireActualisationRequestDTO, filePath);
+        String fileName = String.format(FILE_NAME_PATH, currentDate.format(formatter), applicationCode);
+
+        File xmlFile = convertJsonToXmlFile(annuaireActualisationRequestDTO, fileName);
 
         if (!xmlFile.exists()) {
-            throw new IOException("Failed to generate XML File at: " + applicationProperties.getData().getDir());
+            throw new IOException("Failed to generate XML File: " + fileName);
         }
 
-        return new AnnuaireActualisationServiceResponseDTO(trackingDTO, xmlFile.getAbsolutePath());
+        // 2. trasfert flux 13 xml file to depot
+        String fileAbsolutePath = sftpServiceConfiguration.transferFile(xmlFile);
+
+        return new AnnuaireActualisationServiceResponseDTO(trackingDTO, fileAbsolutePath);
     }
 
     /**

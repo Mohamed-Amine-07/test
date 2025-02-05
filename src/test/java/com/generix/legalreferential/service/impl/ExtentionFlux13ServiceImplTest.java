@@ -6,39 +6,36 @@ import static org.mockito.Mockito.*;
 import static org.testng.AssertJUnit.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.generix.legalreferential.config.ApplicationProperties;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.web.rest.TestUtil;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.UUID;
 import javax.sql.rowset.serial.SerialBlob;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Value;
 import org.zalando.problem.Status;
 
 @ExtendWith(MockitoExtension.class)
 class ExtentionFlux13ServiceImplTest {
 
-    @Mock
-    private TrackingService trackingService;
+    @Value("${application.code}")
+    private String applicationCode;
 
     @Mock
-    private ApplicationProperties applicationProperties;
+    private TrackingService trackingService;
 
     @InjectMocks
     private ExtentionFlux13ServiceImpl extentionFlux13Service;
@@ -46,20 +43,12 @@ class ExtentionFlux13ServiceImplTest {
     private AnnuaireActualisationRequestDTO requestDTO;
     private TrackingDTO trackingDTO;
 
-    ApplicationProperties.Data data;
-
     @BeforeEach
     void setUp() throws Exception {
         requestDTO = new AnnuaireActualisationRequestDTO(); // Mock request DTO
         String jsonPayload = new ObjectMapper().writeValueAsString(requestDTO);
         Blob requestContent = new SerialBlob(jsonPayload.getBytes(StandardCharsets.UTF_8));
         trackingDTO = new TrackingDTO(LocalDateTime.now(), "12345678901234", new SerialBlob(requestContent), RequestStatus.PENDING);
-
-        // Mock Application Properties
-        data = new ApplicationProperties.Data();
-        data.setDir("test-dir");
-        lenient().when(applicationProperties.getData()).thenReturn(data);
-        lenient().when(applicationProperties.getCode()).thenReturn("testCode");
 
         // Mock Tracking Service Save
         lenient().when(trackingService.save(any(TrackingDTO.class))).thenReturn(trackingDTO);
@@ -118,27 +107,5 @@ class ExtentionFlux13ServiceImplTest {
 
         assertEquals(Status.INTERNAL_SERVER_ERROR, thrown.getStatus());
         verify(trackingService, times(1)).save(any(TrackingDTO.class));
-    }
-
-    @Test
-    void testDirectoryCreationFailure() {
-        // Mock directory creation failure
-        when(applicationProperties.getData())
-            .thenReturn(
-                new ApplicationProperties.Data() {
-                    @Override
-                    public String getDir() {
-                        return "/invalidPath?>";
-                    }
-                }
-            );
-
-        // Act & Assert
-        IOException thrown = assertThrows(
-            IOException.class,
-            () -> extentionFlux13Service.actualisationAnnuaire(requestDTO, "12345678901234")
-        );
-
-        assertTrue(thrown.getMessage().contains("Failed to create directory"));
     }
 }

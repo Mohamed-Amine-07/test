@@ -12,5 +12,12 @@ application:
   csp:
     url_auth_server: %URL_STAGING%
   data:
-    dir: %LEGALREF_DATA_DIR_PATH%
+    local-out-directory: %LOCAL_OUT_DIRECTORY%
+    local-error-directory: %LOCAL_ERROR_DIRECTORY%j
+    sftp:
+      host: %SFTP_HOST%
+      port: 22
+      username: %SFTP_USER%
+      password: %SFTP_PASSWORD%
+      remote-directory: %SFTP_REMOTE_PATH%
   code: %LEGALREF_APP_CODE%
