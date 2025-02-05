@@ -134,7 +134,7 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
             .with(TITRE_KEY, "Method argument not valid")
             .withStatus(defaultConstraintViolationStatus())
             .with(STATUS_KEY, defaultConstraintViolationStatus())
-            .with(FIELD_ERRORS_KEY, fieldErrors)
+            .with(DETAIL_KEY, fieldErrors)
             .build();
         return create(ex, problem, request);
     }

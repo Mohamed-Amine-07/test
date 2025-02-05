@@ -1,12 +1,14 @@
 package com.generix.legalreferential.domain;
 
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.io.Serializable;
 import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
@@ -33,8 +35,7 @@ public class Tracking implements Serializable {
     private LocalDateTime requestDate;
 
     @NotNull
-    @Size(max = 14)
-    @Column(name = "requester_siren", length = 14)
+    @SirenNumberConstraint
     private String requesterSiren;
 
     @Lob

@@ -13,6 +13,10 @@ public class BlocCodesRoutageXmlDTO implements Serializable {
     @XmlElement(name = "CodesRoutage")
     private List<CodeRoutageXmlDTO> codesRoutage;
 
+    public BlocCodesRoutageXmlDTO(List<CodeRoutageXmlDTO> codesRoutage) {
+        this.codesRoutage = codesRoutage;
+    }
+
     public List<CodeRoutageXmlDTO> getCodesRoutage() {
         return codesRoutage;
     }

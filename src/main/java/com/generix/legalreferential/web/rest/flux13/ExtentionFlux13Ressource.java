@@ -1,11 +1,13 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.flux13;
 
-import static com.generix.legalreferential.config.Constants.POST_FLUX13_BODY_EXAMPLE;
+import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.ExtentionFlux13Service;
-import com.generix.legalreferential.service.dto.TrackingDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -15,17 +17,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.UUID;
 import javax.validation.Valid;
-import javax.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+@Validated
 @RestController
 @RequestMapping("/lignes-annuaire-et-codes-routage")
 @Tag(name = "Extensions Flux 13", description = "Extensions Flux 13")
@@ -35,9 +38,6 @@ public class ExtentionFlux13Ressource {
 
     private final ExtentionFlux13Service extentionFlux13Service;
 
-    @Autowired
-    private Validator validator;
-
     public ExtentionFlux13Ressource(ExtentionFlux13Service extentionFlux13Service) {
         this.extentionFlux13Service = extentionFlux13Service;
     }
@@ -46,7 +46,7 @@ public class ExtentionFlux13Ressource {
     //@formatter:off
     @ApiResponses(
         value = {
-            @ApiResponse(responseCode = "202", description = "Réponse à une demande d'insertion par lot", content = @Content(mediaType = "application/json", schema = @Schema(implementation = AddressLineRoutingCodeResponseDTO.class))),
+            @ApiResponse(responseCode = "202", description = "Réponse à une demande d'insertion par lot", content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireActualisationResponseDTO.class))),
             @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.", content = @Content(schema = @Schema(hidden = true))),
             @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.", content = @Content(schema = @Schema(hidden = true))),
             @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur comprend la requête mais la refuse ou l'accès n'est pas autorisé.", content = @Content(schema = @Schema(hidden = true))),
@@ -63,31 +63,37 @@ public class ExtentionFlux13Ressource {
     @Operation(
         summary = "Dépot multiple de codes routages et de lignes d'annuaire",
         description = "Dépot multiple de codes routages et de lignes d'annuaire",
+        operationId = "1",
         parameters = {
-            @Parameter(in = ParameterIn.HEADER, name = "Siren-Demandeur", description = "Indique le numéro de la SIREN.", schema = @Schema(type = "string", example = "702042755", pattern = "^\\d{9}$") ),
+            @Parameter(in = ParameterIn.HEADER, name = "Siren-Demandeur", description = "Indique le numéro de la SIREN.", schema = @Schema(type = "string", example = "702042755") ),
             @Parameter(in = ParameterIn.HEADER, name = "Request-Id", description = "Header parameter used to correlate logs from several components", schema = @Schema(type = "string", format = "uuid")),
         },
-        requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AddressLineRoutingCodeRequestDTO.class), examples = @ExampleObject(value = POST_FLUX13_BODY_EXAMPLE)))
+        requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AnnuaireActualisationRequestDTO.class), examples = @ExampleObject(value = ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
-    public ResponseEntity<?> createMultipleRoutingCodesAddressLineRest(
-        @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") @Valid String sirenDemandeur,
-        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid String requestId,
-        @RequestBody @Valid AddressLineRoutingCodeRequestDTO addressLineRoutingCodeRequestDTO
+    public ResponseEntity<AnnuaireActualisationResponseDTO> actualisationAnnuaireRest(
+        @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") @Valid @SirenNumberConstraint String sirenDemandeur,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid UUID requestId,
+        @RequestBody @Valid AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO
     ) throws Exception {
-        log.info("REST request to generate an xml file with multiple routing codes and address lines");
+        requestId = UUID.fromString(RequestIdAspect.getRequestId());
+        log.info("REST request to generate an xml file with multiple routing codes and address lines with requestId: {}", requestId);
 
-        TrackingDTO trackingDTO = extentionFlux13Service.createMultipleRoutingCodesAddressLine(
-            addressLineRoutingCodeRequestDTO,
+        AnnuaireActualisationServiceResponseDTO annuaireActualisationServiceResponseDTO = extentionFlux13Service.actualisationAnnuaire(
+            annuaireActualisationRequestDTO,
             sirenDemandeur
         );
 
-        log.info("Generating xml file with address lines and routing codes has been done successfully");
+        log.info(
+            "Generating xml file with address lines and routing codes has been done successfully at: {} for REST request with requestId: {} ",
+            annuaireActualisationServiceResponseDTO.getXmlFilePath(),
+            requestId
+        );
 
-        AddressLineRoutingCodeResponseDTO addressLineRoutingCodeResponseDTO = new AddressLineRoutingCodeResponseDTO();
-        addressLineRoutingCodeResponseDTO.setIdDemandeDepot(trackingDTO.getRequestId());
+        AnnuaireActualisationResponseDTO annuaireActualisationResponseDTO = new AnnuaireActualisationResponseDTO();
+        annuaireActualisationResponseDTO.setIdDemandeDepot(annuaireActualisationServiceResponseDTO.getTrackingDTO().getRequestId());
 
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(addressLineRoutingCodeResponseDTO);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(annuaireActualisationResponseDTO);
     }
 }

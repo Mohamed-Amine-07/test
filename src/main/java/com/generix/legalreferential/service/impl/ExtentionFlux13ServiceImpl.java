@@ -8,10 +8,11 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.TrackingDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AddressLineRoutingCodeRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.mapper.flux13.AddressLineRoutingCodeDtoXmlMapper;
+import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -40,7 +41,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final ApplicationProperties applicationProperties;
 
-    private static final String FILE_NAME_PATH = "%s/flux13_RequestId_%s!_%s.xml";
+    private static final String FILE_NAME_PATH = "%s/flux13_RequestId_%s_%s.xml";
 
     ExtentionFlux13ServiceImpl(TrackingService trackingService, ApplicationProperties applicationProperties) {
         this.trackingService = trackingService;
@@ -48,23 +49,18 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
     }
 
     @Override
-    public TrackingDTO createMultipleRoutingCodesAddressLine(
-        AddressLineRoutingCodeRequestDTO addressLineRoutingCodeRequestDTO,
+    public AnnuaireActualisationServiceResponseDTO actualisationAnnuaire(
+        AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO,
         String sirenDemandeur
     ) throws Exception {
         // 1. save request
         LocalDateTime currentDate = LocalDateTime.now();
-        String jsonPayload = new ObjectMapper().writeValueAsString(addressLineRoutingCodeRequestDTO);
+        String jsonPayload = new ObjectMapper().writeValueAsString(annuaireActualisationRequestDTO);
         Blob requestContent = new SerialBlob(jsonPayload.getBytes(StandardCharsets.UTF_8));
         TrackingDTO trackingDTO = new TrackingDTO(currentDate, sirenDemandeur, requestContent, RequestStatus.PENDING);
         trackingDTO = trackingService.save(trackingDTO);
         if (trackingDTO == null) {
-            throw new AnnuaireException(
-                "Unable to create Tracking Request due to an unexpected error",
-                "Tracking",
-                "serviceError",
-                Status.INTERNAL_SERVER_ERROR
-            );
+            throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to create Tracking Request due to an unexpected error", null);
         }
 
         // 2. create flux 13 xml file
@@ -83,9 +79,13 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             currentDate.format(formatter),
             applicationProperties.getCode()
         );
-        File xmlFile = convertJsonToXmlFile(addressLineRoutingCodeRequestDTO, filePath);
-        log.debug("Flux13 xml file generated successfully at: " + xmlFile.getAbsolutePath());
-        return trackingDTO;
+        File xmlFile = convertJsonToXmlFile(annuaireActualisationRequestDTO, filePath);
+
+        if (!xmlFile.exists()) {
+            throw new IOException("Failed to generate XML File at: " + applicationProperties.getData().getDir());
+        }
+
+        return new AnnuaireActualisationServiceResponseDTO(trackingDTO, xmlFile.getAbsolutePath());
     }
 
     /**
@@ -96,9 +96,9 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      * @return The generated XML file.
      * @throws Exception If any error occurs during conversion.
      */
-    private static File convertJsonToXmlFile(AddressLineRoutingCodeRequestDTO requestDTO, String filePath) throws Exception {
+    private static File convertJsonToXmlFile(AnnuaireActualisationRequestDTO requestDTO, String filePath) throws Exception {
         // Use MapStruct to map DTO to JAXB-annotated classes
-        AnnuaireActualisationXmlDTO annuaireActualisation = AddressLineRoutingCodeDtoXmlMapper.INSTANCE.mapToAnnuaireActualisation(
+        AnnuaireActualisationXmlDTO annuaireActualisation = AnnuaireActualisationDtoXmlMapper.INSTANCE.mapToAnnuaireActualisationXmlDTO(
             requestDTO
         );
 

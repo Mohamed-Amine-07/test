@@ -107,3 +107,6 @@ tokenvalidator:
 application:
   csp:
     url_auth_server: staging_url
+  data:
+    dir: /c:/generyxWs/legalreferential
+  code: 'CCCCCC'

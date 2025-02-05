@@ -1,10 +1,12 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
+import com.generix.legalreferential.service.dto.validation.AnnuaireActualisationRequestDTOConstraint;
 import java.io.Serializable;
 import java.util.List;
 import javax.validation.Valid;
 
-public class AddressLineRoutingCodeRequestDTO implements Serializable {
+@AnnuaireActualisationRequestDTOConstraint
+public class AnnuaireActualisationRequestDTO implements Serializable {
 
     @Valid
     private List<CodeRoutageRequestDTO> codesRoutage;

@@ -1,55 +1,57 @@
 package com.generix.legalreferential.config;
 
+import static org.springdoc.core.Constants.DEFAULT_GROUP_NAME;
+
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.springdoc.core.GroupedOpenApi;
 import org.springdoc.core.customizers.OpenApiCustomiser;
+import org.springdoc.core.customizers.OperationCustomizer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import tech.jhipster.config.JHipsterConstants;
-import tech.jhipster.config.JHipsterProperties;
-import tech.jhipster.config.apidoc.customizer.JHipsterOpenApiCustomizer;
 
 @Configuration
 @Profile(JHipsterConstants.SPRING_PROFILE_API_DOCS)
 public class OpenApiConfiguration {
 
-    public static final String API_FIRST_PACKAGE = "com.generix.legalreferential.web.api";
-    public static final String REST_PACKAGE = "com.generix.legalreferential.web.rest.flux14";
+    public static final String DEFAULT_REST_PACKAGE = "com.generix.legalreferential.web.rest";
+    public static final String DEFAULT_REST_PATH = "/api/**";
+    public static final String FLUX14_GROUP_NAME = "flux14";
+    public static final String FLUX14_REST_PACKAGE = "com.generix.legalreferential.web.rest.flux14";
+    public static final String FLUX14_REST_PATH = "/v1/**";
+    public static final String FLUX13_REST_PACKAGE = "com.generix.legalreferential.web.rest.flux13";
+    public static final String FLUX13_REST_PATH = "/lignes-annuaire-et-codes-routage/**";
 
-    @Bean
-    @ConditionalOnMissingBean(name = "apiFirstGroupedOpenAPI")
-    public GroupedOpenApi apiFirstGroupedOpenAPI(
-        JHipsterOpenApiCustomizer jhipsterOpenApiCustomizer,
-        JHipsterProperties jHipsterProperties
+    @Bean(name = "openAPIDefaultGroupedOpenAPI")
+    public GroupedOpenApi openAPIDefaultGroupedOpenAPI(
+        List<OpenApiCustomiser> openApiCustomisers,
+        List<OperationCustomizer> operationCustomizers
     ) {
-        JHipsterProperties.ApiDocs properties = jHipsterProperties.getApiDocs();
         return GroupedOpenApi
             .builder()
-            .group("openapi")
-            .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
-            .packagesToScan(API_FIRST_PACKAGE)
-            .pathsToMatch(properties.getDefaultIncludePattern())
+            .group(DEFAULT_GROUP_NAME)
+            .addOpenApiCustomiser(sortOperationsByOperationId())
+            .packagesToScan(DEFAULT_REST_PACKAGE, FLUX13_REST_PACKAGE)
+            .pathsToMatch(DEFAULT_REST_PATH, FLUX13_REST_PATH)
             .build();
     }
 
     @Bean
-    @ConditionalOnMissingBean(name = "apiFirstGroupedFlux14")
-    public GroupedOpenApi apiFirstGroupedFlux14(
-        JHipsterOpenApiCustomizer jhipsterOpenApiCustomizer,
-        JHipsterProperties jHipsterProperties
-    ) {
+    @ConditionalOnMissingBean(name = "Flux14GroupedOpenAPI")
+    public GroupedOpenApi apiFirstGroupedFlux14() {
         return GroupedOpenApi
             .builder()
-            .group("flux14")
-            .addOpenApiCustomiser(jhipsterOpenApiCustomizer)
+            .group(FLUX14_GROUP_NAME)
             .addOpenApiCustomiser(sortOperationsByOperationId()) // Add custom sorter
-            .packagesToScan(REST_PACKAGE)
+            .packagesToScan(FLUX14_REST_PACKAGE)
+            .pathsToMatch(FLUX14_REST_PATH)
             .build();
     }
 

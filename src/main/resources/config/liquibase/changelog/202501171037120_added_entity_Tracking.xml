@@ -18,7 +18,7 @@
             <column name="request_date" type="TIMESTAMP">
                 <constraints nullable="false"/>
             </column>
-            <column name="requester_siren" type="VARCHAR(14)">
+            <column name="requester_siren" type="VARCHAR(9)">
                 <constraints nullable="false"/>
             </column>
             <column name="request_content" type="BYTEA"/>

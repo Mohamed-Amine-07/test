@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
+import com.generix.legalreferential.domain.enumeration.Nature;
 import java.io.Serializable;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
@@ -9,7 +10,7 @@ import javax.xml.bind.annotation.XmlElement;
 public class LigneAnnuaireXmlDTO implements Serializable {
 
     @XmlElement(name = "Nature")
-    private String nature;
+    private Nature nature;
 
     @XmlElement(name = "DateEffet")
     private DateEffetXmlDTO dateEffet;
@@ -20,11 +21,11 @@ public class LigneAnnuaireXmlDTO implements Serializable {
     @XmlElement(name = "IdPlateforme")
     private String idPlateforme;
 
-    public String getNature() {
+    public Nature getNature() {
         return nature;
     }
 
-    public void setNature(String nature) {
+    public void setNature(Nature nature) {
         this.nature = nature;
     }
 

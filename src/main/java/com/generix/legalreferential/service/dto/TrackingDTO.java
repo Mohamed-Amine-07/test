@@ -1,10 +1,10 @@
 package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.io.Serializable;
 import java.sql.Blob;
 import java.time.LocalDateTime;
-import java.util.Objects;
 import java.util.UUID;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -19,7 +19,7 @@ public class TrackingDTO implements Serializable {
     private LocalDateTime requestDate;
 
     @NotNull
-    @Size(max = 14)
+    @SirenNumberConstraint
     private String requesterSiren;
 
     @NotNull

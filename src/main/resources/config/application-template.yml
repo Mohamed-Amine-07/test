@@ -11,3 +11,6 @@ tokenvalidator:
 application:
   csp:
     url_auth_server: %URL_STAGING%
+  data:
+    dir: %LEGALREF_DATA_DIR_PATH%
+  code: %LEGALREF_APP_CODE%

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.generix.legalreferential.security.SecurityUtils;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.ZonedDateTime;
@@ -19,6 +20,8 @@ import javax.persistence.criteria.Root;
 import org.hamcrest.Description;
 import org.hamcrest.TypeSafeDiagnosingMatcher;
 import org.hamcrest.TypeSafeMatcher;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
 import org.springframework.format.support.DefaultFormattingConversionService;
 import org.springframework.format.support.FormattingConversionService;
@@ -29,6 +32,8 @@ import org.springframework.format.support.FormattingConversionService;
 public final class TestUtil {
 
     private static final ObjectMapper mapper = createObjectMapper();
+
+    public static MockedStatic<SecurityUtils> mockedStatic;
 
     private static ObjectMapper createObjectMapper() {
         ObjectMapper mapper = new ObjectMapper();
@@ -200,6 +205,29 @@ public final class TestUtil {
         CriteriaQuery<T> all = cq.select(rootEntry);
         TypedQuery<T> allQuery = em.createQuery(all);
         return allQuery.getResultList();
+    }
+
+    /**
+     * Initializes the static mocks for the {@link SecurityUtils} class to simulate the retrieval of security-related information.
+     * This method mocks the following static methods of the {@link SecurityUtils} class:
+     *
+     * - {@link SecurityUtils#getIssuerCurrentUser()} returns a predefined issuer value.
+     * - {@link SecurityUtils#getClientIDCurrentUser()} returns a predefined client ID.
+     * - {@link SecurityUtils#getPreferredUsernameCurrentUser()} returns a predefined username.
+     *
+     * This method is used in the setup phase of the tests to mock the security context for unit tests, allowing
+     * for the simulation of different user contexts without needing to rely on actual security mechanisms.
+     *
+     * @see SecurityUtils
+     */
+    public static void initStaticSecurityUtils() {
+        mockedStatic = Mockito.mockStatic(SecurityUtils.class);
+
+        mockedStatic
+            .when(SecurityUtils::getIssuerCurrentUser)
+            .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
+        mockedStatic.when(SecurityUtils::getClientIDCurrentUser).thenReturn("client_app");
+        mockedStatic.when(SecurityUtils::getPreferredUsernameCurrentUser).thenReturn("admin");
     }
 
     private TestUtil() {}

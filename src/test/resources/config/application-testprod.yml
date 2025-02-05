@@ -40,3 +40,6 @@ tokenvalidator:
 application:
   csp:
     url_auth_server: staging_url
+  data:
+    dir: legalreferential_dir_path
+  code: application_code

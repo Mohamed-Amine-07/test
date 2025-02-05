@@ -1,0 +1,45 @@
+package com.generix.legalreferential.service.dto.custom.flux13;
+
+public class Examples {
+
+    public static final String ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE =
+        "{\n" +
+        "  \"codesRoutage\": [\n" +
+        "    {\n" +
+        "      \"natureEtablissement\": \"Privée\",\n" +
+        "      \"identifiantRoutage\": \"dcsc456sdcsdcs556\",\n" +
+        "      \"siret\": \"70204275500240\",\n" +
+        "      \"typeIdentifiantRoutage\": \"0224\",\n" +
+        "      \"libelleCodeRoutage\": \"Libellé Code routage\",\n" +
+        "      \"gestionEngagementJuridique\": true,\n" +
+        "      \"etatAdministratif\": \"A\",\n" +
+        "      \"adresse\": {\n" +
+        "        \"ligneAdresse1\": \"16 BIS RUE HENRI BARBUSSE\",\n" +
+        "        \"ligneAdresse2\": \"CEDEX 1\",\n" +
+        "        \"ligneAdresse3\": \"Bâtiment le Callipso\",\n" +
+        "        \"codePostal\": \"38100\",\n" +
+        "        \"subDivisionPays\": \"Bretagne\",\n" +
+        "        \"localite\": \"Grenoble\",\n" +
+        "        \"codePays\": \"FR\",\n" +
+        "        \"libellePays\": \"France\"\n" +
+        "      }\n" +
+        "    }\n" +
+        "  ],\n" +
+        "  \"lignesAdressage\": [\n" +
+        "    {\n" +
+        "      \"periodeEffet\": {\n" +
+        "        \"dateDebutEffet\": \"2023-01-01\",\n" +
+        "        \"dateFinEffet\": \"2023-01-31\"\n" +
+        "      },\n" +
+        "      \"informationAdressage\": {\n" +
+        "        \"siren\": \"702042755\",\n" +
+        "        \"siret\": \"70204275500240\",\n" +
+        "        \"identifiantRoutage\": \"dcsc456sdcsdcs556\",\n" +
+        "        \"suffixeAdressage\": \"dcsc456sdcsdcs556\",\n" +
+        "        \"matriculePlateforme\": \"0145\"\n" +
+        "      },\n" +
+        "      \"operation\": \"Creation\"\n" +
+        "    }\n" +
+        "  ]\n" +
+        "}\n";
+}

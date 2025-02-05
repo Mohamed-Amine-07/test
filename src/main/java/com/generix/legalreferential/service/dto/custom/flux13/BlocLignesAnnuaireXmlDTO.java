@@ -12,6 +12,10 @@ public class BlocLignesAnnuaireXmlDTO implements Serializable {
     @XmlElement(name = "LigneAnnuaire")
     private List<LigneAnnuaireXmlDTO> lignesAdressage;
 
+    public BlocLignesAnnuaireXmlDTO(List<LigneAnnuaireXmlDTO> lignesAdressage) {
+        this.lignesAdressage = lignesAdressage;
+    }
+
     public List<LigneAnnuaireXmlDTO> getLignesAdressage() {
         return lignesAdressage;
     }

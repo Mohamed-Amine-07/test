@@ -1,27 +1,32 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
 import java.io.Serializable;
+import javax.validation.constraints.Pattern;
 
 public class PeriodeEffetDTO implements Serializable {
+
     private static final long serialVersionUID = 1570828984716527482L;
-        private String dateDebutEffet;
-        private String dateFinEffet;
 
-        public String getDateDebutEffet() {
-            return dateDebutEffet;
-        }
+    @DateFormatConstraint
+    private String dateDebutEffet;
 
-        public void setDateDebutEffet(String dateDebutEffet) {
-            this.dateDebutEffet = dateDebutEffet;
-        }
+    @DateFormatConstraint
+    private String dateFinEffet;
 
-        public String getDateFinEffet() {
-            return dateFinEffet;
-        }
+    public String getDateDebutEffet() {
+        return dateDebutEffet;
+    }
 
-        public void setDateFinEffet(String dateFinEffet) {
-            this.dateFinEffet = dateFinEffet;
-        }
+    public void setDateDebutEffet(String dateDebutEffet) {
+        this.dateDebutEffet = dateDebutEffet;
+    }
 
+    public String getDateFinEffet() {
+        return dateFinEffet;
+    }
 
+    public void setDateFinEffet(String dateFinEffet) {
+        this.dateFinEffet = dateFinEffet;
+    }
 }
