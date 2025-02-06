@@ -123,12 +123,12 @@ application:
   csp:
     url_auth_server: staging_url
 ppf:
-  base-url : https://legalref-api.test.apps.generix.biz/
-  enabled : false
+  base-url: https://legalref-api.test.apps.generix.biz/
+  enabled: true
 piste:
   base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
-  scope : openid
+  scope: openid
   client-id: piste-test
   client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
-maxAttempts : 3
-backoff : 1000
+maxAttempts: 3
+backoff: 1000
