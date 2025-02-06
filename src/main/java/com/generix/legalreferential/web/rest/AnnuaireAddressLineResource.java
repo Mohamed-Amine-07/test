@@ -356,6 +356,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "default",
                 description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
                 content = {
@@ -423,7 +433,8 @@ public class AnnuaireAddressLineResource {
         );
         AnnuaireAddressLineRequestResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(
             createAdresseLineRequest,
-            rattachements
+            rattachements,
+            language
         );
         this.log.info("Adresse Line added ", createdAnnuaireAdressLine);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
@@ -556,7 +567,11 @@ public class AnnuaireAddressLineResource {
     )
     @ApiResponses(
         value = {
-            @ApiResponse(responseCode = "204", description = "La ressource a été supprimée."),
+            @ApiResponse(
+                responseCode = "204",
+                description = "La ressource a été supprimée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
             @ApiResponse(
                 responseCode = "400",
                 description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
@@ -593,6 +608,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "default",
                 description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
                 content = {
@@ -613,8 +638,8 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity<String> deleteAnnuaireAddresseLine(
+    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    public ResponseEntity<Void> deleteAnnuaireAddresseLine(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
             in = ParameterIn.QUERY,
@@ -632,9 +657,9 @@ public class AnnuaireAddressLineResource {
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance
     ) {
-        addressLineService.deleteAnnuaireAddresseLine(idInstance);
+        addressLineService.deleteAnnuaireAddresseLine(language, idInstance);
         log.info("Annuaire address line deleted successfully.");
-        return ResponseEntity.ok("Annuaire address line deleted successfully.");
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/id-instance/{id-instance}")
@@ -742,6 +767,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais refuse l'accès.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "404",
                 description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
                 content = @Content(schema = @Schema(implementation = Void.class))
@@ -752,8 +787,23 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
@@ -797,7 +847,12 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     ) {
-        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody, rattachements);
+        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
+            idInstance,
+            updateBody,
+            rattachements,
+            language
+        );
         return ResponseEntity.ok(updatedLine);
     }
 
@@ -816,6 +871,16 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais refuse l'accès.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "404",
                 description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
                 content = @Content(schema = @Schema(implementation = Void.class))
@@ -826,8 +891,23 @@ public class AnnuaireAddressLineResource {
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
                 responseCode = "500",
                 description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
                 content = @Content(schema = @Schema(implementation = Void.class))
             ),
             @ApiResponse(
@@ -871,20 +951,11 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     ) {
-        addressLineService.validateRequestForAdresseLine(
-            updateBody.getInformationAdressage().getSiren(),
-            updateBody.getInformationAdressage().getSiret(),
-            updateBody.getInformationAdressage().getIdentifiantRoutage(),
-            updateBody.getInformationAdressage().getMatriculePlateforme(),
-            updateBody.getInformationAdressage().getSuffixeAdressage(),
-            updateBody.getPeriodeEffet().getDateDebutEffet(),
-            updateBody.getPeriodeEffet().getDateFinEffet(),
-            Boolean.FALSE
-        );
-        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.updateAnnuaireAdresseLine(
+        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,
-            rattachements
+            rattachements,
+            language
         );
         return ResponseEntity.ok(updatedLine);
     }

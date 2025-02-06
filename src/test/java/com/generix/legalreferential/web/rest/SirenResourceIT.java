@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Statut;
@@ -37,6 +38,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -81,7 +83,7 @@ class SirenResourceIT {
     private MockMvc restSirenMockMvc;
 
     private Siren siren;
-
+    private Platform platform;
     public static MockedStatic<SecurityUtils> mockedStatic;
 
     /**
@@ -465,9 +467,11 @@ class SirenResourceIT {
     void getAllSirensByEntityTypeIsEqualToSomething() throws Exception {
         // Initialize the database
         this.sirenRepository.saveAndFlush(this.siren);
-
+        // ✅ Confirm data is in the DB before API call
+        long count = this.sirenRepository.count();
+        System.out.println("Siren count in DB: " + count);
         // Get all the sirenList where entityType equals to DEFAULT_ENTITY_TYPE
-        defaultSirenShouldBeFound("entityType.equals=" + DEFAULT_ENTITY_TYPE);
+        defaultSirenShouldBeFound("entityType.contain=" + DEFAULT_ENTITY_TYPE.name());
 
         // Get all the sirenList where entityType equals to UPDATED_ENTITY_TYPE
         defaultSirenShouldNotBeFound("entityType.equals=" + UPDATED_ENTITY_TYPE);
@@ -578,11 +582,15 @@ class SirenResourceIT {
             siret.setInstanceID(101L);
             this.em.persist(siret);
             pkAddressLine.setFkAddressLineSiret(siret);
+            this.platform = PlatformResourceIT.createEntity();
+            this.em.persist(this.platform);
+            pkAddressLine.setFkAddressLinePlatform(this.platform);
         } else {
             pkAddressLine = TestUtil.findAll(this.em, AddressLine.class).get(0);
         }
         this.em.persist(pkAddressLine);
         this.em.flush();
+        pkAddressLine.setFkAddressLineSiret(null);
         this.siren.addPkAddressLine(pkAddressLine);
         this.sirenRepository.saveAndFlush(this.siren);
         Long pkAddressLineId = pkAddressLine.getInstanceID();

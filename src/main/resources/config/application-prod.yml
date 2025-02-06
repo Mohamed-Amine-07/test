@@ -132,3 +132,13 @@ application:
       password: 4Vj4RxjbY8ZNeacess8ts8JvF00c9Cz1
       remote-directory: /flux13/in/
   code: application_code
+ppf:
+  base-url: https://legalref-api.test.apps.generix.biz/
+  enabled: true
+piste:
+  base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
+  scope: openid
+  client-id: piste-test
+  client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
+maxAttempts: 3
+backoff: 1000

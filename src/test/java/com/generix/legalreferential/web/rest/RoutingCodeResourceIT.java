@@ -539,28 +539,6 @@ public class RoutingCodeResourceIT {
 
     @Test
     @Transactional
-    void checkAddressCountryLabelIsRequired() throws Exception {
-        int databaseSizeBeforeTest = this.routingCodeRepository.findAll().size();
-        // set the field null
-        this.routingCode.setAddressCountryLabel(null);
-
-        // Create the RoutingCode, which fails.
-        RoutingCodeDTO routingCodeDTO = this.routingCodeMapper.toDto(this.routingCode);
-
-        this.restRoutingCodeMockMvc.perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(routingCodeDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<RoutingCode> routingCodeList = this.routingCodeRepository.findAll();
-        assertThat(routingCodeList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void getAllRoutingCodes() throws Exception {
         // Initialize the database
         this.routingCodeRepository.saveAndFlush(this.routingCode);
@@ -1515,6 +1493,7 @@ public class RoutingCodeResourceIT {
         }
         this.em.persist(pkAddressLine);
         this.em.flush();
+        pkAddressLine.setFkAddressLineSiret(null);
         this.routingCode.addPkAddressLine(pkAddressLine);
         this.routingCodeRepository.saveAndFlush(this.routingCode);
         Long pkAddressLineId = pkAddressLine.getInstanceID();

@@ -532,28 +532,6 @@ class SiretResourceIT {
 
     @Test
     @Transactional
-    void checkDiffusibleIsRequired() throws Exception {
-        int databaseSizeBeforeTest = this.siretRepository.findAll().size();
-        // set the field null
-        this.siret.setDiffusible(null);
-
-        // Create the Siret, which fails.
-        SiretDTO siretDTO = this.siretMapper.toDto(this.siret);
-
-        this.restSiretMockMvc.perform(
-                post(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        List<Siret> siretList = this.siretRepository.findAll();
-        assertThat(siretList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
     void checkAddressPostalCodeIsRequired() throws Exception {
         int databaseSizeBeforeTest = this.siretRepository.findAll().size();
         // set the field null

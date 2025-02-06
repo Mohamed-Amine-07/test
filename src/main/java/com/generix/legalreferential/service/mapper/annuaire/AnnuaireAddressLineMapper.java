@@ -216,92 +216,6 @@ public class AnnuaireAddressLineMapper {
         return annuaireAdresseDTO;
     }
 
-    public AnnuaireAdressLinePutRequestBody toRequestBody(
-        AnnuaireAdressLinePutRequestBody annuaireAdressLinePutRequestBody,
-        AddressLine addressLine
-    ) {
-        if (annuaireAdressLinePutRequestBody.getInformationAdressage().getSuffixeAdressage() == null) {
-            annuaireAdressLinePutRequestBody.getInformationAdressage().setSuffixeAdressage(addressLine.getAddressSuffix());
-        }
-        if (annuaireAdressLinePutRequestBody.getNature() == null) {
-            annuaireAdressLinePutRequestBody.setNature(addressLine.getNature());
-        }
-        if (annuaireAdressLinePutRequestBody.getPeriodeEffet().getDateFinEffet() == null) {
-            annuaireAdressLinePutRequestBody.getPeriodeEffet().setDateFinEffet(addressLine.getEffectEndDate().toString());
-        }
-        if (annuaireAdressLinePutRequestBody.getPeriodeEffet().getDateDebutEffet() == null) {
-            annuaireAdressLinePutRequestBody.getPeriodeEffet().setDateDebutEffet(addressLine.getEffectBeginDate().toString());
-        }
-        if (
-            (annuaireAdressLinePutRequestBody.getInformationAdressage().getSiren() == null) && (addressLine.getFkAddressLineSiren() != null)
-        ) {
-            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiren(addressLine.getFkAddressLineSiren().getSiren());
-        }
-        if (
-            (annuaireAdressLinePutRequestBody.getInformationAdressage().getSiret() == null) && (addressLine.getFkAddressLineSiret() != null)
-        ) {
-            annuaireAdressLinePutRequestBody.getInformationAdressage().setSiret(addressLine.getFkAddressLineSiret().getSiret());
-            annuaireAdressLinePutRequestBody
-                .getInformationAdressage()
-                .setSiren(addressLine.getFkAddressLineSiret().getFkSiretSiren().getSiren());
-        }
-        if (
-            (annuaireAdressLinePutRequestBody.getInformationAdressage().getIdentifiantRoutage() == null) &&
-            (addressLine.getFkAddressLineRoutingCode() != null)
-        ) {
-            annuaireAdressLinePutRequestBody
-                .getInformationAdressage()
-                .setIdentifiantRoutage(addressLine.getFkAddressLineRoutingCode().getRoutingCodeID());
-            annuaireAdressLinePutRequestBody
-                .getInformationAdressage()
-                .setSiret(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret());
-            annuaireAdressLinePutRequestBody
-                .getInformationAdressage()
-                .setSiren(
-                    siretService
-                        .findBySiretLatest(addressLine.getFkAddressLineRoutingCode().getFkRoutingCodeSiret().getSiret())
-                        .get()
-                        .getFkSiretSiren()
-                        .getSiren()
-                );
-        }
-        if (
-            (annuaireAdressLinePutRequestBody.getInformationAdressage().getMatriculePlateforme() == null) &&
-            (addressLine.getFkAddressLinePlatform() != null)
-        ) {
-            annuaireAdressLinePutRequestBody
-                .getInformationAdressage()
-                .setMatriculePlateforme(addressLine.getFkAddressLinePlatform().getPlatformMatricule());
-        }
-
-        return annuaireAdressLinePutRequestBody;
-    }
-
-    public AddressLine hasFkFieldsInRequest(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody, AddressLine addressLine) {
-        List<String> FKFields = Arrays.asList("addressSuffix", "fkAddressLineRoutingCode", "fkAddressLineSiren", "fkAddressLineSiret");
-        List<String> RequestFkFields = Arrays.asList("siren", "siret", "identifiantRoutage", "suffixeAdressage");
-
-        for (String fieldName : RequestFkFields) {
-            try {
-                Field field = annuaireAdressLineRequestBody.getInformationAdressage().getClass().getDeclaredField(fieldName);
-                field.setAccessible(true);
-                Object value = field.get(annuaireAdressLineRequestBody.getInformationAdressage());
-
-                if (value != null) {
-                    for (String fieldAdressLine : FKFields) {
-                        Field AdressLinefield = addressLine.getClass().getDeclaredField(fieldAdressLine);
-                        AdressLinefield.setAccessible(true);
-                        AdressLinefield.set(addressLine, null);
-                    }
-                }
-            } catch (NoSuchFieldException | IllegalAccessException e) {
-                log.error("Error accessing field '{}' in AnnuaireAdressLineRequestBody class: {}", fieldName, e.getMessage());
-                throw new RuntimeException("Error accessing field in AnnuaireAdressLineRequestBody class: " + fieldName, e);
-            }
-        }
-        return addressLine;
-    }
-
     public AddressLineDTO createAdresseLineDtoFromPPF(
         AnnuaireAddressLineRequestResponse annuaireAddressLineRequestResponse,
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody
@@ -311,7 +225,11 @@ public class AnnuaireAddressLineMapper {
         addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
         addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
-        addressLineDTO.setEffectEndDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter));
+        addressLineDTO.setEffectEndDate(
+            annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet() != null
+                ? LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateFinEffet(), formatter)
+                : null
+        );
         addressLineDTO.setAddressSuffix(annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage());
         addressLineDTO.setCreationDate(LocalDate.now());
         addressLineDTO.setCreationBy(currentUser);
