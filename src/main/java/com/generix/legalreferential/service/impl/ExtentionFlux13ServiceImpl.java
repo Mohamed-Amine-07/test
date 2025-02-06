@@ -43,9 +43,9 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final TrackingService trackingService;
 
-    private SftpServiceConfiguration sftpServiceConfiguration;
+    private final SftpServiceConfiguration sftpServiceConfiguration;
 
-    private static final String FILE_NAME_PATH = "flux13_RequestId_%s_%s.xml";
+    private static final String FILE_NAME_PATH = "flux13_%s_%s_%s.xml";
 
     ExtentionFlux13ServiceImpl(TrackingService trackingService, SftpServiceConfiguration sftpServiceConfiguration) {
         this.trackingService = trackingService;
@@ -77,7 +77,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         //            }
         //        }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-        String fileName = String.format(FILE_NAME_PATH, currentDate.format(formatter), applicationCode);
+        String fileName = String.format(FILE_NAME_PATH, trackingDTO.getRequestId(), currentDate.format(formatter), applicationCode);
 
         File xmlFile = convertJsonToXmlFile(annuaireActualisationRequestDTO, fileName);
 
