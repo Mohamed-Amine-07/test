@@ -72,6 +72,7 @@ public class AnnuaireRoutingCodeMapper {
             routingCode.setAddressCity(annuaireCodeRoutageUpdateRequest.getAdresse().getLocalite());
             routingCode.setAdministrativeStatus(annuaireCodeRoutageUpdateRequest.getEtatAdministratif().name());
             routingCode.setLegalEngagementManagement(annuaireCodeRoutageUpdateRequest.getGestionEngagementJuridique());
+            routingCode.setInstanceID(existingRoutingCode.getInstanceID());
             return routingCode;
         } else {
             return null;

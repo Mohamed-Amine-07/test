@@ -461,4 +461,5 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     Optional<AddressLine> findByAddressLineIDAndEffectBeginDate(String addressLineID, LocalDate effectBeginDate);
 
+    List<AddressLine> findByFkAddressLineRoutingCode_InstanceID(Long instanceId);
 }
