@@ -3,15 +3,15 @@ package com.generix.legalreferential.service.dto.custom.request;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-
+import java.io.Serializable;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.io.Serializable;
-@JsonInclude(JsonInclude.Include.NON_NULL)
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnnuaireCodeRoutageRequest implements Serializable {
 
     private static final long serialVersionUID = 4240029952710935602L;
+
     @NotNull(message = "natureEtablissement cannot be null")
     private String natureEtablissement;
 
@@ -38,7 +38,16 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
 
     public AnnuaireCodeRoutageRequest() {}
 
-    public AnnuaireCodeRoutageRequest(String natureEtablissement, String identifiantRoutage, String siret, String typeIdentifiantRoutage, String libelleCodeRoutage, Boolean gestionEngagementJuridique, Statut etatAdministratif, AnnuaireAdresseDTO adresse) {
+    public AnnuaireCodeRoutageRequest(
+        String natureEtablissement,
+        String identifiantRoutage,
+        String siret,
+        String typeIdentifiantRoutage,
+        String libelleCodeRoutage,
+        Boolean gestionEngagementJuridique,
+        Statut etatAdministratif,
+        AnnuaireAdresseDTO adresse
+    ) {
         this.natureEtablissement = natureEtablissement;
         this.identifiantRoutage = identifiantRoutage;
         this.siret = siret;
@@ -96,7 +105,6 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
     public void setTypeIdentifiantRoutage(String typeIdentifiantRoutage) {
         this.typeIdentifiantRoutage = typeIdentifiantRoutage;
     }
-
 
     public String getNatureEtablissement() {
         return natureEtablissement;

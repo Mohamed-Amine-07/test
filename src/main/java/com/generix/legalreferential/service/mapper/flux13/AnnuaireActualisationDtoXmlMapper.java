@@ -29,9 +29,9 @@ public interface AnnuaireActualisationDtoXmlMapper {
     static final DateTimeFormatter OUTPUT_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Named("convertToStatut")
-    default Statut convertToStatut(Statut etatAdministratif) {
+    default String convertToStatut(Statut etatAdministratif) {
         Map<Statut, Statut> statutMap = Map.of(Statut.F, Statut.I, Statut.A, Statut.A);
-        return etatAdministratif != null ? statutMap.get(etatAdministratif) : null;
+        return etatAdministratif != null ? statutMap.get(etatAdministratif).name() : null;
     }
 
     @Named("convertToNature")
@@ -60,39 +60,46 @@ public interface AnnuaireActualisationDtoXmlMapper {
         }
     }
 
-    @Mapping(source = "etatAdministratif", target = "statut", qualifiedByName = "convertToStatut")
-    @Mapping(source = "siret", target = "idSIRET")
-    @Mapping(source = "identifiantRoutage", target = "idRoutage")
-    @Mapping(source = "libelleCodeRoutage", target = "nom")
-    @Mapping(source = "adresse.ligneAdresse1", target = "ligneAdresse1")
-    @Mapping(source = "adresse.ligneAdresse2", target = "ligneAdresse2")
-    @Mapping(source = "adresse.ligneAdresse3", target = "ligneAdresse3")
-    @Mapping(source = "adresse.localite", target = "localite")
-    @Mapping(source = "adresse.codePostal", target = "cp")
-    @Mapping(source = "adresse.subDivisionPays", target = "subdivisionPays")
-    @Mapping(source = "adresse.codePays", target = "codePays")
-    CodeRoutageXmlDTO mapToCodeRoutageXmlDTO(CodeRoutageRequestDTO codeRoutageRequest);
+    default CodeRoutageXmlDTO mapToCodeRoutageXmlDTO(CodeRoutageRequestDTO codeRoutageRequest) {
+        CodeRoutageXmlDTO codeRoutageXmlDTO = new CodeRoutageXmlDTO();
+
+        codeRoutageXmlDTO.setStatut(convertToStatut(codeRoutageRequest.getEtatAdministratif()));
+        setElementWithQualifiantXmlDTO(codeRoutageRequest.getSiret(), TYPE_IDENTIFIANT_SIRET, codeRoutageXmlDTO::setIdSIRET);
+        setElementWithQualifiantXmlDTO(
+            codeRoutageRequest.getIdentifiantRoutage(),
+            TYPE_IDENTIFIANT_ROUTAGE_CODE,
+            codeRoutageXmlDTO::setIdRoutage
+        );
+        codeRoutageXmlDTO.setNom(codeRoutageRequest.getLibelleCodeRoutage());
+        if (codeRoutageRequest.getAdresse() != null) {
+            codeRoutageXmlDTO.setLigneAdresse1(codeRoutageRequest.getAdresse().getLigneAdresse1());
+            codeRoutageXmlDTO.setLigneAdresse2(codeRoutageRequest.getAdresse().getLigneAdresse2());
+            codeRoutageXmlDTO.setLigneAdresse3(codeRoutageRequest.getAdresse().getLigneAdresse3());
+            codeRoutageXmlDTO.setLocalite(codeRoutageRequest.getAdresse().getLocalite());
+            codeRoutageXmlDTO.setCp(codeRoutageRequest.getAdresse().getCodePostal());
+            codeRoutageXmlDTO.setSubdivisionPays(codeRoutageRequest.getAdresse().getSubDivisionPays());
+            codeRoutageXmlDTO.setCodePays(codeRoutageRequest.getAdresse().getCodePays());
+        }
+
+        return codeRoutageXmlDTO;
+    }
 
     @Mapping(source = "periodeEffet.dateDebutEffet", target = "dateDebut", qualifiedByName = "formatDate")
     @Mapping(source = "periodeEffet.dateFinEffet", target = "dateFin", qualifiedByName = "formatDate")
     DateEffetXmlDTO mapToDateEffetXmlDTO(PeriodeEffetDTO periodeEffet);
 
-    private void setIdentifiantElementXmlDTO(String value, String qualifiant, Consumer<IdentifiantElementXmlDTO> setter) {
+    private void setElementWithQualifiantXmlDTO(String value, String qualifiant, Consumer<ElementWithQualifiantXmlDTO> setter) {
         if (value != null && !value.isEmpty()) {
-            setter.accept(new IdentifiantElementXmlDTO(value, qualifiant));
+            setter.accept(new ElementWithQualifiantXmlDTO(value, qualifiant));
         }
     }
 
-    @Mapping(target = "idLinSIREN")
-    @Mapping(target = "idLinSIRET")
-    @Mapping(target = "idLinRoutage")
-    @Mapping(target = "suffixe")
     default IdentifiantXmlDTO mapToIdentifiantXmlDTO(InformationAdressageDTO informationAnnuaire) {
         IdentifiantXmlDTO identifiantXmlDTO = new IdentifiantXmlDTO();
 
-        setIdentifiantElementXmlDTO(informationAnnuaire.getSiren(), TYPE_IDENTIFIANT_SIREN, identifiantXmlDTO::setIdLinSIREN);
-        setIdentifiantElementXmlDTO(informationAnnuaire.getSiret(), TYPE_IDENTIFIANT_SIRET, identifiantXmlDTO::setIdLinSIRET);
-        setIdentifiantElementXmlDTO(
+        setElementWithQualifiantXmlDTO(informationAnnuaire.getSiren(), TYPE_IDENTIFIANT_SIREN, identifiantXmlDTO::setIdLinSIREN);
+        setElementWithQualifiantXmlDTO(informationAnnuaire.getSiret(), TYPE_IDENTIFIANT_SIRET, identifiantXmlDTO::setIdLinSIRET);
+        setElementWithQualifiantXmlDTO(
             informationAnnuaire.getIdentifiantRoutage(),
             TYPE_IDENTIFIANT_ROUTAGE_CODE,
             identifiantXmlDTO::setIdLinRoutage
@@ -112,8 +119,6 @@ public interface AnnuaireActualisationDtoXmlMapper {
     @Mapping(source = "informationAdressage.matriculePlateforme", target = "idPlateforme")
     LigneAnnuaireXmlDTO mapToLigneAnnuaireXmlDTO(LigneAnnuaireRequestDTO adressLineRequestBody);
 
-    @Mapping(target = "blocCodesRoutage.codesRoutage")
-    @Mapping(target = "blocLignesAnnuaire.lignesAdressage")
     default AnnuaireActualisationXmlDTO mapToAnnuaireActualisationXmlDTO(AnnuaireActualisationRequestDTO dto) {
         AnnuaireActualisationXmlDTO xmlDTO = new AnnuaireActualisationXmlDTO();
 

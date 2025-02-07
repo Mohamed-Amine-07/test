@@ -16,10 +16,10 @@ public class CodeRoutageXmlDTO implements Serializable {
     private String statut;
 
     @XmlElement(name = "IdSIRET")
-    private String idSIRET;
+    private ElementWithQualifiantXmlDTO idSIRET;
 
     @XmlElement(name = "IdRoutage")
-    private String idRoutage;
+    private ElementWithQualifiantXmlDTO idRoutage;
 
     @XmlElement(name = "Nom")
     private String nom;
@@ -53,19 +53,19 @@ public class CodeRoutageXmlDTO implements Serializable {
         this.statut = statut;
     }
 
-    public String getIdSIRET() {
+    public ElementWithQualifiantXmlDTO getIdSIRET() {
         return idSIRET;
     }
 
-    public void setIdSIRET(String idSIRET) {
+    public void setIdSIRET(ElementWithQualifiantXmlDTO idSIRET) {
         this.idSIRET = idSIRET;
     }
 
-    public String getIdRoutage() {
+    public ElementWithQualifiantXmlDTO getIdRoutage() {
         return idRoutage;
     }
 
-    public void setIdRoutage(String idRoutage) {
+    public void setIdRoutage(ElementWithQualifiantXmlDTO idRoutage) {
         this.idRoutage = idRoutage;
     }
 

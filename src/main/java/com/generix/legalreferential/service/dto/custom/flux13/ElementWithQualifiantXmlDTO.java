@@ -7,7 +7,7 @@ import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlValue;
 
 @XmlAccessorType(XmlAccessType.FIELD)
-public class IdentifiantElementXmlDTO implements Serializable {
+public class ElementWithQualifiantXmlDTO implements Serializable {
 
     private static final long serialVersionUID = 1763606010805662018L;
 
@@ -17,7 +17,7 @@ public class IdentifiantElementXmlDTO implements Serializable {
     @XmlValue
     private String value;
 
-    public IdentifiantElementXmlDTO(String value, String qualifiant) {
+    public ElementWithQualifiantXmlDTO(String value, String qualifiant) {
         this.value = value;
         this.qualifiant = qualifiant;
     }
