@@ -47,9 +47,18 @@ public class ApplicationProperties {
     // Nouvelle classe pour les propriétés 'application.data'
     public static class Data {
 
+        private String dir;
         private String local_error_directory;
         private String local_out_directory;
         private final Sftp sftp = new Sftp();
+
+        public String getDir() {
+            return dir;
+        }
+
+        public void setDir(String dir) {
+            this.dir = dir;
+        }
 
         public String getLocal_error_directory() {
             return local_error_directory;
