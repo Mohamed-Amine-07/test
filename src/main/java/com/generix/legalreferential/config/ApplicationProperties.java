@@ -47,24 +47,24 @@ public class ApplicationProperties {
     // Nouvelle classe pour les propriétés 'application.data'
     public static class Data {
 
-        private String localErrorDirectory;
-        private String localOutDirectory;
+        private String local_error_directory;
+        private String local_out_directory;
         private final Sftp sftp = new Sftp();
 
-        public String getLocalErrorDirectory() {
-            return localErrorDirectory;
+        public String getLocal_error_directory() {
+            return local_error_directory;
         }
 
-        public void setLocalErrorDirectory(String localErrorDirectory) {
-            this.localErrorDirectory = localErrorDirectory;
+        public void setLocal_error_directory(String local_error_directory) {
+            this.local_error_directory = local_error_directory;
         }
 
-        public String getLocalOutDirectory() {
-            return localOutDirectory;
+        public String getLocal_out_directory() {
+            return local_out_directory;
         }
 
-        public void setLocalOutDirectory(String localOutDirectory) {
-            this.localOutDirectory = localOutDirectory;
+        public void setLocal_out_directory(String local_out_directory) {
+            this.local_out_directory = local_out_directory;
         }
 
         public Sftp getSftp() {
@@ -77,7 +77,7 @@ public class ApplicationProperties {
             private int port;
             private String username;
             private String password;
-            private String remoteDirectory;
+            private String remote_directory;
 
             public String getHost() {
                 return host;
@@ -111,12 +111,12 @@ public class ApplicationProperties {
                 this.password = password;
             }
 
-            public String getRemoteDirectory() {
-                return remoteDirectory;
+            public String getRemote_directory() {
+                return remote_directory;
             }
 
-            public void setRemoteDirectory(String remoteDirectory) {
-                this.remoteDirectory = remoteDirectory;
+            public void setRemote_directory(String remote_directory) {
+                this.remote_directory = remote_directory;
             }
         }
     }

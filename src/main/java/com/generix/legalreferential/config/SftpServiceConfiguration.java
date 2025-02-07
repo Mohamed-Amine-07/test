@@ -105,14 +105,14 @@ public class SftpServiceConfiguration {
     }
 
     private String getRemoteDirectory() {
-        return applicationProperties.getData().getSftp().getRemoteDirectory();
+        return applicationProperties.getData().getSftp().getRemote_directory();
     }
 
     private String getLocalOutDirectory() {
-        return applicationProperties.getData().getLocalOutDirectory();
+        return applicationProperties.getData().getLocal_out_directory();
     }
 
     private String getLocalErrorDirectory() {
-        return applicationProperties.getData().getLocalErrorDirectory();
+        return applicationProperties.getData().getLocal_error_directory();
     }
 }

@@ -12,14 +12,14 @@ application:
   csp:
     url_auth_server: %URL_STAGING%
   data:
-    local-out-directory: %LOCAL_OUT_DIRECTORY%
-    local-error-directory: %LOCAL_ERROR_DIRECTORY%j
+    local_out_directory: %LOCAL_OUT_DIRECTORY%
+    local_error_directory: %LOCAL_ERROR_DIRECTORY%j
     sftp:
       host: %SFTP_HOST%
       port: 22
       username: %SFTP_USER%
       password: %SFTP_PASSWORD%
-      remote-directory: %SFTP_REMOTE_PATH%
+      remote_directory: %SFTP_REMOTE_PATH%
   code: %LEGALREF_APP_CODE%
 ppf:
   base-url: https://legalref-api.test.apps.generix.biz/
