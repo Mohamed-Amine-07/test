@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.service.dto.validation.AnnuaireActualisationRequestDTOConstraint;
+import com.generix.legalreferential.service.dto.custom.flux13.validation.AnnuaireActualisationRequestDTOConstraint;
 import java.io.Serializable;
 import java.util.List;
 import javax.validation.Valid;

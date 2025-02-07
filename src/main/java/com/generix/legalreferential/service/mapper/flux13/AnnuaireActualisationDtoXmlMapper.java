@@ -3,10 +3,10 @@ package com.generix.legalreferential.service.mapper.flux13;
 import static com.generix.legalreferential.config.Constants.*;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
+import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -25,13 +25,13 @@ import org.mapstruct.factory.Mappers;
 @Mapper(componentModel = "spring")
 public interface AnnuaireActualisationDtoXmlMapper {
     AnnuaireActualisationDtoXmlMapper INSTANCE = Mappers.getMapper(AnnuaireActualisationDtoXmlMapper.class);
-    static final DateTimeFormatter INPUT_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    static final DateTimeFormatter OUTPUT_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
+    DateTimeFormatter INPUT_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    DateTimeFormatter OUTPUT_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     @Named("convertToStatut")
     default String convertToStatut(Statut etatAdministratif) {
-        Map<Statut, Statut> statutMap = Map.of(Statut.F, Statut.I, Statut.A, Statut.A);
-        return etatAdministratif != null ? statutMap.get(etatAdministratif).name() : null;
+        Map<Statut, Statut> statutMap = Map.of(Statut.F, Statut.I, Statut.C, Statut.I);
+        return statutMap.getOrDefault(etatAdministratif, etatAdministratif).name();
     }
 
     @Named("convertToNature")
@@ -44,7 +44,7 @@ public interface AnnuaireActualisationDtoXmlMapper {
             Operation.Annulation,
             Nature.M
         );
-        return operation != null ? operationMap.get(operation) : null;
+        return operationMap.getOrDefault(operation, null);
     }
 
     @Named("formatDate")

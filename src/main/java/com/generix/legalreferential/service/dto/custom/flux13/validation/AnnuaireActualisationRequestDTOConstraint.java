@@ -1,4 +1,4 @@
-package com.generix.legalreferential.service.dto.validation;
+package com.generix.legalreferential.service.dto.custom.flux13.validation;
 
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import java.lang.annotation.*;

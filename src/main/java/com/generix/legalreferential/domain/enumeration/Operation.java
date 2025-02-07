@@ -1,4 +1,4 @@
-package com.generix.legalreferential.service.dto.custom.enumeration;
+package com.generix.legalreferential.domain.enumeration;
 
 /**
  * The Statut enumeration.

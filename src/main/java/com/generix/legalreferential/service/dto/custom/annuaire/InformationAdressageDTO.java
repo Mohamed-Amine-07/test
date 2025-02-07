@@ -3,16 +3,26 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import java.io.Serializable;
+import javax.validation.constraints.Size;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class InformationAdressageDTO implements Serializable {
 
     private static final long serialVersionUID = 1297957682455532574L;
 
+    @Size(max = 9, min = 9, message = "siren doit contenir exactement 9 chiffres")
     private String siren;
+
+    @Size(max = 14, min = 14, message = "siret doit contenir exactement 14 chiffres")
     private String siret;
+
+    @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
     private String identifiantRoutage;
+
+    @Size(max = 100, message = "suffixeAdressage doit contenir maximum 100 caractères")
     private String suffixeAdressage;
+
+    @Size(max = 4, min = 4, message = "matriculePlateforme doit contenir exactement 4 chiffres")
     private String matriculePlateforme;
 
     // Getters and Setters

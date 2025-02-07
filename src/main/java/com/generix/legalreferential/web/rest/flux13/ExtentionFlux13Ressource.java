@@ -1,6 +1,7 @@
 package com.generix.legalreferential.web.rest.flux13;
 
-import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE;
+import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ACTUALISATION_ANNUAIRE_REST_ERROR_EXAMPLE;
+import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.ExtentionFlux13Service;
@@ -57,7 +58,7 @@ public class ExtentionFlux13Ressource {
             @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.", content = @Content(schema = @Schema(hidden = true))),
             @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(hidden = true))),
             @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(hidden = true))),
-            @ApiResponse(responseCode = "default", description = "Une erreur est survenue - Voir le code de statut et la réponse JSON pour plus d'information.", content = @Content(schema = @Schema(example = "{\n\"type\": \"/chemin/url-de-reference\",\n  \"titre\": \"Le titre de l’erreur\",\n  \"statut\": xxx,\n  \"detail\": \"La description de l’erreur\",\n  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n}"))),
+            @ApiResponse(responseCode = "default", description = "Une erreur est survenue - Voir le code de statut et la réponse JSON pour plus d'information.", content = @Content(schema = @Schema(example = ACTUALISATION_ANNUAIRE_REST_ERROR_EXAMPLE))),
         }
     )
     @Operation(
@@ -68,7 +69,7 @@ public class ExtentionFlux13Ressource {
             @Parameter(in = ParameterIn.HEADER, name = "Siren-Demandeur", description = "Indique le numéro de la SIREN.", schema = @Schema(type = "string", example = "702042755") ),
             @Parameter(in = ParameterIn.HEADER, name = "Request-Id", description = "Header parameter used to correlate logs from several components", schema = @Schema(type = "string", format = "uuid")),
         },
-        requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AnnuaireActualisationRequestDTO.class), examples = @ExampleObject(value = ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE)))
+        requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AnnuaireActualisationRequestDTO.class), examples = @ExampleObject(value = ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")

@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 
 public class Examples {
 
-    public static final String ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE =
+    public static final String ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE =
         "{\n" +
         "  \"codesRoutage\": [\n" +
         "    {\n" +
@@ -42,4 +42,13 @@ public class Examples {
         "    }\n" +
         "  ]\n" +
         "}\n";
+
+    public static final String ACTUALISATION_ANNUAIRE_REST_ERROR_EXAMPLE =
+        "{\n" +
+        "  \"type\": \"/chemin/url-de-reference\",\n" +
+        "  \"titre\": \"Le titre de l’erreur\",\n" +
+        "  \"statut\": xxx,\n" +
+        "  \"detail\": \"La description de l’erreur\",\n" +
+        "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+        "}";
 }
