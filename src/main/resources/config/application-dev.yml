@@ -113,9 +113,9 @@ application:
     sftp:
       host: eu-central-1.sftpcloud.io
       port: 22
-      username: b5cfeb967750452cafeecb0a09216378
-      password: 4Vj4RxjbY8ZNeacess8ts8JvF00c9Cz1
-      remote_directory: /flux13/in/
+      username: b215cc429fb24520a8cd14870aaf09b8
+      password: Ma72lkhQQ3XQbVsEiami0LkRsse3CLNj
+      remote_directory: /out/
   code: 'CCCCCC'
 
 ppf:

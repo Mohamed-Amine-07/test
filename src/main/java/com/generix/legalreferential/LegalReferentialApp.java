@@ -22,7 +22,7 @@ import tech.jhipster.config.JHipsterConstants;
 
 @SpringBootApplication
 @EnableFeignClients
-@EnableConfigurationProperties({ LiquibaseProperties.class, ApplicationProperties.class })
+@EnableConfigurationProperties({ LiquibaseProperties.class })
 public class LegalReferentialApp {
 
     private static final Logger log = LoggerFactory.getLogger(LegalReferentialApp.class);

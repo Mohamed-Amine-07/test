@@ -89,30 +89,30 @@ public class SftpServiceConfiguration {
 
     // Helper methods to access properties
     private String getSftpHost() {
-        return applicationProperties.getData().getSftp().getHost();
+        return applicationProperties.getSftpHost();
     }
 
     private int getSftpPort() {
-        return applicationProperties.getData().getSftp().getPort();
+        return applicationProperties.getSftpPort();
     }
 
     private String getSftpUsername() {
-        return applicationProperties.getData().getSftp().getUsername();
+        return applicationProperties.getSftpUsername();
     }
 
     private String getSftpPassword() {
-        return applicationProperties.getData().getSftp().getPassword();
+        return applicationProperties.getSftpPassword();
     }
 
     private String getRemoteDirectory() {
-        return applicationProperties.getData().getSftp().getRemote_directory();
+        return applicationProperties.getSftpRemoteDirectory();
     }
 
     private String getLocalOutDirectory() {
-        return applicationProperties.getData().getLocal_out_directory();
+        return applicationProperties.getLocalOutDirectory();
     }
 
     private String getLocalErrorDirectory() {
-        return applicationProperties.getData().getLocal_error_directory();
+        return applicationProperties.getLocalErrorDirectory();
     }
 }

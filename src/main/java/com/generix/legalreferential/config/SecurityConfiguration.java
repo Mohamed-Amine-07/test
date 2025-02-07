@@ -21,11 +21,9 @@ import tech.jhipster.config.JHipsterProperties;
 @Import(SecurityProblemSupport.class)
 public class SecurityConfiguration {
 
-    private final JHipsterProperties jHipsterProperties;
-
     private final SecurityProblemSupport problemSupport;
-
     private final TokenProvider tokenProvider;
+    private final CSPFilter cspFilter;
 
     @Value("${tokenvalidator.security.url_auth_server}")
     private String urlBaseKeycloak;
@@ -39,33 +37,24 @@ public class SecurityConfiguration {
     @Value("${application.csp.url_auth_server}")
     private String urlStaging;
 
-    private final ApplicationProperties applicationProperties;
-
-    public SecurityConfiguration(
-        JHipsterProperties jHipsterProperties,
-        SecurityProblemSupport problemSupport,
-        TokenProvider tokenProvider,
-        ApplicationProperties applicationProperties
-    ) {
+    public SecurityConfiguration(SecurityProblemSupport problemSupport, TokenProvider tokenProvider, CSPFilter cspFilter) {
         this.problemSupport = problemSupport;
-        this.jHipsterProperties = jHipsterProperties;
         this.tokenProvider = tokenProvider;
-        this.applicationProperties = applicationProperties;
+        this.cspFilter = cspFilter;
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         // @formatter:off
         http
-            .csrf()
-            .disable()
+            .csrf().disable()
             .exceptionHandling()
-                .authenticationEntryPoint(this.problemSupport)
-                .accessDeniedHandler(this.problemSupport)
-        .and()
+            .authenticationEntryPoint(this.problemSupport)
+            .accessDeniedHandler(this.problemSupport)
+            .and()
             .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-        .and()
+            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .and()
             .authorizeRequests()
             .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .antMatchers("/app/**/*.{js,html}").permitAll()
@@ -83,11 +72,12 @@ public class SecurityConfiguration {
             .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
             .antMatchers("/v1/**").hasAuthority(AuthoritiesConstants.LEGALREF_SYNCHRONIZER.toString())
             .antMatchers("/lignes-annuaire-et-codes-routage/**").authenticated()
-        .and()
+            .and()
             .httpBasic()
-        .and()
+            .and()
             .apply(securityConfigurerAdapter());
-        http.addFilterAfter(new CSPFilter(http, this.applicationProperties), ChannelProcessingFilter.class);
+
+        http.addFilterAfter(cspFilter, ChannelProcessingFilter.class);
 
         return http.build();
         // @formatter:on
