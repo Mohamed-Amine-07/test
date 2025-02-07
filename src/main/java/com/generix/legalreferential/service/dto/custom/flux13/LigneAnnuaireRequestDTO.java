@@ -7,6 +7,8 @@ import javax.validation.constraints.NotNull;
 
 public class LigneAnnuaireRequestDTO extends AnnuaireAdressLineRequestBody implements Serializable {
 
+    private static final long serialVersionUID = 3231954657666631528L;
+
     @NotNull
     private Operation operation;
 

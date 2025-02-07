@@ -8,6 +8,8 @@ import javax.validation.Valid;
 @AnnuaireActualisationRequestDTOConstraint
 public class AnnuaireActualisationRequestDTO implements Serializable {
 
+    private static final long serialVersionUID = 1132679978809096537L;
+
     @Valid
     private List<CodeRoutageRequestDTO> codesRoutage;
 

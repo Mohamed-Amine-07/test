@@ -9,6 +9,8 @@ import javax.xml.bind.annotation.XmlElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class LigneAnnuaireXmlDTO implements Serializable {
 
+    private static final long serialVersionUID = 4344345713146588964L;
+
     @XmlElement(name = "Nature")
     private Nature nature;
 

@@ -5,6 +5,8 @@ import java.util.UUID;
 
 public class AnnuaireActualisationResponseDTO implements Serializable {
 
+    private static final long serialVersionUID = 4116072958827051220L;
+
     private UUID idDemandeDepot;
 
     public UUID getIdDemandeDepot() {

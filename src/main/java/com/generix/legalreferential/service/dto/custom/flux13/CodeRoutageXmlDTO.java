@@ -10,6 +10,8 @@ import javax.xml.bind.annotation.XmlRootElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class CodeRoutageXmlDTO implements Serializable {
 
+    private static final long serialVersionUID = 27738002628574149L;
+
     @XmlElement(name = "Statut")
     private String statut;
 

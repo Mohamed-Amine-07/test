@@ -10,6 +10,8 @@ import javax.xml.bind.annotation.XmlRootElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class BlocCodesRoutageXmlDTO implements Serializable {
 
+    private static final long serialVersionUID = 2039228520287425339L;
+
     @XmlElement(name = "CodesRoutage")
     private List<CodeRoutageXmlDTO> codesRoutage;
 

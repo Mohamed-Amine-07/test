@@ -7,6 +7,8 @@ import javax.xml.bind.annotation.*;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class AnnuaireActualisationXmlDTO implements Serializable {
 
+    private static final long serialVersionUID = 5432684377037156855L;
+
     @XmlElement(name = "BlocCodesRoutage")
     private BlocCodesRoutageXmlDTO blocCodesRoutage;
 
