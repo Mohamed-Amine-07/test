@@ -1,12 +1,15 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
+import java.io.Serializable;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import javax.xml.bind.annotation.XmlAttribute;
 import javax.xml.bind.annotation.XmlValue;
 
 @XmlAccessorType(XmlAccessType.FIELD)
-public class IdentifiantElementXmlDTO {
+public class IdentifiantElementXmlDTO implements Serializable {
+
+    private static final long serialVersionUID = 1763606010805662018L;
 
     @XmlAttribute(name = "qualifiant")
     private String qualifiant;

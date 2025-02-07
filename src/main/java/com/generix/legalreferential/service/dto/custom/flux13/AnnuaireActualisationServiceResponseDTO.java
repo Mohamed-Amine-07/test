@@ -1,8 +1,11 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import com.generix.legalreferential.service.dto.TrackingDTO;
+import java.io.Serializable;
 
-public class AnnuaireActualisationServiceResponseDTO {
+public class AnnuaireActualisationServiceResponseDTO implements Serializable {
+
+    private static final long serialVersionUID = 2647742146690694578L;
 
     private TrackingDTO trackingDTO;
     private String xmlFilePath;

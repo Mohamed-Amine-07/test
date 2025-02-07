@@ -1,9 +1,11 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
 import java.io.Serializable;
 import javax.validation.constraints.Pattern;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PeriodeEffetDTO implements Serializable {
 
     private static final long serialVersionUID = 1570828984716527482L;

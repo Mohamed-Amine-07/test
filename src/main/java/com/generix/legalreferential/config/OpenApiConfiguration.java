@@ -21,13 +21,17 @@ import tech.jhipster.config.JHipsterConstants;
 @Profile(JHipsterConstants.SPRING_PROFILE_API_DOCS)
 public class OpenApiConfiguration {
 
-    public static final String DEFAULT_REST_PACKAGE = "com.generix.legalreferential.web.rest";
-    public static final String DEFAULT_REST_PATH = "/api/**";
+    // GROUP NAMES
     public static final String FLUX14_GROUP_NAME = "flux14";
+
+    // REST PACKAGES
+    public static final String DEFAULT_REST_PACKAGE = "com.generix.legalreferential.web.rest";
     public static final String FLUX14_REST_PACKAGE = "com.generix.legalreferential.web.rest.flux14";
-    public static final String FLUX14_REST_PATH = "/v1/**";
     public static final String FLUX13_REST_PACKAGE = "com.generix.legalreferential.web.rest.flux13";
-    public static final String FLUX13_REST_PATH = "/lignes-annuaire-et-codes-routage/**";
+
+    // REST PATHS
+    public static final String DEFAULT_REST_PATH = "/api/**";
+    public static final String V1_REST_PATH = "/v1/**";
 
     @Bean(name = "openAPIDefaultGroupedOpenAPI")
     public GroupedOpenApi openAPIDefaultGroupedOpenAPI(
@@ -39,7 +43,7 @@ public class OpenApiConfiguration {
             .group(DEFAULT_GROUP_NAME)
             .addOpenApiCustomiser(sortOperationsByOperationId())
             .packagesToScan(DEFAULT_REST_PACKAGE, FLUX13_REST_PACKAGE)
-            .pathsToMatch(DEFAULT_REST_PATH, FLUX13_REST_PATH)
+            .pathsToMatch(DEFAULT_REST_PATH, V1_REST_PATH)
             .build();
     }
 
@@ -51,7 +55,7 @@ public class OpenApiConfiguration {
             .group(FLUX14_GROUP_NAME)
             .addOpenApiCustomiser(sortOperationsByOperationId()) // Add custom sorter
             .packagesToScan(FLUX14_REST_PACKAGE)
-            .pathsToMatch(FLUX14_REST_PATH)
+            .pathsToMatch(V1_REST_PATH)
             .build();
     }
 

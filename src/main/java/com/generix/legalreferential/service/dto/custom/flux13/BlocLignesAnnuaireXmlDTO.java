@@ -9,6 +9,8 @@ import javax.xml.bind.annotation.XmlElement;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class BlocLignesAnnuaireXmlDTO implements Serializable {
 
+    private static final long serialVersionUID = 1453359966882797730L;
+
     @XmlElement(name = "LigneAnnuaire")
     private List<LigneAnnuaireXmlDTO> lignesAdressage;
 
