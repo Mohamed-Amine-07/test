@@ -1,5 +1,6 @@
 package com.generix.legalreferential.repository;
 
+import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import java.time.LocalDate;
@@ -49,4 +50,9 @@ public interface SiretRepository extends JpaRepository<Siret, Long>, JpaSpecific
 
     @Query("SELECT s FROM Siret s WHERE s.siret = :siret ORDER BY s.instanceID DESC")
     List<Siret> findLatestSiret(@Param("siret") String siret);
+
+
+
+    List<Siret> findByFkSiretSiren_InstanceID(Long instanceId);
+
 }
