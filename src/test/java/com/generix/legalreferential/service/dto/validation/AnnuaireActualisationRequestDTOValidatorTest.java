@@ -3,14 +3,15 @@ package com.generix.legalreferential.service.dto.validation;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.validation.AnnuaireActualisationRequestDTOValidator;
 import java.util.Collections;
 import java.util.List;
 import javax.validation.ConstraintValidatorContext;

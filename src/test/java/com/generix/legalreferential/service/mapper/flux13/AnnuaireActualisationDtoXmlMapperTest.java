@@ -3,11 +3,11 @@ package com.generix.legalreferential.service.mapper.flux13;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
+import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

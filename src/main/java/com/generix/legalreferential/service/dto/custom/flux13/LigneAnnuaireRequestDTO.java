@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.service.dto.custom.enumeration.Operation;
+import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
