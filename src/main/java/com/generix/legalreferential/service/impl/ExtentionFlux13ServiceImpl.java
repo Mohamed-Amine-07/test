@@ -101,6 +101,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         JAXBContext jaxbContext = JAXBContext.newInstance(AnnuaireActualisationXmlDTO.class);
         Marshaller marshaller = jaxbContext.createMarshaller();
         marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
+        marshaller.setProperty("com.sun.xml.bind.xmlHeaders", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+        marshaller.setProperty(Marshaller.JAXB_FRAGMENT, true);
 
         // Create the output file
         File xmlFile = new File(filePath);
