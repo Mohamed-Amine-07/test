@@ -1,7 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.io.Serializable;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class InformationAdressageDTO implements Serializable {
 
     private static final long serialVersionUID = 1297957682455532574L;

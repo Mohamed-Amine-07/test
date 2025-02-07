@@ -2,23 +2,22 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-
+import java.io.Serializable;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
-import java.io.Serializable;
 
-@JsonInclude(Include.NON_NULL)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnnuaireAdresseDTO implements Serializable {
 
     private static final long serialVersionUID = 4991097065818259035L;
 
     @NotNull(message = "ligneAdresse1 cannot be null")
     private String ligneAdresse1;
+
     @NotNull(message = "ligneAdresse2 cannot be null")
-
     private String ligneAdresse2;
-    @NotNull(message = "ligneAdresse3 cannot be null")
 
+    @NotNull(message = "ligneAdresse3 cannot be null")
     private String ligneAdresse3;
 
     @NotNull(message = "codePostal cannot be null")
