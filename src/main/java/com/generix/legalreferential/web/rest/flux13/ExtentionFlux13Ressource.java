@@ -30,7 +30,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Validated
 @RestController
-@RequestMapping("/lignes-annuaire-et-codes-routage")
+@RequestMapping("/v1/lignes-annuaire-et-codes-routage")
 @Tag(name = "Extensions Flux 13", description = "Extensions Flux 13")
 public class ExtentionFlux13Ressource {
 
@@ -71,7 +71,7 @@ public class ExtentionFlux13Ressource {
         requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AnnuaireActualisationRequestDTO.class), examples = @ExampleObject(value = ADDRESS_LINE_ROUTING_CODE_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> actualisationAnnuaireRest(
         @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") @Valid @SirenNumberConstraint String sirenDemandeur,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid UUID requestId,
@@ -86,9 +86,9 @@ public class ExtentionFlux13Ressource {
         );
 
         log.info(
-            "Generating xml file with address lines and routing codes has been done successfully at: {} for REST request with requestId: {} ",
-            annuaireActualisationServiceResponseDTO.getXmlFilePath(),
-            requestId
+            "Generating xml file with address lines and routing codes for REST request with requestId: {}, has been done successfully at: {}",
+            requestId,
+            annuaireActualisationServiceResponseDTO.getXmlFilePath()
         );
 
         AnnuaireActualisationResponseDTO annuaireActualisationResponseDTO = new AnnuaireActualisationResponseDTO();

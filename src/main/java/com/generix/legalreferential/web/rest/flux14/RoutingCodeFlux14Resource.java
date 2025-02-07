@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -32,6 +33,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/v1")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
+@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
 public class RoutingCodeFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingCodeFlux14Resource.class);

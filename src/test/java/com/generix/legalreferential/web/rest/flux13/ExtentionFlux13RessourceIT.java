@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser(authorities = { "LEGALREF_CREATE_GRANTED" })
+@WithMockUser(authorities = { "LEGALREF_ADMIN", "LEGALREF_CUSTOMER" })
 class ExtentionFlux13RessourceIT {
 
     private static final String ENTITY_API_URL = "/lignes-annuaire-et-codes-routage";
