@@ -230,58 +230,74 @@ public class SiretServiceImpl implements SiretService {
         routingCodeRepository.saveAll(RoutingCodes);
 
     }
-    public void checkExistingSiret(SiretDTO siretDTO){
-        Optional<SiretDTO> existingSiretDto = this.findBySiret(siretDTO.getSiret());
+    public void checkExistingSiret(SiretDTO siretDTO) {
+        Optional<SiretDTO> existingSiretDto = findBySiret(siretDTO.getSiret());
         save(siretDTO);
-        if (existingSiretDto.isPresent()) {
-            updateRelatedAddressLinesAndRoutingCode(existingSiretDto.get().getInstanceID(), siretDTO);
-            Siret existingSiret = this.siretMapper.toEntity(existingSiretDto.get());
+
+        existingSiretDto.ifPresent(existing -> {
+            updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
+            Siret existingSiret = siretMapper.toEntity(existing);
             existingSiret.setPkAddressLines(null);
             existingSiret.setPkRoutingCodes(null);
             siretRepository.save(existingSiret);
             delete(existingSiret.getInstanceID());
-        }
-
+        });
     }
+
     @Override
     public SiretDTO updateSiretFromFlux14(RequestFlux14SiretDTO requestFlux14SiretDTO) {
-        SiretDTO siretDTO = requestSiretMapper.toSiretDTO(requestFlux14SiretDTO);
-        // Verify the SIRET and ensure it exists
-        String siret = requestFlux14SiretDTO.getSiret();
-        if (siret == null) {
-            throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
-        }
-        String sirenExtracted = extractSiren(siret);
-        Optional<SirenDTO> sirenToCheckOpt = sirenService.findBySirenLatest(sirenExtracted);
-        if (!sirenToCheckOpt.isPresent()) {
-            throw new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND);
-        }
-        SirenDTO sirenDTO = sirenToCheckOpt.get();
+        validateSiretRequest(requestFlux14SiretDTO);
 
-        Motif motif = requestFlux14SiretDTO.getMotif();
-        switch (motif) {
+        SiretDTO siretDTO = requestSiretMapper.toSiretDTO(requestFlux14SiretDTO);
+        SirenDTO sirenDTO = getValidatedSiren(extractSiren(requestFlux14SiretDTO.getSiret()));
+
+        switch (requestFlux14SiretDTO.getMotif()) {
             case C:
             case P:
-                //Check if the record exists
-                Optional<SiretDTO> existingSiretDto = this.findBySiret(siretDTO.getSiret());
-                if (existingSiretDto.isPresent()) {
-                    SiretDTO existingSiretDTO = existingSiretDto.get();
-                    siretDTO = updateFieldsRetainingOldValues(siretDTO, existingSiretDTO);
-                    checkExistingSiret(siretDTO);
-                }
-                siretDTO.setFkSiretSiren(sirenDTO);
-                return save(siretDTO);
+                return handleCreateOrUpdate(siretDTO, sirenDTO);
             case S:
-                Optional<SiretDTO> siretToDelete = this.findOne(siretDTO.getInstanceID());
-                if (siretToDelete.isPresent()) {
-                    delete(siretDTO.getInstanceID());
-                    return null; // Return nothing for deletion
-                }
-                throw new AnnuaireException("NOT FOUND ", "SIRET", "notfound", Status.NOT_FOUND);
+                handleDeletion(siretDTO);
+                return null;
             default:
                 throw new AnnuaireException("Invalid Motif", "SIRET", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
     }
+
+    private void validateSiretRequest(RequestFlux14SiretDTO request) {
+        if (request.getSiret() == null) {
+            throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
+        }
+    }
+
+    private SirenDTO getValidatedSiren(String siren) {
+        return sirenService.findBySirenLatest(siren)
+            .orElseThrow(() -> new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND));
+    }
+
+    private SiretDTO  handleCreateOrUpdate(SiretDTO siretDTO, SirenDTO sirenDTO) {
+        Optional<SiretDTO> existingSiretOpt = findBySiret(siretDTO.getSiret());
+
+        SiretDTO updatedSiretDTO = existingSiretOpt
+            .map(existing -> {
+                SiretDTO updated = updateFieldsRetainingOldValues(siretDTO, existing);
+                checkExistingSiret(updated);
+                return updated;
+            })
+            .orElse(siretDTO);
+
+        updatedSiretDTO.setFkSiretSiren(sirenDTO);
+      return   save(updatedSiretDTO);
+    }
+
+
+    private void handleDeletion(SiretDTO siretDTO) {
+        findBySiret(siretDTO.getSiret())
+            .ifPresentOrElse(
+                existing -> delete(existing.getInstanceID()),
+                () -> { throw new AnnuaireException("NOT FOUND", "SIRET", "notfound", Status.NOT_FOUND); }
+            );
+    }
+
 
     public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
         SiretDTO updatedTarget = new SiretDTO();
