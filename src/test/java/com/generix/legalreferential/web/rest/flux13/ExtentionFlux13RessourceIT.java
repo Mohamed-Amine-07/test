@@ -11,6 +11,7 @@ import static org.testng.AssertJUnit.assertTrue;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.Tracking;
+import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.repository.TrackingRepository;
@@ -95,7 +96,7 @@ class ExtentionFlux13RessourceIT {
     @NotNull
     private static CodeRoutageRequestDTO getCodeRoutageRequestDTO() {
         CodeRoutageRequestDTO codeRoutageRequestDTO = new CodeRoutageRequestDTO();
-        codeRoutageRequestDTO.setNatureEtablissement("Privée");
+        codeRoutageRequestDTO.setNatureEtablissement(NatureEtablissement.Privée);
         codeRoutageRequestDTO.setIdentifiantRoutage("dcsc456sdcsdcs556");
         codeRoutageRequestDTO.setSiret("70204275500240");
         codeRoutageRequestDTO.setTypeIdentifiantRoutage("0224");
