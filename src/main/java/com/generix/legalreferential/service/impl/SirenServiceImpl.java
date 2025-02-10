@@ -216,7 +216,7 @@ public class SirenServiceImpl implements SirenService {
     public void checkExistingSiren(SirenDTO sirenDTO){
         Optional<SirenDTO> existingSirenDto = this.findBySiren(sirenDTO.getSiren());
         save(sirenDTO);
-        if (existingSirenDto.isPresent()) {
+        if (existingSirenDto.isPresent() && !existingSirenDto.get().getInstanceID().equals(sirenDTO.getInstanceID())) {
             updateRelatedAddressLinesAndSiret(existingSirenDto.get().getInstanceID(),sirenDTO);
             Siren existingSiren = this.sirenMapper.toEntity(existingSirenDto.get());
             existingSiren.setPkAddressLines(null);

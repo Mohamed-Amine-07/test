@@ -68,6 +68,7 @@ class RoutingCodeFlux14ResourceIT {
     private RequestFlux14RoutingCodeDTO createValidRequestDTO() {
         RequestFlux14RoutingCodeDTO requestDTO = new RequestFlux14RoutingCodeDTO();
         requestDTO.setIdInstance(DEFAULT_ID_INSTANCE);
+        requestDTO.setIdentifiantRoutage(DEFAULT_ROUTING_CODE_ID);
         requestDTO.setLibelleCodeRoutage(DEFAULT_ROUTING_CODE_LABEL);
         requestDTO.setSiret(SiretFlux14ResourceIT.DEFAULT_SIRET);
         requestDTO.setMotif(DEFAULT_MOTIF);
@@ -115,7 +116,7 @@ class RoutingCodeFlux14ResourceIT {
             )
             .andExpect(status().isOk());
 
-        RoutingCode updatedRoutingCode = routingCodeRepository.findById(DEFAULT_ID_INSTANCE).orElseThrow();
+        RoutingCode updatedRoutingCode = routingCodeRepository.findByRoutingCodeID(DEFAULT_ROUTING_CODE_ID).orElseThrow();
         assertThat(updatedRoutingCode.getRoutingCodeLabel()).isEqualTo("Updated Label");
         assertThat(updatedRoutingCode.getRoutingCodeID()).isEqualTo(DEFAULT_ROUTING_CODE_ID);
     }
@@ -172,7 +173,7 @@ class RoutingCodeFlux14ResourceIT {
             )
             .andExpect(status().isOk());
 
-        assertThat(routingCodeRepository.findById(DEFAULT_ID_INSTANCE)).isEmpty();
+        assertThat(routingCodeRepository.findByRoutingCodeID(DEFAULT_ROUTING_CODE_ID)).isEmpty();
     }
 
     @AfterAll
