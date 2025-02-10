@@ -18,7 +18,7 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
     private static final long serialVersionUID = 4240029952710935602L;
 
     @NotNull(message = "natureEtablissement ne doit pas être null")
-    private String natureEtablissement;
+    private NatureEtablissement natureEtablissement;
 
     @NotNull(message = "identifiantRoutage ne doit pas être null")
     @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
@@ -92,11 +92,11 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
         this.typeIdentifiantRoutage = typeIdentifiantRoutage;
     }
 
-    public String getNatureEtablissement() {
+    public NatureEtablissement getNatureEtablissement() {
         return natureEtablissement;
     }
 
-    public void setNatureEtablissement(String natureEtablissement) {
+    public void setNatureEtablissement(NatureEtablissement natureEtablissement) {
         this.natureEtablissement = natureEtablissement;
     }
 

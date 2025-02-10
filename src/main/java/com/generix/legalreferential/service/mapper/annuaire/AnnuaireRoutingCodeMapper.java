@@ -4,6 +4,7 @@ import static com.generix.legalreferential.config.Constants.SIREN;
 import static com.generix.legalreferential.config.Constants.SIRET;
 
 import com.generix.legalreferential.domain.RoutingCode;
+import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
@@ -88,7 +89,7 @@ public class AnnuaireRoutingCodeMapper {
         codeRoutageRequest.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
         codeRoutageRequest.setAdresse(setAdresseDtoFromRoutingCode(routingCode));
         codeRoutageRequest.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
-        codeRoutageRequest.setNatureEtablissement(routingCode.getAdministrativeStatus());
+        codeRoutageRequest.setNatureEtablissement(NatureEtablissement.Privée);
         codeRoutageRequest.setSiret(routingCode.getFkRoutingCodeSiret().getSiret());
         codeRoutageRequest.setTypeIdentifiantRoutage(routingCode.getRoutingCodeType());
 

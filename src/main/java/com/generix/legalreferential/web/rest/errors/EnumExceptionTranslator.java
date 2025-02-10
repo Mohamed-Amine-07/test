@@ -42,6 +42,27 @@ public class EnumExceptionTranslator {
                 .build();
 
             return ResponseEntity.badRequest().body(problem);
+        } else if (ex.getTargetType().equals(Boolean.class) || ex.getTargetType().equals(boolean.class)) {
+            // Define allowed values for Boolean
+            String allowedValuesString = "[true, false]";
+
+            // Create a custom error message
+            Problem problem = Problem
+                .builder()
+                .withType(DEFAULT_TYPE)
+                .withTitle("Bad Request")
+                .withStatus(Status.BAD_REQUEST)
+                .withInstance(getCurrentRequestUri())
+                .withDetail(
+                    String.format(
+                        "Invalid value provided for %s. Allowed values are: %s",
+                        ex.getPath().get(ex.getPath().size() - 1).getFieldName(),
+                        allowedValuesString
+                    )
+                )
+                .build();
+
+            return ResponseEntity.badRequest().body(problem);
         }
         return ResponseEntity.badRequest().build();
     }
