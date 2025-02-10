@@ -34,4 +34,16 @@ public interface RequestPlatformMapper {
     @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
     @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
     Platform toPlatform(RequestFlux14PlatformDTO dto);
+
+    @Mapping(source = "idInstance", target = "instanceID")
+    @Mapping(source = "statut", target = "platformStatus")
+    @Mapping(source = "typePlateforme", target = "platformType")
+    @Mapping(source = "matriculePlateforme", target = "platformMatricule")
+    @Mapping(source = "sirenPlateforme", target = "platformSiren")
+    @Mapping(source = "raisonSociale", target = "platformCompanyName")
+    @Mapping(source = "appellationCommerciale", target = "platformCommercialName")
+    @Mapping(source = "contactPlateforme", target = "platformContactOrUrl")
+    @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
+    @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
+    PlatformDTO getPlatformDto(RequestFlux14PlatformDTO dto);
 }
