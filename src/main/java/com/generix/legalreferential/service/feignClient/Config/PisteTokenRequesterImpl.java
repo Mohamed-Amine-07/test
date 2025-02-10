@@ -14,16 +14,16 @@ import org.springframework.web.client.RestTemplate;
 @Service
 public class PisteTokenRequesterImpl implements PisteTokenRequester {
 
-    @Value("${piste.base-url}")
+    @Value("${application.piste.base-url}")
     private String pisteBaseUrl;
 
-    @Value("${piste.client-id}")
+    @Value("${application.piste.client-id}")
     private String clientId;
 
-    @Value("${piste.scope}")
+    @Value("${application.piste.scope}")
     private String scope;
 
-    @Value("${piste.client-secret}")
+    @Value("${application.piste.client-secret}")
     private String clientSecret;
 
     private static final String ACCESS_TOKEN_ENDPOINT = "%s/protocol/openid-connect/token";

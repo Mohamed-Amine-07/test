@@ -87,7 +87,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     private PlatformService platformService;
 
-    @Value("${ppf.enabled}")
+    @Value("${application.ppf.enabled}")
     private boolean ppfEnabled;
 
     public AddressLineServiceImpl(

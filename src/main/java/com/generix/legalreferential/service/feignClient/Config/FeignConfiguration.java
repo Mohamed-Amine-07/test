@@ -17,10 +17,10 @@ import org.springframework.context.annotation.Import;
 @Import(FeignClientsConfiguration.class)
 public class FeignConfiguration {
 
-    @Value("${maxAttempts}")
+    @Value("${application.feign.maxAttempts}")
     private int maxAttempts;
 
-    @Value("${backoff}")
+    @Value("${application.feign.backoff}")
     private int backoff;
 
     private final PisteTokenRequester pisteTokenRequester;

@@ -72,7 +72,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     private final RoutingCodeMapper routingCodeMapper;
 
-    @Value("${ppf.enabled}")
+    @Value("${application.ppf.enabled}")
     private boolean ppfEnabled;
 
     private final RequestRoutingCodeMapper requestRoutingCodeMapper;

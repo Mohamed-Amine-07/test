@@ -12,7 +12,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@FeignClient(name = "PPF-apis-RoutingCode", url = "${ppf.base-url}", configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-RoutingCode", url = "${application.ppf.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceRoutingCode {
     @PostMapping("/api/v2/code-routage")
     ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(

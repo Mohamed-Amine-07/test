@@ -13,7 +13,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@FeignClient(name = "PPF-apis-Adress-Ligne", url = "${ppf.base-url}", configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-Adress-Ligne", url = "${application.ppf.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceLigneAnnuaire {
     @PostMapping("/api/v2/ligne-annuaire/recherche")
     AnnuaireAddressLineResponse searchAddressDetails(@RequestBody AnnuaireAddressLineRequest addressLineRequest);
