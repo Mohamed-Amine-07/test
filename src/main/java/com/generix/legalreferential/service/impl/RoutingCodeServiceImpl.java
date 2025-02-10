@@ -516,10 +516,9 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             );
         }
         if (!update) {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
                 identifiantRoutage,
-                siret,
-                LocalDate.now()
+                siret
             );
             if (existingRoutingCode.isPresent()) {
                 throw new AnnuaireException(
@@ -530,10 +529,9 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 );
             }
         } else {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
                 identifiantRoutage,
-                siret,
-                LocalDate.now()
+                siret
             );
             if (existingRoutingCode.isPresent() && !existingRoutingCode.get().getInstanceID().equals(routingCodeId)) {
                 throw new AnnuaireException(

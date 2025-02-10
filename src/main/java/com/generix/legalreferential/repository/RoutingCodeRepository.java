@@ -24,6 +24,8 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
 
     Optional<RoutingCode> findByInstanceID(Long idInstance);
 
+
+
     @Query(
         value = "SELECT rout.* FROM routing_code rout " +
         "LEFT JOIN address_line ad1 ON ad1.fk_address_line_routing_code_instance_id = rout.instance_id " +
@@ -52,4 +54,15 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
         nativeQuery = true
     )
     Optional<RoutingCode> findRoutingCodeWithSiretRoutingCodeID(String routingCodeId, String siret, LocalDate dateObservation);
+
+
+    @Query(
+        value = "SELECT rout.*" +
+            "FROM routing_code rout " +
+            "LEFT JOIN siret st ON rout.fk_routing_code_siret_instance_id = st.instance_id " +
+            "WHERE rout.routing_code_id = ?1 AND st.siret = ?2",
+        nativeQuery = true
+    )
+    Optional<RoutingCode> findRoutingCodeByRoutingCodeIDAndSiret(String routingCodeId, String siret);
+
 }
