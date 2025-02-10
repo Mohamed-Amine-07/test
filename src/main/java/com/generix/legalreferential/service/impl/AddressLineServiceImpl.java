@@ -534,6 +534,20 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
+    public boolean checkEndDate(LocalDate startDate, LocalDate endDate) {
+        LocalDate today = LocalDate.now();
+        if (startDate.isAfter(today) && endDate.isAfter(today) && endDate.isBefore(startDate)) {
+            return false;
+        }
+        if (startDate.isBefore(today)) {
+            return endDate.isAfter(today);
+        } else {
+            return endDate.isAfter(startDate);
+        }
+    }
+
+
+
     @Override
     @Transactional
     public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(
@@ -562,6 +576,17 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
+        if(!checkEndDate(existingAddressLine.getEffectBeginDate(),
+            LocalDate.parse(updateBody.getDateFinEffet(), formatter))
+        ){
+            throw new AnnuaireException(
+                "La date de fin doit être supérieure à la date de début.",
+                ENTITY_NAME,
+                "endDateCanNotBeModified",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
+
         if (
             existingAddressLine.getEffectBeginDate().isBefore(LocalDate.now()) &&
             !existingAddressLine.getFkAddressLinePlatform().getPlatformMatricule().equals(updateBody.getMatriculePlateforme())
