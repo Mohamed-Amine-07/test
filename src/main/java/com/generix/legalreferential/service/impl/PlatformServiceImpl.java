@@ -6,8 +6,6 @@ import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
@@ -110,7 +108,7 @@ public class PlatformServiceImpl implements PlatformService {
             throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
         }
         sirenService
-            .findBySirenLatest(sirenValue)
+            .findLatestActiveSiren(sirenValue)
             .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
     }
 

@@ -19,8 +19,19 @@ public class AnnuaireException extends AbstractThrowableProblem {
         super(ErrorConstants.DEFAULT_TYPE, errorKey, status, defaultMessage, getCurrentRequestUri(), null);
     }
 
-    public AnnuaireException(Status status, String detail, @Nullable ThrowableProblem cause) {
-        super(ErrorConstants.DEFAULT_TYPE, status.getReasonPhrase(), status, detail, getCurrentRequestUri(), cause);
+    public AnnuaireException(Status status, String detail) {
+        this(status.getReasonPhrase(), status, detail, ErrorConstants.DEFAULT_TYPE);
+    }
+
+    public AnnuaireException(String title, Status status, String detail, URI type) {
+        super(
+            type == null ? ErrorConstants.DEFAULT_TYPE : type,
+            title == null || title.isEmpty() || title.trim().isEmpty() ? status.getReasonPhrase() : title,
+            status == null ? Status.INTERNAL_SERVER_ERROR : status,
+            detail,
+            getCurrentRequestUri(),
+            null
+        );
     }
 
     public static URI getCurrentRequestUri() {
