@@ -43,6 +43,7 @@ public class OpenApiConfiguration {
             .group(DEFAULT_GROUP_NAME)
             .addOpenApiCustomiser(sortOperationsByOperationId())
             .packagesToScan(DEFAULT_REST_PACKAGE, FLUX13_REST_PACKAGE)
+            .packagesToExclude(FLUX14_REST_PACKAGE)
             .pathsToMatch(DEFAULT_REST_PATH, V1_REST_PATH)
             .build();
     }
