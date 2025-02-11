@@ -434,7 +434,7 @@ public class AnnuaireAddressLineResource {
         AnnuaireAddressLineRequestResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(
             createAdresseLineRequest,
             rattachements,
-             language
+            language
         );
         this.log.info("Adresse Line added ", createdAnnuaireAdressLine);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAnnuaireAdressLine);
@@ -571,7 +571,6 @@ public class AnnuaireAddressLineResource {
                 responseCode = "204",
                 description = "La ressource a été supprimée.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -641,11 +640,8 @@ public class AnnuaireAddressLineResource {
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED', 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity<Void> deleteAnnuaireAddresseLine(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
-        @Parameter(
-            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
-                "\n" +
-                "Available values : fr, en\n",
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String language,
@@ -851,7 +847,12 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     ) {
-        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody, rattachements , language);
+        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
+            idInstance,
+            updateBody,
+            rattachements,
+            language
+        );
         return ResponseEntity.ok(updatedLine);
     }
 
@@ -950,7 +951,12 @@ public class AnnuaireAddressLineResource {
         ) Long idInstance,
         @RequestBody AnnuaireAdressLinePutRequestBody updateBody
     ) {
-            AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(idInstance, updateBody , rattachements , language);
+        AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
+            idInstance,
+            updateBody,
+            rattachements,
+            language
+        );
         return ResponseEntity.ok(updatedLine);
     }
 }

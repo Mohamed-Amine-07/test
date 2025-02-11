@@ -1,30 +1,24 @@
 package com.generix.legalreferential.service.feignClient.Interfaces;
 
-import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-import java.util.List;
-
-@FeignClient(name = "PPF-apis-Adress-Ligne", url = "${ppf.base-url}" , configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-Adress-Ligne", url = "${application.ppf.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceLigneAnnuaire {
-
     @PostMapping("/api/v2/ligne-annuaire/recherche")
     AnnuaireAddressLineResponse searchAddressDetails(@RequestBody AnnuaireAddressLineRequest addressLineRequest);
 
-    @PostMapping(
-        value = "/api/v2/ligne-annuaire",
-        consumes = "application/json",
-        produces = "application/json"
-    )
+    @PostMapping(value = "/api/v2/ligne-annuaire", consumes = "application/json", produces = "application/json")
     ResponseEntity<AnnuaireAddressLineRequestResponse> createLigneAnnuaire(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
@@ -53,12 +47,8 @@ public interface PPFInterfaceLigneAnnuaire {
         @RequestParam("champs") List<String> champs
     );
 
-    @RequestMapping(
-        method = RequestMethod.PATCH,
-        value = "/api/v2/ligne-annuaire/id-instance/{id-instance}",
-        consumes = "application/json"
-    )
-    ResponseEntity<AnnuaireAddressLineRequestResponse>updatePatchLigneAnnuaire(
+    @RequestMapping(method = RequestMethod.PATCH, value = "/api/v2/ligne-annuaire/id-instance/{id-instance}", consumes = "application/json")
+    ResponseEntity<AnnuaireAddressLineRequestResponse> updatePatchLigneAnnuaire(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
         @PathVariable("id-instance") Long idInstance,

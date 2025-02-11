@@ -4,6 +4,7 @@ import java.io.Serializable;
 import javax.validation.constraints.NotNull;
 
 public class Flux14PeriodeEffetDTO implements Serializable {
+
     private static final long serialVersionUID = 1570828984716527492L;
 
     @NotNull
@@ -12,8 +13,7 @@ public class Flux14PeriodeEffetDTO implements Serializable {
     private String dateFinEffet;
     private String datefinEffective;
 
-    public Flux14PeriodeEffetDTO() {
-    }
+    public Flux14PeriodeEffetDTO() {}
 
     public Flux14PeriodeEffetDTO(String dateDebutEffet, String dateFinEffet, String datefinEffective) {
         this.dateDebutEffet = dateDebutEffet;

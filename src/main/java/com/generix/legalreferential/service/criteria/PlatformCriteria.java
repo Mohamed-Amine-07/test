@@ -1,10 +1,9 @@
 package com.generix.legalreferential.service.criteria;
 
 import com.generix.legalreferential.domain.enumeration.PlatformType;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.Objects;
-
-import com.generix.legalreferential.domain.enumeration.Statut;
 import org.springdoc.api.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
 import tech.jhipster.service.filter.Filter;
@@ -156,12 +155,14 @@ public class PlatformCriteria implements Serializable, Criteria {
     public PlatformStatusFilter getPlatformStatus() {
         return platformStatus;
     }
+
     public PlatformStatusFilter platformStatus() {
         if (this.platformStatus == null) {
             this.platformStatus = new PlatformStatusFilter();
         }
         return this.platformStatus;
     }
+
     public void setPlatformStatus(PlatformStatusFilter platformStatus) {
         this.platformStatus = platformStatus;
     }

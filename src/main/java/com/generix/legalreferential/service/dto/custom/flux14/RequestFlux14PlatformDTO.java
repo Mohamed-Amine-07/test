@@ -3,36 +3,44 @@ package com.generix.legalreferential.service.dto.custom.flux14;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
-
+import java.time.LocalDate;
+import java.util.Objects;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
-import java.time.LocalDate;
-import java.util.Objects;
 
 /**
  * A DTO for the {@link com.generix.legalreferential.domain.Platform} entity.
  */
 public class RequestFlux14PlatformDTO {
+
     @NotNull
     private Long idInstance;
+
     @NotNull
     private Motif motif;
+
     @NotNull
     private Statut statut;
+
     @NotNull
     private String typePlateforme;
+
     @NotNull
     @Pattern(regexp = "\\d{4}", message = "matricule plateforme must contain exactly 4 digits")
     private String matriculePlateforme;
+
     @NotNull
     private String sirenPlateforme;
+
     @NotNull
-    @Size(min = 1 , max = 100)
+    @Size(min = 1, max = 100)
     private String raisonSociale;
+
     @NotNull
-    @Size(min = 1 , max = 99)
+    @Size(min = 1, max = 99)
     private String appellationCommerciale;
+
     @NotNull
     private String contactPlateforme;
 

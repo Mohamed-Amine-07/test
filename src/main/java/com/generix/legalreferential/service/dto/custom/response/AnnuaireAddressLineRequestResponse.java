@@ -3,14 +3,14 @@ package com.generix.legalreferential.service.dto.custom.response;
 import java.io.Serializable;
 
 public class AnnuaireAddressLineRequestResponse implements Serializable {
+
     private static final long serialVersionUID = 1475856515428832110L;
 
     private Long idInstance;
     private String identifiantAdressage;
     private String dateDebutEffet;
 
-    public AnnuaireAddressLineRequestResponse() {
-    }
+    public AnnuaireAddressLineRequestResponse() {}
 
     public AnnuaireAddressLineRequestResponse(Long idInstance, String identifiantAdressage, String dateDebutEffet) {
         this.idInstance = idInstance;

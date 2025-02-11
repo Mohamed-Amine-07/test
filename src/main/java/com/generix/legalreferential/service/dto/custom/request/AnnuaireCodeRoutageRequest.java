@@ -1,53 +1,48 @@
 package com.generix.legalreferential.service.dto.custom.request;
 
+import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-
+import java.io.Serializable;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.io.Serializable;
-@JsonInclude(JsonInclude.Include.NON_NULL)
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AnnuaireCodeRoutageRequest implements Serializable {
 
     private static final long serialVersionUID = 4240029952710935602L;
-    @NotNull(message = "natureEtablissement cannot be null")
-    private String natureEtablissement;
 
-    @NotNull(message = "identifiantRoutage cannot be null")
+    @NotNull(message = "natureEtablissement ne doit pas être null")
+    private NatureEtablissement natureEtablissement;
+
+    @NotNull(message = "identifiantRoutage ne doit pas être null")
+    @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
     private String identifiantRoutage;
 
-    @NotNull(message = "siret cannot be null")
+    @NotNull(message = "siret ne doit pas être null")
+    @Size(max = 14, min = 14, message = "Siret doit contenir exactement 14 chiffres")
     private String siret;
 
-    @NotNull(message = "typeIdentifiantRoutage cannot be null")
+    @Pattern(regexp = TYPE_IDENTIFIANT_ROUTAGE_CODE, message = "typeIdentifiantRoutage doit être toujours " + TYPE_IDENTIFIANT_ROUTAGE_CODE)
     private String typeIdentifiantRoutage;
 
-    @NotNull(message = "libelleCodeRoutage cannot be null")
+    @NotNull(message = "libelleCodeRoutage ne doit pas être null")
+    @Size(max = 100, message = "libelleCodeRoutage doit contenir maximum 100 caractères.")
     private String libelleCodeRoutage;
 
     private Boolean gestionEngagementJuridique;
 
-    @NotNull(message = "etatAdministratif cannot be null")
+    @NotNull(message = "etatAdministratif ne doit pas être null")
     private Statut etatAdministratif;
 
-    @NotNull(message = "adresse cannot be null")
+    @NotNull(message = "adresse ne doit pas être null")
     @Valid
     private AnnuaireAdresseDTO adresse;
-
-    public AnnuaireCodeRoutageRequest() {}
-
-    public AnnuaireCodeRoutageRequest(String natureEtablissement, String identifiantRoutage, String siret, String typeIdentifiantRoutage, String libelleCodeRoutage, Boolean gestionEngagementJuridique, Statut etatAdministratif, AnnuaireAdresseDTO adresse) {
-        this.natureEtablissement = natureEtablissement;
-        this.identifiantRoutage = identifiantRoutage;
-        this.siret = siret;
-        this.typeIdentifiantRoutage = typeIdentifiantRoutage;
-        this.libelleCodeRoutage = libelleCodeRoutage;
-        this.gestionEngagementJuridique = gestionEngagementJuridique;
-        this.etatAdministratif = etatAdministratif;
-        this.adresse = adresse;
-    }
 
     public AnnuaireAdresseDTO getAdresse() {
         return this.adresse;
@@ -97,12 +92,11 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
         this.typeIdentifiantRoutage = typeIdentifiantRoutage;
     }
 
-
-    public String getNatureEtablissement() {
+    public NatureEtablissement getNatureEtablissement() {
         return natureEtablissement;
     }
 
-    public void setNatureEtablissement(String natureEtablissement) {
+    public void setNatureEtablissement(NatureEtablissement natureEtablissement) {
         this.natureEtablissement = natureEtablissement;
     }
 

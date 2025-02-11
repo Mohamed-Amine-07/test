@@ -606,7 +606,6 @@ class SirenResourceIT {
      * Executes the search, and checks that the default entity is returned.
      */
     private void defaultSirenShouldBeFound(String filter) throws Exception {
-
         this.restSirenMockMvc.perform(get(ENTITY_API_URL + "?sort=instanceID,desc&" + filter))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))

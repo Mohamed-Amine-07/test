@@ -1,6 +1,9 @@
 package com.generix.legalreferential.service.feignClient.Config;
 
+import static java.lang.String.format;
+
 import com.generix.legalreferential.service.dto.TokenResponse;
+import java.util.Calendar;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -8,24 +11,22 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Calendar;
-
-import static java.lang.String.format;
-
 @Service
 public class PisteTokenRequesterImpl implements PisteTokenRequester {
-    @Value("${piste.base-url}")
+
+    @Value("${application.piste.base-url}")
     private String pisteBaseUrl;
 
-    @Value("${piste.client-id}")
+    @Value("${application.piste.client-id}")
     private String clientId;
-    @Value("${piste.scope}")
+
+    @Value("${application.piste.scope}")
     private String scope;
 
-    @Value("${piste.client-secret}")
+    @Value("${application.piste.client-secret}")
     private String clientSecret;
 
-    private final static String ACCESS_TOKEN_ENDPOINT = "%s/protocol/openid-connect/token";
+    private static final String ACCESS_TOKEN_ENDPOINT = "%s/protocol/openid-connect/token";
 
     private TokenResponse accessTokenCache = null;
 
@@ -53,9 +54,7 @@ public class PisteTokenRequesterImpl implements PisteTokenRequester {
     }
 
     public TokenResponse getPisteToken() {
-
         TokenResponse token;
-
 
         if (accessTokenCache == null) {
             token = requestNewAccessToken();
@@ -75,7 +74,5 @@ public class PisteTokenRequesterImpl implements PisteTokenRequester {
             }
         }
         return token;
-
-
     }
 }

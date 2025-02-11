@@ -26,7 +26,7 @@ public interface AddressLineService {
      */
     AddressLineDTO save(AddressLineDTO addressLineDTO);
 
-    void deleteAnnuaireAddresseLine(String language ,Long idInstance);
+    void deleteAnnuaireAddresseLine(String language, Long idInstance);
 
     AnnuaireAddressLineRequestResponse createAnnuaireAddresseLine(
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody,
@@ -102,6 +102,10 @@ public interface AddressLineService {
 
     AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs);
 
-    AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(Long idInstance, AnnuaireAdressLinePutRequestBody updateBody , List<String> rattachements , String language);
-
+    AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(
+        Long idInstance,
+        AnnuaireAdressLinePutRequestBody updateBody,
+        List<String> rattachements,
+        String language
+    );
 }

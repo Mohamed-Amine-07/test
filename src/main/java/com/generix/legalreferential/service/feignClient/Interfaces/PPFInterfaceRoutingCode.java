@@ -1,21 +1,19 @@
 package com.generix.legalreferential.service.feignClient.Interfaces;
 
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
-import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
-import java.util.List;
-
-@FeignClient(name = "PPF-apis-RoutingCode", url = "${ppf.base-url}", configuration = FeignConfiguration.class)
+@FeignClient(name = "PPF-apis-RoutingCode", url = "${application.ppf.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceRoutingCode {
-
     @PostMapping("/api/v2/code-routage")
     ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader("Accept-Language") String language,
@@ -45,7 +43,6 @@ public interface PPFInterfaceRoutingCode {
         @PathVariable("id-instance") Long idInstance,
         @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
     );
-
 
     @GetMapping("/api/v2/code-routage/siret:{siret}/code:{identifiant-routage}")
     AnnuaireRoutingCodeWithSirenAndSiret getRoutingCodeByIdentAndSiret(

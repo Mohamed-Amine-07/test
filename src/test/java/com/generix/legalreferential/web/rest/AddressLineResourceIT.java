@@ -253,7 +253,6 @@ class AddressLineResourceIT {
         assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
     }
 
-
     @Test
     @Transactional
     void checkEffectBeginDateIsRequired() throws Exception {
@@ -275,7 +274,6 @@ class AddressLineResourceIT {
         List<AddressLine> addressLineList = this.addressLineRepository.findAll();
         assertThat(addressLineList).hasSize(databaseSizeBeforeTest);
     }
-
 
     @Test
     @Transactional

@@ -3,13 +3,11 @@ package com.generix.legalreferential.service.dto.custom.request;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-
+import java.io.Serializable;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
-import java.io.Serializable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-
 public class AnnuaireCodeRoutageUpdateRequest implements Serializable {
 
     private static final long serialVersionUID = 4240029952710935682L;
@@ -31,7 +29,13 @@ public class AnnuaireCodeRoutageUpdateRequest implements Serializable {
 
     public AnnuaireCodeRoutageUpdateRequest() {}
 
-    public AnnuaireCodeRoutageUpdateRequest(String typeIdentifiantRoutage, String libelleCodeRoutage, Boolean gestionEngagementJuridique, Statut etatAdministratif, AnnuaireAdresseDTO adresse) {
+    public AnnuaireCodeRoutageUpdateRequest(
+        String typeIdentifiantRoutage,
+        String libelleCodeRoutage,
+        Boolean gestionEngagementJuridique,
+        Statut etatAdministratif,
+        AnnuaireAdresseDTO adresse
+    ) {
         this.typeIdentifiantRoutage = typeIdentifiantRoutage;
         this.libelleCodeRoutage = libelleCodeRoutage;
         this.gestionEngagementJuridique = gestionEngagementJuridique;

@@ -2,6 +2,7 @@ package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.PlatformType;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -16,8 +17,6 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
-
-import com.generix.legalreferential.domain.enumeration.Statut;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -131,7 +130,6 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     public void setPlatformType(PlatformType platformType) {
         this.platformType = platformType;
     }
-
 
     public Platform platformStatus(Statut platformStatus) {
         this.setPlatformStatus(platformStatus);

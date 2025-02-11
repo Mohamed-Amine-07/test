@@ -111,14 +111,16 @@ public class PlatformServiceImpl implements PlatformService {
         log.debug("Request to get Platform : {}", matricule);
         return platformRepository.findByPlatformMatricule(matricule).map(platformMapper::toDto);
     }
-        public void validatePlatformPayload(String sirenValue){
-            if (sirenValue == null || sirenValue.isEmpty()) {
-                throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
-            }
-            sirenService
-                .findBySirenLatest(sirenValue)
-                .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+
+    public void validatePlatformPayload(String sirenValue) {
+        if (sirenValue == null || sirenValue.isEmpty()) {
+            throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
         }
+        sirenService
+            .findBySirenLatest(sirenValue)
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+    }
+
     @Override
     public RequestFlux14PlatformDTO updatePlatformFlux14(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {
         log.debug("Request to update Platform with data from ppf: {}", requestFlux14PlatformDTO);

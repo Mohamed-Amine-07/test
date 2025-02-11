@@ -283,7 +283,6 @@ jhipster:
   mail:
     from: legal-referential@localhost
   api-docs:
-    default-include-pattern: ${server.servlet.context-path:}/api/**
     management-include-pattern: ${server.servlet.context-path:}/management/**
     title: Legal Referential API
     description: Legal Referential API documentation
@@ -308,18 +307,3 @@ jhipster:
 # More documentation is available at:
 # https://www.jhipster.tech/common-application-properties/
 # ===================================================================
-
-# application:
-application:
-  csp:
-    url_auth_server: staging_url
-ppf:
-  base-url : https://legalref-api.test.apps.generix.biz/
-  enabled : true
-piste:
-  base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
-  scope : openid
-  client-id: piste-test
-  client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
-maxAttempts : 3
-backoff : 1000

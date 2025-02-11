@@ -1,32 +1,72 @@
 package com.generix.legalreferential.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
-/**
- * Properties specific to Legal Referential.
- * <p>
- * Properties are configured in the {@code application.yml} file. See
- * {@link tech.jhipster.config.JHipsterProperties} for a good example.
- */
-@ConfigurationProperties(prefix = "application", ignoreUnknownFields = false)
+@Component
 public class ApplicationProperties {
 
-    private final Csp csp = new Csp();
+    @Value("${application.code}")
+    private String code;
 
-    public Csp getCsp() {
-        return this.csp;
+    @Value("${application.csp.url_auth_server}")
+    private String urlAuthServer;
+
+    @Value("${application.data.local_error_directory}")
+    private String localErrorDirectory;
+
+    @Value("${application.data.local_out_directory}")
+    private String localOutDirectory;
+
+    @Value("${application.data.sftp.host}")
+    private String sftpHost;
+
+    @Value("${application.data.sftp.port}")
+    private int sftpPort;
+
+    @Value("${application.data.sftp.username}")
+    private String sftpUsername;
+
+    @Value("${application.data.sftp.password}")
+    private String sftpPassword;
+
+    @Value("${application.data.sftp.remote_directory}")
+    private String sftpRemoteDirectory;
+
+    // Getters
+    public String getCode() {
+        return code;
     }
 
-    public static class Csp {
+    public String getUrlAuthServer() {
+        return urlAuthServer;
+    }
 
-        private String url_auth_server;
+    public String getLocalErrorDirectory() {
+        return localErrorDirectory;
+    }
 
-        public String getUrl_auth_server() {
-            return this.url_auth_server;
-        }
+    public String getLocalOutDirectory() {
+        return localOutDirectory;
+    }
 
-        public void setUrl_auth_server(String url_auth_server) {
-            this.url_auth_server = url_auth_server;
-        }
+    public String getSftpHost() {
+        return sftpHost;
+    }
+
+    public int getSftpPort() {
+        return sftpPort;
+    }
+
+    public String getSftpUsername() {
+        return sftpUsername;
+    }
+
+    public String getSftpPassword() {
+        return sftpPassword;
+    }
+
+    public String getSftpRemoteDirectory() {
+        return sftpRemoteDirectory;
     }
 }

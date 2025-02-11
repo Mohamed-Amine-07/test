@@ -1,10 +1,10 @@
 package com.generix.legalreferential.service.dto.custom.request;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
-
 import java.io.Serializable;
 
-public class AnnuaireAdressLinePutRequestBody  implements Serializable {
+public class AnnuaireAdressLinePutRequestBody implements Serializable {
+
     private static final long serialVersionUID = 1837392748392837486L;
     private String dateFinEffet;
     private String matriculePlateforme;

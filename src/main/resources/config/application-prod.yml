@@ -122,13 +122,24 @@ tokenvalidator:
 application:
   csp:
     url_auth_server: staging_url
-ppf:
-  base-url: https://legalref-api.test.apps.generix.biz/
-  enabled: true
-piste:
-  base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
-  scope: openid
-  client-id: piste-test
-  client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
-maxAttempts: 3
-backoff: 1000
+  data:
+    local_out_directory: /c:/generyxWs/legalreferential/out
+    local_error_directory: /c:/generyxWs/legalreferential/error
+    sftp:
+      host: eu-central-1.sftpcloud.io
+      port: 22
+      username: b5cfeb967750452cafeecb0a09216378
+      password: 4Vj4RxjbY8ZNeacess8ts8JvF00c9Cz1
+      remote_directory: /flux13/in/
+  code: application_code
+  ppf:
+    base-url: https://legalref-api.test.apps.generix.biz/
+    enabled: true
+  piste:
+    base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
+    scope: openid
+    client-id: piste-test
+    client-secret: v7g1xx9edxP6iocqVVyscYLazVD1OhmI
+  feign:
+    maxAttempts: 3
+    backoff: 1000

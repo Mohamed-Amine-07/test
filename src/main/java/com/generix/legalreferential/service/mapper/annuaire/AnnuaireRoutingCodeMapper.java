@@ -4,6 +4,7 @@ import static com.generix.legalreferential.config.Constants.SIREN;
 import static com.generix.legalreferential.config.Constants.SIRET;
 
 import com.generix.legalreferential.domain.RoutingCode;
+import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
@@ -54,7 +55,10 @@ public class AnnuaireRoutingCodeMapper {
         }
     }
 
-    public RoutingCodeDTO AnnuaireCodeRoutageUpdateRequestToDto(RoutingCode existingRoutingCode , AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageUpdateRequest) {
+    public RoutingCodeDTO AnnuaireCodeRoutageUpdateRequestToDto(
+        RoutingCode existingRoutingCode,
+        AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageUpdateRequest
+    ) {
         if (null != annuaireCodeRoutageUpdateRequest) {
             RoutingCodeDTO routingCode = new RoutingCodeDTO();
             routingCode.setRoutingCodeID(existingRoutingCode.getRoutingCodeID());
@@ -86,7 +90,7 @@ public class AnnuaireRoutingCodeMapper {
         codeRoutageRequest.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
         codeRoutageRequest.setAdresse(setAdresseDtoFromRoutingCode(routingCode));
         codeRoutageRequest.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
-        codeRoutageRequest.setNatureEtablissement(routingCode.getAdministrativeStatus());
+        codeRoutageRequest.setNatureEtablissement(NatureEtablissement.Privée);
         codeRoutageRequest.setSiret(routingCode.getFkRoutingCodeSiret().getSiret());
         codeRoutageRequest.setTypeIdentifiantRoutage(routingCode.getRoutingCodeType());
 
@@ -151,26 +155,75 @@ public class AnnuaireRoutingCodeMapper {
         }
     }
 
-
-
-    public RoutingCodeDTO AnnuaireCodeRoutageRequestToEntity(AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageRequest, RoutingCode existingRoutingCode) {
+    public RoutingCodeDTO AnnuaireCodeRoutageRequestToEntity(
+        AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageRequest,
+        RoutingCode existingRoutingCode
+    ) {
         RoutingCodeDTO routingCode = new RoutingCodeDTO();
         if (annuaireCodeRoutageRequest == null) {
             return routingCode;
         }
         routingCode.setRoutingCodeID(existingRoutingCode.getRoutingCodeID());
-        routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif() != null ? annuaireCodeRoutageRequest.getEtatAdministratif() : existingRoutingCode.getStatus());
-        routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage() != null ? annuaireCodeRoutageRequest.getLibelleCodeRoutage() : existingRoutingCode.getRoutingCodeLabel());
-        routingCode.setAddressLine1(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() != null ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() : existingRoutingCode.getAddressLine1());
-        routingCode.setAddressLine2(annuaireCodeRoutageRequest.getAdresse() != null  &&  annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2() != null ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2() : existingRoutingCode.getAddressLine2());
-        routingCode.setAddressLine3(annuaireCodeRoutageRequest.getAdresse() != null  &&  annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3() != null ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3() : existingRoutingCode.getAddressLine3());
-        routingCode.setAddressCountryCode(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getCodePays() != null ? annuaireCodeRoutageRequest.getAdresse().getCodePays() : existingRoutingCode.getAddressCountryCode());
-        routingCode.setAddressCountryLabel(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getLibellePays() != null ? annuaireCodeRoutageRequest.getAdresse().getLibellePays() : existingRoutingCode.getAddressCountryLabel());
-        routingCode.setAddressPostalCode(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getCodePostal() != null ? annuaireCodeRoutageRequest.getAdresse().getCodePostal() : existingRoutingCode.getAddressPostalCode());
-        routingCode.setAddressCountrySubdivision(annuaireCodeRoutageRequest.getAdresse() != null  &&  annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays() != null ? annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays() : existingRoutingCode.getAddressCountrySubdivision());
-        routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse() != null  && annuaireCodeRoutageRequest.getAdresse().getLocalite() != null ? annuaireCodeRoutageRequest.getAdresse().getLocalite() : existingRoutingCode.getAddressCity());
-        routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() != null ? annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() : existingRoutingCode.getRoutingCodeType());
-        routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique() != null ? annuaireCodeRoutageRequest.getGestionEngagementJuridique() : existingRoutingCode.getLegalEngagementManagement());
+        routingCode.setStatus(
+            annuaireCodeRoutageRequest.getEtatAdministratif() != null
+                ? annuaireCodeRoutageRequest.getEtatAdministratif()
+                : existingRoutingCode.getStatus()
+        );
+        routingCode.setRoutingCodeLabel(
+            annuaireCodeRoutageRequest.getLibelleCodeRoutage() != null
+                ? annuaireCodeRoutageRequest.getLibelleCodeRoutage()
+                : existingRoutingCode.getRoutingCodeLabel()
+        );
+        routingCode.setAddressLine1(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1()
+                : existingRoutingCode.getAddressLine1()
+        );
+        routingCode.setAddressLine2(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2()
+                : existingRoutingCode.getAddressLine2()
+        );
+        routingCode.setAddressLine3(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3()
+                : existingRoutingCode.getAddressLine3()
+        );
+        routingCode.setAddressCountryCode(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getCodePays() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getCodePays()
+                : existingRoutingCode.getAddressCountryCode()
+        );
+        routingCode.setAddressCountryLabel(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getLibellePays() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getLibellePays()
+                : existingRoutingCode.getAddressCountryLabel()
+        );
+        routingCode.setAddressPostalCode(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getCodePostal() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getCodePostal()
+                : existingRoutingCode.getAddressPostalCode()
+        );
+        routingCode.setAddressCountrySubdivision(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays()
+                : existingRoutingCode.getAddressCountrySubdivision()
+        );
+        routingCode.setAddressCity(
+            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getLocalite() != null
+                ? annuaireCodeRoutageRequest.getAdresse().getLocalite()
+                : existingRoutingCode.getAddressCity()
+        );
+        routingCode.setRoutingCodeType(
+            annuaireCodeRoutageRequest.getTypeIdentifiantRoutage() != null
+                ? annuaireCodeRoutageRequest.getTypeIdentifiantRoutage()
+                : existingRoutingCode.getRoutingCodeType()
+        );
+        routingCode.setLegalEngagementManagement(
+            annuaireCodeRoutageRequest.getGestionEngagementJuridique() != null
+                ? annuaireCodeRoutageRequest.getGestionEngagementJuridique()
+                : existingRoutingCode.getLegalEngagementManagement()
+        );
         routingCode.setAdministrativeStatus(existingRoutingCode.getAdministrativeStatus());
         routingCode.setFkRoutingCodeSiret(siretService.findBysiret(existingRoutingCode.getFkRoutingCodeSiret().getSiret()));
         routingCode.setInstanceID(existingRoutingCode.getInstanceID());
