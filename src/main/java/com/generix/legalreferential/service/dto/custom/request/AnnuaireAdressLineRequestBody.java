@@ -9,11 +9,11 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonIgnoreProperties(ignoreUnknown = false)
 public class AnnuaireAdressLineRequestBody implements Serializable {
 
     private static final long serialVersionUID = 1837392748392837483L;
 
+    @NotNull(message = "periodeEffet ne doit pas être null")
     @Valid
     private PeriodeEffetDTO periodeEffet;
 

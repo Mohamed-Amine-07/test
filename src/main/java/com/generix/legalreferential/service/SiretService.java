@@ -96,5 +96,5 @@ public interface SiretService {
 
     SiretDTO updateSiretFromFlux14(RequestFlux14SiretDTO requestFlux14SiretDTO);
 
-    Optional<SiretDTO> findBySiretLatest(String siret);
+    Optional<SiretDTO> findLatestActiveSiret(String siret);
 }

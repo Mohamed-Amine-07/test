@@ -46,6 +46,16 @@ public interface AddressLineService {
         Boolean isForAdd
     );
 
+    boolean isUniqueForPeriod(
+        String siren,
+        String addressSuffix,
+        String siret,
+        String routingCodeID,
+        LocalDate startDate,
+        LocalDate endDate,
+        String platformMatricule
+    );
+
     /**
      * Updates a addressLine.
      *
