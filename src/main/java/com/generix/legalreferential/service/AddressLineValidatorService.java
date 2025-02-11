@@ -41,7 +41,7 @@ public interface AddressLineValidatorService {
      * @param siret the SIRET number (must be 14 digits long)
      * @return {@code true} if the SIRET starts with the SIREN, {@code false} otherwise
      */
-    boolean isSiretStartsWithSiren(String siret, String siren);
+    boolean isSiretStartsWithSiren(String siren, String siret);
 
     /**
      * Checks if the routingCode is invalid because it exists without a SIRET.
@@ -56,7 +56,7 @@ public interface AddressLineValidatorService {
     boolean isRoutingCodeExistWithoutSiret(String siret, String routingCode);
 
     /**
-     * Validates whether the given date range is valid based on today's date.
+     * Validates whether the given date range is valid based on today's date. Aujourd'hui <= dateDebutEffet < dateFinEffet.
      *
      * <p>This method checks the following conditions:
      * <ul>
@@ -75,6 +75,27 @@ public interface AddressLineValidatorService {
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
     boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr);
+
+    /**
+     * Validates whether the given date range is valid based on today's date. Aujourd'hui < dateDebutEffet < dateFinEffet.
+     *
+     * <p>This method checks the following conditions:
+     * <ul>
+     *   <li>If both `dateDebutEffetStr` (start date) and `dateFinEffetStr` (end date) are provided:
+     *     <ul>
+     *       <li>The `dateDebutEffet` must be after today's date.</li>
+     *       <li>The `dateDebutEffet` must be before `dateFinEffet`.</li>
+     *     </ul>
+     *   </li>
+     *   <li>If only `dateDebutEffetStr` is provided, it checks that `dateDebutEffet` is after today's date.</li>
+     *   <li>If `dateFinEffetStr` is not provided, the method returns {@code true} by default.</li>
+     * </ul>
+     *
+     * @param dateDebutEffetStr the start date of the validity period (as a String, in the format "yyyy-MM-dd")
+     * @param dateFinEffetStr   the end date of the validity period (as a String, in the format "yyyy-MM-dd")
+     * @return {@code true} if the date range is valid, {@code false} otherwise.
+     */
+    boolean isDateRangeValidStrict(String dateDebutEffetStr, String dateFinEffetStr);
 
     /**
      * Checks if the SIREN record is present and active for the given SIREN value.

@@ -22,7 +22,8 @@ public class AnnuaireAdresseDTO implements Serializable {
     @Size(max = 255, message = "ligneAdresse3 doit contenir maximum 255 caractères")
     private String ligneAdresse3;
 
-    @Pattern(regexp = "\\d{10}", message = "codePostal doit contenir maximum 10 chiffres")
+    @Size(max = 10, message = "codePostal doit contenir maximum 10 chiffres")
+    @Pattern(regexp = Patterns.DIGITS_ONLY_REGEX, message = "codePostal doit contenir maximum 10 chiffres")
     private String codePostal;
 
     @Size(max = 255, message = "subDivisionPays doit contenir maximum 255 caractères")

@@ -11,7 +11,7 @@ public class PeriodeEffetDTO implements Serializable {
     private static final long serialVersionUID = 1570828984716527482L;
 
     @DateFormatConstraint
-    @NotNull
+    @NotNull(message = "dateDebutEffet ne doit pas être null")
     private String dateDebutEffet;
 
     @DateFormatConstraint

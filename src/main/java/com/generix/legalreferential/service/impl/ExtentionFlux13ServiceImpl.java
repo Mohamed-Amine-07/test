@@ -5,20 +5,29 @@ import static java.lang.String.format;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.TrackingDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
+import java.util.function.Function;
 import javax.sql.rowset.serial.SerialBlob;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.Marshaller;
@@ -45,11 +54,30 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final SftpServiceConfiguration sftpServiceConfiguration;
 
+    private final AddressLineValidatorService addressLineValidatorService;
+
+    private final AddressLineService addressLineService;
+
+    private final SirenService sirenService;
+
+    private final SiretService siretService;
+
     private static final String FILE_NAME_PATH = "flux13_%s_%s_%s.xml";
 
-    ExtentionFlux13ServiceImpl(TrackingService trackingService, SftpServiceConfiguration sftpServiceConfiguration) {
+    ExtentionFlux13ServiceImpl(
+        TrackingService trackingService,
+        SftpServiceConfiguration sftpServiceConfiguration,
+        AddressLineValidatorService addressLineValidatorService,
+        AddressLineService addressLineService,
+        SirenService sirenService,
+        SiretService siretService
+    ) {
         this.trackingService = trackingService;
         this.sftpServiceConfiguration = sftpServiceConfiguration;
+        this.addressLineValidatorService = addressLineValidatorService;
+        this.addressLineService = addressLineService;
+        this.sirenService = sirenService;
+        this.siretService = siretService;
     }
 
     @Override
@@ -57,6 +85,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO,
         String sirenDemandeur
     ) throws Exception {
+        validateAnnuaireActualisationRequestDTO(annuaireActualisationRequestDTO);
+
         // 1. save request
         LocalDateTime currentDate = LocalDateTime.now();
         String jsonPayload = new ObjectMapper().writeValueAsString(annuaireActualisationRequestDTO);
@@ -64,7 +94,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         TrackingDTO trackingDTO = new TrackingDTO(currentDate, sirenDemandeur, requestContent, RequestStatus.PENDING);
         trackingDTO = trackingService.save(trackingDTO);
         if (trackingDTO == null) {
-            throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to create Tracking Request due to an unexpected error", null);
+            throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to create Tracking Request due to an unexpected error");
         }
 
         // 2. create flux 13 xml file
@@ -111,5 +141,332 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         marshaller.marshal(annuaireActualisation, xmlFile);
 
         return xmlFile;
+    }
+
+    private void validateAnnuaireActualisationRequestDTO(AnnuaireActualisationRequestDTO dto) {
+        if (dto != null) {
+            if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
+                for (int i = 0; i < dto.getLignesAdressage().size(); i++) {
+                    validateLignesAdressage(dto.getLignesAdressage().get(i), i);
+                }
+            }
+        }
+    }
+
+    private static String getErrorMessage(String field, String detail) {
+        return format("%s : %s", field, detail);
+    }
+
+    private void validateLignesAdressage(LigneAnnuaireRequestDTO obj, int index) {
+        String field = "";
+        String detail = "";
+
+        // 2. Checks if both SIRET and suffixe values coexist.
+        if (
+            addressLineValidatorService.isSiretAndSuffixeCoexist(
+                obj.getInformationAdressage().getSiret(),
+                obj.getInformationAdressage().getSuffixeAdressage()
+            )
+        ) {
+            field = format("lignesAdressage[%s].informationAdressage", index);
+            detail = "Un Suffixe d'addressage ne peut être indiqué dans une maille d'adressage lorsque le champ Siret est renseigné";
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                getErrorMessage(field, detail),
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        // 3. Checks if the given SIRET number starts with the specified SIREN.
+        if (
+            obj.getInformationAdressage().getSiret() != null &&
+            !addressLineValidatorService.isSiretStartsWithSiren(
+                obj.getInformationAdressage().getSiren(),
+                obj.getInformationAdressage().getSiret()
+            )
+        ) {
+            field = format("lignesAdressage[%s].informationAdressage.siret", index);
+            detail = "Le numéro Siret doit commencer par le Siren spécifié.";
+
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                getErrorMessage(field, detail),
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        // 4. Checks if the routingCode is invalid because it exists without a SIRET.
+        if (
+            addressLineValidatorService.isRoutingCodeExistWithoutSiret(
+                obj.getInformationAdressage().getSiret(),
+                obj.getInformationAdressage().getIdentifiantRoutage()
+            )
+        ) {
+            field = format("lignesAdressage[%s].informationAdressage", index);
+            detail = "Le Code Routage ne doit pas exister sans un Siret.";
+
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                getErrorMessage(field, detail),
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        // 5. Checks whether the given date range is valid based on today's date
+        switch (obj.getOperation()) {
+            case Creation:
+                {
+                    // 5.1.On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
+                    if (
+                        !addressLineValidatorService.isDateRangeValid(
+                            obj.getPeriodeEffet().getDateDebutEffet(),
+                            obj.getPeriodeEffet().getDateFinEffet()
+                        )
+                    ) {
+                        field = format("lignesAdressage[%s].periodeEffet", index);
+                        detail = "La période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+                    break;
+                }
+            case Annulation:
+                {
+                    // 5.2. On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
+                    if (
+                        !addressLineValidatorService.isDateRangeValidStrict(
+                            obj.getPeriodeEffet().getDateDebutEffet(),
+                            obj.getPeriodeEffet().getDateFinEffet()
+                        )
+                    ) {
+                        field = format("lignesAdressage[%s].periodeEffet", index);
+                        detail = "La période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet < dateFinEffet.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+                }
+        }
+
+        // 6.Checks if the platform record is present for the given matricule.
+        if (!addressLineValidatorService.isPlatformPresent(obj.getInformationAdressage().getMatriculePlateforme())) {
+            field = format("lignesAdressage[%s].informationAdressage.matriculePlateforme", index);
+            detail = "Il n'existe pas de plateforme avec la valeur matriculePlateforme donnée.";
+
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                getErrorMessage(field, detail),
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        // 7.Checks if the SIREN record is present and active for the given SIREN value.
+        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(obj.getInformationAdressage().getSiren());
+        if (sirenDTOOptional.isEmpty()) {
+            field = format("lignesAdressage[%s].informationAdressage.siren", index);
+            detail = "Il n'existe pas de Siren actif avec la valeur siren donnée.";
+
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                getErrorMessage(field, detail),
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+        SirenDTO sirenDTO = sirenDTOOptional.get();
+
+        // 8. Validate the siret
+        if (obj.getInformationAdressage().getSiret() != null) {
+            // 7.1. Checks if the SIRET record is present and active for the given SIRET value.
+            Optional<SiretDTO> siretDTOOptional = siretService.findLatestActiveSiret(obj.getInformationAdressage().getSiret());
+            if (siretDTOOptional.isEmpty()) {
+                field = format("lignesAdressage[%s].informationAdressage.siret", index);
+                detail = "Il n'existe pas de Siret actif avec la valeur siret donnée.";
+
+                throw new AnnuaireException(
+                    "Method argument not valid",
+                    Status.BAD_REQUEST,
+                    getErrorMessage(field, detail),
+                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                );
+            }
+            SiretDTO siretDTO = siretDTOOptional.get();
+
+            // 7.1. Checks if the given SIRET is really related to an existing SIREN
+            if (siretDTO.getFkSiretSiren() != null && !siretDTO.getFkSiretSiren().getInstanceID().equals(sirenDTO.getInstanceID())) {
+                field = format("lignesAdressage[%s].informationAdressage.siret", index);
+                detail = "Le SIRET fourni ne correspond pas au SIREN indiqué.";
+
+                throw new AnnuaireException(
+                    "Method argument not valid",
+                    Status.BAD_REQUEST,
+                    getErrorMessage(field, detail),
+                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                );
+            }
+        }
+
+        //        // 7. Checks if the routing code record is present for the given routing code value.
+        //        if (obj.getInformationAdressage().getIdentifiantRoutage() != null && !addressLineValidatorService.isRoutingCodePresent(obj.getInformationAdressage().getIdentifiantRoutage())) {
+        //            context.disableDefaultConstraintViolation();
+        //            context.buildConstraintViolationWithTemplate("Il n'existe pas de Code Routage avec la valeur identifiantRoutage donnée.")
+        //                .addPropertyNode("informationAdressage").addPropertyNode("identifiantRoutage").addConstraintViolation();
+        //            return false;
+        //        }
+
+        // 9. check payload with DB data switch Operation case
+        switch (obj.getOperation()) {
+            case Creation:
+                {
+                    // 9.1.1 check if addressLine to update with given info exists
+                    if (
+                        addressLineValidatorService.isAddressLineExists(
+                            obj.getInformationAdressage().getSiren(),
+                            obj.getInformationAdressage().getSuffixeAdressage(),
+                            obj.getInformationAdressage().getSiret(),
+                            obj.getInformationAdressage().getIdentifiantRoutage(),
+                            obj.getInformationAdressage().getMatriculePlateforme(),
+                            obj.getPeriodeEffet().getDateDebutEffet(),
+                            obj.getPeriodeEffet().getDateFinEffet()
+                        )
+                    ) {
+                        field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
+                        detail = "La ligne d'adresse doit être unique pour la période et la combinaison données.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+                    break;
+                }
+            case Modification:
+                {
+                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
+                    Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
+                        this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
+                    // 9.2.1 check if addressLine to update with given info exists
+                    if (annuaireAddressLineDTOOptional.isEmpty()) {
+                        field = "lignesAdressage[%s]"; // Utilisez l'index si la ligne d'adresse est dans une liste
+                        detail = "On ne peut pas modifier une ligne d'adresse qui n'existe pas.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+
+                    AnnuaireAddressLineDTO annuaireAddressLineDTO = annuaireAddressLineDTOOptional.get();
+
+                    // 9.2.2 Checks whether an address line has a non-null `dateFinEffet` when updating `dateFin`.
+                    if (
+                        !addressLineValidatorService.hasOldDateFinWhenUpdatingDateFin(
+                            annuaireAddressLineDTO,
+                            obj.getPeriodeEffet().getDateFinEffet()
+                        )
+                    ) {
+                        field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
+                        detail =
+                            "Il n'est pas possible de modifier la date de fin d'une ligne d'adressage qui possède déjà une date de fin.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+
+                    // 9.2.3. Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
+                    if (
+                        !addressLineValidatorService.isNewDateFinValidWhenUpdating(
+                            annuaireAddressLineDTO,
+                            obj.getPeriodeEffet().getDateFinEffet()
+                        )
+                    ) {
+                        field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
+                        detail = "La nouvelle dateFinEffet doit être supérieure à dateDebutEffet et à la date du jour.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+
+                    // 9.2.4. Checks whether the platform can be updated based on the `dateDebutEffet`.
+                    if (
+                        !addressLineValidatorService.isAbleToUpdatePlatform(
+                            annuaireAddressLineDTO,
+                            obj.getInformationAdressage().getMatriculePlateforme()
+                        )
+                    ) {
+                        field = format("lignesAdressage[%s].informationAdressage.matriculePlateforme", index);
+                        detail =
+                            "Il n'est pas possible de modifier la plateforme d'une ligne d'adressage dont la date de début est déjà passée.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+
+                    break;
+                }
+            case Annulation:
+                {
+                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
+                    Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
+                        this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
+                    // 9.3.1 check if addressLine to delete with given info exists
+                    if (annuaireAddressLineDTOOptional.isEmpty()) {
+                        field = "lignesAdressage[%s]"; // Utilisez l'index si la ligne d'adresse est dans une liste
+                        detail = "On ne peut pas supprimer une ligne d'adresse qui n'existe pas.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+
+                    AnnuaireAddressLineDTO annuaireAddressLineDTO = annuaireAddressLineDTOOptional.get();
+
+                    // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
+                    if (!addressLineValidatorService.isAbleToDelete(annuaireAddressLineDTO)) {
+                        field = "lignesAdressage[%s].periodeEffet.dateDebutEffet"; // Utilisez l'index si la ligne d'adresse est dans une liste
+                        detail = "Il n'est pas possible de supprimer une ligne d'adressage dont la DateDebut est antérieure à aujourd'hui.";
+
+                        throw new AnnuaireException(
+                            "Method argument not valid",
+                            Status.BAD_REQUEST,
+                            getErrorMessage(field, detail),
+                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                        );
+                    }
+                    break;
+                }
+        }
     }
 }

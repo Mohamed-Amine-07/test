@@ -72,5 +72,17 @@ public class Patterns {
      */
     public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd";
 
+    /**
+     * Expression régulière pour valider une chaîne contenant uniquement des chiffres.
+     *
+     * - Correspond à une ou plusieurs occurrences de chiffres (0 à 9).
+     * - La chaîne entière doit être composée uniquement de chiffres, sans autres caractères.
+     * - Utilisée pour valider des champs numériques comme les identifiants ou les codes.
+     *
+     * Exemple valide : "123", "456789", "0"
+     * Exemple invalide : "12a", "123.45", "abc"
+     */
+    public static final String DIGITS_ONLY_REGEX = "^\\d+$";
+
     public Patterns() {}
 }

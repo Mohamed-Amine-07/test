@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.validation;
 
+import com.generix.legalreferential.config.Patterns;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -8,7 +9,7 @@ import javax.validation.ConstraintValidatorContext;
 
 public class DateFormatValidator implements ConstraintValidator<DateFormatConstraint, String> {
 
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
     private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
     private static final LocalDate MAX_DATE = LocalDate.of(2099, 12, 31);
 

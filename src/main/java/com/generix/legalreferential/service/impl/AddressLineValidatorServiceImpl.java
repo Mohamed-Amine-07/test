@@ -126,6 +126,44 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
 
+            return !dateDebutEffet.isBefore(today) && dateDebutEffet.isBefore(dateFinEffet);
+        }
+
+        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty()) {
+            LocalDate today = LocalDate.now();
+            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
+            return !dateDebutEffet.isBefore(today);
+        }
+
+        return false;
+    }
+
+    /**
+     * Validates whether the given date range is valid based on today's date. Aujourd'hui < dateDebutEffet < dateFinEffet.
+     *
+     * <p>This method checks the following conditions:
+     * <ul>
+     *   <li>If both `dateDebutEffetStr` (start date) and `dateFinEffetStr` (end date) are provided:
+     *     <ul>
+     *       <li>The `dateDebutEffet` must be after today's date.</li>
+     *       <li>The `dateDebutEffet` must be before `dateFinEffet`.</li>
+     *     </ul>
+     *   </li>
+     *   <li>If only `dateDebutEffetStr` is provided, it checks that `dateDebutEffet` is after today's date.</li>
+     *   <li>If `dateFinEffetStr` is not provided, the method returns {@code true} by default.</li>
+     * </ul>
+     *
+     * @param dateDebutEffetStr the start date of the validity period (as a String, in the format "yyyy-MM-dd")
+     * @param dateFinEffetStr   the end date of the validity period (as a String, in the format "yyyy-MM-dd")
+     * @return {@code true} if the date range is valid, {@code false} otherwise.
+     */
+    @Override
+    public boolean isDateRangeValidStrict(String dateDebutEffetStr, String dateFinEffetStr) {
+        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
+            LocalDate today = LocalDate.now();
+            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
+            LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
+
             return dateDebutEffet.isAfter(today) && dateDebutEffet.isBefore(dateFinEffet);
         }
 
@@ -224,11 +262,11 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
         LocalDate end = Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter);
 
         // Determine which values should be used based on null conditions
-        String sirenOrNull = Objects.isNull(siret) ? siren : null;
-        String siretOrNull = Objects.isNull(routingCode) ? siret : null;
+        String sirenOrNull = !Objects.isNull(siret) ? siren : null;
+        String siretOrNull = !Objects.isNull(routingCode) ? siret : null;
 
         // Query the database to check if a matching address line exists
-        return addressLineService.isUniqueForPeriod(sirenOrNull, suffixe, siretOrNull, routingCode, start, end, matriculePlateforme);
+        return !addressLineService.isUniqueForPeriod(sirenOrNull, suffixe, siretOrNull, routingCode, start, end, matriculePlateforme);
     }
 
     /**
