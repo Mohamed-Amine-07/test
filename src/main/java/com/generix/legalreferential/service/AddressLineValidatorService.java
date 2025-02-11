@@ -3,7 +3,6 @@ package com.generix.legalreferential.service;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import org.springframework.stereotype.Service;
 
-@Service
 public interface AddressLineValidatorService {
     /**
      * Checks if only the SIREN value is provided, without suffixe, SIRET, or routing code.

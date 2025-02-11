@@ -2,6 +2,7 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.generix.legalreferential.config.Patterns;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -21,7 +22,7 @@ public class AnnuaireAdresseDTO implements Serializable {
     @Size(max = 255, message = "ligneAdresse3 doit contenir maximum 255 caractères")
     private String ligneAdresse3;
 
-    @Size(max = 10, message = "codePostal doit contenir maximum 10 chiffres")
+    @Pattern(regexp = "\\d{10}", message = "codePostal doit contenir maximum 10 chiffres")
     private String codePostal;
 
     @Size(max = 255, message = "subDivisionPays doit contenir maximum 255 caractères")
@@ -30,7 +31,7 @@ public class AnnuaireAdresseDTO implements Serializable {
     @Size(max = 255, message = "localite doit contenir maximum 255 caractères")
     private String localite;
 
-    @Pattern(regexp = "^(FR|NC|WF|PF)$", message = "Le code doit être FR, NC, WF ou PF.")
+    @Pattern(regexp = Patterns.CODE_PAYS, message = "Le code doit être FR, NC, WF ou PF.")
     private String codePays;
 
     @Size(max = 255, message = "localite doit contenir maximum 255 caractères")

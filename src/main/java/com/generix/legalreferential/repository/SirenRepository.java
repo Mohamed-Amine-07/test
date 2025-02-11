@@ -61,5 +61,5 @@ public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecific
     Optional<Siren> findBySiren(String siren);
 
     @Query("SELECT s FROM Siren s WHERE s.siren = :siren and s.status = 'A' ORDER BY s.instanceID DESC")
-    List<Siren> findLatestSiren(@Param("siren") String siren);
+    List<Siren> findLatestActiveSiren(@Param("siren") String siren);
 }

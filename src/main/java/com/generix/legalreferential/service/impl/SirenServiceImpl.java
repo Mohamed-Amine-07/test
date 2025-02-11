@@ -214,7 +214,7 @@ public class SirenServiceImpl implements SirenService {
     @Override
     public Optional<SirenDTO> findBySirenLatest(String siren) {
         log.debug("Request to get Siren : {}", siren);
-        List<Siren> latestSiren = this.sirenRepository.findLatestSiren(siren);
+        List<Siren> latestSiren = this.sirenRepository.findLatestActiveSiren(siren);
 
         return latestSiren.isEmpty() ? Optional.empty() : Optional.of(this.sirenMapper.toDto(latestSiren.get(0)));
     }

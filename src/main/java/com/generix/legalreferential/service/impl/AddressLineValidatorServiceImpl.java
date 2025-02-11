@@ -1,15 +1,17 @@
 package com.generix.legalreferential.service.impl;
 
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
+import org.springframework.stereotype.Service;
 
+@Service
 public class AddressLineValidatorServiceImpl implements AddressLineValidatorService {
 
-    private static final String DATE_PATTERN = "yyyy-MM-dd";
-    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
 
     private final SirenService sirenService;
 

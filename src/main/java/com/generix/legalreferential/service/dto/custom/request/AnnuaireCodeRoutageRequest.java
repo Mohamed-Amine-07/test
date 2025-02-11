@@ -29,7 +29,7 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
     private String identifiantRoutage;
 
     @NotNull(message = "siret ne doit pas être null")
-    @Size(max = 14, min = 14, message = "Siret doit contenir exactement 14 chiffres")
+    @Pattern(regexp = "\\d{14}", message = "siret doit contenir exactement 14 chiffres")
     private String siret;
 
     @Pattern(regexp = TYPE_IDENTIFIANT_ROUTAGE_CODE, message = "typeIdentifiantRoutage doit être toujours " + TYPE_IDENTIFIANT_ROUTAGE_CODE)
