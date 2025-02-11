@@ -81,7 +81,7 @@ public class InformationAdressageDTO implements Serializable {
         this.matriculePlateforme = matriculePlateforme;
     }
 
-    public String generateIdentifantAdressage() {
+    public String getIdentifantAdressage() {
         StringBuilder identifiant = new StringBuilder();
 
         if (this.getSiren() == null) {

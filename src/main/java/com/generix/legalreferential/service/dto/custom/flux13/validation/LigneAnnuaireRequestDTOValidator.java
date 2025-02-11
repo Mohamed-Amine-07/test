@@ -12,7 +12,6 @@ import java.time.LocalDate;
 import java.util.Optional;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -224,7 +223,7 @@ public class LigneAnnuaireRequestDTOValidator implements ConstraintValidator<Lig
                 }
             case Modification:
                 {
-                    String identifiantAdressage = obj.getInformationAdressage().generateIdentifantAdressage();
+                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
                     Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
                         this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
                     // 8.2.1 check if addressLine to update with given info exists
@@ -296,7 +295,7 @@ public class LigneAnnuaireRequestDTOValidator implements ConstraintValidator<Lig
                 }
             case Annulation:
                 {
-                    String identifiantAdressage = obj.getInformationAdressage().generateIdentifantAdressage();
+                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
                     Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
                         this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
                     // 8.3.1 check if addressLine to delete with given info exists

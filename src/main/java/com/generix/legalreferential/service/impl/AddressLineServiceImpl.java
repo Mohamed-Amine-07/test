@@ -200,7 +200,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 annuaireAddressLineRequestResponse =
                     new AnnuaireAddressLineRequestResponse(
                         randomIdInstance,
-                        annuaireAdressLineRequestBody.getInformationAdressage().generateIdentifantAdressage(),
+                        annuaireAdressLineRequestBody.getInformationAdressage().getIdentifantAdressage(),
                         annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet()
                     );
             }
