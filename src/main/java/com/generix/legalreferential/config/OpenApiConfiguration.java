@@ -5,9 +5,11 @@ import static org.springdoc.core.Constants.DEFAULT_GROUP_NAME;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springdoc.core.GroupedOpenApi;
 import org.springdoc.core.customizers.OpenApiCustomiser;
 import org.springdoc.core.customizers.OperationCustomizer;
@@ -41,7 +43,7 @@ public class OpenApiConfiguration {
         return GroupedOpenApi
             .builder()
             .group(DEFAULT_GROUP_NAME)
-            .addOpenApiCustomiser(sortOperationsByOperationId())
+            .addOpenApiCustomiser(sortTagsAndOperations())
             .packagesToScan(DEFAULT_REST_PACKAGE, FLUX13_REST_PACKAGE)
             .packagesToExclude(FLUX14_REST_PACKAGE)
             .pathsToMatch(DEFAULT_REST_PATH, V1_REST_PATH)
@@ -54,14 +56,35 @@ public class OpenApiConfiguration {
         return GroupedOpenApi
             .builder()
             .group(FLUX14_GROUP_NAME)
-            .addOpenApiCustomiser(sortOperationsByOperationId()) // Add custom sorter
+            .addOpenApiCustomiser(sortTagsAndOperations()) // Add custom sorter
             .packagesToScan(FLUX14_REST_PACKAGE)
             .pathsToMatch(V1_REST_PATH)
             .build();
     }
 
-    private OpenApiCustomiser sortOperationsByOperationId() {
+    private OpenApiCustomiser sortTagsAndOperations() {
         return openApi -> {
+            if (openApi.getTags() != null) {
+                // Sort paths by operationId
+                openApi.setTags(
+                    openApi
+                        .getTags()
+                        .stream()
+                        .sorted(
+                            Comparator.comparingInt(tag -> {
+                                Map<String, Object> extensions = tag.getExtensions();
+                                if (extensions != null && extensions.containsKey(Constants.OPENAPI_ORDER_EXTENTION)) {
+                                    Map<String, Object> orderProperties = (Map<String, Object>) extensions.get(
+                                        Constants.OPENAPI_ORDER_EXTENTION
+                                    );
+                                    return Integer.parseInt(orderProperties.get(Constants.OPENAPI_ORDER_PROPERTY).toString());
+                                }
+                                return Integer.MAX_VALUE; // Default order for tags without x-order
+                            })
+                        )
+                        .collect(Collectors.toList())
+                );
+            }
             if (openApi.getPaths() != null) {
                 // Sort paths by operationId
                 Map<String, PathItem> sortedPaths = new LinkedHashMap<>();

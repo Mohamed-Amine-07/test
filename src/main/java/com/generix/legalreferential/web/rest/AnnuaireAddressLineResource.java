@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest;
 
+import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
@@ -15,6 +16,8 @@ import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -39,7 +42,16 @@ import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
 @RequestMapping("/api/v2/ligne-annuaire")
-@Tag(name = "Ligne annuaire", description = "Ligne annuaire")
+@Tag(
+    name = "Ligne annuaire",
+    description = "Ligne annuaire",
+    extensions = {
+        @Extension(
+            name = Constants.OPENAPI_ORDER_EXTENTION,
+            properties = { @ExtensionProperty(name = Constants.OPENAPI_ORDER_PROPERTY, value = "4") }
+        ),
+    }
+)
 public class AnnuaireAddressLineResource {
 
     private final Logger log = LoggerFactory.getLogger(AnnuaireAddressLineResource.class);

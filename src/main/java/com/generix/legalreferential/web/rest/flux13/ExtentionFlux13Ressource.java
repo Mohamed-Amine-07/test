@@ -4,6 +4,7 @@ import static com.generix.legalreferential.service.dto.custom.flux13.Examples.AC
 import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
+import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.ExtentionFlux13Service;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationResponseDTO;
@@ -12,6 +13,8 @@ import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -32,7 +35,16 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 @RestController
 @RequestMapping("/v1/lignes-annuaire-et-codes-routage")
-@Tag(name = "Extensions Flux 13", description = "Extensions Flux 13")
+@Tag(
+    name = "Extensions Flux 13",
+    description = "Extensions Flux 13",
+    extensions = {
+        @Extension(
+            name = Constants.OPENAPI_ORDER_EXTENTION,
+            properties = { @ExtensionProperty(name = Constants.OPENAPI_ORDER_PROPERTY, value = "6") }
+        ),
+    }
+)
 public class ExtentionFlux13Ressource {
 
     private final Logger log = LoggerFactory.getLogger(ExtentionFlux13Ressource.class);

@@ -2,6 +2,7 @@ package com.generix.legalreferential.web.rest;
 
 import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
+import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
@@ -15,6 +16,8 @@ import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -40,7 +43,16 @@ import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
 @RequestMapping("/api/v2/code-routage")
-@Tag(name = "Annuaire code routage", description = "Annuaire code routage")
+@Tag(
+    name = "Annuaire code routage",
+    description = "Annuaire code routage",
+    extensions = {
+        @Extension(
+            name = Constants.OPENAPI_ORDER_EXTENTION,
+            properties = { @ExtensionProperty(name = Constants.OPENAPI_ORDER_PROPERTY, value = "3") }
+        ),
+    }
+)
 public class AnnuaireRoutingCodeResource {
 
     private final Logger log = LoggerFactory.getLogger(AnnuaireAddressLineResource.class);
