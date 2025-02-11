@@ -22,6 +22,10 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
 
     @NotNull(message = "identifiantRoutage ne doit pas être null")
     @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
+    @Pattern(
+        regexp = "^[0-9A-Za-z \\-_]+$",
+        message = "identifiantRoutage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
+    )
     private String identifiantRoutage;
 
     @NotNull(message = "siret ne doit pas être null")
@@ -40,7 +44,6 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
     @NotNull(message = "etatAdministratif ne doit pas être null")
     private Statut etatAdministratif;
 
-    @NotNull(message = "adresse ne doit pas être null")
     @Valid
     private AnnuaireAdresseDTO adresse;
 

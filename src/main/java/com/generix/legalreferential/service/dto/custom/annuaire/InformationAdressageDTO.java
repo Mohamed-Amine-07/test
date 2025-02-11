@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -81,27 +80,22 @@ public class InformationAdressageDTO implements Serializable {
         this.matriculePlateforme = matriculePlateforme;
     }
 
-    public String generateIdentifantAdressage(AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody) {
-        if (annuaireAdressLineRequestBody == null || annuaireAdressLineRequestBody.getInformationAdressage() == null) {
-            throw new IllegalArgumentException("L'objet AnnuaireAdressLineRequestBody ou InformationAdressageDTO ne peut pas être null.");
-        }
-
-        InformationAdressageDTO info = annuaireAdressLineRequestBody.getInformationAdressage();
+    public String generateIdentifantAdressage() {
         StringBuilder identifiant = new StringBuilder();
 
-        if (info.getSiren() == null) {
+        if (this.getSiren() == null) {
             throw new IllegalArgumentException("Le SIREN ne peut pas être null.");
         }
-        identifiant.append(info.getSiren());
-        if (info.getSuffixeAdressage() != null) {
-            identifiant.append("_").append(info.getSuffixeAdressage());
+        identifiant.append(this.getSiren());
+        if (this.getSuffixeAdressage() != null) {
+            identifiant.append("_").append(this.getSuffixeAdressage());
         }
-        if (info.getSiret() != null) {
-            identifiant.append("_").append(info.getSiret());
+        if (this.getSiret() != null) {
+            identifiant.append("_").append(this.getSiret());
         }
 
-        if (info.getIdentifiantRoutage() != null) {
-            identifiant.append("_").append(info.getIdentifiantRoutage());
+        if (this.getIdentifiantRoutage() != null) {
+            identifiant.append("_").append(this.getIdentifiantRoutage());
         }
 
         return identifiant.toString();

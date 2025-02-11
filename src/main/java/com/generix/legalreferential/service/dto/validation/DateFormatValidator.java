@@ -9,6 +9,8 @@ import javax.validation.ConstraintValidatorContext;
 public class DateFormatValidator implements ConstraintValidator<DateFormatConstraint, String> {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);
+    private static final LocalDate MAX_DATE = LocalDate.of(2099, 12, 31);
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
@@ -17,9 +19,18 @@ public class DateFormatValidator implements ConstraintValidator<DateFormatConstr
         }
 
         try {
-            LocalDate.parse(value, FORMATTER);
-            return true; // La date est valide
+            LocalDate date = LocalDate.parse(value, FORMATTER);
+            if (date.isBefore(MIN_DATE) || date.isAfter(MAX_DATE)) {
+                context.disableDefaultConstraintViolation();
+                context
+                    .buildConstraintViolationWithTemplate("La date doit être comprise entre 01-01-2000 et 31-12-2099.")
+                    .addConstraintViolation();
+                return false;
+            }
+            return true; // La date est valide et dans l'intervalle
         } catch (DateTimeParseException e) {
+            context.disableDefaultConstraintViolation();
+            context.buildConstraintViolationWithTemplate("Le format de la date doit être 'yyyy-MM-dd'.").addConstraintViolation();
             return false; // Format invalide
         }
     }

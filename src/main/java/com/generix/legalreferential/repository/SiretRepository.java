@@ -47,6 +47,6 @@ public interface SiretRepository extends JpaRepository<Siret, Long>, JpaSpecific
 
     Optional<Siret> findBySiret(String siret);
 
-    @Query("SELECT s FROM Siret s WHERE s.siret = :siret ORDER BY s.instanceID DESC")
+    @Query("SELECT s FROM Siret s WHERE s.siret = :siret and s.status = 'A' ORDER BY s.instanceID DESC")
     List<Siret> findLatestSiret(@Param("siret") String siret);
 }

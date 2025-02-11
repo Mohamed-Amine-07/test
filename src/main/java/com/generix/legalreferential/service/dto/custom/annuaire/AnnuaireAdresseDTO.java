@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -11,34 +12,27 @@ public class AnnuaireAdresseDTO implements Serializable {
 
     private static final long serialVersionUID = 4991097065818259035L;
 
-    @NotNull(message = "ligneAdresse1 cannot be null")
     @Size(max = 255, message = "ligneAdresse1 doit contenir maximum 255 caractères")
     private String ligneAdresse1;
 
-    @NotNull(message = "ligneAdresse2 cannot be null")
     @Size(max = 255, message = "ligneAdresse2 doit contenir maximum 255 caractères")
     private String ligneAdresse2;
 
-    @NotNull(message = "ligneAdresse3 cannot be null")
     @Size(max = 255, message = "ligneAdresse3 doit contenir maximum 255 caractères")
     private String ligneAdresse3;
 
-    @NotNull(message = "codePostal cannot be null")
     @Size(max = 10, message = "codePostal doit contenir maximum 10 chiffres")
     private String codePostal;
 
     @Size(max = 255, message = "subDivisionPays doit contenir maximum 255 caractères")
     private String subDivisionPays;
 
-    @NotNull(message = "localite cannot be null")
     @Size(max = 255, message = "localite doit contenir maximum 255 caractères")
     private String localite;
 
-    @NotNull(message = "codePays cannot be null")
-    @Size(max = 2, message = "codePays doit contenir exactement 2 caractères")
+    @Pattern(regexp = "^(FR|NC|WF|PF)$", message = "Le code doit être FR, NC, WF ou PF.")
     private String codePays;
 
-    @NotNull(message = "libellePays cannot be null")
     @Size(max = 255, message = "localite doit contenir maximum 255 caractères")
     private String libellePays;
 
