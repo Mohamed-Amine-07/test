@@ -566,11 +566,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (startDate.isAfter(today) && endDate.isAfter(today) && endDate.isBefore(startDate)) {
             return false;
         }
-        if (startDate.isBefore(today)) {
-            return endDate.isAfter(today);
-        } else {
-            return endDate.isAfter(startDate);
-        }
+        return endDate.isAfter(startDate);
     }
 
     @Override
