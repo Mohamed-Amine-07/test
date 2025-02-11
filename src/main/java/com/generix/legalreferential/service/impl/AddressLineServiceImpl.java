@@ -596,7 +596,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-         platformService
+         PlatformDTO platformDTO = platformService
             .findByMatricule(updateBody.getMatriculePlateforme())
             .orElseThrow(() ->
                 new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)
@@ -631,6 +631,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
             AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
             newAddressLineDTO.setEffectEndDate(LocalDate.parse(updateBody.getDateFinEffet(), formatter));
+            newAddressLineDTO.setFkAddressLinePlatform(platformDTO);
             newAddressLineDTO.setInstanceID(annuaireAddressLineUpdateResponse.getIdInstance());
             save(newAddressLineDTO);
             addressLineRepository.delete(existingAddressLine);
