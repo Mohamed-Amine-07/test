@@ -436,7 +436,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "LEFT JOIN al.fkAddressLineRoutingCode routingCode " +
         "WHERE (?1 IS NULL OR siren.siren = ?1) " +
         "AND al.fkAddressLinePlatform.platformMatricule = ?7 " +
-        "AND (?2 IS NULL OR al.addressSuffix = ?2) " +
+        "AND (( ?2 IS NULL AND al.addressSuffix IS NULL ) OR ( ?2 IS NOT NULL AND al.addressSuffix = ?2 ))" +
         "AND (?3 IS NULL OR siret.siret = ?3) " +
         "AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
         "AND al.nature = 'D' " +
