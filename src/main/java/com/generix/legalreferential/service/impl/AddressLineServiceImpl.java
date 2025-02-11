@@ -596,6 +596,11 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
+         platformService
+            .findByMatricule(updateBody.getMatriculePlateforme())
+            .orElseThrow(() ->
+                new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)
+            );
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
             if (ppfEnabled) {
