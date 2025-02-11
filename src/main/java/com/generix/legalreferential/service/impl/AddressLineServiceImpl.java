@@ -357,7 +357,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         // 8. check siren and actif  in DB
         SirenDTO siren = sirenService
-            .findBySirenLatest(sirenValue)
+            .findLatestActiveSiren(sirenValue)
             .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren", Status.BAD_REQUEST));
 
         // 9. check matricule platform  in DB
@@ -371,7 +371,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (siretValue != null && !siretValue.isEmpty()) {
             // 10.1. check siret exist and actif in DB
             SiretDTO siretDTO = siretService
-                .findBySiretLatest(siretValue)
+                .findLatestActiveSiret(siretValue)
                 .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
 
             // 10.2. check siret well related to siren in DB

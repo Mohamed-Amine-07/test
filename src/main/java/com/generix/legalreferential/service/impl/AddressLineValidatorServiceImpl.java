@@ -149,7 +149,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      */
     @Override
     public boolean isSirenPresent(String sirenValue) {
-        return sirenService.findBySirenLatest(sirenValue).isPresent();
+        return sirenService.findLatestActiveSiren(sirenValue).isPresent();
     }
 
     /**
@@ -177,7 +177,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      */
     @Override
     public boolean isSiretPresent(String siretValue) {
-        return siretService.findBySiretLatest(siretValue).isPresent();
+        return siretService.findLatestActiveSiret(siretValue).isPresent();
     }
 
     /**

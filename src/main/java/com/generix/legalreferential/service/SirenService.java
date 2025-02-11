@@ -89,5 +89,5 @@ public interface SirenService {
      */
     SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO);
 
-    Optional<SirenDTO> findBySirenLatest(String siren);
+    Optional<SirenDTO> findLatestActiveSiren(String siren);
 }

@@ -21,7 +21,6 @@ import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdres
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import java.lang.reflect.Field;
@@ -242,9 +241,9 @@ public class AnnuaireAddressLineMapper {
                 routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
-            addressLineDTO.setFkAddressLineSiret(siretService.findBySiretLatest(informationAnnuaire.getSiret()).orElse(null));
+            addressLineDTO.setFkAddressLineSiret(siretService.findLatestActiveSiret(informationAnnuaire.getSiret()).orElse(null));
         } else if (informationAnnuaire.getSiren() != null) {
-            addressLineDTO.setFkAddressLineSiren(sirenService.findBySirenLatest(informationAnnuaire.getSiren()).orElse(null));
+            addressLineDTO.setFkAddressLineSiren(sirenService.findLatestActiveSiren(informationAnnuaire.getSiren()).orElse(null));
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
@@ -290,11 +289,11 @@ public class AnnuaireAddressLineMapper {
             );
         } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiret(
-                siretService.findBySiretLatest(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
+                siretService.findLatestActiveSiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
             );
         } else if (informationAdressageFlux14DTO.getSirenDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiren(
-                sirenService.findBySirenLatest(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
+                sirenService.findLatestActiveSiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
             );
         }
         addressLineDTO.setLastModificationDate(Instant.now());
