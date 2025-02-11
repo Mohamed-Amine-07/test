@@ -5,7 +5,6 @@ import static java.lang.String.format;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.SirenDTO;
@@ -27,7 +26,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
-import java.util.function.Function;
 import javax.sql.rowset.serial.SerialBlob;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.Marshaller;
@@ -227,7 +225,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         )
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet", index);
-                        detail = "La période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.";
+                        detail =
+                            "On cas de création la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.";
 
                         throw new AnnuaireException(
                             "Method argument not valid",
@@ -248,7 +247,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         )
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet", index);
-                        detail = "La période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet < dateFinEffet.";
+                        detail =
+                            "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet < dateFinEffet.";
 
                         throw new AnnuaireException(
                             "Method argument not valid",
@@ -440,7 +440,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
                     // 9.3.1 check if addressLine to delete with given info exists
                     if (annuaireAddressLineDTOOptional.isEmpty()) {
-                        field = "lignesAdressage[%s]"; // Utilisez l'index si la ligne d'adresse est dans une liste
+                        field = format("lignesAdressage[%s]", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas supprimer une ligne d'adresse qui n'existe pas.";
 
                         throw new AnnuaireException(
@@ -455,7 +455,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
                     // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
                     if (!addressLineValidatorService.isAbleToDelete(annuaireAddressLineDTO)) {
-                        field = "lignesAdressage[%s].periodeEffet.dateDebutEffet"; // Utilisez l'index si la ligne d'adresse est dans une liste
+                        field = format("lignesAdressage[%s].periodeEffet.dateDebutEffet", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "Il n'est pas possible de supprimer une ligne d'adressage dont la DateDebut est antérieure à aujourd'hui.";
 
                         throw new AnnuaireException(
