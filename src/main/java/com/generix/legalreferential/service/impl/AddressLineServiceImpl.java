@@ -133,7 +133,8 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (!annuaireAddressLine.isPresent()) {
             throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
         }
-        if (annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now())) {
+        if (annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now()) ||
+            annuaireAddressLine.get().getEffectBeginDate().isEqual(LocalDate.now())) {
             throw new AnnuaireException(
                 "Impossible de supprimer une ligne d'adresse déjà commencée",
                 ENTITY_NAME,
