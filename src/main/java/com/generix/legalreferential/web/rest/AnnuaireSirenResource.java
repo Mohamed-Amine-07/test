@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest;
 
+import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
@@ -12,6 +13,8 @@ import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -24,6 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -33,11 +37,18 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
-import javax.validation.Valid;
-
 @RestController
 @RequestMapping("/api/v2/siren")
-@Tag(name = "Siren", description = "Entreprise par numéro de Siren")
+@Tag(
+    name = "Siren",
+    description = "Entreprise par numéro de Siren",
+    extensions = {
+        @Extension(
+            name = Constants.OPENAPI_ORDER_EXTENTION,
+            properties = { @ExtensionProperty(name = Constants.OPENAPI_ORDER_PROPERTY, value = "1") }
+        ),
+    }
+)
 public class AnnuaireSirenResource {
 
     private final Logger log = LoggerFactory.getLogger(AnnuaireSirenResource.class);
@@ -55,12 +66,8 @@ public class AnnuaireSirenResource {
      * with status {@code 404 (Not Found)}.
      */
 
-
     @PostMapping("/recherche")
-    @Operation(
-        summary = "Rechercher un siren (unité légale)",
-        description = "Recherche multi-critères d’entreprises."
-    )
+    @Operation(summary = "Rechercher un siren (unité légale)", description = "Recherche multi-critères d’entreprises.")
     @ApiResponses(
         value = {
             @ApiResponse(
@@ -127,21 +134,18 @@ public class AnnuaireSirenResource {
                 responseCode = "default",
                 description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
                 content = {
-
                     @Content(
                         mediaType = "application/json",
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
-
-
                     ),
                 }
             ),
@@ -149,19 +153,13 @@ public class AnnuaireSirenResource {
     )
     @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
     public ResponseEntity<SearchAnnuaireSirenResponse> searchEtablissement(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
-        @Parameter(
-            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
-                "\n" +
-                "Available values : fr, en\n" ,
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
             in = ParameterIn.QUERY,
-            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+            schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String acceptLanguage,
-        @RequestBody
-        @Valid
-        @Parameter(description = "Critères de recherche") AnnuaireSirenRequestFiltresDTO searchRequest
+        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireSirenRequestFiltresDTO searchRequest
     ) {
-
         log.debug("REST request to search Siret: {}", searchRequest);
         SearchAnnuaireSirenResponse response = sirenService.searchByCriteria(searchRequest);
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {
@@ -170,6 +168,7 @@ public class AnnuaireSirenResource {
             return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(response);
         }
     }
+
     @GetMapping("/code-insee:{siren}")
     @Operation(
         summary = "Consulter un siren (unité légale) par SIREN",
