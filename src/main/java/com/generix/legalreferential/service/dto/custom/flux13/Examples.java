@@ -2,6 +2,15 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 
 public class Examples {
 
+    public static final String REST_ERROR_EXAMPLE =
+        "{\n" +
+        "  \"type\": \"/chemin/url-de-reference\",\n" +
+        "  \"titre\": \"Le titre de l’erreur\",\n" +
+        "  \"statut\": xxx,\n" +
+        "  \"detail\": \"La description de l’erreur\",\n" +
+        "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+        "}";
+
     public static final String ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE =
         "{\n" +
         "  \"codesRoutage\": [\n" +
@@ -43,12 +52,6 @@ public class Examples {
         "  ]\n" +
         "}\n";
 
-    public static final String ACTUALISATION_ANNUAIRE_REST_ERROR_EXAMPLE =
-        "{\n" +
-        "  \"type\": \"/chemin/url-de-reference\",\n" +
-        "  \"titre\": \"Le titre de l’erreur\",\n" +
-        "  \"statut\": xxx,\n" +
-        "  \"detail\": \"La description de l’erreur\",\n" +
-        "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-        "}";
+    public static final String ANNUAIRE_ACTUALISATION_UPDATE_STATUS_REQUEST_DTO_EXAMPLE =
+        "{\n" + "  \"statut\": \"Pending\",\n" + "  \"raison\": \"string\"\n" + "}";
 }
