@@ -133,7 +133,8 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (!annuaireAddressLine.isPresent()) {
             throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
         }
-        if (annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now())) {
+        if (annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now()) ||
+            annuaireAddressLine.get().getEffectBeginDate().isEqual(LocalDate.now())) {
             throw new AnnuaireException(
                 "Impossible de supprimer une ligne d'adresse déjà commencée",
                 ENTITY_NAME,
@@ -200,7 +201,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 annuaireAddressLineRequestResponse =
                     new AnnuaireAddressLineRequestResponse(
                         randomIdInstance,
-                        annuaireAdressLineRequestBody.getInformationAdressage().generateIdentifantAdressage(annuaireAdressLineRequestBody),
+                        annuaireAdressLineRequestBody.getInformationAdressage().getIdentifantAdressage(),
                         annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet()
                     );
             }
@@ -288,9 +289,12 @@ public class AddressLineServiceImpl implements AddressLineService {
         String dateFinEffet,
         Boolean requestToAdd
     ) {
+        // 1. check siren is null
         if (sirenValue == null || sirenValue.isEmpty()) {
             throw new AnnuaireException("Le siren est obligatoire.", ENTITY_NAME, "siren est null", Status.BAD_REQUEST);
         }
+
+        // 2. check matricule platform  is null
         if (matriculePlateforme == null || matriculePlateforme.isEmpty()) {
             throw new AnnuaireException(
                 "Le matriculePlatforme est obligatoire.",
@@ -299,16 +303,8 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.BAD_REQUEST
             );
         }
-        PlatformDTO platformDTO = platformService
-            .findByMatricule(matriculePlateforme)
-            .orElseThrow(() ->
-                new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)
-            );
 
-        SirenDTO siren = sirenService
-            .findBySirenLatest(sirenValue)
-            .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren", Status.BAD_REQUEST));
-
+        // 3. Le suffixe et le SIRET sont mutuellement exclusifs
         if (suffixe != null && !suffixe.isEmpty() && siretValue != null && !siretValue.isEmpty()) {
             throw new AnnuaireException(
                 "Le suffixe et le SIRET sont mutuellement exclusifs",
@@ -318,6 +314,17 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
 
+        // 4. Le SIRET doit commencer avec Siren
+        if (siretValue != null && !siretValue.isEmpty() && !siretValue.startsWith(sirenValue)) {
+            throw new AnnuaireException(
+                "Le SIRET doit commencer par une SIREN",
+                ENTITY_NAME,
+                "siretStartsWithSiren",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
+
+        // 5. Le code de routage ne peut pas être présent sans SIRET
         if (routingCodeValue != null && !routingCodeValue.isEmpty() && (siretValue == null || siretValue.isEmpty())) {
             throw new AnnuaireException(
                 "Le code de routage ne peut pas être présent sans SIRET",
@@ -327,17 +334,53 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
 
+        // 6. Final double check combinations
         validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
 
+        // 7. check check begin/end date validity
+        if (dateDebutEffet != null && dateFinEffet != null) {
+            try {
+                LocalDate beginDate = LocalDate.parse(dateDebutEffet);
+                LocalDate endDate = LocalDate.parse(dateFinEffet);
+
+                if (beginDate.isAfter(endDate)) {
+                    throw new AnnuaireException(
+                        "La date de début doit être antérieure à la date de fin",
+                        ENTITY_NAME,
+                        "dateDebutGreaterThanDateFin",
+                        Status.UNPROCESSABLE_ENTITY
+                    );
+                }
+            } catch (DateTimeParseException e) {
+                throw new AnnuaireException("Format de date invalide", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
+            }
+        }
+
+        // 8. check siren and actif  in DB
+        SirenDTO siren = sirenService
+            .findLatestActiveSiren(sirenValue)
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren", Status.BAD_REQUEST));
+
+        // 9. check matricule platform  in DB
+        platformService
+            .findByMatricule(matriculePlateforme)
+            .orElseThrow(() ->
+                new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)
+            );
+
+        // 10. check siret in DB
         if (siretValue != null && !siretValue.isEmpty()) {
+            // 10.1. check siret exist and actif in DB
             SiretDTO siretDTO = siretService
-                .findBySiretLatest(siretValue)
+                .findLatestActiveSiret(siretValue)
                 .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
 
+            // 10.2. check siret well related to siren in DB
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
                 throw new AnnuaireException("Le SIRET n'est pas lié au SIREN", ENTITY_NAME, "sirenRelation", Status.UNPROCESSABLE_ENTITY);
             }
 
+            // 10.3. check routingCode if exist and well related to siret in DB
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
                 Long fkRoutingCodeSiret = routingCodeService
                     .findByRoutingCodeID(routingCodeValue)
@@ -358,23 +401,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
         }
 
-        if (dateDebutEffet != null && dateFinEffet != null) {
-            try {
-                LocalDate beginDate = LocalDate.parse(dateDebutEffet);
-                LocalDate endDate = LocalDate.parse(dateFinEffet);
-
-                if (beginDate.isAfter(endDate)) {
-                    throw new AnnuaireException(
-                        "La date de début doit être antérieure à la date de fin",
-                        ENTITY_NAME,
-                        "dateDebutGreaterThanDateFin",
-                        Status.UNPROCESSABLE_ENTITY
-                    );
-                }
-            } catch (DateTimeParseException e) {
-                throw new AnnuaireException("Format de date invalide", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
-            }
-        }
+        // 11. check addressLine does not exist before in DB
         if (requestToAdd) {
             if (
                 !isAddressLineUnique(sirenValue, suffixe, siretValue, routingCodeValue, dateDebutEffet, dateFinEffet, matriculePlateforme)
@@ -425,6 +452,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         );
     }
 
+    @Override
     public boolean isUniqueForPeriod(
         String siren,
         String addressSuffix,
@@ -542,9 +570,6 @@ public class AddressLineServiceImpl implements AddressLineService {
         return endDate.isAfter(startDate);
     }
 
-
-
-
     @Override
     @Transactional
     public AnnuaireAddressLineRequestResponse patchAnnuaireAdresseLine(
@@ -553,6 +578,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         List<String> rattachements,
         String language
     ) {
+        // 1. check date fin and matricule platforme are not null in dto
         if (updateBody.getDateFinEffet() == null || updateBody.getMatriculePlateforme() == null) {
             throw new AnnuaireException(
                 "Date fin d'effect et matricule Platforme sont obligatoire",
@@ -561,10 +587,12 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-        this.log.debug("Request to patch AddressLine: {}", updateBody);
+        this.log.debug("Request to update AddressLine: {}", updateBody);
+        // 2. check address line exist in DB
         AddressLine existingAddressLine = addressLineRepository
             .findByInstanceID(idInstance)
             .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+        // 3. cannot update address line dateFin when is already exist
         if (existingAddressLine.getEffectEndDate() != null) {
             throw new AnnuaireException(
                 "La date de fin est déjà définie et ne peut pas être modifiée.",
@@ -573,9 +601,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-        if(!checkEndDate(existingAddressLine.getEffectBeginDate(),
-            LocalDate.parse(updateBody.getDateFinEffet(), formatter))
-        ){
+        if (!checkEndDate(existingAddressLine.getEffectBeginDate(), LocalDate.parse(updateBody.getDateFinEffet(), formatter))) {
             throw new AnnuaireException(
                 "La date de fin doit être supérieure à la date de début.",
                 ENTITY_NAME,
@@ -595,6 +621,11 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
+         PlatformDTO platformDTO = platformService
+            .findByMatricule(updateBody.getMatriculePlateforme())
+            .orElseThrow(() ->
+                new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)
+            );
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
             if (ppfEnabled) {
@@ -625,6 +656,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
             AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
             newAddressLineDTO.setEffectEndDate(LocalDate.parse(updateBody.getDateFinEffet(), formatter));
+            newAddressLineDTO.setFkAddressLinePlatform(platformDTO);
             newAddressLineDTO.setInstanceID(annuaireAddressLineUpdateResponse.getIdInstance());
             save(newAddressLineDTO);
             addressLineRepository.delete(existingAddressLine);

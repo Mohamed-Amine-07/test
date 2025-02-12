@@ -35,5 +35,8 @@ public final class Constants {
     public static final String TYPE_IDENTIFIANT_SIREN = "0002";
     public static final String TYPE_IDENTIFIANT_SIRET = "0009";
 
+    public static final String OPENAPI_ORDER_EXTENTION = "x-order-property";
+    public static final String OPENAPI_ORDER_PROPERTY = "order";
+
     private Constants() {}
 }

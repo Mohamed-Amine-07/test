@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.validation;
 
+import com.generix.legalreferential.config.Patterns;
 import java.lang.annotation.*;
 import javax.validation.Constraint;
 import javax.validation.Payload;
@@ -9,7 +10,7 @@ import javax.validation.Payload;
 @Target({ ElementType.FIELD })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface DateFormatConstraint {
-    String message() default "La date doit être valide et de la forme yyyy-MM-dd.";
+    String message() default "";
 
     Class<?>[] groups() default {};
 

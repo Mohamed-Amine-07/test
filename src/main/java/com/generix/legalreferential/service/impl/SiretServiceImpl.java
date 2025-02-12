@@ -270,7 +270,7 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private SirenDTO getValidatedSiren(String siren) {
-        return sirenService.findBySirenLatest(siren)
+        return sirenService.findLatestActiveSiren(siren)
             .orElseThrow(() -> new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND));
     }
 
@@ -371,9 +371,9 @@ public class SiretServiceImpl implements SiretService {
     }
 
     @Override
-    public Optional<SiretDTO> findBySiretLatest(String siret) {
+    public Optional<SiretDTO> findLatestActiveSiret(String siret) {
         log.debug("Request to get Siret : {}", siret);
-        List<Siret> latestSiret = this.siretRepository.findLatestSiret(siret);
+        List<Siret> latestSiret = this.siretRepository.findLatestActiveSiret(siret);
 
         return latestSiret.isEmpty() ? Optional.empty() : Optional.of(this.siretMapper.toDto(latestSiret.get(0)));
     }

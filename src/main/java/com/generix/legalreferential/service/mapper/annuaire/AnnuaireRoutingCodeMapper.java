@@ -12,7 +12,6 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingC
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
-import com.generix.legalreferential.service.mapper.SiretMapper;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
@@ -47,7 +46,7 @@ public class AnnuaireRoutingCodeMapper {
             routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse().getLocalite());
             routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
             routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
-            routingCode.setFkRoutingCodeSiret(siretService.findBySiretLatest(annuaireCodeRoutageRequest.getSiret()).get());
+            routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).get());
 
             return routingCode;
         } else {

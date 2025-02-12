@@ -117,7 +117,7 @@ public class PlatformServiceImpl implements PlatformService {
             throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
         }
         sirenService
-            .findBySirenLatest(sirenValue)
+            .findLatestActiveSiren(sirenValue)
             .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
     }
 

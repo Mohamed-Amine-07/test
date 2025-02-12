@@ -20,12 +20,10 @@ import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCode
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.specification.RoutingCodeSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireRoutingCodeMapper;
@@ -488,7 +486,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     ) {
         if (siret != null && !siret.isEmpty()) {
             siretService
-                .findBySiretLatest(siret)
+                .findLatestActiveSiret(siret)
                 .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY));
         }
 
@@ -548,7 +546,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
         // Verify the SIRET and ensure it exists
         String siret = requestFlux14RoutingCodeDTO.getSiret();
-        Optional<SiretDTO> siretToCheckOpt = siretService.findBySiret(siret);
+        Optional<SiretDTO> siretToCheckOpt = siretService.findLatestActiveSiret(siret);
         if (siret == null || !siretToCheckOpt.isPresent()) {
             throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
         }
