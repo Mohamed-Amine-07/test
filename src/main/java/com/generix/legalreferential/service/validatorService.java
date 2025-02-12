@@ -1,57 +1,8 @@
-package com.generix.legalreferential.service.impl;
+package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Objects;
-import org.springframework.stereotype.Service;
 
-@Service
-public class AddressLineValidatorServiceImpl implements AddressLineValidatorService {
-
-    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
-
-    private final SirenService sirenService;
-
-    private final SiretService siretService;
-    private final PlatformService platformService;
-    private final RoutingCodeService routingCodeService;
-    private final AddressLineService addressLineService;
-
-    public AddressLineValidatorServiceImpl(
-        SirenService sirenService,
-        SiretService siretService,
-        PlatformService platformService,
-        RoutingCodeService routingCodeService,
-        AddressLineService addressLineService
-    ) {
-        this.sirenService = sirenService;
-        this.siretService = siretService;
-        this.platformService = platformService;
-        this.routingCodeService = routingCodeService;
-        this.addressLineService = addressLineService;
-    }
-
-    /**
-     * Checks if only the SIREN value is provided, without suffixe, SIRET, or routing code.
-     *
-     * <p>This method returns {@code true} if {@code sirenValue} is non-null while
-     * {@code suffixe}, {@code siretValue}, and {@code routingCodeValue} are all null.
-     * It ensures that only the SIREN is present in the input combination.
-     *
-     * @param sirenValue      the SIREN number (may be null or non-null)
-     * @param suffixe         the suffix value (should be null for a valid match)
-     * @param siretValue      the SIRET number (should be null for a valid match)
-     * @param routingCodeValue the routing code (should be null for a valid match)
-     * @return {@code true} if only the SIREN is present, {@code false} otherwise
-     */
-    @Override
-    public boolean isSirenOnly(String sirenValue, String suffixe, String siretValue, String routingCodeValue) {
-        return sirenValue != null && suffixe == null && siretValue == null && routingCodeValue == null;
-    }
-
+public interface validatorService {
     /**
      * Checks if both SIRET and suffixe values coexist.
      *
@@ -62,10 +13,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param suffixe the suffix value (may be null or empty)
      * @return {@code true} if both {@code siret} and {@code suffixe} are present, {@code false} otherwise
      */
-    @Override
-    public boolean isSiretAndSuffixeCoexist(String siret, String suffixe) {
-        return siret != null && !siret.isEmpty() && suffixe != null && !suffixe.isEmpty();
-    }
+    boolean isSiretAndSuffixeCoexist(String siret, String suffixe);
 
     /**
      * Checks if the given SIRET number starts with the specified SIREN.
@@ -77,13 +25,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param siret the SIRET number (must be 14 digits long)
      * @return {@code true} if the SIRET starts with the SIREN, {@code false} otherwise
      */
-    @Override
-    public boolean isSiretStartsWithSiren(String siren, String siret) {
-        if (siren != null && siret != null && siren.length() == 9 && siret.length() == 14) {
-            return siret.startsWith(siren);
-        }
-        return false;
-    }
+    boolean isSiretStartsWithSiren(String siren, String siret);
 
     /**
      * Checks if the routingCode is invalid because it exists without a SIRET.
@@ -95,13 +37,10 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param routingCode the routing code (may be null or empty)
      * @return {@code true} if routingCode is present without SIRET, {@code false} otherwise
      */
-    @Override
-    public boolean isRoutingCodeExistWithoutSiret(String siret, String routingCode) {
-        return (routingCode != null && !routingCode.isEmpty()) && (siret == null || siret.isEmpty());
-    }
+    boolean isRoutingCodeExistWithoutSiret(String siret, String routingCode);
 
     /**
-     * Validates whether the given date range is valid based on today's date.
+     * Validates whether the given date range is valid based on today's date. Aujourd'hui <= dateDebutEffet < dateFinEffet.
      *
      * <p>This method checks the following conditions:
      * <ul>
@@ -119,24 +58,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param dateFinEffetStr   the end date of the validity period (as a String, in the format "yyyy-MM-dd")
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
-    @Override
-    public boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr) {
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
-            LocalDate today = LocalDate.now();
-            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
-            LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
-
-            return !dateDebutEffet.isBefore(today) && dateDebutEffet.isBefore(dateFinEffet);
-        }
-
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty()) {
-            LocalDate today = LocalDate.now();
-            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
-            return !dateDebutEffet.isBefore(today);
-        }
-
-        return false;
-    }
+    boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr);
 
     /**
      * Validates whether the given date range is valid based on today's date. Aujourd'hui < dateDebutEffet < dateFinEffet.
@@ -157,24 +79,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param dateFinEffetStr   the end date of the validity period (as a String, in the format "yyyy-MM-dd")
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
-    @Override
-    public boolean isDateRangeValidStrict(String dateDebutEffetStr, String dateFinEffetStr) {
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
-            LocalDate today = LocalDate.now();
-            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
-            LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
-
-            return dateDebutEffet.isAfter(today) && dateDebutEffet.isBefore(dateFinEffet);
-        }
-
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty()) {
-            LocalDate today = LocalDate.now();
-            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
-            return dateDebutEffet.isAfter(today);
-        }
-
-        return false;
-    }
+    boolean isDateRangeValidStrict(String dateDebutEffetStr, String dateFinEffetStr);
 
     /**
      * Checks if the SIREN record is present and active for the given SIREN value.
@@ -185,10 +90,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param sirenValue the SIREN number to search for
      * @return {@code true} if a SIREN record is found and active, {@code false} otherwise
      */
-    @Override
-    public boolean isSirenPresent(String sirenValue) {
-        return sirenService.findLatestActiveSiren(sirenValue).isPresent();
-    }
+    boolean isSirenPresent(String sirenValue);
 
     /**
      * Checks if the platform record is present for the given matricule.
@@ -199,10 +101,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param matriculePlateforme the matricule number to search for
      * @return {@code true} if a platform record is found, {@code false} otherwise
      */
-    @Override
-    public boolean isPlatformPresent(String matriculePlateforme) {
-        return platformService.findByMatricule(matriculePlateforme).isPresent();
-    }
+    boolean isPlatformPresent(String matriculePlateforme);
 
     /**
      * Checks if the SIRET record is present and active for the given SIRET value.
@@ -213,10 +112,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param siretValue the SIRET number to search for
      * @return {@code true} if a SIRET record is found and active, {@code false} otherwise
      */
-    @Override
-    public boolean isSiretPresent(String siretValue) {
-        return siretService.findLatestActiveSiret(siretValue).isPresent();
-    }
+    boolean isSiretPresent(String siretValue);
 
     /**
      * Checks if the routing code record is present for the given routing code value.
@@ -227,10 +123,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param routingCodeValue the routing code value to search for
      * @return {@code true} if a routing code record is found, {@code false} otherwise
      */
-    @Override
-    public boolean isRoutingCodePresent(String routingCodeValue) {
-        return routingCodeService.findByRoutingCodeID(routingCodeValue).isPresent();
-    }
+    boolean isRoutingCodePresent(String routingCodeValue);
 
     /**
      * Checks on add if an address line already exists for the given combination of parameters.
@@ -247,8 +140,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param matriculePlateforme  the platform matricule (nullable)
      * @return {@code true} if an address line already exists, {@code false} otherwise
      */
-    @Override
-    public boolean isAddressLineExists(
+    boolean isAddressLineExists(
         String siren,
         String suffixe,
         String siret,
@@ -256,18 +148,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
         String matriculePlateforme,
         String startDate,
         String endDate
-    ) {
-        // Parse dates using the formatter
-        LocalDate start = LocalDate.parse(startDate, formatter);
-        LocalDate end = Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter);
-
-        // Determine which values should be used based on null conditions
-        String sirenOrNull = !Objects.isNull(siret) ? siren : null;
-        String siretOrNull = !Objects.isNull(routingCode) ? siret : null;
-
-        // Query the database to check if a matching address line exists
-        return !addressLineService.isUniqueForPeriod(sirenOrNull, suffixe, siretOrNull, routingCode, start, end, matriculePlateforme);
-    }
+    );
 
     /**
      * Checks whether an address line has a non-null `dateFinEffet` when updating `dateFin`.
@@ -279,13 +160,10 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param dateFin                the new `dateFin` being updated (nullable)
      * @return {@code true} if `dateFin` is not null and `annuaireAddressLineDTO` has a `dateFinEffet`, {@code false} otherwise.
      */
-    @Override
-    public boolean hasOldDateFinWhenUpdatingDateFin(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFin) {
-        return dateFin != null && annuaireAddressLineDTO != null && annuaireAddressLineDTO.getDateFinEffet() != null;
-    }
+    boolean hasOldDateFinWhenUpdatingDateFin(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFin);
 
     /**
-     * Checks whether the `dateFinStr` is valid when updating an address line.
+     * Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
      *
      * <p>If `dateFinStr` is provided (not null) and `dateDebutEffet` in the given address line DTO is also not null,
      * this method verifies that `dateDebutEffet` is before `dateFinStr`, and that `dateFinStr` is after today's date.
@@ -295,15 +173,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @return {@code true} if the date range is valid (i.e., `dateDebutEffet` is before `dateFinStr`, and `dateFinStr` is in the future),
      *         {@code false} otherwise.
      */
-    @Override
-    public boolean isNewDateFinValidWhenUpdating(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFinStr) {
-        if (dateFinStr != null && annuaireAddressLineDTO != null && annuaireAddressLineDTO.getDateDebutEffet() != null) {
-            LocalDate today = LocalDate.now();
-            LocalDate dateFin = LocalDate.parse(dateFinStr);
-            return annuaireAddressLineDTO.getDateDebutEffet().isBefore(dateFin) && dateFin.isAfter(today);
-        }
-        return true;
-    }
+    boolean isNewDateFinValidWhenUpdating(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFinStr);
 
     /**
      * Checks whether the platform can be updated based on the `dateDebutEffet`.
@@ -315,14 +185,7 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param platform               the platform being updated (nullable)
      * @return {@code true} if the platform can be updated, {@code false} otherwise.
      */
-    @Override
-    public boolean isAbleToUpdatePlatform(AnnuaireAddressLineDTO annuaireAddressLineDTO, String platform) {
-        if (platform != null && annuaireAddressLineDTO != null && annuaireAddressLineDTO.getDateDebutEffet() != null) {
-            LocalDate today = LocalDate.now();
-            return annuaireAddressLineDTO.getDateDebutEffet().isAfter(today);
-        }
-        return true;
-    }
+    boolean isAbleToUpdatePlatform(AnnuaireAddressLineDTO annuaireAddressLineDTO, String platform);
 
     /**
      * Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
@@ -332,12 +195,5 @@ public class AddressLineValidatorServiceImpl implements AddressLineValidatorServ
      * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
      * @return {@code true} if the address line is able to be deleted (i.e., `dateDebutEffet` is after today), {@code false} otherwise.
      */
-    @Override
-    public boolean isAbleToDelete(AnnuaireAddressLineDTO annuaireAddressLineDTO) {
-        if (annuaireAddressLineDTO != null) {
-            LocalDate today = LocalDate.now();
-            return annuaireAddressLineDTO.getDateDebutEffet().isAfter(today);
-        }
-        return false;
-    }
+    boolean isAbleToDelete(AnnuaireAddressLineDTO annuaireAddressLineDTO);
 }
