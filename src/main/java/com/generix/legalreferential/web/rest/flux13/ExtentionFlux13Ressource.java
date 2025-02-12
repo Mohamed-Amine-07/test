@@ -139,7 +139,7 @@ public class ExtentionFlux13Ressource {
         requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = UpdateStatusRequestDTO.class), examples = @ExampleObject(value = ANNUAIRE_ACTUALISATION_UPDATE_STATUS_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
-    @PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_SYNCHRONIZER')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> updateStatusRest(
         @RequestParam(name = "id-requete", value = "id-requete") @Valid UUID trackingRequestId,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid UUID requestId,
