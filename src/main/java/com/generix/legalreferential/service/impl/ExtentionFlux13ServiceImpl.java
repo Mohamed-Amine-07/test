@@ -141,6 +141,27 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         return xmlFile;
     }
 
+    /**
+     * Validates the given {@link AnnuaireActualisationRequestDTO} request DTO.
+     *
+     * <ul>
+     *     <li>
+     *     Ensures that each address line adheres to business rules such as:</li>
+     *     <ol>
+     *              <li>Validation of SIRET and suffixe coexistence</li>
+     *              <li>Ensuring SIRET starts with the given SIREN</li>
+     *              <li>Routing code should not exist without a SIRET</li>
+     *              <li>Date range validation based on today's date</li>
+     *              <li>Checking the existence of platform, SIREN and siret if given records</li>
+     *              <li>Ensuring uniqueness of address lines based on given criteria</li>
+     *              <li>Validating modification and deletion constraints</li>
+     *     </ol>
+     *     </li>
+     * </ul>
+     *
+     * @param dto the request DTO containing address lines to validate
+     * @throws AnnuaireException if any validation rule is violated
+     */
     private void validateAnnuaireActualisationRequestDTO(AnnuaireActualisationRequestDTO dto) {
         if (dto != null) {
             if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
@@ -155,6 +176,25 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         return format("%s : %s", field, detail);
     }
 
+    /**
+     * Validates a single {@link LigneAnnuaireRequestDTO} address line.
+     * Performs several business rule validations such as:
+     * <ul>
+     *   <li>SIRET and suffixe coexistence validation</li>
+     *   <li>SIRET must start with the provided SIREN</li>
+     *   <li>Routing code must not exist without a SIRET</li>
+     *   <li>Date range validation based on the operation type</li>
+     *   <li>Platform and SIREN record existence validation</li>
+     *   <li>Ensuring SIRET belongs to the specified SIREN</li>
+     *   <li>Address line uniqueness check during creation</li>
+     *   <li>Modification constraints for existing address lines</li>
+     *   <li>Deletion constraints based on start date</li>
+     * </ul>
+     *
+     * @param obj   the address line DTO to validate
+     * @param index the index of the address line in the list (used for error messages)
+     * @throws AnnuaireException if any validation rule is violated
+     */
     private void validateLignesAdressage(LigneAnnuaireRequestDTO obj, int index) {
         String field = "";
         String detail = "";
