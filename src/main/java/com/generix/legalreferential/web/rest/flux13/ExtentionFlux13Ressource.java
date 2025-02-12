@@ -151,7 +151,7 @@ public class ExtentionFlux13Ressource {
             requestId
         );
 
-        extentionFlux13Service.updateStatusWs(trackingRequestId, updateStatusRequestDTO);
+        extentionFlux13Service.updateStatus(trackingRequestId, updateStatusRequestDTO);
 
         log.info(
             "Status a été maj avec succés pour la demande de dépot multiple de codes routages et de lignes d'annuaire avec requestId: {}",

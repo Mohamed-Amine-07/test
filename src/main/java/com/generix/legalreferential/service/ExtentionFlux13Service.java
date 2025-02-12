@@ -37,5 +37,5 @@ public interface ExtentionFlux13Service {
      * @param updateStatusRequestDTO the data transfer object containing the new status and optional comment
      * @throws AnnuaireException if no request exists with the given {@code idRequete}
      */
-    void updateStatusWs(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO);
+    void updateStatus(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO);
 }

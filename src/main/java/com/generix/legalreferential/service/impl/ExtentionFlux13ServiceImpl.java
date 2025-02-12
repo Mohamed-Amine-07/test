@@ -135,7 +135,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      * @throws AnnuaireException if no request exists with the given {@code idRequete}
      */
     @Override
-    public void updateStatusWs(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO) {
+    public void updateStatus(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO) {
         Optional<TrackingDTO> trackingDTOOptional = trackingService.findOne(trackingRequestId);
         if (trackingDTOOptional.isEmpty()) {
             throw new AnnuaireException(
