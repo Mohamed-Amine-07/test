@@ -570,23 +570,36 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
         Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID());
 
-        RoutingCodeDTO updatedRoutingCodeDTO = existingRoutingCodeOpt
-            .map(existing -> {
-                RoutingCodeDTO updated = updateFieldsRetainingOldValues(routingCodeDTO, existing);
-                RoutingCode updatedRoutingCode = this.routingCodeMapper.toEntity(updated);
-                 routingCodeRepository.save(updatedRoutingCode);
-                updateRelatedAddressLines(existing.getInstanceID(), updated);
-                RoutingCode existingRoutingCode = this.routingCodeMapper.toEntity(existing);
-                existingRoutingCode.setPkAddressLines(null);
-                routingCodeRepository.save(existingRoutingCode);
-                routingCodeRepository.deleteById(existingRoutingCode.getInstanceID());
-                return updated;
-            })
-            .orElse(routingCodeDTO);
+        RoutingCodeDTO updatedRoutingCodeDTO;
 
+        if (existingRoutingCodeOpt.isPresent()) {
+            RoutingCodeDTO existing = existingRoutingCodeOpt.get();
+
+            // Update fields while retaining old values
+            RoutingCodeDTO updated = updateFieldsRetainingOldValues(routingCodeDTO, existing);
+            RoutingCode updatedRoutingCode = this.routingCodeMapper.toEntity(updated);
+
+            // Save the updated routing code
+            routingCodeRepository.save(updatedRoutingCode);
+
+            // Update related address lines
+            updateRelatedAddressLines(existing.getInstanceID(), updated);
+
+            // Clear address lines and delete the old routing code
+            RoutingCode existingRoutingCode = this.routingCodeMapper.toEntity(existing);
+            existingRoutingCode.setPkAddressLines(null);
+            routingCodeRepository.save(existingRoutingCode);
+            routingCodeRepository.deleteById(existingRoutingCode.getInstanceID());
+
+            updatedRoutingCodeDTO = updated;
+        } else {
+            // If no existing routing code, create a new one
+            updatedRoutingCodeDTO = routingCodeDTO;
+        }
         updatedRoutingCodeDTO.setFkRoutingCodeSiret(siretDTO);
         return save(updatedRoutingCodeDTO);
     }
+
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
         this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID())

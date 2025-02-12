@@ -144,26 +144,31 @@ public class PlatformServiceImpl implements PlatformService {
     private RequestFlux14PlatformDTO handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
         Optional<PlatformDTO> existingPlatformOpt = this.findByMatricule(platformDTO.getPlatformMatricule());
 
-        Platform updatedPlatform = existingPlatformOpt
-            .map(existing -> {
+        Platform updatedPlatform;
+        if (existingPlatformOpt.isPresent()) {
+            PlatformDTO existing = existingPlatformOpt.get();
 
-                Platform updatedPlatformEntity = platformMapper.toEntity(platformDTO);
-                updatedPlatformEntity = platformRepository.save(updatedPlatformEntity);
+            // Convert DTO to entity
+            Platform updatedPlatformEntity = platformMapper.toEntity(platformDTO);
+            // Save updated platform
+            updatedPlatform = platformRepository.save(updatedPlatformEntity);
+            // Update related address lines
+            updateRelatedAddressLinesWithPlatform(existing.getInstanceID(), updatedPlatformEntity);
+            // Clear address lines and delete existing platform
+            Platform existingPlatform = platformMapper.toEntity(existing);
+            existingPlatform.setPkAddressLines(null);
+            platformRepository.save(existingPlatform); // Saving the cleared entity if necessary
+            platformRepository.deleteById(existing.getInstanceID());
 
-                updateRelatedAddressLinesWithPlatform(existing.getInstanceID(), updatedPlatformEntity);
-                // Update existing platform
-                Platform existingPlatform = platformMapper.toEntity(existing);
-                existingPlatform.setPkAddressLines(null);
-                platformRepository.save(existingPlatform);
-                platformRepository.deleteById(existing.getInstanceID());
 
-                return updatedPlatformEntity;
-            })
-            .orElseGet(() -> platformRepository.save(platformMapper.toEntity(platformDTO)));
+        } else {
+            // Create new platform
+            updatedPlatform = platformRepository.save(platformMapper.toEntity(platformDTO));
+        }
 
-        platformRepository.save(updatedPlatform);
         return requestPlatformMapper.toPlatformDTO(updatedPlatform);
     }
+
 
     private void handlePlatformDeletion(PlatformDTO platformDTO) {
         this.findByMatricule(platformDTO.getPlatformMatricule())
