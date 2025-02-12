@@ -141,7 +141,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             throw new AnnuaireException(
                 "Method argument not valid",
                 Status.BAD_REQUEST,
-                "In n'existe pas de requete avec cette idRequete: " + trackingRequestId,
+                "In n'existe pas de requête avec cette idRequete: " + trackingRequestId,
                 ErrorConstants.CONSTRAINT_VIOLATION_TYPE
             );
         }
@@ -150,6 +150,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
         trackingDTO.setRequestStatus(updateStatusRequestDTO.getStatus());
         trackingDTO.setComment(updateStatusRequestDTO.getRaison());
+
+        trackingDTO = trackingService.save(trackingDTO);
+        if (trackingDTO == null) {
+            throw new AnnuaireException(
+                Status.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                Status.INTERNAL_SERVER_ERROR,
+                "Il y'a un problème lors de la maj de la requête avec idRequete: " + trackingRequestId,
+                ErrorConstants.DEFAULT_TYPE
+            );
+        }
     }
 
     /**
