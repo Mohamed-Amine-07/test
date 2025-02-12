@@ -6,15 +6,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
@@ -25,7 +24,11 @@ import java.sql.Blob;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.sql.rowset.serial.SerialBlob;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.Marshaller;
@@ -52,7 +55,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final SftpServiceConfiguration sftpServiceConfiguration;
 
-    private final AddressLineValidatorService addressLineValidatorService;
+    private final validatorService validatorService;
 
     private final AddressLineService addressLineService;
 
@@ -60,22 +63,26 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final SiretService siretService;
 
+    private final RoutingCodeService routingCodeService;
+
     private static final String FILE_NAME_PATH = "flux13_%s_%s_%s.xml";
 
     ExtentionFlux13ServiceImpl(
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
-        AddressLineValidatorService addressLineValidatorService,
+        validatorService validatorService,
         AddressLineService addressLineService,
         SirenService sirenService,
-        SiretService siretService
+        SiretService siretService,
+        RoutingCodeService routingCodeService
     ) {
         this.trackingService = trackingService;
         this.sftpServiceConfiguration = sftpServiceConfiguration;
-        this.addressLineValidatorService = addressLineValidatorService;
+        this.validatorService = validatorService;
         this.addressLineService = addressLineService;
         this.sirenService = sirenService;
         this.siretService = siretService;
+        this.routingCodeService = routingCodeService;
     }
 
     @Override
@@ -97,7 +104,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
         // 2. create flux 13 xml file
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
-        String fileName = String.format(FILE_NAME_PATH, trackingDTO.getRequestId(), currentDate.format(formatter), applicationCode);
+        String fileName = format(FILE_NAME_PATH, trackingDTO.getRequestId(), currentDate.format(formatter), applicationCode);
 
         File xmlFile = convertJsonToXmlFile(annuaireActualisationRequestDTO, fileName);
 
@@ -141,12 +148,34 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         return xmlFile;
     }
 
+    /**
+     * Validates the given {@link AnnuaireActualisationRequestDTO} request DTO.
+     *
+     * <ul>
+     *     <li>
+     *     Ensures that each address line adheres to business rules such as:</li>
+     *     <ol>
+     *              <li>Validation of SIRET and suffixe coexistence</li>
+     *              <li>Ensuring SIRET starts with the given SIREN</li>
+     *              <li>Routing code should not exist without a SIRET</li>
+     *              <li>Date range validation based on today's date</li>
+     *              <li>Checking the existence of platform, SIREN and siret if given records</li>
+     *              <li>Ensuring uniqueness of address lines based on given criteria</li>
+     *              <li>Validating modification and deletion constraints</li>
+     *     </ol>
+     *     </li>
+     * </ul>
+     *
+     * @param dto the request DTO containing address lines to validate
+     * @throws AnnuaireException if any validation rule is violated
+     */
     private void validateAnnuaireActualisationRequestDTO(AnnuaireActualisationRequestDTO dto) {
         if (dto != null) {
             if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
-                for (int i = 0; i < dto.getLignesAdressage().size(); i++) {
-                    validateLignesAdressage(dto.getLignesAdressage().get(i), i);
-                }
+                IntStream
+                    .range(0, dto.getLignesAdressage().size())
+                    .parallel()
+                    .forEach(i -> validateLignesAdressage(dto.getLignesAdressage().get(i), i, dto.getCodesRoutage()));
             }
         }
     }
@@ -155,13 +184,33 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         return format("%s : %s", field, detail);
     }
 
-    private void validateLignesAdressage(LigneAnnuaireRequestDTO obj, int index) {
+    /**
+     * Validates a single {@link LigneAnnuaireRequestDTO} address line.
+     * Performs several business rule validations such as:
+     * <ul>
+     *   <li>SIRET and suffixe coexistence validation</li>
+     *   <li>SIRET must start with the provided SIREN</li>
+     *   <li>Routing code must not exist without a SIRET</li>
+     *   <li>Date range validation based on the operation type</li>
+     *   <li>Platform and SIREN record existence validation</li>
+     *   <li>Ensuring SIRET belongs to the specified SIREN</li>
+     *   <li>Address line uniqueness check during creation</li>
+     *   <li>Modification constraints for existing address lines</li>
+     *   <li>Deletion constraints based on start date</li>
+     * </ul>
+     *
+     * @param obj           the address line DTO to validate
+     * @param index         the index of the address line in the list (used for error messages)
+     * @param codesRoutage  the providedList of codes routage
+     * @throws AnnuaireException if any validation rule is violated
+     */
+    private void validateLignesAdressage(LigneAnnuaireRequestDTO obj, int index, List<CodeRoutageRequestDTO> codesRoutage) {
         String field = "";
         String detail = "";
 
         // 2. Checks if both SIRET and suffixe values coexist.
         if (
-            addressLineValidatorService.isSiretAndSuffixeCoexist(
+            validatorService.isSiretAndSuffixeCoexist(
                 obj.getInformationAdressage().getSiret(),
                 obj.getInformationAdressage().getSuffixeAdressage()
             )
@@ -179,10 +228,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         // 3. Checks if the given SIRET number starts with the specified SIREN.
         if (
             obj.getInformationAdressage().getSiret() != null &&
-            !addressLineValidatorService.isSiretStartsWithSiren(
-                obj.getInformationAdressage().getSiren(),
-                obj.getInformationAdressage().getSiret()
-            )
+            !validatorService.isSiretStartsWithSiren(obj.getInformationAdressage().getSiren(), obj.getInformationAdressage().getSiret())
         ) {
             field = format("lignesAdressage[%s].informationAdressage.siret", index);
             detail = "Le numéro Siret doit commencer par le Siren spécifié.";
@@ -197,7 +243,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
         // 4. Checks if the routingCode is invalid because it exists without a SIRET.
         if (
-            addressLineValidatorService.isRoutingCodeExistWithoutSiret(
+            validatorService.isRoutingCodeExistWithoutSiret(
                 obj.getInformationAdressage().getSiret(),
                 obj.getInformationAdressage().getIdentifiantRoutage()
             )
@@ -219,7 +265,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 {
                     // 5.1.On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
                     if (
-                        !addressLineValidatorService.isDateRangeValid(
+                        !validatorService.isDateRangeValid(
                             obj.getPeriodeEffet().getDateDebutEffet(),
                             obj.getPeriodeEffet().getDateFinEffet()
                         )
@@ -241,7 +287,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 {
                     // 5.2. On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
                     if (
-                        !addressLineValidatorService.isDateRangeValidStrict(
+                        !validatorService.isDateRangeValidStrict(
                             obj.getPeriodeEffet().getDateDebutEffet(),
                             obj.getPeriodeEffet().getDateFinEffet()
                         )
@@ -261,7 +307,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         }
 
         // 6.Checks if the platform record is present for the given matricule.
-        if (!addressLineValidatorService.isPlatformPresent(obj.getInformationAdressage().getMatriculePlateforme())) {
+        if (!validatorService.isPlatformPresent(obj.getInformationAdressage().getMatriculePlateforme())) {
             field = format("lignesAdressage[%s].informationAdressage.matriculePlateforme", index);
             detail = "Il n'existe pas de plateforme avec la valeur matriculePlateforme donnée.";
 
@@ -288,7 +334,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         }
         SirenDTO sirenDTO = sirenDTOOptional.get();
 
-        // 8. Validate the siret
+        // 8. Validate the siret in DB
         if (obj.getInformationAdressage().getSiret() != null) {
             // 7.1. Checks if the SIRET record is present and active for the given SIRET value.
             Optional<SiretDTO> siretDTOOptional = siretService.findLatestActiveSiret(obj.getInformationAdressage().getSiret());
@@ -319,13 +365,54 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             }
         }
 
-        //        // 7. Checks if the routing code record is present for the given routing code value.
-        //        if (obj.getInformationAdressage().getIdentifiantRoutage() != null && !addressLineValidatorService.isRoutingCodePresent(obj.getInformationAdressage().getIdentifiantRoutage())) {
-        //            context.disableDefaultConstraintViolation();
-        //            context.buildConstraintViolationWithTemplate("Il n'existe pas de Code Routage avec la valeur identifiantRoutage donnée.")
-        //                .addPropertyNode("informationAdressage").addPropertyNode("identifiantRoutage").addConstraintViolation();
-        //            return false;
-        //        }
+        // 9. Validate the given RoutingCode in DB
+        if (obj.getInformationAdressage().getIdentifiantRoutage() != null) {
+            // 7.1. Checks if the RoutingCode record is present and active for the given identifiantRoutage value in DB or in the given codesRoutage list.
+            Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeID(
+                obj.getInformationAdressage().getIdentifiantRoutage()
+            );
+            List<CodeRoutageRequestDTO> listCodesRoutagesOptional = new ArrayList<>();
+            if (routingCodeDTOOptional.isEmpty()) {
+                listCodesRoutagesOptional =
+                    codesRoutage
+                        .stream()
+                        .parallel()
+                        .filter(code ->
+                            code.getIdentifiantRoutage().equals(obj.getInformationAdressage().getIdentifiantRoutage()) &&
+                            code.getEtatAdministratif().equals(Statut.A)
+                        )
+                        .collect(Collectors.toList());
+
+                if (listCodesRoutagesOptional.isEmpty()) {
+                    field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
+                    detail =
+                        "Il n'existe pas de RoutingCode actif ni dans la base de donnée ni dans la liste codesRoutage fournie avec la valeur identifiantRoutage donnée.";
+
+                    throw new AnnuaireException(
+                        "Method argument not valid",
+                        Status.BAD_REQUEST,
+                        getErrorMessage(field, detail),
+                        ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                    );
+                }
+            }
+
+            // 7.2. Checks if the RoutingCode record is related to the given siret
+            boolean routingCodeMismatch = routingCodeDTOOptional.isEmpty()
+                ? listCodesRoutagesOptional.stream().anyMatch(code -> code.getSiret().equals(obj.getInformationAdressage().getSiret()))
+                : routingCodeDTOOptional.get().getFkRoutingCodeSiret().getSiret().equals(obj.getInformationAdressage().getSiret());
+
+            if (routingCodeMismatch) {
+                field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
+                detail = "Le identifiantRoutage fourni ne correspond pas au Siret indiqué.";
+                throw new AnnuaireException(
+                    "Method argument not valid",
+                    Status.BAD_REQUEST,
+                    getErrorMessage(field, detail),
+                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                );
+            }
+        }
 
         // 9. check payload with DB data switch Operation case
         switch (obj.getOperation()) {
@@ -333,7 +420,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 {
                     // 9.1.1 check if addressLine to update with given info exists
                     if (
-                        addressLineValidatorService.isAddressLineExists(
+                        validatorService.isAddressLineExists(
                             obj.getInformationAdressage().getSiren(),
                             obj.getInformationAdressage().getSuffixeAdressage(),
                             obj.getInformationAdressage().getSiret(),
@@ -377,10 +464,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
                     // 9.2.2 Checks whether an address line has a non-null `dateFinEffet` when updating `dateFin`.
                     if (
-                        !addressLineValidatorService.hasOldDateFinWhenUpdatingDateFin(
-                            annuaireAddressLineDTO,
-                            obj.getPeriodeEffet().getDateFinEffet()
-                        )
+                        !validatorService.hasOldDateFinWhenUpdatingDateFin(annuaireAddressLineDTO, obj.getPeriodeEffet().getDateFinEffet())
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
                         detail =
@@ -395,12 +479,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                     }
 
                     // 9.2.3. Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
-                    if (
-                        !addressLineValidatorService.isNewDateFinValidWhenUpdating(
-                            annuaireAddressLineDTO,
-                            obj.getPeriodeEffet().getDateFinEffet()
-                        )
-                    ) {
+                    if (!validatorService.isNewDateFinValidWhenUpdating(annuaireAddressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
                         field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
                         detail = "La nouvelle dateFinEffet doit être supérieure à dateDebutEffet et à la date du jour.";
 
@@ -414,7 +493,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
                     // 9.2.4. Checks whether the platform can be updated based on the `dateDebutEffet`.
                     if (
-                        !addressLineValidatorService.isAbleToUpdatePlatform(
+                        !validatorService.isAbleToUpdatePlatform(
                             annuaireAddressLineDTO,
                             obj.getInformationAdressage().getMatriculePlateforme()
                         )
@@ -454,7 +533,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                     AnnuaireAddressLineDTO annuaireAddressLineDTO = annuaireAddressLineDTOOptional.get();
 
                     // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
-                    if (!addressLineValidatorService.isAbleToDelete(annuaireAddressLineDTO)) {
+                    if (!validatorService.isAbleToDelete(annuaireAddressLineDTO)) {
                         field = format("lignesAdressage[%s].periodeEffet.dateDebutEffet", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "Il n'est pas possible de supprimer une ligne d'adressage dont la DateDebut est antérieure à aujourd'hui.";
 
