@@ -1,0 +1,69 @@
+package com.generix.legalreferential.service.dto.custom.flux13;
+
+import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
+
+public class DemandeResponseDTO implements Serializable {
+
+    private static final long serialVersionUID = 7066532407392484555L;
+
+    @NotNull
+    private UUID idRequete;
+
+    @NotNull
+    private LocalDateTime dateDepot;
+
+    @NotNull
+    private List<AnnuaireActualisationRequestDTO> contenu;
+
+    @NotNull
+    private RequestStatus etatDemande;
+
+    @Size(max = 255)
+    private String commentaire;
+
+    public UUID getIdRequete() {
+        return idRequete;
+    }
+
+    public void setIdRequete(UUID idRequete) {
+        this.idRequete = idRequete;
+    }
+
+    public LocalDateTime getDateDepot() {
+        return dateDepot;
+    }
+
+    public void setDateDepot(LocalDateTime dateDepot) {
+        this.dateDepot = dateDepot;
+    }
+
+    public List<AnnuaireActualisationRequestDTO> getContenu() {
+        return contenu;
+    }
+
+    public void setContenu(List<AnnuaireActualisationRequestDTO> contenu) {
+        this.contenu = contenu;
+    }
+
+    public RequestStatus getEtatDemande() {
+        return etatDemande;
+    }
+
+    public void setEtatDemande(RequestStatus etatDemande) {
+        this.etatDemande = etatDemande;
+    }
+
+    public String getCommentaire() {
+        return commentaire;
+    }
+
+    public void setCommentaire(String commentaire) {
+        this.commentaire = commentaire;
+    }
+}
