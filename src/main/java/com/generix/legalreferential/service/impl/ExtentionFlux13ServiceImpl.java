@@ -56,7 +56,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final SftpServiceConfiguration sftpServiceConfiguration;
 
-    private final validatorService validatorService;
+    private final ValidatorService validatorService;
 
     private final AddressLineService addressLineService;
 
@@ -71,7 +71,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
     ExtentionFlux13ServiceImpl(
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
-        validatorService validatorService,
+        ValidatorService validatorService,
         AddressLineService addressLineService,
         SirenService sirenService,
         SiretService siretService,
