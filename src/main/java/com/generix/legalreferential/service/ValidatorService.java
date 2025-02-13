@@ -2,7 +2,7 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 
-public interface validatorService {
+public interface ValidatorService {
     /**
      * Checks if both SIRET and suffixe values coexist.
      *

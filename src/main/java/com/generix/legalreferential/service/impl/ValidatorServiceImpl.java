@@ -9,7 +9,7 @@ import java.util.Objects;
 import org.springframework.stereotype.Service;
 
 @Service
-public class validatorServiceImpl implements validatorService {
+public class ValidatorServiceImpl implements ValidatorService {
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
 
@@ -20,7 +20,7 @@ public class validatorServiceImpl implements validatorService {
     private final RoutingCodeService routingCodeService;
     private final AddressLineService addressLineService;
 
-    public validatorServiceImpl(
+    public ValidatorServiceImpl(
         SirenService sirenService,
         SiretService siretService,
         PlatformService platformService,

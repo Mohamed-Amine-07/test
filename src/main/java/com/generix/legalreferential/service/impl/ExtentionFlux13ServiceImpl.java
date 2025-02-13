@@ -27,13 +27,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.IntStream;
 import javax.sql.rowset.serial.SerialBlob;
 import javax.xml.bind.JAXBContext;
@@ -61,7 +56,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final SftpServiceConfiguration sftpServiceConfiguration;
 
-    private final validatorService validatorService;
+    private final ValidatorService validatorService;
 
     private final AddressLineService addressLineService;
 
@@ -76,7 +71,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
     ExtentionFlux13ServiceImpl(
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
-        validatorService validatorService,
+        ValidatorService validatorService,
         AddressLineService addressLineService,
         SirenService sirenService,
         SiretService siretService,
