@@ -1,17 +1,22 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Objects;
+import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 
 /**
  * A DTO responsible for Flux 14  enable to map for the {@link com.generix.legalreferential.domain.AddressLine} entity.
  */
 @Schema(description = "DTO for the ligne adresse entity")
-public class RequestAdresseLigneFlux14DTO implements Serializable {
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class RequestFlux14AdresseLigneDTO implements Serializable {
 
     private static final long serialVersionUID = -8894308011177074723L;
 
@@ -24,9 +29,17 @@ public class RequestAdresseLigneFlux14DTO implements Serializable {
     @NotNull
     private Nature nature;
 
+    @Valid
     private Flux14PeriodeEffetDTO periodeEffet;
+
+    @Valid
     private Flux14InformationAdressageDTO informationsAdressage;
 
+    @Pattern(
+        regexp = Patterns.REGEX_MATRICULE_PLATEFORME,
+        message = "matriculePlateforme doit être composé exactement de 4 chiffres et ne peut pas avoir la valeur 9999 ou 0000."
+    )
+    @NotNull(message = "matriculePlateforme ne doit pas être null")
     private String matriculePlateforme;
 
     public Long getIdInstance() {
@@ -101,7 +114,7 @@ public class RequestAdresseLigneFlux14DTO implements Serializable {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
-        RequestAdresseLigneFlux14DTO that = (RequestAdresseLigneFlux14DTO) o;
+        RequestFlux14AdresseLigneDTO that = (RequestFlux14AdresseLigneDTO) o;
         return Objects.equals(idInstance, that.idInstance);
     }
 
