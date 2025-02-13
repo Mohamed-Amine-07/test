@@ -406,7 +406,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 ? listCodesRoutagesOptional.stream().anyMatch(code -> code.getSiret().equals(obj.getInformationAdressage().getSiret()))
                 : routingCodeDTOOptional.get().getFkRoutingCodeSiret().getSiret().equals(obj.getInformationAdressage().getSiret());
 
-            if (routingCodeMismatch) {
+            if (!routingCodeMismatch) {
                 field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
                 detail = "Le identifiantRoutage fourni ne correspond pas au Siret indiqué.";
                 throw new AnnuaireException(
