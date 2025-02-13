@@ -27,6 +27,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.sql.rowset.serial.SerialBlob;
@@ -55,7 +56,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final SftpServiceConfiguration sftpServiceConfiguration;
 
-    private final validatorService validatorService;
+    private final ValidatorService validatorService;
 
     private final AddressLineService addressLineService;
 
@@ -70,7 +71,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
     ExtentionFlux13ServiceImpl(
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
-        validatorService validatorService,
+        ValidatorService validatorService,
         AddressLineService addressLineService,
         SirenService sirenService,
         SiretService siretService,
@@ -85,6 +86,24 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         this.routingCodeService = routingCodeService;
     }
 
+    /**
+     * Processes the actualization request for the list of RoutingCode and LigneAnnuaire.
+     * <p>
+     * This method performs the following steps:
+     * <ol>
+     *   <li>Validates the provided {@link AnnuaireActualisationRequestDTO}.</li>
+     *   <li>Saves the request payload into the tracking system with a PENDING status.</li>
+     *   <li>Generates an XML file (Flux 13 format) from the request JSON.</li>
+     *   <li>Transfers the generated XML file to the designated SFTP repository.</li>
+     * </ol>
+     * If any step fails, appropriate exceptions are thrown to indicate the error.
+     * </p>
+     *
+     * @param annuaireActualisationRequestDTO the request DTO containing the directory update details.
+     * @param sirenDemandeur                  the SIREN of the requesting entity.
+     * @return {@link AnnuaireActualisationServiceResponseDTO} containing tracking details and file path.
+     * @throws Exception if validation, file generation, or file transfer fails.
+     */
     @Override
     public AnnuaireActualisationServiceResponseDTO actualisationAnnuaire(
         AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO,
@@ -116,6 +135,41 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         String fileAbsolutePath = sftpServiceConfiguration.transferFile(xmlFile);
 
         return new AnnuaireActualisationServiceResponseDTO(trackingDTO, fileAbsolutePath);
+    }
+
+    /**
+     * Updates the status of a tracking request based on the provided request ID and status update data.
+     *
+     * @param trackingRequestId              the unique identifier of the tracking request (UUID as a String)
+     * @param updateStatusRequestDTO the data transfer object containing the new status and optional comment
+     * @throws AnnuaireException if no request exists with the given {@code idRequete}
+     */
+    @Override
+    public void updateStatus(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO) {
+        Optional<TrackingDTO> trackingDTOOptional = trackingService.findOne(trackingRequestId);
+        if (trackingDTOOptional.isEmpty()) {
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                "In n'existe pas de requête avec cette idRequete: " + trackingRequestId,
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        TrackingDTO trackingDTO = trackingDTOOptional.get();
+
+        trackingDTO.setRequestStatus(updateStatusRequestDTO.getStatus());
+        trackingDTO.setComment(updateStatusRequestDTO.getRaison());
+
+        trackingDTO = trackingService.save(trackingDTO);
+        if (trackingDTO == null) {
+            throw new AnnuaireException(
+                Status.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                Status.INTERNAL_SERVER_ERROR,
+                "Il y'a un problème lors de la maj de la requête avec idRequete: " + trackingRequestId,
+                ErrorConstants.DEFAULT_TYPE
+            );
+        }
     }
 
     /**

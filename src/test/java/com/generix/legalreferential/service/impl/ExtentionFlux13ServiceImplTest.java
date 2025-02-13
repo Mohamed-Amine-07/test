@@ -13,7 +13,6 @@ import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisat
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import java.io.File;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
 import java.time.LocalDateTime;

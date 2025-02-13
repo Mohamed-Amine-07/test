@@ -11,7 +11,7 @@ import javax.validation.constraints.Size;
 
 public class TrackingDTO implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 5817086444367908478L;
 
     private UUID requestId;
 
