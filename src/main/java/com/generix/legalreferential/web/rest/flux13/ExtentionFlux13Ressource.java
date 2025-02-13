@@ -87,7 +87,11 @@ public class ExtentionFlux13Ressource {
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> actualisationAnnuaireRest(
         @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") @Valid @SirenNumberConstraint String sirenDemandeur,
-        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid UUID requestId,
+        @RequestHeader(
+            name = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            value = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            required = false
+        ) @Valid UUID requestId,
         @RequestBody @Valid AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO
     ) throws Exception {
         requestId = UUID.fromString(RequestIdAspect.getRequestId());
@@ -142,7 +146,11 @@ public class ExtentionFlux13Ressource {
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_SYNCHRONIZER')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> updateStatusRest(
         @RequestParam(name = "id-requete", value = "id-requete") @Valid UUID trackingRequestId,
-        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid UUID requestId,
+        @RequestHeader(
+            name = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            value = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            required = false
+        ) @Valid UUID requestId,
         @RequestBody @Valid UpdateStatusRequestDTO updateStatusRequestDTO
     ) {
         requestId = UUID.fromString(RequestIdAspect.getRequestId());
@@ -196,7 +204,11 @@ public class ExtentionFlux13Ressource {
         @RequestParam(name = "siren", value = "siren") @Valid @SirenNumberConstraint String siren,
         @RequestParam(name = "date-debut", value = "date-debut", required = false) @Valid @DateFormatConstraint String dateDebut,
         @RequestParam(name = "date-fin", value = "date-fin", required = false) @Valid @DateFormatConstraint String dateFin,
-        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Valid UUID requestId
+        @RequestHeader(
+            name = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            value = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            required = false
+        ) @Valid UUID requestId
     ) {
         requestId = UUID.fromString(RequestIdAspect.getRequestId());
         log.info("REST request to search for tracking requests with requestId: {}", requestId);
