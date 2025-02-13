@@ -145,7 +145,7 @@ public class ExtentionFlux13Ressource {
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_SYNCHRONIZER')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> updateStatusRest(
-        @RequestParam(name = "id-requete", value = "id-requete") @Valid UUID trackingRequestId,
+        @PathVariable(name = "id-requete", value = "id-requete") @Valid UUID trackingRequestId,
         @RequestHeader(
             name = Constants.REQUEST_ID_HEADER_PARAM_NAME,
             value = Constants.REQUEST_ID_HEADER_PARAM_NAME,
