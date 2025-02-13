@@ -174,7 +174,6 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
                 IntStream
                     .range(0, dto.getLignesAdressage().size())
-                    .parallel()
                     .forEach(i -> validateLignesAdressage(dto.getLignesAdressage().get(i), i, dto.getCodesRoutage()));
             }
         }
