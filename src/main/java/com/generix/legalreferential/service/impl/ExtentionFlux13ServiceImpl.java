@@ -374,14 +374,18 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             List<CodeRoutageRequestDTO> listCodesRoutagesOptional = new ArrayList<>();
             if (routingCodeDTOOptional.isEmpty()) {
                 listCodesRoutagesOptional =
-                    codesRoutage
-                        .stream()
-                        .parallel()
-                        .filter(code ->
-                            code.getIdentifiantRoutage().equals(obj.getInformationAdressage().getIdentifiantRoutage()) &&
-                            code.getEtatAdministratif().equals(Statut.A)
+                    Optional
+                        .ofNullable(codesRoutage)
+                        .map(list ->
+                            list
+                                .parallelStream()
+                                .filter(code ->
+                                    code.getIdentifiantRoutage().equals(obj.getInformationAdressage().getIdentifiantRoutage()) &&
+                                    code.getEtatAdministratif().equals(Statut.A)
+                                )
+                                .collect(Collectors.toList())
                         )
-                        .collect(Collectors.toList());
+                        .orElseGet(ArrayList::new);
 
                 if (listCodesRoutagesOptional.isEmpty()) {
                     field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
