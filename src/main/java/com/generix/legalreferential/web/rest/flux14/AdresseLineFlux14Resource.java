@@ -68,35 +68,36 @@ public class AdresseLineFlux14Resource {
                 schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
-                    "  \"idInstance\": 120,\n" +
-                    "  \"motif\": \"C\",\n" +
-                    "  \"nature\": \"D\",\n" +
-                    "  \"periodeEffet\": {\n" +
-                    "    \"dateDebutEffet\": \"2025-01-01\",\n" +
-                    "    \"dateFinEffet\": \"2025-01-01\",\n" +
-                    "    \"datefinEffective\": \"2025-01-01\"\n" +
-                    "  },\n" +
-                    "  \"informationsAdressage\": {\n" +
-                    "    \"identifiantAdressage\": \"string\",\n" +
-                    "    \"sirenDestinataire\": \"702042755\",\n" +
-                    "    \"siretDestinataire\": \"702042755\",\n" +
-                    "    \"identifiantRoutageDestinataire\": \"dcsc456sdcsdcs556\",\n" +
-                    "    \"suffixe\": \"string\"\n" +
-                    "  },\n" +
-                    "  \"matriculePlateforme\": \"0145\"\n" +
-                    "}"
+                        "  \"idInstance\": 120,\n" +
+                        "  \"motif\": \"C\",\n" +
+                        "  \"nature\": \"D\",\n" +
+                        "  \"periodeEffet\": {\n" +
+                        "    \"dateDebutEffet\": \"2025-01-01\",\n" +
+                        "    \"dateFinEffet\": \"2025-01-01\",\n" +
+                        "    \"datefinEffective\": \"2025-01-01\"\n" +
+                        "  },\n" +
+                        "  \"informationsAdressage\": {\n" +
+                        "    \"identifiantAdressage\": \"702042755_702042755_dcsc456sdcsdcs556\",\n" +
+                        "    \"sirenDestinataire\": \"702042755\",\n" +
+                        "    \"siretDestinataire\": \"702042755\",\n" +
+                        "    \"identifiantRoutageDestinataire\": \"dcsc456sdcsdcs556\",\n" +
+                        "    \"suffixe\": \"suffixe\"\n" +
+                        "  },\n" +
+                        "  \"matriculePlateforme\": \"0145\"\n" +
+                        "}"
                 )
             )
-        ) @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+        )
+        @Valid @RequestBody RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
             in = ParameterIn.HEADER,
             name = "Request-Id",
             description = "Header parameter used to correlate logs from several components",
             schema = @Schema(type = "string", format = "uuid", example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce")
-        ) String requestId,
-        @Valid @RequestBody RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO
+        ) String requestId
     ) throws URISyntaxException {
         requestId = RequestIdAspect.getRequestId();
-        this.log.info("REST request to update adress line  from Flux 14 with requestId {}: {}", requestId, requestAdresseLigneFlux14DTO);
+        this.log.info("REST request to update adress line from Flux 14 with requestId {}: {}", requestId, requestAdresseLigneFlux14DTO);
 
         if (requestAdresseLigneFlux14DTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
@@ -111,14 +112,7 @@ public class AdresseLineFlux14Resource {
         } else {
             return ResponseEntity
                 .ok()
-                .headers(
-                    HeaderUtil.createEntityDeletionAlert(
-                        applicationName,
-                        true,
-                        "ENTITY_NAME",
-                        requestAdresseLigneFlux14DTO.getIdInstance().toString()
-                    )
-                )
+                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, requestAdresseLigneFlux14DTO.getIdInstance().toString()))
                 .build();
         }
     }

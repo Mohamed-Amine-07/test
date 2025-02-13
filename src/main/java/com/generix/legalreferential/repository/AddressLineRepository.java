@@ -461,12 +461,12 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     Optional<AddressLine> findByAddressLineIDAndEffectBeginDate(String addressLineID, LocalDate effectBeginDate);
 
-    List<AddressLine> findByFkAddressLineRoutingCode_InstanceID(Long instanceId);
+    List<AddressLine> findByFkAddressLineRoutingCodeInstanceID(Long instanceId);
 
-    List<AddressLine> findByFkAddressLinePlatform_InstanceID(Long instanceId);
+    List<AddressLine> findByFkAddressLinePlatformInstanceID(Long instanceId);
 
-    List<AddressLine> findByFkAddressLineSiren_InstanceID(Long instanceId);
+    List<AddressLine> findByFkAddressLineSirenInstanceID(Long instanceId);
 
-    List<AddressLine> findByFkAddressLineSiret_InstanceID(Long instanceId);
+    List<AddressLine> findByFkAddressLineSiretInstanceID(Long instanceId);
 
 }

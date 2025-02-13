@@ -3,7 +3,6 @@ package com.generix.legalreferential.service.impl;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.repository.SirenRepository;
@@ -221,11 +220,11 @@ public class SiretServiceImpl implements SiretService {
     private void updateRelatedAddressLinesAndRoutingCode(Long idInstance, SiretDTO siretDTO) {
         Siret siren = this.siretMapper.toEntity(siretDTO);
 
-        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineSiret_InstanceID(idInstance);
+        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineSiretInstanceID(idInstance);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLineSiret(siren));
         addressLineRepository.saveAll(addressLines);
 
-        List<RoutingCode> RoutingCodes = routingCodeRepository.findByFkRoutingCodeSiret_InstanceID(idInstance);
+        List<RoutingCode> RoutingCodes = routingCodeRepository.findByFkRoutingCodeSiretInstanceID(idInstance);
         RoutingCodes.forEach(routingCode -> routingCode.setFkRoutingCodeSiret(siren));
         routingCodeRepository.saveAll(RoutingCodes);
 

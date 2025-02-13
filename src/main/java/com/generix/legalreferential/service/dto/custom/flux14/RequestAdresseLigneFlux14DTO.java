@@ -13,7 +13,7 @@ import javax.validation.constraints.NotNull;
 @Schema(description = "DTO for the ligne adresse entity")
 public class RequestAdresseLigneFlux14DTO implements Serializable {
 
-    private static final long serialVersionUID = -8894308011177074723L;
+    private static final long serialVersionUID = 8894308011177074723L;
 
     @NotNull
     private Long idInstance;
@@ -75,27 +75,6 @@ public class RequestAdresseLigneFlux14DTO implements Serializable {
 
     public void setMatriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
-    }
-
-    @Override
-    public String toString() {
-        return (
-            "RequestFlux14AdresseLigneDTO{" +
-            "idInstance=" +
-            idInstance +
-            ", motif=" +
-            motif +
-            ", nature=" +
-            nature +
-            ", periodeEffet=" +
-            periodeEffet +
-            ", informationsAdressage=" +
-            informationsAdressage +
-            ", matriculePlateforme='" +
-            matriculePlateforme +
-            '\'' +
-            '}'
-        );
     }
 
     @Override

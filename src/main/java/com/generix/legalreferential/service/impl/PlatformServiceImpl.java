@@ -185,7 +185,7 @@ public class PlatformServiceImpl implements PlatformService {
 
 
         private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
-        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLinePlatform_InstanceID(instanceID);
+        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLinePlatformInstanceID(instanceID);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLinePlatform(updatedPlatform));
         addressLineRepository.saveAll(addressLines);
     }

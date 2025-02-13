@@ -203,11 +203,11 @@ public class SirenServiceImpl implements SirenService {
     private void updateRelatedAddressLinesAndSiret(Long idInstance, SirenDTO sirenDTO) {
         Siren siren = this.sirenMapper.toEntity(sirenDTO);
        // update addressLines
-        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineSiren_InstanceID(idInstance);
+        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineSirenInstanceID(idInstance);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLineSiren(siren));
         addressLineRepository.saveAll(addressLines);
         // update sirets
-        List<Siret> sirets = siretRepository.findByFkSiretSiren_InstanceID(idInstance);
+        List<Siret> sirets = siretRepository.findByFkSiretSirenInstanceID(idInstance);
         sirets.forEach(siret -> siret.setFkSiretSiren(siren));
         siretRepository.saveAll(sirets);
 

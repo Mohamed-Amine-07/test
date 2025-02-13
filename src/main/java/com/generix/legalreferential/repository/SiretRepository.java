@@ -51,5 +51,5 @@ public interface SiretRepository extends JpaRepository<Siret, Long>, JpaSpecific
 
 
 
-    List<Siret> findByFkSiretSiren_InstanceID(Long instanceId);
+    List<Siret> findByFkSiretSirenInstanceID(Long instanceId);
 }
