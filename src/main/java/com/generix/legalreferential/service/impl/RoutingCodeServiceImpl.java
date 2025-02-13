@@ -153,6 +153,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
+    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret) {
+        log.debug("Request to get RoutingCode : {}", routingCodeID);
+        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID,siret).map(routingCodeMapper::toDto);
+    }
+
+    @Override
     @Transactional
     public AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(
         String language,
@@ -547,7 +553,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         String siret = requestFlux14RoutingCodeDTO.getSiret();
         Optional<SiretDTO> siretToCheckOpt = siretService.findLatestActiveSiret(siret);
         if (siret == null || !siretToCheckOpt.isPresent()) {
-            throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
+            throw new AnnuaireException("Siret NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
         }
 
         SiretDTO siretDTO = siretToCheckOpt.get();
@@ -567,7 +573,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
-        Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID());
+        Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(),siretDTO.getSiret());
 
         RoutingCodeDTO updatedRoutingCodeDTO;
 

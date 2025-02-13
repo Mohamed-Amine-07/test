@@ -1,24 +1,20 @@
 package com.generix.legalreferential.service.impl;
 
-import static com.generix.legalreferential.config.Constants.*;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.*;
+import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireAddressLineRequestFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.FilterCodeRoutageRequestDTO;
-import com.generix.legalreferential.service.dto.custom.filter.FilterEtablissementRequestDTO;
-import com.generix.legalreferential.service.dto.custom.filter.FilterPlateformeRequestDTO;
-import com.generix.legalreferential.service.dto.custom.filter.FilterUniteLegaleRequestDTO;
-import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
+import com.generix.legalreferential.service.dto.custom.filter.*;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
@@ -30,16 +26,6 @@ import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceL
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
 import feign.FeignException;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
-import javax.persistence.EntityNotFoundException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,6 +40,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
+
+import javax.persistence.EntityNotFoundException;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+
+import static com.generix.legalreferential.config.Constants.ORIGIN_INSERT_APP;
 
 /**
  * Service Implementation for managing {@link AddressLine}.
@@ -338,22 +336,18 @@ public class AddressLineServiceImpl implements AddressLineService {
         validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
 
         // 7. check check begin/end date validity
-        if (dateDebutEffet != null && dateFinEffet != null) {
-            try {
-                LocalDate beginDate = LocalDate.parse(dateDebutEffet);
-                LocalDate endDate = LocalDate.parse(dateFinEffet);
-
-                if (beginDate.isAfter(endDate)) {
-                    throw new AnnuaireException(
-                        "La date de début doit être antérieure à la date de fin",
-                        ENTITY_NAME,
-                        "dateDebutGreaterThanDateFin",
-                        Status.UNPROCESSABLE_ENTITY
-                    );
-                }
-            } catch (DateTimeParseException e) {
-                throw new AnnuaireException("Format de date invalide", ENTITY_NAME, "invalidDateFormat", Status.UNPROCESSABLE_ENTITY);
-            }
+        if (
+            !isDateRangeValid(
+                dateDebutEffet,
+                dateFinEffet
+            )
+        ) {
+            throw new AnnuaireException(
+                "la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.",
+                ENTITY_NAME,
+                "dateDebutGreaterorEqualsThenToday",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         // 8. check siren and actif  in DB
@@ -414,6 +408,24 @@ public class AddressLineServiceImpl implements AddressLineService {
                 );
             }
         }
+    }
+
+    private boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr) {
+        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
+            LocalDate today = LocalDate.now();
+            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
+            LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
+
+            return !dateDebutEffet.isBefore(today) && dateDebutEffet.isBefore(dateFinEffet);
+        }
+
+        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty()) {
+            LocalDate today = LocalDate.now();
+            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
+            return !dateDebutEffet.isBefore(today);
+        }
+
+        return false;
     }
 
     private void validateCombinationConstraints(String sirenValue, String suffixe, String siretValue, String routingCodeValue) {
