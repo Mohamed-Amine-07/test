@@ -65,7 +65,6 @@ public interface RoutingCodeService {
      */
     void delete(Long id);
     Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
-
     AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(String language, AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
 
     AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance(Long idInstance, List<String> champs);
@@ -102,4 +101,7 @@ public interface RoutingCodeService {
     );
 
     RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO);
+
+    Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret);
+
 }

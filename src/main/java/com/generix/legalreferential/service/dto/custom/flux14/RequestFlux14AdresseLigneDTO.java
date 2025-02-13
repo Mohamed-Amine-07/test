@@ -18,7 +18,7 @@ import javax.validation.constraints.Pattern;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class RequestFlux14AdresseLigneDTO implements Serializable {
 
-    private static final long serialVersionUID = -8894308011177074723L;
+    private static final long serialVersionUID = 8894308011177074723L;
 
     @NotNull
     private Long idInstance;
@@ -88,27 +88,6 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
 
     public void setMatriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
-    }
-
-    @Override
-    public String toString() {
-        return (
-            "RequestFlux14AdresseLigneDTO{" +
-            "idInstance=" +
-            idInstance +
-            ", motif=" +
-            motif +
-            ", nature=" +
-            nature +
-            ", periodeEffet=" +
-            periodeEffet +
-            ", informationsAdressage=" +
-            informationsAdressage +
-            ", matriculePlateforme='" +
-            matriculePlateforme +
-            '\'' +
-            '}'
-        );
     }
 
     @Override
