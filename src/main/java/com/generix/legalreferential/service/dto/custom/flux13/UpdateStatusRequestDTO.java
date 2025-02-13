@@ -10,17 +10,17 @@ public class UpdateStatusRequestDTO implements Serializable {
     private static final long serialVersionUID = 4389600028790365117L;
 
     @NotNull
-    RequestStatus status;
+    RequestStatus statut;
 
     @Size(max = 255)
     private String raison;
 
-    public RequestStatus getStatus() {
-        return status;
+    public RequestStatus getStatut() {
+        return statut;
     }
 
-    public void setStatus(RequestStatus status) {
-        this.status = status;
+    public void setStatut(RequestStatus statut) {
+        this.statut = statut;
     }
 
     public String getRaison() {
