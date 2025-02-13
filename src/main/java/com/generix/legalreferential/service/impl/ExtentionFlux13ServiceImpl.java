@@ -3,6 +3,7 @@ package com.generix.legalreferential.service.impl;
 import static java.lang.String.format;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
@@ -17,12 +18,14 @@ import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
+import com.generix.legalreferential.service.mapper.flux13.DemandeResponseDtoMapper;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,6 +53,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
     @Value("${application.code}")
     private String applicationCode;
 
+    private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
+
     private final Logger log = LoggerFactory.getLogger(ExtentionFlux13ServiceImpl.class);
 
     private final TrackingService trackingService;
@@ -66,6 +71,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final RoutingCodeService routingCodeService;
 
+    private final DemandeResponseDtoMapper demandeResponseDtoMapper;
+
     private static final String FILE_NAME_PATH = "flux13_%s_%s_%s.xml";
 
     ExtentionFlux13ServiceImpl(
@@ -75,7 +82,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         AddressLineService addressLineService,
         SirenService sirenService,
         SiretService siretService,
-        RoutingCodeService routingCodeService
+        RoutingCodeService routingCodeService,
+        DemandeResponseDtoMapper demandeResponseDtoMapper
     ) {
         this.trackingService = trackingService;
         this.sftpServiceConfiguration = sftpServiceConfiguration;
@@ -84,6 +92,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         this.sirenService = sirenService;
         this.siretService = siretService;
         this.routingCodeService = routingCodeService;
+        this.demandeResponseDtoMapper = demandeResponseDtoMapper;
     }
 
     /**
@@ -171,6 +180,66 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             );
         }
     }
+
+    /**
+     * Retrieves a list of DemandeResponseDTO objects based on the given SIREN number
+     * and a date range. It first validates if the provided SIREN exists, then fetches
+     * tracking records within the specified date range, and finally maps them to DemandeResponseDTO.
+     *
+     * @param siren The SIREN number of the requester.
+     * @param dateDebutStr      The start date of the search range format (yyyy-MM-dd).
+     * @param dateFinStr        The end date of the search range in format (yyyy-MM-dd).
+     * @return A list of DemandeResponseDTO objects that match the given SIREN and date range.
+     * @throws AnnuaireException If the provided SIREN does not exist.
+     */
+    @Override
+    public List<DemandeResponseDTO> getBySirenAndDatesRange(String siren, String dateDebutStr, String dateFinStr) {
+        Optional<SirenDTO> sirenDTOOptional = sirenService.findBySiren(siren);
+        if (sirenDTOOptional.isEmpty()) {
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                "In n'existe pas de siren avec le numéro de Siren indiqué: " + siren,
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        LocalDateTime startDate = LocalDate.parse(dateDebutStr, dateTimeFormatter).atTime(LocalTime.MIN);
+        LocalDateTime endDate = LocalDate.parse(dateFinStr, dateTimeFormatter).atTime(LocalTime.MAX);
+
+        List<TrackingDTO> trackingDTOList = trackingService.findBySirenAndRequestDateBetween(siren, startDate, endDate);
+
+        return demandeResponseDtoMapper.toDemandeResponseDTOList(trackingDTOList);
+    }
+
+    //    /**
+    //     * Retrieves a list of DemandeResponseDTO objects based on the given SIREN number
+    //     * and a date range. It first validates if the provided SIREN exists, then fetches
+    //     * tracking records within the specified date range, and finally maps them to DemandeResponseDTO.
+    //     *
+    //     * @param siren The SIREN number of the requester.
+    //     * @param dateDebut      The start date of the search range in ISO-8601 format (yyyy-MM-dd'T'HH:mm:ss).
+    //     * @param dateFin        The end date of the search range in ISO-8601 format (yyyy-MM-dd'T'HH:mm:ss).
+    //     * @return A list of DemandeResponseDTO objects that match the given SIREN and date range.
+    //     * @throws AnnuaireException If the provided SIREN does not exist.
+    //     */
+    //    @Override
+    //    public DemandeResponseDTO getBySirenAndDatesRange(String siren, String dateDebut, String dateFin) {
+    //        Optional<SirenDTO> sirenDTOOptional = sirenService.findBySiren(siren);
+    //        if (sirenDTOOptional.isEmpty()) {
+    //            throw new AnnuaireException(
+    //                "Method argument not valid",
+    //                Status.BAD_REQUEST,
+    //                "In n'existe pas de siren avec le numéro de Siren indiqué: " + siren,
+    //                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+    //            );
+    //        }
+    //
+    //        List<TrackingDTO> trackingDTOList = trackingService.findBySirenAndRequestDateBetween(siren, dateDebut, dateFin);
+    //
+    //
+    //        return demandeResponseDtoMapper.toDemandeResponseDTOList(trackingDTOList);
+    //    }
 
     /**
      * Converts a JSON string to an XML file using MapStruct and JAXB.

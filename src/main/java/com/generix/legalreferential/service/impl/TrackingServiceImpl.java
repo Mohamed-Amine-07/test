@@ -5,6 +5,8 @@ import com.generix.legalreferential.repository.TrackingRepository;
 import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.mapper.TrackingMapper;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -81,5 +83,12 @@ public class TrackingServiceImpl implements TrackingService {
     public void delete(UUID id) {
         log.debug("Request to delete Tracking : {}", id);
         trackingRepository.deleteById(id);
+    }
+
+    @Override
+    public List<TrackingDTO> findBySirenAndRequestDateBetween(String siren, LocalDateTime startDate, LocalDateTime endDate) {
+        log.debug("Request to get Trackings by siren {} and requestDate between {} and {}.", siren, startDate, endDate);
+        List<Tracking> trackings = trackingRepository.findByRequesterSirenAndRequestDateBetween(siren, startDate, endDate);
+        return trackingMapper.toDto(trackings);
     }
 }

@@ -2,8 +2,10 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.DemandeResponseDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.UpdateStatusRequestDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
+import java.util.List;
 import java.util.UUID;
 
 public interface ExtentionFlux13Service {
@@ -38,4 +40,17 @@ public interface ExtentionFlux13Service {
      * @throws AnnuaireException if no request exists with the given {@code idRequete}
      */
     void updateStatus(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO);
+
+    /**
+     * Retrieves a list of DemandeResponseDTO objects based on the given SIREN number
+     * and a date range. It first validates if the provided SIREN exists, then fetches
+     * tracking records within the specified date range, and finally maps them to DemandeResponseDTO.
+     *
+     * @param siren The SIREN number of the requester.
+     * @param dateDebutStr      The start date of the search range format (yyyy-MM-dd).
+     * @param dateFinStr        The end date of the search range in format (yyyy-MM-dd).
+     * @return A list of DemandeResponseDTO objects that match the given SIREN and date range.
+     * @throws AnnuaireException If the provided SIREN does not exist.
+     */
+    List<DemandeResponseDTO> getBySirenAndDatesRange(String siren, String dateDebutStr, String dateFinStr);
 }

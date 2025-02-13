@@ -1,6 +1,9 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.TrackingDTO;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -56,4 +59,16 @@ public interface TrackingService {
      * @param id the id of the entity.
      */
     void delete(UUID id);
+
+    /**
+     * Retrieves a list of TrackingDTO based on the provided SIREN number
+     * and a date range for the request date.
+     *
+     * @param siren     The SIREN number of the requester.
+     * @param startDate The start date of the search range in ISO-8601 format (yyyy-MM-dd'T'HH:mm:ss).
+     * @param endDate   The end date of the search range in ISO-8601 format (yyyy-MM-dd'T'HH:mm:ss).
+     * @return A list of Tracking entities that match the given SIREN and date range.
+     * @throws DateTimeParseException if dateDebut or dateFin cannot be parsed into LocalDateTime.
+     */
+    List<TrackingDTO> findBySirenAndRequestDateBetween(String siren, LocalDateTime startDate, LocalDateTime endDate);
 }

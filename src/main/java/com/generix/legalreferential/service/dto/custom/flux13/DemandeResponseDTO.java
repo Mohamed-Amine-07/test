@@ -3,7 +3,6 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -19,7 +18,7 @@ public class DemandeResponseDTO implements Serializable {
     private LocalDateTime dateDepot;
 
     @NotNull
-    private List<AnnuaireActualisationRequestDTO> contenu;
+    private AnnuaireActualisationRequestDTO contenu;
 
     @NotNull
     private RequestStatus etatDemande;
@@ -43,11 +42,11 @@ public class DemandeResponseDTO implements Serializable {
         this.dateDepot = dateDepot;
     }
 
-    public List<AnnuaireActualisationRequestDTO> getContenu() {
+    public AnnuaireActualisationRequestDTO getContenu() {
         return contenu;
     }
 
-    public void setContenu(List<AnnuaireActualisationRequestDTO> contenu) {
+    public void setContenu(AnnuaireActualisationRequestDTO contenu) {
         this.contenu = contenu;
     }
 
