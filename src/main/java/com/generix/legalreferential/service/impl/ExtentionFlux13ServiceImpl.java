@@ -26,8 +26,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.IntStream;
 import javax.sql.rowset.serial.SerialBlob;
 import javax.xml.bind.JAXBContext;
@@ -170,12 +175,25 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      * @throws AnnuaireException if any validation rule is violated
      */
     private void validateAnnuaireActualisationRequestDTO(AnnuaireActualisationRequestDTO dto) {
-        if (dto != null) {
-            if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
-                IntStream
-                    .range(0, dto.getLignesAdressage().size())
-                    .parallel()
-                    .forEach(i -> validateLignesAdressage(dto.getLignesAdressage().get(i), i, dto.getCodesRoutage()));
+        if (dto != null && dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
+            int numThreads = Math.min(dto.getLignesAdressage().size(), Runtime.getRuntime().availableProcessors());
+            ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
+
+            List<CodeRoutageRequestDTO> codesRoutage = dto.getCodesRoutage();
+
+            for (int i = 0; i < dto.getLignesAdressage().size(); i++) {
+                final int index = i;
+                executorService.submit(() -> validateLignesAdressage(dto.getLignesAdressage().get(index), index, codesRoutage));
+            }
+
+            executorService.shutdown();
+            try {
+                if (!executorService.awaitTermination(60, TimeUnit.SECONDS)) {
+                    executorService.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executorService.shutdownNow();
+                Thread.currentThread().interrupt();
             }
         }
     }
