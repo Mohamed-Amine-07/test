@@ -157,7 +157,7 @@ public class PlatformServiceImpl implements PlatformService {
             // Clear address lines and delete existing platform
             Platform existingPlatform = platformMapper.toEntity(existing);
             existingPlatform.setPkAddressLines(null);
-            platformRepository.save(existingPlatform); // Saving the cleared entity if necessary
+            platformRepository.save(existingPlatform); // Saving the cleared entity
             platformRepository.deleteById(existing.getInstanceID());
 
 
