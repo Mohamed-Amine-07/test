@@ -20,7 +20,7 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRout
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import java.lang.reflect.Field;
@@ -252,25 +252,25 @@ public class AnnuaireAddressLineMapper {
     }
 
     public AddressLineDTO mapToAddressLineDTO(
-        RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO,
+        RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO,
         Optional<AddressLineDTO> exisitingAddressLineDTO
     ) {
         AddressLineDTO addressLineDTO = new AddressLineDTO();
         String currentUser = SecurityUtils.getCurrentUserLogin().get();
-        addressLineDTO.setInstanceID(requestAdresseLigneFlux14DTO.getIdInstance());
-        addressLineDTO.setAddressLineID(requestAdresseLigneFlux14DTO.getInformationsAdressage().getIdentifiantAdressage());
-        addressLineDTO.setEffectBeginDate(LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateDebutEffet(), formatter));
+        addressLineDTO.setInstanceID(requestFlux14AdresseLigneDTO.getIdInstance());
+        addressLineDTO.setAddressLineID(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage());
+        addressLineDTO.setEffectBeginDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter));
         addressLineDTO.setEffectEndDate(
-            Objects.isNull(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet())
+            Objects.isNull(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet())
                 ? null
-                : LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet(), formatter)
+                : LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(), formatter)
         );
         addressLineDTO.setEffectiveEndDate(
-            Objects.isNull(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDatefinEffective())
+            Objects.isNull(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective())
                 ? null
-                : LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDatefinEffective(), formatter)
+                : LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective(), formatter)
         );
-        addressLineDTO.setAddressSuffix(requestAdresseLigneFlux14DTO.getInformationsAdressage().getSuffixe());
+        addressLineDTO.setAddressSuffix(requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe());
         if (exisitingAddressLineDTO.isPresent()) {
             addressLineDTO.setCreationDate(exisitingAddressLineDTO.get().getCreationDate());
             addressLineDTO.setCreationBy(exisitingAddressLineDTO.get().getCreationBy());
@@ -280,9 +280,9 @@ public class AnnuaireAddressLineMapper {
         }
 
         addressLineDTO.setFkAddressLinePlatform(
-            platformService.findByMatricule(requestAdresseLigneFlux14DTO.getMatriculePlateforme()).orElse(null)
+            platformService.findByMatricule(requestFlux14AdresseLigneDTO.getMatriculePlateforme()).orElse(null)
         );
-        Flux14InformationAdressageDTO informationAdressageFlux14DTO = requestAdresseLigneFlux14DTO.getInformationsAdressage();
+        Flux14InformationAdressageDTO informationAdressageFlux14DTO = requestFlux14AdresseLigneDTO.getInformationsAdressage();
         if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService.findByRoutingCodeID(informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire()).orElse(null)
@@ -298,7 +298,7 @@ public class AnnuaireAddressLineMapper {
         }
         addressLineDTO.setLastModificationDate(Instant.now());
         addressLineDTO.setModifiedBy(currentUser);
-        addressLineDTO.setNature(requestAdresseLigneFlux14DTO.getNature());
+        addressLineDTO.setNature(requestFlux14AdresseLigneDTO.getNature());
         return addressLineDTO;
     }
 }

@@ -131,8 +131,10 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (!annuaireAddressLine.isPresent()) {
             throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
         }
-        if (annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now()) ||
-            annuaireAddressLine.get().getEffectBeginDate().isEqual(LocalDate.now())) {
+        if (
+            annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now()) ||
+            annuaireAddressLine.get().getEffectBeginDate().isEqual(LocalDate.now())
+        ) {
             throw new AnnuaireException(
                 "Impossible de supprimer une ligne d'adresse déjà commencée",
                 ENTITY_NAME,
@@ -224,32 +226,32 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     @Override
-    public AddressLineDTO updateAdressLigneFromFlux14(RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO) {
+    public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
         validateRequestForAdresseLine(
-            requestAdresseLigneFlux14DTO.getInformationsAdressage().getSirenDestinataire(),
-            requestAdresseLigneFlux14DTO.getInformationsAdressage().getSiretDestinataire(),
-            requestAdresseLigneFlux14DTO.getInformationsAdressage().getIdentifiantRoutageDestinataire(),
-            requestAdresseLigneFlux14DTO.getMatriculePlateforme(),
-            requestAdresseLigneFlux14DTO.getInformationsAdressage().getSuffixe(),
-            requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateDebutEffet(),
-            requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateFinEffet(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSirenDestinataire(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSiretDestinataire(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantRoutageDestinataire(),
+            requestFlux14AdresseLigneDTO.getMatriculePlateforme(),
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe(),
+            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
+            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
             Boolean.FALSE
         );
 
-        LocalDate adressLineBeginDate = LocalDate.parse(requestAdresseLigneFlux14DTO.getPeriodeEffet().getDateDebutEffet(), formatter);
+        LocalDate adressLineBeginDate = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
         Optional<AddressLineDTO> exisitingAddressLineDTO =
             this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(
-                    requestAdresseLigneFlux14DTO.getInformationsAdressage().getIdentifiantAdressage(),
+                    requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage(),
                     adressLineBeginDate
                 )
                 .map(this.addressLineMapper::toDto);
 
         AddressLineDTO addressLineDTO = annuaireAddressLineMapper.mapToAddressLineDTO(
-            requestAdresseLigneFlux14DTO,
+            requestFlux14AdresseLigneDTO,
             exisitingAddressLineDTO
         );
 
-        MotifEtendu motif = requestAdresseLigneFlux14DTO.getMotif();
+        MotifEtendu motif = requestFlux14AdresseLigneDTO.getMotif();
         switch (motif) {
             case C:
             case P:
@@ -266,7 +268,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                     return null;
                 } else {
                     Optional<AddressLine> adresseLineWithID =
-                        this.addressLineRepository.findById(requestAdresseLigneFlux14DTO.getIdInstance());
+                        this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance());
                     if (adresseLineWithID.isPresent()) {
                         delete(addressLineDTO.getInstanceID());
                     }
@@ -633,7 +635,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-         PlatformDTO platformDTO = platformService
+        PlatformDTO platformDTO = platformService
             .findByMatricule(updateBody.getMatriculePlateforme())
             .orElseThrow(() ->
                 new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)

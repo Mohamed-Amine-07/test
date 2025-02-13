@@ -3,7 +3,7 @@ package com.generix.legalreferential.web.rest.flux14;
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -53,19 +53,19 @@ public class AdresseLineFlux14Resource {
             @ApiResponse(
                 responseCode = "200",
                 description = "OK - Operation succeeded",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = RequestFlux14AdresseLigneDTO.class))
             ),
             @ApiResponse(responseCode = "400", description = "Error 400 : Bad request.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "404", description = "Error 403 : Forbidden.", content = @Content(schema = @Schema)),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content(schema = @Schema)),
         }
     )
-    public ResponseEntity<RequestAdresseLigneFlux14DTO> updateAdressLigne(
+    public ResponseEntity<RequestFlux14AdresseLigneDTO> updateAdressLigne(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a Adresse ligne record.",
             content = @Content(
                 mediaType = "application/json",
-                schema = @Schema(implementation = RequestAdresseLigneFlux14DTO.class),
+                schema = @Schema(implementation = RequestFlux14AdresseLigneDTO.class),
                 examples = @ExampleObject(
                     value = "{\n" +
                         "  \"idInstance\": 120,\n" +
@@ -88,7 +88,7 @@ public class AdresseLineFlux14Resource {
                 )
             )
         )
-        @Valid @RequestBody RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO,
+        @Valid @RequestBody RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
             in = ParameterIn.HEADER,
             name = "Request-Id",
@@ -99,19 +99,27 @@ public class AdresseLineFlux14Resource {
         requestId = RequestIdAspect.getRequestId();
         this.log.info("REST request to update adress line from Flux 14 with requestId {}: {}", requestId, requestAdresseLigneFlux14DTO);
 
-        if (requestAdresseLigneFlux14DTO.getIdInstance() == null) {
+        if (requestFlux14AdresseLigneDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
         }
-        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(requestAdresseLigneFlux14DTO);
+        AddressLineDTO result = addressLineService.updateAdressLigneFromFlux14(requestFlux14AdresseLigneDTO);
 
         if (result != null) {
             return ResponseEntity
                 .ok()
                 .headers(HeaderUtil.createEntityUpdateAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
-                .body(requestAdresseLigneFlux14DTO);
+                .body(requestFlux14AdresseLigneDTO);
         } else {
             return ResponseEntity
                 .ok()
+                .headers(
+                    HeaderUtil.createEntityDeletionAlert(
+                        applicationName,
+                        true,
+                        "ENTITY_NAME",
+                        requestFlux14AdresseLigneDTO.getIdInstance().toString()
+                    )
+                )
                 .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, requestAdresseLigneFlux14DTO.getIdInstance().toString()))
                 .build();
         }
