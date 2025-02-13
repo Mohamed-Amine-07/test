@@ -9,10 +9,8 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.TrackingDTO;
+import com.generix.legalreferential.service.common.UtilsService;
+import com.generix.legalreferential.service.dto.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
@@ -297,7 +295,6 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
                 IntStream
                     .range(0, dto.getLignesAdressage().size())
-                    .parallel()
                     .forEach(i -> validateLignesAdressage(dto.getLignesAdressage().get(i), i, dto.getCodesRoutage()));
             }
         }
@@ -491,8 +488,9 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         // 9. Validate the given RoutingCode in DB
         if (obj.getInformationAdressage().getIdentifiantRoutage() != null) {
             // 7.1. Checks if the RoutingCode record is present and active for the given identifiantRoutage value in DB or in the given codesRoutage list.
-            Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeID(
-                obj.getInformationAdressage().getIdentifiantRoutage()
+            Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeIDAndSiret(
+                obj.getInformationAdressage().getIdentifiantRoutage(),
+                obj.getInformationAdressage().getSiret()
             );
             List<CodeRoutageRequestDTO> listCodesRoutagesOptional = new ArrayList<>();
             if (routingCodeDTOOptional.isEmpty()) {
@@ -503,6 +501,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                             list
                                 .parallelStream()
                                 .filter(code ->
+                                    code.getSiret().equals(obj.getInformationAdressage().getSiret()) &&
                                     code.getIdentifiantRoutage().equals(obj.getInformationAdressage().getIdentifiantRoutage()) &&
                                     code.getEtatAdministratif().equals(Statut.A)
                                 )
@@ -529,7 +528,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 ? listCodesRoutagesOptional.stream().anyMatch(code -> code.getSiret().equals(obj.getInformationAdressage().getSiret()))
                 : routingCodeDTOOptional.get().getFkRoutingCodeSiret().getSiret().equals(obj.getInformationAdressage().getSiret());
 
-            if (routingCodeMismatch) {
+            if (!routingCodeMismatch) {
                 field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
                 detail = "Le identifiantRoutage fourni ne correspond pas au Siret indiqué.";
                 throw new AnnuaireException(
@@ -571,11 +570,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 }
             case Modification:
                 {
-                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
-                    Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
-                        this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
+                    Optional<AddressLineDTO> addressLineDTOOptional =
+                        this.addressLineService.findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
+                                obj.getInformationAdressage().getSiren(),
+                                obj.getPeriodeEffet().getDateDebutEffet(),
+                                obj.getInformationAdressage().getSiret(),
+                                obj.getInformationAdressage().getIdentifiantRoutage(),
+                                obj.getInformationAdressage().getSuffixeAdressage()
+                            );
                     // 9.2.1 check if addressLine to update with given info exists
-                    if (annuaireAddressLineDTOOptional.isEmpty()) {
+                    if (addressLineDTOOptional.isEmpty()) {
                         field = "lignesAdressage[%s]"; // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas modifier une ligne d'adresse qui n'existe pas.";
 
@@ -587,12 +591,10 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         );
                     }
 
-                    AnnuaireAddressLineDTO annuaireAddressLineDTO = annuaireAddressLineDTOOptional.get();
+                    AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
 
                     // 9.2.2 Checks whether an address line has a non-null `dateFinEffet` when updating `dateFin`.
-                    if (
-                        !validatorService.hasOldDateFinWhenUpdatingDateFin(annuaireAddressLineDTO, obj.getPeriodeEffet().getDateFinEffet())
-                    ) {
+                    if (!validatorService.hasOldDateFinWhenUpdatingDateFin(addressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
                         field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
                         detail =
                             "Il n'est pas possible de modifier la date de fin d'une ligne d'adressage qui possède déjà une date de fin.";
@@ -606,7 +608,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                     }
 
                     // 9.2.3. Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
-                    if (!validatorService.isNewDateFinValidWhenUpdating(annuaireAddressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
+                    if (!validatorService.isNewDateFinValidWhenUpdating(addressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
                         field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
                         detail = "La nouvelle dateFinEffet doit être supérieure à dateDebutEffet et à la date du jour.";
 
@@ -619,12 +621,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                     }
 
                     // 9.2.4. Checks whether the platform can be updated based on the `dateDebutEffet`.
-                    if (
-                        !validatorService.isAbleToUpdatePlatform(
-                            annuaireAddressLineDTO,
-                            obj.getInformationAdressage().getMatriculePlateforme()
-                        )
-                    ) {
+                    if (!validatorService.isAbleToUpdatePlatform(addressLineDTO, obj.getInformationAdressage().getMatriculePlateforme())) {
                         field = format("lignesAdressage[%s].informationAdressage.matriculePlateforme", index);
                         detail =
                             "Il n'est pas possible de modifier la plateforme d'une ligne d'adressage dont la date de début est déjà passée.";
@@ -641,11 +638,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 }
             case Annulation:
                 {
-                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
-                    Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
-                        this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
+                    Optional<AddressLineDTO> addressLineDTOOptional =
+                        this.addressLineService.findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
+                                obj.getInformationAdressage().getSiren(),
+                                obj.getPeriodeEffet().getDateDebutEffet(),
+                                obj.getInformationAdressage().getSiret(),
+                                obj.getInformationAdressage().getIdentifiantRoutage(),
+                                obj.getInformationAdressage().getSuffixeAdressage()
+                            );
                     // 9.3.1 check if addressLine to delete with given info exists
-                    if (annuaireAddressLineDTOOptional.isEmpty()) {
+                    if (addressLineDTOOptional.isEmpty()) {
                         field = format("lignesAdressage[%s]", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas supprimer une ligne d'adresse qui n'existe pas.";
 
@@ -657,10 +659,10 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         );
                     }
 
-                    AnnuaireAddressLineDTO annuaireAddressLineDTO = annuaireAddressLineDTOOptional.get();
+                    AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
 
                     // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
-                    if (!validatorService.isAbleToDelete(annuaireAddressLineDTO)) {
+                    if (!validatorService.isAbleToDelete(addressLineDTO)) {
                         field = format("lignesAdressage[%s].periodeEffet.dateDebutEffet", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "Il n'est pas possible de supprimer une ligne d'adressage dont la DateDebut est antérieure à aujourd'hui.";
 

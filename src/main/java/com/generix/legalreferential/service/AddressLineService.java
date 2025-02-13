@@ -2,15 +2,19 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestAdresseLigneFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -33,7 +37,7 @@ public interface AddressLineService {
         List<String> rattachements,
         String language
     );
-    AddressLineDTO updateAdressLigneFromFlux14(RequestAdresseLigneFlux14DTO requestAdresseLigneFlux14DTO);
+    AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO);
 
     void validateRequestForAdresseLine(
         String sirenValue,
@@ -117,5 +121,24 @@ public interface AddressLineService {
         AnnuaireAdressLinePutRequestBody updateBody,
         List<String> rattachements,
         String language
+    );
+
+    /**
+     * Finds an {@link AddressLineDTO} by the provided criteria including Siren, effect begin date, Siret, routing identifier,
+     * and address suffix. The method delegates the search to the repository and then maps the result to a DTO.
+     *
+     * @param siren The Siren number associated with the address line. This value must not be null and should be a valid Siren number.
+     * @param dateDebutEffet The effect begin date of the address line. This value must not be null and should follow the required date format.
+     * @param siret The Siret number associated with the address line (optional).
+     * @param identifiantRoutage The routing code identifier associated with the address line (optional).
+     * @param suffix The suffix of the address line (optional).
+     * @return The corresponding {@link Optional<AddressLineDTO>} if a matching address line is found, or null if no matching address line is found.
+     */
+    Optional<AddressLineDTO> findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
+        @Nonnull @SirenNumberConstraint String siren,
+        @Nonnull @DateFormatConstraint String dateDebutEffet,
+        @Nullable String siret,
+        @Nullable String identifiantRoutage,
+        @Nullable String suffix
     );
 }

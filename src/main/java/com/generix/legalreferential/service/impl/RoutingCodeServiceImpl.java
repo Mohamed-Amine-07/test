@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.service.RoutingCodeService;
@@ -151,6 +150,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID) {
         log.debug("Request to get RoutingCode : {}", routingCodeID);
         return routingCodeRepository.findByRoutingCodeID(routingCodeID).map(routingCodeMapper::toDto);
+    }
+
+    @Override
+    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret) {
+        log.debug("Request to get RoutingCode : {}", routingCodeID);
+        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID,siret).map(routingCodeMapper::toDto);
     }
 
     @Override
@@ -346,7 +351,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     private void updateRelatedAddressLines(Long idInstance, RoutingCodeDTO updatedRoutingCodeDTO) {
         RoutingCode updatedRoutingCode = routingCodeMapper.toEntity(updatedRoutingCodeDTO);
-        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineRoutingCode_InstanceID(idInstance);
+        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineRoutingCodeInstanceID(idInstance);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLineRoutingCode(updatedRoutingCode));
         addressLineRepository.saveAll(addressLines);
     }
@@ -548,41 +553,67 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         String siret = requestFlux14RoutingCodeDTO.getSiret();
         Optional<SiretDTO> siretToCheckOpt = siretService.findLatestActiveSiret(siret);
         if (siret == null || !siretToCheckOpt.isPresent()) {
-            throw new AnnuaireException("NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
+            throw new AnnuaireException("Siret NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
         }
+
         SiretDTO siretDTO = siretToCheckOpt.get();
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
         routingCodeDTO.setRoutingCodeType(TYPE_IDENTIFIANT_ROUTAGE_CODE);
-        Motif motif = requestFlux14RoutingCodeDTO.getMotif();
 
-        switch (motif) {
+        switch (requestFlux14RoutingCodeDTO.getMotif()) {
             case C:
             case P:
-                // Check if the record exists
-                Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findOne(routingCodeDTO.getInstanceID());
-                if (existingRoutingCodeOpt.isPresent()) {
-                    // Update existing record, retaining old values for null fields
-                    RoutingCodeDTO existingRoutingCode = existingRoutingCodeOpt.get();
-                    routingCodeDTO = updateFieldsRetainingOldValues(routingCodeDTO, existingRoutingCode);
-                    routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
-                    // Update record
-                    return update(routingCodeDTO);
-                } else {
-                    routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
-                    // Create a new record if it doesn't exist
-                    return save(routingCodeDTO);
-                }
+                return handleCreateOrUpdateRoutingCode(routingCodeDTO, siretDTO);
             case S:
-                Optional<RoutingCodeDTO> routingCodeToDelete = this.findOne(routingCodeDTO.getInstanceID());
-                if (routingCodeToDelete.isPresent()) {
-                    delete(routingCodeDTO.getInstanceID());
-                    return null; // Return nothing for deletion
-                }
-                throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);
+                handleRoutingCodeDeletion(routingCodeDTO);
+                return null;
             default:
                 throw new AnnuaireException("Invalid Motif", "RoutingCode", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
     }
+
+    private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
+        Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(),siretDTO.getSiret());
+
+        RoutingCodeDTO updatedRoutingCodeDTO;
+
+        if (existingRoutingCodeOpt.isPresent()) {
+            RoutingCodeDTO existing = existingRoutingCodeOpt.get();
+
+            // Update fields while retaining old values
+            RoutingCodeDTO updated = updateFieldsRetainingOldValues(routingCodeDTO, existing);
+            RoutingCode updatedRoutingCode = this.routingCodeMapper.toEntity(updated);
+
+            // Save the updated routing code
+            routingCodeRepository.save(updatedRoutingCode);
+
+            // Update related address lines
+            updateRelatedAddressLines(existing.getInstanceID(), updated);
+
+            // Clear address lines and delete the old routing code
+            RoutingCode existingRoutingCode = this.routingCodeMapper.toEntity(existing);
+            existingRoutingCode.setPkAddressLines(null);
+            routingCodeRepository.save(existingRoutingCode);
+            routingCodeRepository.deleteById(existingRoutingCode.getInstanceID());
+
+            updatedRoutingCodeDTO = updated;
+        } else {
+            // If no existing routing code, create a new one
+            updatedRoutingCodeDTO = routingCodeDTO;
+        }
+        updatedRoutingCodeDTO.setFkRoutingCodeSiret(siretDTO);
+        return save(updatedRoutingCodeDTO);
+    }
+
+
+    private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
+        this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID())
+            .ifPresentOrElse(
+                existing -> delete(existing.getInstanceID()),
+                () -> { throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND); }
+            );
+    }
+
 
     private RoutingCodeDTO updateFieldsRetainingOldValues(RoutingCodeDTO source, RoutingCodeDTO target) {
         RoutingCodeDTO updatedTarget = new RoutingCodeDTO();

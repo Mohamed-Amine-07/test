@@ -2,9 +2,13 @@ package com.generix.legalreferential.service.common;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -61,5 +65,44 @@ public final class UtilsService {
         }
 
         return fieldPath.toString();
+    }
+
+    /**
+     * Génère un identifiant d'adressage pour une ligne d'adresse en combinant le SIREN, un suffixe optionnel,
+     * un SIRET optionnel et un identifiant de routage optionnel.
+     *
+     * <p>L'identifiant d'adressage est construit en concaténant les valeurs non nulles et non vides,
+     * séparées par un underscore (_).</p>
+     *
+     * @param siren Le SIREN de l'entité (obligatoire, non null et non vide).
+     * @param suffix Un suffixe optionnel à ajouter à l'identifiant d'adressage (peut être null ou vide).
+     * @param siret Le SIRET optionnel à inclure (peut être null ou vide).
+     * @param identifiantRoutage Un identifiant de routage optionnel (peut être null ou vide).
+     * @return Une chaîne de caractères représentant l'identifiant d'adressage construit.
+     * @throws IllegalArgumentException Si le SIREN est null ou vide après suppression des espaces.
+     */
+    public static String getIdentifiantAdressageForAddressLine(
+        @Nonnull @SirenNumberConstraint String siren,
+        @Nullable String suffix,
+        @Nullable String siret,
+        @Nullable String identifiantRoutage
+    ) {
+        StringBuilder identifiantAdressage = new StringBuilder();
+
+        if (siren.trim().isEmpty()) {
+            throw new IllegalArgumentException("Le SIREN ne peut pas être null.");
+        }
+        identifiantAdressage.append(siren);
+        if (suffix != null && !suffix.trim().isEmpty()) {
+            identifiantAdressage.append("_").append(suffix);
+        }
+        if (siret != null && !siret.trim().isEmpty()) {
+            identifiantAdressage.append("_").append(siret);
+        }
+        if (identifiantRoutage != null && !identifiantRoutage.trim().isEmpty()) {
+            identifiantAdressage.append("_").append(identifiantRoutage);
+        }
+
+        return identifiantAdressage.toString();
     }
 }
