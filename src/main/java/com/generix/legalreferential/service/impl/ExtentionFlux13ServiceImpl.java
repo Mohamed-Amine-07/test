@@ -8,6 +8,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
@@ -452,7 +453,12 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 }
             case Modification:
                 {
-                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
+                    String identifiantAdressage = UtilsService.getIdentifiantAdressageForAddressLine(
+                        obj.getInformationAdressage().getSiren(),
+                        obj.getInformationAdressage().getSuffixeAdressage(),
+                        obj.getInformationAdressage().getSiret(),
+                        obj.getInformationAdressage().getIdentifiantRoutage()
+                    );
                     Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
                         this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
                     // 9.2.1 check if addressLine to update with given info exists
@@ -522,7 +528,12 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 }
             case Annulation:
                 {
-                    String identifiantAdressage = obj.getInformationAdressage().getIdentifantAdressage();
+                    String identifiantAdressage = UtilsService.getIdentifiantAdressageForAddressLine(
+                        obj.getInformationAdressage().getSiren(),
+                        obj.getInformationAdressage().getSuffixeAdressage(),
+                        obj.getInformationAdressage().getSiret(),
+                        obj.getInformationAdressage().getIdentifiantRoutage()
+                    );
                     Optional<AnnuaireAddressLineDTO> annuaireAddressLineDTOOptional =
                         this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, LocalDate.now(), null, null);
                     // 9.3.1 check if addressLine to delete with given info exists

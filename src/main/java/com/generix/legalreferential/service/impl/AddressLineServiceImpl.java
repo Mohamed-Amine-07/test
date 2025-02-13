@@ -1,11 +1,14 @@
 package com.generix.legalreferential.service.impl;
 
+import static com.generix.legalreferential.config.Constants.ORIGIN_INSERT_APP;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.PlatformDTO;
 import com.generix.legalreferential.service.dto.SirenDTO;
@@ -26,6 +29,15 @@ import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceL
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
 import feign.FeignException;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+import javax.persistence.EntityNotFoundException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,18 +52,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
-
-import javax.persistence.EntityNotFoundException;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
-
-import static com.generix.legalreferential.config.Constants.ORIGIN_INSERT_APP;
 
 /**
  * Service Implementation for managing {@link AddressLine}.
@@ -201,7 +201,12 @@ public class AddressLineServiceImpl implements AddressLineService {
                 annuaireAddressLineRequestResponse =
                     new AnnuaireAddressLineRequestResponse(
                         randomIdInstance,
-                        annuaireAdressLineRequestBody.getInformationAdressage().getIdentifantAdressage(),
+                        UtilsService.getIdentifiantAdressageForAddressLine(
+                            annuaireAdressLineRequestBody.getInformationAdressage().getSiren(),
+                            annuaireAdressLineRequestBody.getInformationAdressage().getSuffixeAdressage(),
+                            annuaireAdressLineRequestBody.getInformationAdressage().getSiret(),
+                            annuaireAdressLineRequestBody.getInformationAdressage().getIdentifiantRoutage()
+                        ),
                         annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet()
                     );
             }
@@ -338,12 +343,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
 
         // 7. check check begin/end date validity
-        if (
-            !isDateRangeValid(
-                dateDebutEffet,
-                dateFinEffet
-            )
-        ) {
+        if (!isDateRangeValid(dateDebutEffet, dateFinEffet)) {
             throw new AnnuaireException(
                 "la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.",
                 ENTITY_NAME,

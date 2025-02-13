@@ -80,25 +80,4 @@ public class InformationAdressageDTO implements Serializable {
     public void setMatriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
     }
-
-    public String getIdentifantAdressage() {
-        StringBuilder identifiant = new StringBuilder();
-
-        if (this.getSiren() == null) {
-            throw new IllegalArgumentException("Le SIREN ne peut pas être null.");
-        }
-        identifiant.append(this.getSiren());
-        if (this.getSuffixeAdressage() != null) {
-            identifiant.append("_").append(this.getSuffixeAdressage());
-        }
-        if (this.getSiret() != null) {
-            identifiant.append("_").append(this.getSiret());
-        }
-
-        if (this.getIdentifiantRoutage() != null) {
-            identifiant.append("_").append(this.getIdentifiantRoutage());
-        }
-
-        return identifiant.toString();
-    }
 }
