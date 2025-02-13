@@ -97,7 +97,7 @@ public class AdresseLineFlux14Resource {
         ) String requestId
     ) throws URISyntaxException {
         requestId = RequestIdAspect.getRequestId();
-        this.log.info("REST request to update adress line from Flux 14 with requestId {}: {}", requestId, requestAdresseLigneFlux14DTO);
+        this.log.info("REST request to update adress line from Flux 14 with requestId {}: {}", requestId, requestFlux14AdresseLigneDTO);
 
         if (requestFlux14AdresseLigneDTO.getIdInstance() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnstanceidnull");
@@ -120,7 +120,7 @@ public class AdresseLineFlux14Resource {
                         requestFlux14AdresseLigneDTO.getIdInstance().toString()
                     )
                 )
-                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, requestAdresseLigneFlux14DTO.getIdInstance().toString()))
+                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, requestFlux14AdresseLigneDTO.getIdInstance().toString()))
                 .build();
         }
     }
