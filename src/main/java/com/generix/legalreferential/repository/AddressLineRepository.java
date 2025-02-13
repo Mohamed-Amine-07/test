@@ -469,4 +469,32 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     List<AddressLine> findByFkAddressLineSiretInstanceID(Long instanceId);
 
+    /**
+     * Finds an {@link AddressLine} by the provided criteria including Siren, effect begin date, Siret, routing identifier,
+     * and address suffix. The method applies different conditions based on the non-null values of the parameters.
+     *
+     * @param siren The Siren number associated with the address line.
+     * @param dateDebutEffet The effect begin date of the address line.
+     * @param siret The Siret number associated with the address line (optional).
+     * @param identifiantRoutage The routing code identifier associated with the address line (optional).
+     * @param suffix The suffix of the address line (optional).
+     * @return The {@link Optional<AddressLine>} matching the criteria, or null if no matching address line is found.
+     */
+    @Query(
+        "select a from AddressLine a where " +
+        "a.fkAddressLineSiren.siren = :siren " +
+        "and a.effectBeginDate = :dateDebutEffet " +
+        "and (" +
+        "(:suffix is null and :identifiantRoutage is null and :siret is not null and a.fkAddressLineSiret.siret = :siret) " +
+        "or  (:suffix is null and :identifiantRoutage is not null and :siret is not null and a.fkAddressLineSiret.siret = :siret and a.fkAddressLineRoutingCode = :identifiantRoutage) " +
+        "or (:suffix is not null and :identifiantRoutage is null and :siret is null and a.addressSuffix = :suffix)" +
+        ")"
+    )
+    Optional<AddressLine> findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
+        String siren,
+        LocalDate dateDebutEffet,
+        String siret,
+        String identifiantRoutage,
+        String suffix
+    );
 }

@@ -24,6 +24,8 @@ import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLin
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceLigneAnnuaire;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
@@ -37,6 +39,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import javax.persistence.EntityNotFoundException;
 import org.apache.commons.lang3.ObjectUtils;
 import org.slf4j.Logger;
@@ -688,6 +692,34 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
 
         return annuaireAddressLineUpdateResponse;
+    }
+
+    /**
+     * Finds an {@link AddressLineDTO} by the provided criteria including Siren, effect begin date, Siret, routing identifier,
+     * and address suffix. The method delegates the search to the repository and then maps the result to a DTO.
+     *
+     * @param siren The Siren number associated with the address line. This value must not be null and should be a valid Siren number.
+     * @param dateDebutEffet The effect begin date of the address line. This value must not be null and should follow the required date format.
+     * @param siret The Siret number associated with the address line (optional).
+     * @param identifiantRoutage The routing code identifier associated with the address line (optional).
+     * @param suffix The suffix of the address line (optional).
+     * @return The corresponding {@link Optional<AddressLineDTO>} if a matching address line is found, or null if no matching address line is found.
+     */
+    @Override
+    public Optional<AddressLineDTO> findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
+        @Nonnull @SirenNumberConstraint String siren,
+        @Nonnull @DateFormatConstraint String dateDebutEffetStr,
+        @Nullable String siret,
+        @Nullable String identifiantRoutage,
+        @Nullable String suffix
+    ) {
+        validateCombinationConstraints(siren, suffix, siret, identifiantRoutage);
+
+        LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr, formatter);
+
+        return addressLineRepository
+            .findBySirenDateDebutEffetSiretIdentiRoutageSuffix(siren, dateDebutEffet, siret, identifiantRoutage, suffix)
+            .map(this.addressLineMapper::toDto);
     }
 
     private AnnuaireException extractDetailsFromFeignException(FeignException e) {

@@ -7,7 +7,7 @@ import javax.validation.Payload;
 
 @Documented
 @Constraint(validatedBy = DateFormatValidator.class)
-@Target({ ElementType.FIELD })
+@Target({ ElementType.PARAMETER, ElementType.FIELD })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface DateFormatConstraint {
     String message() default "";
