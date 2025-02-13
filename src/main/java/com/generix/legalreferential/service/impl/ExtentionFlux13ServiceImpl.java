@@ -368,8 +368,9 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         // 9. Validate the given RoutingCode in DB
         if (obj.getInformationAdressage().getIdentifiantRoutage() != null) {
             // 7.1. Checks if the RoutingCode record is present and active for the given identifiantRoutage value in DB or in the given codesRoutage list.
-            Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeID(
-                obj.getInformationAdressage().getIdentifiantRoutage()
+            Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeIDAndSiret(
+                obj.getInformationAdressage().getIdentifiantRoutage(),
+                obj.getInformationAdressage().getSiret()
             );
             List<CodeRoutageRequestDTO> listCodesRoutagesOptional = new ArrayList<>();
             if (routingCodeDTOOptional.isEmpty()) {
@@ -380,6 +381,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                             list
                                 .parallelStream()
                                 .filter(code ->
+                                    code.getSiret().equals(obj.getInformationAdressage().getSiret()) &&
                                     code.getIdentifiantRoutage().equals(obj.getInformationAdressage().getIdentifiantRoutage()) &&
                                     code.getEtatAdministratif().equals(Statut.A)
                                 )
