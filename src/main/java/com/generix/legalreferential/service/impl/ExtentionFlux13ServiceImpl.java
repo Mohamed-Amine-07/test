@@ -290,8 +290,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         )
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet", index);
-                        detail =
-                            "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet < dateFinEffet.";
+                        detail = "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet.";
 
                         throw new AnnuaireException(
                             "Method argument not valid",
@@ -471,7 +470,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                     AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
 
                     // 9.2.2 Checks whether an address line has a non-null `dateFinEffet` when updating `dateFin`.
-                    if (!validatorService.hasOldDateFinWhenUpdatingDateFin(addressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
+                    if (validatorService.hasOldDateFinWhenUpdatingDateFin(addressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
                         field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
                         detail =
                             "Il n'est pas possible de modifier la date de fin d'une ligne d'adressage qui possède déjà une date de fin.";
