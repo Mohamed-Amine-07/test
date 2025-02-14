@@ -141,4 +141,7 @@ public interface AddressLineService {
         @Nullable String identifiantRoutage,
         @Nullable String suffix
     );
+
+
+    List<String> getUserRoles();
 }
