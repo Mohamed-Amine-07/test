@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -481,20 +482,24 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
      * @return The {@link Optional<AddressLine>} matching the criteria, or null if no matching address line is found.
      */
     @Query(
-        "select a from AddressLine a where " +
-        "a.fkAddressLineSiren.siren = :siren " +
-        "and a.effectBeginDate = :dateDebutEffet " +
-        "and (" +
-        "(:suffix is null and :identifiantRoutage is null and :siret is not null and a.fkAddressLineSiret.siret = :siret) " +
-        "or  (:suffix is null and :identifiantRoutage is not null and :siret is not null and a.fkAddressLineSiret.siret = :siret and a.fkAddressLineRoutingCode = :identifiantRoutage) " +
-        "or (:suffix is not null and :identifiantRoutage is null and :siret is null and a.addressSuffix = :suffix)" +
-        ")"
+        "SELECT a FROM AddressLine a " +
+        "LEFT JOIN a.fkAddressLineSiren s " +
+        "LEFT JOIN a.fkAddressLineSiret si " +
+        "LEFT JOIN a.fkAddressLineRoutingCode r " +
+        "WHERE (" +
+        "   (a.fkAddressLineSiren IS NOT NULL AND a.fkAddressLineSiret IS NULL AND a.fkAddressLineRoutingCode IS NULL AND :suffix IS NULL AND :siren IS NOT NULL AND s.siren = :siren) " +
+        "   OR (a.fkAddressLineSiren IS NOT NULL AND a.fkAddressLineSiret IS NULL AND a.fkAddressLineRoutingCode IS NULL AND :suffix IS NOT NULL AND :siren IS NOT NULL AND s.siren = :siren AND a.addressSuffix = :suffix) " +
+        "   OR (a.fkAddressLineSiren IS NULL AND a.fkAddressLineSiret IS NOT NULL AND a.fkAddressLineRoutingCode IS NULL AND :suffix IS NULL AND :siret IS NOT NULL AND si.siret = :siret) " +
+        "   OR (a.fkAddressLineSiren IS NULL AND a.fkAddressLineSiret IS NULL AND a.fkAddressLineRoutingCode IS NOT NULL AND :suffix IS NULL AND :identifiantRoutage IS NOT NULL AND r.routingCodeID = :identifiantRoutage) " +
+        ") " +
+        "AND a.nature = 'D' " +
+        "AND a.effectBeginDate = :dateDebutEffet"
     )
     Optional<AddressLine> findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
-        String siren,
-        LocalDate dateDebutEffet,
-        String siret,
-        String identifiantRoutage,
-        String suffix
+        @Param("siren") String siren,
+        @Param("dateDebutEffet") LocalDate dateDebutEffet,
+        @Param("siret") String siret,
+        @Param("identifiantRoutage") String identifiantRoutage,
+        @Param("suffix") String suffix
     );
 }
