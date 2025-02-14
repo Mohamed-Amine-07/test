@@ -244,8 +244,8 @@ public class ValidatorServiceImpl implements ValidatorService {
         LocalDate end = Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter);
 
         // Determine which values should be used based on null conditions
-        String sirenOrNull = !Objects.isNull(siret) ? siren : null;
-        String siretOrNull = !Objects.isNull(routingCode) ? siret : null;
+        String sirenOrNull = Objects.isNull(siret) ? siren : null;
+        String siretOrNull = Objects.isNull(routingCode) ? siret : null;
 
         // Query the database to check if a matching address line exists
         return !addressLineService.isUniqueForPeriod(sirenOrNull, suffixe, siretOrNull, routingCode, start, end, matriculePlateforme);

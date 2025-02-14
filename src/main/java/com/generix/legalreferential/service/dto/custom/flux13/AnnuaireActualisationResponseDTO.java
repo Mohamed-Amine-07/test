@@ -7,13 +7,13 @@ public class AnnuaireActualisationResponseDTO implements Serializable {
 
     private static final long serialVersionUID = 4116072958827051220L;
 
-    private UUID idDemandeDepot;
+    private UUID idRequete;
 
-    public UUID getIdDemandeDepot() {
-        return idDemandeDepot;
+    public UUID getIdRequete() {
+        return idRequete;
     }
 
-    public void setIdDemandeDepot(UUID idDemandeDepot) {
-        this.idDemandeDepot = idDemandeDepot;
+    public void setIdRequete(UUID idRequete) {
+        this.idRequete = idRequete;
     }
 }

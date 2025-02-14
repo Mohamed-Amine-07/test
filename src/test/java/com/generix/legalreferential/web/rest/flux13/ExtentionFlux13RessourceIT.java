@@ -173,7 +173,7 @@ class ExtentionFlux13RessourceIT {
         AnnuaireActualisationResponseDTO responseDTO = objectMapper.readValue(jsonResponse, AnnuaireActualisationResponseDTO.class);
 
         Tracking tracking = trackingList.get(trackingList.size() - 1);
-        assertTrue(tracking.getRequestId().equals(responseDTO.getIdDemandeDepot()));
+        assertTrue(tracking.getRequestId().equals(responseDTO.getIdRequete()));
     }
 
     @Test
