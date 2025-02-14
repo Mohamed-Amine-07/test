@@ -290,8 +290,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         )
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet", index);
-                        detail =
-                            "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet < dateFinEffet.";
+                        detail = "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet.";
 
                         throw new AnnuaireException(
                             "Method argument not valid",
