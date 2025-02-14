@@ -198,6 +198,4 @@ public interface ValidatorService {
      * @return {@code true} if the address line is able to be deleted (i.e., `dateDebutEffet` is after today), {@code false} otherwise.
      */
     boolean isAbleToDeleteAddressLine(LocalDate dateDebut);
-
-    boolean compareTwoLigneAnnuaireRequestDTO(LigneAnnuaireRequestDTO obj, LigneAnnuaireRequestDTO add);
 }

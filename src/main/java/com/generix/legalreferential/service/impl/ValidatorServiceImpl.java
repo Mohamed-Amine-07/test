@@ -3,8 +3,6 @@ package com.generix.legalreferential.service.impl;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -323,42 +321,5 @@ public class ValidatorServiceImpl implements ValidatorService {
             return dateDebut.isAfter(today);
         }
         return false;
-    }
-
-    @Override
-    public boolean compareTwoLigneAnnuaireRequestDTO(LigneAnnuaireRequestDTO obj, LigneAnnuaireRequestDTO add) {
-        if (obj == null || add == null) {
-            return true;
-        }
-
-        LocalDate start1 = LocalDate.parse(obj.getPeriodeEffet().getDateDebutEffet(), formatter);
-        LocalDate end1 = obj.getPeriodeEffet().getDateFinEffet() != null
-            ? LocalDate.parse(obj.getPeriodeEffet().getDateFinEffet(), formatter)
-            : LocalDate.MAX;
-        LocalDate start2 = LocalDate.parse(add.getPeriodeEffet().getDateDebutEffet(), formatter);
-        LocalDate end2 = add.getPeriodeEffet().getDateFinEffet() != null
-            ? LocalDate.parse(add.getPeriodeEffet().getDateFinEffet(), formatter)
-            : LocalDate.MAX;
-
-        InformationAdressageDTO info1 = obj.getInformationAdressage();
-        InformationAdressageDTO info2 = add.getInformationAdressage();
-
-        boolean sirenNullOrEmpty = info1.getSiren() != null && !info1.getSiren().trim().isEmpty();
-        boolean siretNullOrEmpty = info1.getSiret() != null && !info1.getSiret().trim().isEmpty();
-        boolean identifiantRoutageNullOrEmpty = info1.getIdentifiantRoutage() != null && !info1.getIdentifiantRoutage().trim().isEmpty();
-        boolean suffixNullOrEmpty = info1.getSuffixeAdressage() != null && !info1.getSuffixeAdressage().trim().isEmpty();
-
-        return (
-            start1.isBefore(end2) &&
-            start2.isBefore(end1) &&
-            (
-                // @formatter:off
-               (suffixNullOrEmpty && !identifiantRoutageNullOrEmpty && !siretNullOrEmpty && !sirenNullOrEmpty && info1.getIdentifiantRoutage().equals(info2.getIdentifiantRoutage()))
-            || (suffixNullOrEmpty && identifiantRoutageNullOrEmpty && !siretNullOrEmpty && !sirenNullOrEmpty && info1.getSiret().equals(info2.getSiret()))
-            || (suffixNullOrEmpty && identifiantRoutageNullOrEmpty && siretNullOrEmpty && !sirenNullOrEmpty && info1.getSiren().equals(info2.getSiren()))
-            || (!suffixNullOrEmpty && identifiantRoutageNullOrEmpty && siretNullOrEmpty && !sirenNullOrEmpty && info1.getSuffixeAdressage().equals(info2.getSuffixeAdressage()))
-                // @formatter:on
-            )
-        );
     }
 }
