@@ -155,7 +155,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
             .parallelStream()
             .filter(code -> code.getSiret().equals(obj.getSiret()) && code.getIdentifiantRoutage().equals(obj.getIdentifiantRoutage()))
             .collect(Collectors.toList());
-        if (!filtredCodeRoutageRequestDTOList.isEmpty()) {
+        if (filtredCodeRoutageRequestDTOList.size() > 1) {
             field = format("codesRoutage[%s]", index);
             detail = "Il existe déjà un autre RoutingCode dans la liste fourni avec le même siret et identifiantRoutage.";
 
@@ -246,7 +246,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         String field = "";
         String detail = "";
 
-        // 2. Checks if both SIRET and suffixe values coexist.
+        // 1. Checks if both SIRET and suffixe values coexist.
         if (
             validatorService.isSiretAndSuffixeCoexist(
                 obj.getInformationAdressage().getSiret(),
@@ -258,7 +258,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
             throwValidationException(field, detail);
         }
 
-        // 3. Checks if the given SIRET number starts with the specified SIREN.
+        // 2. Checks if the given SIRET number starts with the specified SIREN.
         if (
             obj.getInformationAdressage().getSiret() != null &&
             !validatorService.isSiretStartsWithSiren(obj.getInformationAdressage().getSiren(), obj.getInformationAdressage().getSiret())
@@ -269,7 +269,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
             throwValidationException(field, detail);
         }
 
-        // 4. Checks if the routingCode is invalid because it exists without a SIRET.
+        // 3. Checks if the routingCode is invalid because it exists without a SIRET.
         if (
             validatorService.isRoutingCodeExistWithoutSiret(
                 obj.getInformationAdressage().getSiret(),
@@ -282,11 +282,11 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
             throwValidationException(field, detail);
         }
 
-        // 5. Checks whether the given date range is valid based on today's date
+        // 4. Checks whether the given date range is valid based on today's date
         switch (obj.getOperation()) {
             case Creation:
                 {
-                    // 5.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
+                    // 4.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
                     if (
                         !validatorService.isDateRangeValid(
                             obj.getPeriodeEffet().getDateDebutEffet(),
@@ -303,7 +303,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                 }
             case Annulation:
                 {
-                    // 5.2.1 On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
+                    // 4.2.1 On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
                     if (
                         !validatorService.isDateRangeValidStrict(
                             obj.getPeriodeEffet().getDateDebutEffet(),
@@ -318,8 +318,8 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                 }
         }
 
-        // 6. Checks if this addressLine exists already in the given list
-        if (dto.getLignesAdressage().parallelStream().anyMatch(add -> this.compareTwoLigneAnnuaireRequestDTO(obj, add))) {
+        // 5. Checks if this addressLine exists already in the given list
+        if (dto.getLignesAdressage().parallelStream().filter(add -> this.compareTwoLigneAnnuaireRequestDTO(obj, add)).count() > 1) {
             field = format("lignesAdressage[%s]", index);
             detail = "Il existe déjà un autre adresse line dans la liste fourni pour la période et la combinaison de celle ci.";
 
