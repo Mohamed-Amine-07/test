@@ -9,9 +9,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.*;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.error.ErrorConstants;
@@ -210,34 +208,26 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         return demandeResponseDtoMapper.toDemandeResponseDTOList(trackingDTOList);
     }
 
-    //    /**
-    //     * Retrieves a list of DemandeResponseDTO objects based on the given SIREN number
-    //     * and a date range. It first validates if the provided SIREN exists, then fetches
-    //     * tracking records within the specified date range, and finally maps them to DemandeResponseDTO.
-    //     *
-    //     * @param siren The SIREN number of the requester.
-    //     * @param dateDebut      The start date of the search range in ISO-8601 format (yyyy-MM-dd'T'HH:mm:ss).
-    //     * @param dateFin        The end date of the search range in ISO-8601 format (yyyy-MM-dd'T'HH:mm:ss).
-    //     * @return A list of DemandeResponseDTO objects that match the given SIREN and date range.
-    //     * @throws AnnuaireException If the provided SIREN does not exist.
-    //     */
-    //    @Override
-    //    public DemandeResponseDTO getBySirenAndDatesRange(String siren, String dateDebut, String dateFin) {
-    //        Optional<SirenDTO> sirenDTOOptional = sirenService.findBySiren(siren);
-    //        if (sirenDTOOptional.isEmpty()) {
-    //            throw new AnnuaireException(
-    //                "Method argument not valid",
-    //                Status.BAD_REQUEST,
-    //                "In n'existe pas de siren avec le numéro de Siren indiqué: " + siren,
-    //                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-    //            );
-    //        }
-    //
-    //        List<TrackingDTO> trackingDTOList = trackingService.findBySirenAndRequestDateBetween(siren, dateDebut, dateFin);
-    //
-    //
-    //        return demandeResponseDtoMapper.toDemandeResponseDTOList(trackingDTOList);
-    //    }
+    /**
+     * Retrieves a {@link DemandeResponseDTO} by the given request ID.
+     *
+     * @param ediRequestId the unique identifier of the request
+     * @return the corresponding {@link DemandeResponseDTO}
+     * @throws AnnuaireException if no request is found with the given ID
+     */
+    @Override
+    public DemandeResponseDTO getByEdiRequestId(UUID ediRequestId) {
+        Optional<TrackingDTO> trackingDTO = trackingService.findOne(ediRequestId);
+        if (trackingDTO.isEmpty()) {
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                "In n'existe pas de demande avec id-requete foruni: " + ediRequestId,
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+        return demandeResponseDtoMapper.toDemandeResponseDTO(trackingDTO.get());
+    }
 
     /**
      * Converts a JSON string to an XML file using MapStruct and JAXB.

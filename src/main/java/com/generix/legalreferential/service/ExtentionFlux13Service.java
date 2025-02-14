@@ -53,4 +53,13 @@ public interface ExtentionFlux13Service {
      * @throws AnnuaireException If the provided SIREN does not exist.
      */
     List<DemandeResponseDTO> getBySirenAndDatesRange(String siren, String dateDebutStr, String dateFinStr);
+
+    /**
+     * Retrieves a {@link DemandeResponseDTO} by the given request ID.
+     *
+     * @param ediRequestId the unique identifier of the request
+     * @return the corresponding {@link DemandeResponseDTO}
+     * @throws AnnuaireException if no request is found with the given ID
+     */
+    DemandeResponseDTO getByEdiRequestId(UUID ediRequestId);
 }

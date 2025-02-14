@@ -219,4 +219,51 @@ public class ExtentionFlux13Ressource {
 
         return ResponseEntity.status(HttpStatus.OK).body(demandeResponseDTOList);
     }
+
+    @GetMapping("/{id-requete}")
+    //@formatter:off
+    @ApiResponses(
+        value = {
+            @ApiResponse(responseCode = "200", description = "Detail d'une demande d'insertion par lot", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = DemandeResponseDTO.class), examples = @ExampleObject(value = Examples.GET_DEMANDE_REQUEST_DTO_EXAMPLE))),
+            @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur comprend la requête mais la refuse ou l'accès n'est pas autorisé.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "422", description = "Erreur de validation des données.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(hidden = true))),
+            @ApiResponse(responseCode = "default", description = "Une erreur est survenue - Voir le code de statut et la réponse JSON pour plus d'information.", content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, examples = @ExampleObject(value = Examples.REST_ERROR_EXAMPLE))),
+        }
+    )
+    @Operation(
+        summary = "Detail d'une demande d'insertion par lot",
+        description = "Detail d'une demande d'insertion par lot",
+        operationId = "3",
+        parameters = {
+            @Parameter(in = ParameterIn.PATH, name = "id-requete", description = "Indique le numéro de la demande d'insertion par lot.", schema = @Schema(type = "string", format = "uuid")),
+            @Parameter(in = ParameterIn.HEADER, name = "Request-Id", description = "Header parameter used to correlate logs from several components", schema = @Schema(type = "string", format = "uuid"))
+        }
+    )
+    //@formatter:on
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    public ResponseEntity<DemandeResponseDTO> getBySirenAndDatesRangeRest(
+        @PathVariable(name = "id-requete", value = "id-requete") @Valid UUID ediRequestId,
+        @RequestHeader(
+            name = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            value = Constants.REQUEST_ID_HEADER_PARAM_NAME,
+            required = false
+        ) @Valid UUID requestId
+    ) {
+        requestId = UUID.fromString(RequestIdAspect.getRequestId());
+        log.info("REST request to search for specific tracking request with requestId: {}", requestId);
+
+        DemandeResponseDTO demandeResponseDTO = extentionFlux13Service.getByEdiRequestId(ediRequestId);
+
+        log.info("REST request to search for specific tracking requess with requestId: {} is done successfully", requestId);
+
+        return ResponseEntity.status(HttpStatus.OK).body(demandeResponseDTO);
+    }
 }
