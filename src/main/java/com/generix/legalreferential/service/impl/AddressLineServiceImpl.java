@@ -53,6 +53,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
@@ -720,6 +722,12 @@ public class AddressLineServiceImpl implements AddressLineService {
         return addressLineRepository
             .findBySirenDateDebutEffetSiretIdentiRoutageSuffix(siren, dateDebutEffet, siret, identifiantRoutage, suffix)
             .map(this.addressLineMapper::toDto);
+    }
+
+    @Override
+    public List<String> getUserRoles() {
+        return  SecurityContextHolder.getContext().getAuthentication()
+            .getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
     }
 
     private AnnuaireException extractDetailsFromFeignException(FeignException e) {
