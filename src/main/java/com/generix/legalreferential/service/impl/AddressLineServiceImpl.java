@@ -699,7 +699,7 @@ public class AddressLineServiceImpl implements AddressLineService {
      * and address suffix. The method delegates the search to the repository and then maps the result to a DTO.
      *
      * @param siren The Siren number associated with the address line. This value must not be null and should be a valid Siren number.
-     * @param dateDebutEffet The effect begin date of the address line. This value must not be null and should follow the required date format.
+     * @param dateDebutEffetStr The effect begin date of the address line. This value must not be null and should follow the required date format.
      * @param siret The Siret number associated with the address line (optional).
      * @param identifiantRoutage The routing code identifier associated with the address line (optional).
      * @param suffix The suffix of the address line (optional).

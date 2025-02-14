@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import java.time.LocalDate;
 
 public interface ValidatorService {
     /**
@@ -181,19 +183,21 @@ public interface ValidatorService {
      * <p>If `platform` is provided (not null) and `dateDebutEffet` in the given address line DTO is also not null,
      * this method verifies that `dateDebutEffet` is after today's date.
      *
-     * @param addressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
-     * @param platform               the platform being updated (nullable)
+     * @param dateDebut the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param platform  the platform being updated (nullable)
      * @return {@code true} if the platform can be updated, {@code false} otherwise.
      */
-    boolean isAbleToUpdatePlatform(AddressLineDTO addressLineDTO, String platform);
+    boolean isAbleToUpdatePlatform(LocalDate dateDebut, String platform);
 
     /**
      * Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
      *
      * <p>If the address line is provided, this method verifies that `dateDebutEffet` is after today's date.
      *
-     * @param addressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param dateDebut the address line DTO containing the `dateDebutEffet` (must not be null)
      * @return {@code true} if the address line is able to be deleted (i.e., `dateDebutEffet` is after today), {@code false} otherwise.
      */
-    boolean isAbleToDelete(AddressLineDTO addressLineDTO);
+    boolean isAbleToDeleteAddressLine(LocalDate dateDebut);
+
+    boolean compareTwoLigneAnnuaireRequestDTO(LigneAnnuaireRequestDTO obj, LigneAnnuaireRequestDTO add);
 }

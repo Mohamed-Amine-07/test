@@ -8,9 +8,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.*;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.error.ErrorConstants;
@@ -19,7 +17,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -157,11 +154,19 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      *              <li>Ensuring SIRET starts with the given SIREN</li>
      *              <li>Routing code should not exist without a SIRET</li>
      *              <li>Date range validation based on today's date</li>
+     *              <li>Checks existing addressLine with same combination in the provided list</li>
      *              <li>Checking the existence of platform, SIREN and siret if given records</li>
      *              <li>Ensuring uniqueness of address lines based on given criteria</li>
      *              <li>Validating modification and deletion constraints</li>
      *     </ol>
      *     </li>
+     *     <li>
+     *           Ensures that each Routing Code adheres to business rules such as:</li>
+     *           <ol>
+     *                    <li>Checks if this RoutingCode exists by identifiantRoutag and siret already in the given list</li>
+     *                    <li>Checks if the SIRET record is present and active for the given SIRET value.</li>
+     *           </ol>
+     *           </li>
      * </ul>
      *
      * @param dto the request DTO containing address lines to validate
@@ -172,13 +177,73 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
                 IntStream
                     .range(0, dto.getLignesAdressage().size())
-                    .forEach(i -> validateLignesAdressage(dto.getLignesAdressage().get(i), i, dto.getCodesRoutage()));
+                    .forEach(i -> validateLigneAnnuaireRequestDTO(dto.getLignesAdressage().get(i), i, dto));
+            }
+
+            if (dto.getCodesRoutage() != null && !dto.getCodesRoutage().isEmpty()) {
+                IntStream
+                    .range(0, dto.getCodesRoutage().size())
+                    .forEach(i -> validateCodeRoutageRequestDTO(dto.getCodesRoutage().get(i), i, dto.getCodesRoutage()));
             }
         }
     }
 
-    private static String getErrorMessage(String field, String detail) {
-        return format("%s : %s", field, detail);
+    /**
+     * Throws a validation exception with a specific field and detail message.
+     *
+     * @param field  The name of the field that caused the validation error.
+     * @param detail A detailed message describing the validation issue.
+     * @throws AnnuaireException Always thrown with the specified validation error details.
+     */
+    private static void throwValidationException(String field, String detail) {
+        throw new AnnuaireException(
+            "Method argument not valid",
+            Status.BAD_REQUEST,
+            format("%s : %s", field, detail),
+            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+        );
+    }
+
+    /**
+     * Validates a {@link CodeRoutageRequestDTO} instance within a list of routing codes.
+     *
+     * <p>Validation includes:
+     * <ul>
+     *   <li>Checking if the provided SIRET value exists and is active.</li>
+     *   <li>Ensuring that the given routing code (identified by SIRET and identifiantRoutage)
+     *       does not already exist in the provided list.</li>
+     * </ul>
+     *
+     * @param obj          The {@link CodeRoutageRequestDTO} to validate.
+     * @param index        The index position of the object in the list.
+     * @param codesRoutage The list of routing codes for duplicate validation.
+     * @throws AnnuaireException If validation fails due to an inactive SIRET or duplicate routing code.
+     */
+
+    private void validateCodeRoutageRequestDTO(CodeRoutageRequestDTO obj, int index, List<CodeRoutageRequestDTO> codesRoutage) {
+        String field = "";
+        String detail = "";
+
+        // 1. Checks if the SIRET record is present and active for the given SIRET value.
+        Optional<SiretDTO> siretDTOOptional = siretService.findLatestActiveSiret(obj.getSiret());
+        if (siretDTOOptional.isEmpty()) {
+            field = format("codesRoutage[%s].siret", index);
+            detail = "Il n'existe pas de Siret actif avec la valeur siret donnée.";
+
+            throwValidationException(field, detail);
+        }
+
+        // 2. Checks if this RoutingCode exists by identifiantRoutag and siret already in the given list.
+        List<CodeRoutageRequestDTO> filtredCodeRoutageRequestDTOList = codesRoutage
+            .parallelStream()
+            .filter(code -> code.getSiret().equals(obj.getSiret()) && code.getIdentifiantRoutage().equals(obj.getIdentifiantRoutage()))
+            .collect(Collectors.toList());
+        if (!filtredCodeRoutageRequestDTOList.isEmpty()) {
+            field = format("codesRoutage[%s]", index);
+            detail = "Il existe déjà un autre RoutingCode dans la liste fourni avec le même siret et identifiantRoutage.";
+
+            throwValidationException(field, detail);
+        }
     }
 
     /**
@@ -196,12 +261,12 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      *   <li>Deletion constraints based on start date</li>
      * </ul>
      *
-     * @param obj           the address line DTO to validate
-     * @param index         the index of the address line in the list (used for error messages)
-     * @param codesRoutage  the providedList of codes routage
+     * @param obj   the address line DTO to validate
+     * @param index the index of the address line in the list (used for error messages)
+     * @param dto   the whole provided dto AnnuaireActualisationRequestDTO
      * @throws AnnuaireException if any validation rule is violated
      */
-    private void validateLignesAdressage(LigneAnnuaireRequestDTO obj, int index, List<CodeRoutageRequestDTO> codesRoutage) {
+    private void validateLigneAnnuaireRequestDTO(LigneAnnuaireRequestDTO obj, int index, AnnuaireActualisationRequestDTO dto) {
         String field = "";
         String detail = "";
 
@@ -214,12 +279,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         ) {
             field = format("lignesAdressage[%s].informationAdressage", index);
             detail = "Un Suffixe d'addressage ne peut être indiqué dans une maille d'adressage lorsque le champ Siret est renseigné";
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                getErrorMessage(field, detail),
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
+            throwValidationException(field, detail);
         }
 
         // 3. Checks if the given SIRET number starts with the specified SIREN.
@@ -230,12 +290,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             field = format("lignesAdressage[%s].informationAdressage.siret", index);
             detail = "Le numéro Siret doit commencer par le Siren spécifié.";
 
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                getErrorMessage(field, detail),
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
+            throwValidationException(field, detail);
         }
 
         // 4. Checks if the routingCode is invalid because it exists without a SIRET.
@@ -248,19 +303,14 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             field = format("lignesAdressage[%s].informationAdressage", index);
             detail = "Le Code Routage ne doit pas exister sans un Siret.";
 
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                getErrorMessage(field, detail),
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
+            throwValidationException(field, detail);
         }
 
         // 5. Checks whether the given date range is valid based on today's date
         switch (obj.getOperation()) {
             case Creation:
                 {
-                    // 5.1.On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
+                    // 5.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
                     if (
                         !validatorService.isDateRangeValid(
                             obj.getPeriodeEffet().getDateDebutEffet(),
@@ -271,18 +321,13 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         detail =
                             "On cas de création la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
                     break;
                 }
             case Annulation:
                 {
-                    // 5.2. On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
+                    // 5.2.1 On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
                     if (
                         !validatorService.isDateRangeValidStrict(
                             obj.getPeriodeEffet().getDateDebutEffet(),
@@ -292,14 +337,17 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         field = format("lignesAdressage[%s].periodeEffet", index);
                         detail = "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
                 }
+        }
+
+        // 6. Checks if this addressLine exists already in the given list
+        if (dto.getLignesAdressage().parallelStream().anyMatch(add -> validatorService.compareTwoLigneAnnuaireRequestDTO(obj, add))) {
+            field = format("lignesAdressage[%s]", index);
+            detail = "Il existe déjà un autre adresse line dans la liste fourni pour la période et la combinaison de celle ci.";
+
+            throwValidationException(field, detail);
         }
 
         // 6.Checks if the platform record is present for the given matricule.
@@ -307,12 +355,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             field = format("lignesAdressage[%s].informationAdressage.matriculePlateforme", index);
             detail = "Il n'existe pas de plateforme avec la valeur matriculePlateforme donnée.";
 
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                getErrorMessage(field, detail),
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
+            throwValidationException(field, detail);
         }
 
         // 7.Checks if the SIREN record is present and active for the given SIREN value.
@@ -321,12 +364,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             field = format("lignesAdressage[%s].informationAdressage.siren", index);
             detail = "Il n'existe pas de Siren actif avec la valeur siren donnée.";
 
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                getErrorMessage(field, detail),
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
+            throwValidationException(field, detail);
         }
         SirenDTO sirenDTO = sirenDTOOptional.get();
 
@@ -338,12 +376,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 field = format("lignesAdressage[%s].informationAdressage.siret", index);
                 detail = "Il n'existe pas de Siret actif avec la valeur siret donnée.";
 
-                throw new AnnuaireException(
-                    "Method argument not valid",
-                    Status.BAD_REQUEST,
-                    getErrorMessage(field, detail),
-                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                );
+                throwValidationException(field, detail);
             }
             SiretDTO siretDTO = siretDTOOptional.get();
 
@@ -352,12 +385,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 field = format("lignesAdressage[%s].informationAdressage.siret", index);
                 detail = "Le SIRET fourni ne correspond pas au SIREN indiqué.";
 
-                throw new AnnuaireException(
-                    "Method argument not valid",
-                    Status.BAD_REQUEST,
-                    getErrorMessage(field, detail),
-                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                );
+                throwValidationException(field, detail);
             }
         }
 
@@ -372,7 +400,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             if (routingCodeDTOOptional.isEmpty()) {
                 listCodesRoutagesOptional =
                     Optional
-                        .ofNullable(codesRoutage)
+                        .ofNullable(dto.getCodesRoutage())
                         .map(list ->
                             list
                                 .parallelStream()
@@ -390,12 +418,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                     detail =
                         "Il n'existe pas de RoutingCode actif ni dans la base de donnée ni dans la liste codesRoutage fournie avec la valeur identifiantRoutage donnée.";
 
-                    throw new AnnuaireException(
-                        "Method argument not valid",
-                        Status.BAD_REQUEST,
-                        getErrorMessage(field, detail),
-                        ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                    );
+                    throwValidationException(field, detail);
                 }
             }
 
@@ -407,12 +430,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             if (!routingCodeMismatch) {
                 field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
                 detail = "Le identifiantRoutage fourni ne correspond pas au Siret indiqué.";
-                throw new AnnuaireException(
-                    "Method argument not valid",
-                    Status.BAD_REQUEST,
-                    getErrorMessage(field, detail),
-                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                );
+                throwValidationException(field, detail);
             }
         }
 
@@ -435,12 +453,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
                         detail = "La ligne d'adresse doit être unique pour la période et la combinaison données.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
                     break;
                 }
@@ -459,12 +472,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         field = "lignesAdressage[%s]"; // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas modifier une ligne d'adresse qui n'existe pas.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
 
                     AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
@@ -475,12 +483,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         detail =
                             "Il n'est pas possible de modifier la date de fin d'une ligne d'adressage qui possède déjà une date de fin.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
 
                     // 9.2.3. Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
@@ -488,26 +491,21 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         field = format("lignesAdressage[%s].periodeEffet.dateFinEffet", index);
                         detail = "La nouvelle dateFinEffet doit être supérieure à dateDebutEffet et à la date du jour.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
 
                     // 9.2.4. Checks whether the platform can be updated based on the `dateDebutEffet`.
-                    if (!validatorService.isAbleToUpdatePlatform(addressLineDTO, obj.getInformationAdressage().getMatriculePlateforme())) {
+                    if (
+                        !validatorService.isAbleToUpdatePlatform(
+                            addressLineDTO.getEffectBeginDate(),
+                            obj.getInformationAdressage().getMatriculePlateforme()
+                        )
+                    ) {
                         field = format("lignesAdressage[%s].informationAdressage.matriculePlateforme", index);
                         detail =
                             "Il n'est pas possible de modifier la plateforme d'une ligne d'adressage dont la date de début est déjà passée.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
 
                     break;
@@ -527,27 +525,17 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                         field = format("lignesAdressage[%s]", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas supprimer une ligne d'adresse qui n'existe pas.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
 
                     AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
 
                     // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
-                    if (!validatorService.isAbleToDelete(addressLineDTO)) {
+                    if (!validatorService.isAbleToDeleteAddressLine(addressLineDTO.getEffectBeginDate())) {
                         field = format("lignesAdressage[%s].periodeEffet.dateDebutEffet", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "Il n'est pas possible de supprimer une ligne d'adressage dont la DateDebut est antérieure à aujourd'hui.";
 
-                        throw new AnnuaireException(
-                            "Method argument not valid",
-                            Status.BAD_REQUEST,
-                            getErrorMessage(field, detail),
-                            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                        );
+                        throwValidationException(field, detail);
                     }
                     break;
                 }
