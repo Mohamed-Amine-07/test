@@ -17,6 +17,7 @@ import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOr
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
@@ -547,6 +548,20 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
     }
 
+    private void checkExisitingRoutingCodeWithInstanceID(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO){
+        Optional<RoutingCodeDTO> existingRoutingCodeDto = this.findOne(requestFlux14RoutingCodeDTO.getIdInstance());
+        if(existingRoutingCodeDto.isPresent() &&
+            !existingRoutingCodeDto.get().getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage())
+            && !existingRoutingCodeDto.get().getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
+        ){
+            throw new AnnuaireException("Instance id est déja lié a une autre code Routage",
+                ENTITY_NAME,
+                "RoutingCodeAlreadyExists",
+                Status.UNPROCESSABLE_ENTITY);
+
+        }
+    }
+
     @Override
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
         // Verify the SIRET and ensure it exists
@@ -557,6 +572,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
 
         SiretDTO siretDTO = siretToCheckOpt.get();
+        checkExisitingRoutingCodeWithInstanceID(requestFlux14RoutingCodeDTO);
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
         routingCodeDTO.setRoutingCodeType(TYPE_IDENTIFIANT_ROUTAGE_CODE);
 

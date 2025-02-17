@@ -19,6 +19,7 @@ import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisCh
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.*;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
@@ -235,7 +236,20 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
     }
+    private void checkExisitingAdressLineWithInstanceID(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO){
+        Optional<AddressLineDTO> existingAddressLineDTO = this.findOne(requestFlux14AdresseLigneDTO.getIdInstance());
+        if(existingAddressLineDTO.isPresent() &&
+            !existingAddressLineDTO.get().getAddressLineID().equals(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage())
+        &&!existingAddressLineDTO.get().getEffectBeginDate().equals(
+            LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter))
+        ){
+            throw new AnnuaireException("Instance id est déja lié a une autre ligne adressage",
+                ENTITY_NAME,
+                "AdressLigneAlreadyExists",
+                Status.UNPROCESSABLE_ENTITY);
 
+        }
+    }
     @Override
     public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
         validateRequestForAdresseLine(
@@ -248,7 +262,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
             Boolean.FALSE
         );
-
+        checkExisitingAdressLineWithInstanceID(requestFlux14AdresseLigneDTO);
         LocalDate adressLineBeginDate = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
         Optional<AddressLineDTO> exisitingAddressLineDTO =
             this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(
