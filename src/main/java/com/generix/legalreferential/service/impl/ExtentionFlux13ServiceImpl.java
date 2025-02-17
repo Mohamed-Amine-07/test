@@ -48,20 +48,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final ExtentionFlux13ValidatorService extentionFlux13ValidatorService;
 
-    private final SirenService sirenService;
-
     private static final String FILE_NAME_PATH = "flux13_%s_%s_%s.xml";
 
     ExtentionFlux13ServiceImpl(
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
-        ExtentionFlux13ValidatorService extentionFlux13ValidatorService,
-        SirenService sirenService
+        ExtentionFlux13ValidatorService extentionFlux13ValidatorService
     ) {
         this.trackingService = trackingService;
         this.sftpServiceConfiguration = sftpServiceConfiguration;
         this.extentionFlux13ValidatorService = extentionFlux13ValidatorService;
-        this.sirenService = sirenService;
     }
 
     /**
