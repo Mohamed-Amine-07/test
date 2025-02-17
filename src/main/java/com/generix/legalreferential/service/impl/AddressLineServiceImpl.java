@@ -53,6 +53,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Direction;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
@@ -699,7 +701,7 @@ public class AddressLineServiceImpl implements AddressLineService {
      * and address suffix. The method delegates the search to the repository and then maps the result to a DTO.
      *
      * @param siren The Siren number associated with the address line. This value must not be null and should be a valid Siren number.
-     * @param dateDebutEffet The effect begin date of the address line. This value must not be null and should follow the required date format.
+     * @param dateDebutEffetStr The effect begin date of the address line. This value must not be null and should follow the required date format.
      * @param siret The Siret number associated with the address line (optional).
      * @param identifiantRoutage The routing code identifier associated with the address line (optional).
      * @param suffix The suffix of the address line (optional).
@@ -720,6 +722,17 @@ public class AddressLineServiceImpl implements AddressLineService {
         return addressLineRepository
             .findBySirenDateDebutEffetSiretIdentiRoutageSuffix(siren, dateDebutEffet, siret, identifiantRoutage, suffix)
             .map(this.addressLineMapper::toDto);
+    }
+
+    @Override
+    public List<String> getUserRoles() {
+        return SecurityContextHolder
+            .getContext()
+            .getAuthentication()
+            .getAuthorities()
+            .stream()
+            .map(GrantedAuthority::getAuthority)
+            .collect(Collectors.toList());
     }
 
     private AnnuaireException extractDetailsFromFeignException(FeignException e) {

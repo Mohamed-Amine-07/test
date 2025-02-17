@@ -1,5 +1,7 @@
 package com.generix.legalreferential.web.rest;
 
+import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
+
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
@@ -37,6 +39,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -293,6 +297,13 @@ public class AnnuaireAddressLineResource {
 
         addressLineResponse.setRecherche(addressLineRequest);
         if (addressLineResponse.getNombre_total_resultats() <= addressLineRequest.getLimite()) {
+            List<String> roles = addressLineService.getUserRoles();
+
+            if (roles.contains(LEGALREF_CUSTOMER)) {
+                if (addressLineResponse.getResultats() != null) {
+                    addressLineResponse.getResultats().forEach(annuaireAddressLineDTO -> annuaireAddressLineDTO.setPlateforme(null));
+                }
+            }
             return ResponseEntity.ok().body(addressLineResponse);
         } else {
             return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(addressLineResponse);
@@ -569,6 +580,13 @@ public class AnnuaireAddressLineResource {
 
         Optional<AnnuaireAddressLineDTO> addressLineDTO =
             this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure);
+        List<String> roles = addressLineService.getUserRoles();
+
+        if (roles.contains(LEGALREF_CUSTOMER)) {
+            if (addressLineDTO.isPresent()) {
+                addressLineDTO.get().setPlateforme(null);
+            }
+        }
         return ResponseUtil.wrapOrNotFound(addressLineDTO);
     }
 
