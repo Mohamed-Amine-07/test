@@ -102,6 +102,5 @@ public interface RoutingCodeService {
 
     RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO);
 
-    Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret);
-
+    Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID, String siret);
 }

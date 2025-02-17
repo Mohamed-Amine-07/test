@@ -4,7 +4,6 @@ import com.generix.legalreferential.domain.RoutingCode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -22,8 +21,6 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
     Long findMaxInstanceID();
 
     Optional<RoutingCode> findByInstanceID(Long idInstance);
-
-
 
     @Query(
         value = "SELECT rout.* FROM routing_code rout " +
@@ -54,19 +51,14 @@ public interface RoutingCodeRepository extends JpaRepository<RoutingCode, Long>,
     )
     Optional<RoutingCode> findRoutingCodeWithSiretRoutingCodeID(String routingCodeId, String siret, LocalDate dateObservation);
 
-
     @Query(
         value = "SELECT rout.*" +
-            "FROM routing_code rout " +
-            "LEFT JOIN siret st ON rout.fk_routing_code_siret_instance_id = st.instance_id " +
-            "WHERE rout.routing_code_id = ?1 AND st.siret = ?2",
+        "FROM routing_code rout " +
+        "LEFT JOIN siret st ON rout.fk_routing_code_siret_instance_id = st.instance_id " +
+        "WHERE rout.routing_code_id = ?1 AND st.siret = ?2",
         nativeQuery = true
     )
     Optional<RoutingCode> findRoutingCodeByRoutingCodeIDAndSiret(String routingCodeId, String siret);
 
-
-
     List<RoutingCode> findByFkRoutingCodeSiretInstanceID(Long instanceId);
-
-
 }

@@ -7,7 +7,10 @@ import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.RequestStatus;
-import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.ExtentionFlux13Service;
+import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
@@ -66,10 +69,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
         ExtentionFlux13ValidatorService extentionFlux13ValidatorService,
-        AddressLineService addressLineService,
         SirenService sirenService,
-        SiretService siretService,
-        RoutingCodeService routingCodeService,
         DemandeResponseDtoMapper demandeResponseDtoMapper
     ) {
         this.trackingService = trackingService;

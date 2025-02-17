@@ -60,13 +60,14 @@ public class SirenServiceImpl implements SirenService {
 
     private final SiretRepository siretRepository;
 
-
     public SirenServiceImpl(
         SirenRepository sirenRepository,
         SirenMapper sirenMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
         RequestSirenMapper requestSirenMapper,
-        AddressLineRepository addressLineRepository, SiretRepository siretRepository) {
+        AddressLineRepository addressLineRepository,
+        SiretRepository siretRepository
+    ) {
         this.sirenRepository = sirenRepository;
         this.sirenMapper = sirenMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
@@ -202,7 +203,7 @@ public class SirenServiceImpl implements SirenService {
 
     private void updateRelatedAddressLinesAndSiret(Long idInstance, SirenDTO sirenDTO) {
         Siren siren = this.sirenMapper.toEntity(sirenDTO);
-       // update addressLines
+        // update addressLines
         List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineSirenInstanceID(idInstance);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLineSiren(siren));
         addressLineRepository.saveAll(addressLines);
@@ -210,21 +211,20 @@ public class SirenServiceImpl implements SirenService {
         List<Siret> sirets = siretRepository.findByFkSiretSirenInstanceID(idInstance);
         sirets.forEach(siret -> siret.setFkSiretSiren(siren));
         siretRepository.saveAll(sirets);
-
     }
 
-    public void checkExistingSiren(SirenDTO sirenDTO){
+    public void checkExistingSiren(SirenDTO sirenDTO) {
         Optional<SirenDTO> existingSirenDto = this.findBySiren(sirenDTO.getSiren());
         save(sirenDTO);
         if (existingSirenDto.isPresent() && !existingSirenDto.get().getInstanceID().equals(sirenDTO.getInstanceID())) {
-            updateRelatedAddressLinesAndSiret(existingSirenDto.get().getInstanceID(),sirenDTO);
+            updateRelatedAddressLinesAndSiret(existingSirenDto.get().getInstanceID(), sirenDTO);
             Siren existingSiren = this.sirenMapper.toEntity(existingSirenDto.get());
             existingSiren.setPkAddressLines(null);
             existingSiren.setPkSirets(null);
             sirenRepository.save(existingSiren);
             delete(existingSiren.getInstanceID());
         }
-        }
+    }
 
     public SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO) {
         SirenDTO sirenDTO = requestSirenMapper.toSirenDTO(requestFlux14SirenDTO);

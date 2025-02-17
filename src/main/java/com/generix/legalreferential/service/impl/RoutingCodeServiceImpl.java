@@ -153,9 +153,9 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret) {
+    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID, String siret) {
         log.debug("Request to get RoutingCode : {}", routingCodeID);
-        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID,siret).map(routingCodeMapper::toDto);
+        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID, siret).map(routingCodeMapper::toDto);
     }
 
     @Override
@@ -573,7 +573,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
-        Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(),siretDTO.getSiret());
+        Optional<RoutingCodeDTO> existingRoutingCodeOpt =
+            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret());
 
         RoutingCodeDTO updatedRoutingCodeDTO;
 
@@ -605,15 +606,15 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return save(updatedRoutingCodeDTO);
     }
 
-
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
         this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID())
             .ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
-                () -> { throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND); }
+                () -> {
+                    throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);
+                }
             );
     }
-
 
     private RoutingCodeDTO updateFieldsRetainingOldValues(RoutingCodeDTO source, RoutingCodeDTO target) {
         RoutingCodeDTO updatedTarget = new RoutingCodeDTO();

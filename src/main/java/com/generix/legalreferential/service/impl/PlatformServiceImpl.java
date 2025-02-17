@@ -12,7 +12,6 @@ import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14Platf
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
-
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -38,15 +37,14 @@ public class PlatformServiceImpl implements PlatformService {
 
     private final AddressLineRepository addressLineRepository;
 
-
-
     private final RequestPlatformMapper requestPlatformMapper;
 
     public PlatformServiceImpl(
         PlatformRepository platformRepository,
         PlatformMapper platformMapper,
         SirenService sirenService,
-        AddressLineRepository addressLineRepository, RequestPlatformMapper platformFlux14Mapper
+        AddressLineRepository addressLineRepository,
+        RequestPlatformMapper platformFlux14Mapper
     ) {
         this.platformRepository = platformRepository;
         this.platformMapper = platformMapper;
@@ -159,8 +157,6 @@ public class PlatformServiceImpl implements PlatformService {
             existingPlatform.setPkAddressLines(null);
             platformRepository.save(existingPlatform); // Saving the cleared entity
             platformRepository.deleteById(existing.getInstanceID());
-
-
         } else {
             // Create new platform
             updatedPlatform = platformRepository.save(platformMapper.toEntity(platformDTO));
@@ -168,7 +164,6 @@ public class PlatformServiceImpl implements PlatformService {
 
         return requestPlatformMapper.toPlatformDTO(updatedPlatform);
     }
-
 
     private void handlePlatformDeletion(PlatformDTO platformDTO) {
         this.findByMatricule(platformDTO.getPlatformMatricule())
@@ -183,11 +178,9 @@ public class PlatformServiceImpl implements PlatformService {
             );
     }
 
-
-        private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
+    private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
         List<AddressLine> addressLines = addressLineRepository.findByFkAddressLinePlatformInstanceID(instanceID);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLinePlatform(updatedPlatform));
         addressLineRepository.saveAll(addressLines);
     }
-
 }
