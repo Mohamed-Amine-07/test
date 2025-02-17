@@ -37,6 +37,7 @@ public final class Constants {
 
     public static final String OPENAPI_ORDER_EXTENTION = "x-order-property";
     public static final String OPENAPI_ORDER_PROPERTY = "order";
+    public static final String LEGALREF_CUSTOMER = "LEGALREF_CUSTOMER";
 
     private Constants() {}
 }

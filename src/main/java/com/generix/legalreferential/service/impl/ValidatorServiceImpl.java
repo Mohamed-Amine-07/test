@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.AddressLineDTO;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -220,13 +220,13 @@ public class ValidatorServiceImpl implements ValidatorService {
      * <p>This method queries the database to determine whether an address line record exists for the specified
      * period and combination of SIREN, suffix, SIRET, routing code, and platform matricule.
      *
-     * @param siren                the SIREN number (nullable)
-     * @param suffixe              the address suffix (nullable)
-     * @param siret                the SIRET number (nullable)
-     * @param routingCode          the routing code (nullable)
-     * @param startDate            the start date of the validity period (nullable)
-     * @param endDate              the end date of the validity period (nullable)
-     * @param matriculePlateforme  the platform matricule (nullable)
+     * @param siren               the SIREN number (nullable)
+     * @param suffixe             the address suffix (nullable)
+     * @param siret               the SIRET number (nullable)
+     * @param routingCode         the routing code (nullable)
+     * @param startDate           the start date of the validity period (nullable)
+     * @param endDate             the end date of the validity period (nullable)
+     * @param matriculePlateforme the platform matricule (nullable)
      * @return {@code true} if an address line already exists, {@code false} otherwise
      */
     @Override
@@ -244,8 +244,8 @@ public class ValidatorServiceImpl implements ValidatorService {
         LocalDate end = Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter);
 
         // Determine which values should be used based on null conditions
-        String sirenOrNull = !Objects.isNull(siret) ? siren : null;
-        String siretOrNull = !Objects.isNull(routingCode) ? siret : null;
+        String sirenOrNull = Objects.isNull(siret) ? siren : null;
+        String siretOrNull = Objects.isNull(routingCode) ? siret : null;
 
         // Query the database to check if a matching address line exists
         return !addressLineService.isUniqueForPeriod(sirenOrNull, suffixe, siretOrNull, routingCode, start, end, matriculePlateforme);
@@ -257,13 +257,13 @@ public class ValidatorServiceImpl implements ValidatorService {
      * <p>If `dateFin` is provided (not null), this method verifies whether the existing
      * address line (`annuaireAddressLineDTO`) already has a `dateFinEffet` set.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the current `dateFinEffet` (must not be null)
-     * @param dateFin                the new `dateFin` being updated (nullable)
+     * @param addressLineDTO the address line DTO containing the current `dateFinEffet` (must not be null)
+     * @param dateFin        the new `dateFin` being updated (nullable)
      * @return {@code true} if `dateFin` is not null and `annuaireAddressLineDTO` has a `dateFinEffet`, {@code false} otherwise.
      */
     @Override
-    public boolean hasOldDateFinWhenUpdatingDateFin(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFin) {
-        return dateFin != null && annuaireAddressLineDTO != null && annuaireAddressLineDTO.getDateFinEffet() != null;
+    public boolean hasOldDateFinWhenUpdatingDateFin(AddressLineDTO addressLineDTO, String dateFin) {
+        return dateFin != null && addressLineDTO != null && addressLineDTO.getEffectEndDate() != null;
     }
 
     /**
@@ -272,17 +272,17 @@ public class ValidatorServiceImpl implements ValidatorService {
      * <p>If `dateFinStr` is provided (not null) and `dateDebutEffet` in the given address line DTO is also not null,
      * this method verifies that `dateDebutEffet` is before `dateFinStr`, and that `dateFinStr` is after today's date.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
-     * @param dateFinStr                the new `dateFinStr` being updated (nullable)
+     * @param addressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param dateFinStr     the new `dateFinStr` being updated (nullable)
      * @return {@code true} if the date range is valid (i.e., `dateDebutEffet` is before `dateFinStr`, and `dateFinStr` is in the future),
-     *         {@code false} otherwise.
+     * {@code false} otherwise.
      */
     @Override
-    public boolean isNewDateFinValidWhenUpdating(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFinStr) {
-        if (dateFinStr != null && annuaireAddressLineDTO != null && annuaireAddressLineDTO.getDateDebutEffet() != null) {
+    public boolean isNewDateFinValidWhenUpdating(AddressLineDTO addressLineDTO, String dateFinStr) {
+        if (dateFinStr != null && addressLineDTO != null && addressLineDTO.getEffectBeginDate() != null) {
             LocalDate today = LocalDate.now();
             LocalDate dateFin = LocalDate.parse(dateFinStr);
-            return annuaireAddressLineDTO.getDateDebutEffet().isBefore(dateFin) && dateFin.isAfter(today);
+            return addressLineDTO.getEffectBeginDate().isBefore(dateFin) && dateFin.isAfter(today);
         }
         return true;
     }
@@ -293,15 +293,15 @@ public class ValidatorServiceImpl implements ValidatorService {
      * <p>If `platform` is provided (not null) and `dateDebutEffet` in the given address line DTO is also not null,
      * this method verifies that `dateDebutEffet` is after today's date.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
-     * @param platform               the platform being updated (nullable)
+     * @param dateDebut the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param platform  the platform being updated (nullable)
      * @return {@code true} if the platform can be updated, {@code false} otherwise.
      */
     @Override
-    public boolean isAbleToUpdatePlatform(AnnuaireAddressLineDTO annuaireAddressLineDTO, String platform) {
-        if (platform != null && annuaireAddressLineDTO != null && annuaireAddressLineDTO.getDateDebutEffet() != null) {
+    public boolean isAbleToUpdatePlatform(LocalDate dateDebut, String platform) {
+        if (platform != null && dateDebut != null) {
             LocalDate today = LocalDate.now();
-            return annuaireAddressLineDTO.getDateDebutEffet().isAfter(today);
+            return dateDebut.isAfter(today);
         }
         return true;
     }
@@ -311,14 +311,14 @@ public class ValidatorServiceImpl implements ValidatorService {
      *
      * <p>If the address line is provided, this method verifies that `dateDebutEffet` is after today's date.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param dateDebut the address line DTO containing the `dateDebutEffet` (must not be null)
      * @return {@code true} if the address line is able to be deleted (i.e., `dateDebutEffet` is after today), {@code false} otherwise.
      */
     @Override
-    public boolean isAbleToDelete(AnnuaireAddressLineDTO annuaireAddressLineDTO) {
-        if (annuaireAddressLineDTO != null) {
+    public boolean isAbleToDeleteAddressLine(LocalDate dateDebut) {
+        if (dateDebut != null) {
             LocalDate today = LocalDate.now();
-            return annuaireAddressLineDTO.getDateDebutEffet().isAfter(today);
+            return dateDebut.isAfter(today);
         }
         return false;
     }

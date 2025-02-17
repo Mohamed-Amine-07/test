@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service;
 
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import java.time.LocalDate;
 
 public interface ValidatorService {
     /**
@@ -160,7 +162,7 @@ public interface ValidatorService {
      * @param dateFin                the new `dateFin` being updated (nullable)
      * @return {@code true} if `dateFin` is not null and `annuaireAddressLineDTO` has a `dateFinEffet`, {@code false} otherwise.
      */
-    boolean hasOldDateFinWhenUpdatingDateFin(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFin);
+    boolean hasOldDateFinWhenUpdatingDateFin(AddressLineDTO annuaireAddressLineDTO, String dateFin);
 
     /**
      * Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
@@ -168,12 +170,12 @@ public interface ValidatorService {
      * <p>If `dateFinStr` is provided (not null) and `dateDebutEffet` in the given address line DTO is also not null,
      * this method verifies that `dateDebutEffet` is before `dateFinStr`, and that `dateFinStr` is after today's date.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param addressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
      * @param dateFinStr                the new `dateFinStr` being updated (nullable)
      * @return {@code true} if the date range is valid (i.e., `dateDebutEffet` is before `dateFinStr`, and `dateFinStr` is in the future),
      *         {@code false} otherwise.
      */
-    boolean isNewDateFinValidWhenUpdating(AnnuaireAddressLineDTO annuaireAddressLineDTO, String dateFinStr);
+    boolean isNewDateFinValidWhenUpdating(AddressLineDTO addressLineDTO, String dateFinStr);
 
     /**
      * Checks whether the platform can be updated based on the `dateDebutEffet`.
@@ -181,19 +183,19 @@ public interface ValidatorService {
      * <p>If `platform` is provided (not null) and `dateDebutEffet` in the given address line DTO is also not null,
      * this method verifies that `dateDebutEffet` is after today's date.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
-     * @param platform               the platform being updated (nullable)
+     * @param dateDebut the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param platform  the platform being updated (nullable)
      * @return {@code true} if the platform can be updated, {@code false} otherwise.
      */
-    boolean isAbleToUpdatePlatform(AnnuaireAddressLineDTO annuaireAddressLineDTO, String platform);
+    boolean isAbleToUpdatePlatform(LocalDate dateDebut, String platform);
 
     /**
      * Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
      *
      * <p>If the address line is provided, this method verifies that `dateDebutEffet` is after today's date.
      *
-     * @param annuaireAddressLineDTO the address line DTO containing the `dateDebutEffet` (must not be null)
+     * @param dateDebut the address line DTO containing the `dateDebutEffet` (must not be null)
      * @return {@code true} if the address line is able to be deleted (i.e., `dateDebutEffet` is after today), {@code false} otherwise.
      */
-    boolean isAbleToDelete(AnnuaireAddressLineDTO annuaireAddressLineDTO);
+    boolean isAbleToDeleteAddressLine(LocalDate dateDebut);
 }

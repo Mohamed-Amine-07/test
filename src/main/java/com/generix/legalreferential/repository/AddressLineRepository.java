@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -435,7 +436,6 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "LEFT JOIN al.fkAddressLineSiret siret " +
         "LEFT JOIN al.fkAddressLineRoutingCode routingCode " +
         "WHERE (?1 IS NULL OR siren.siren = ?1) " +
-        "AND al.fkAddressLinePlatform.platformMatricule = ?7 " +
         "AND (( ?2 IS NULL AND al.addressSuffix IS NULL ) OR ( ?2 IS NOT NULL AND al.addressSuffix = ?2 ))" +
         "AND (?3 IS NULL OR siret.siret = ?3) " +
         "AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
@@ -461,5 +461,44 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     Optional<AddressLine> findByAddressLineIDAndEffectBeginDate(String addressLineID, LocalDate effectBeginDate);
 
-    List<AddressLine> findByFkAddressLineRoutingCode_InstanceID(Long instanceId);
+    List<AddressLine> findByFkAddressLineRoutingCodeInstanceID(Long instanceId);
+
+    List<AddressLine> findByFkAddressLinePlatformInstanceID(Long instanceId);
+
+    List<AddressLine> findByFkAddressLineSirenInstanceID(Long instanceId);
+
+    List<AddressLine> findByFkAddressLineSiretInstanceID(Long instanceId);
+
+    /**
+     * Finds an {@link AddressLine} by the provided criteria including Siren, effect begin date, Siret, routing identifier,
+     * and address suffix. The method applies different conditions based on the non-null values of the parameters.
+     *
+     * @param siren The Siren number associated with the address line.
+     * @param dateDebutEffet The effect begin date of the address line.
+     * @param siret The Siret number associated with the address line (optional).
+     * @param identifiantRoutage The routing code identifier associated with the address line (optional).
+     * @param suffix The suffix of the address line (optional).
+     * @return The {@link Optional<AddressLine>} matching the criteria, or null if no matching address line is found.
+     */
+    @Query(
+        "SELECT a FROM AddressLine a " +
+        "LEFT JOIN a.fkAddressLineSiren s " +
+        "LEFT JOIN a.fkAddressLineSiret si " +
+        "LEFT JOIN a.fkAddressLineRoutingCode r " +
+        "WHERE (" +
+        "   (a.fkAddressLineSiren IS NOT NULL AND a.fkAddressLineSiret IS NULL AND a.fkAddressLineRoutingCode IS NULL AND :suffix IS NULL AND :siren IS NOT NULL AND s.siren = :siren) " +
+        "   OR (a.fkAddressLineSiren IS NOT NULL AND a.fkAddressLineSiret IS NULL AND a.fkAddressLineRoutingCode IS NULL AND :suffix IS NOT NULL AND :siren IS NOT NULL AND s.siren = :siren AND a.addressSuffix = :suffix) " +
+        "   OR (a.fkAddressLineSiren IS NULL AND a.fkAddressLineSiret IS NOT NULL AND a.fkAddressLineRoutingCode IS NULL AND :suffix IS NULL AND :siret IS NOT NULL AND si.siret = :siret) " +
+        "   OR (a.fkAddressLineSiren IS NULL AND a.fkAddressLineSiret IS NULL AND a.fkAddressLineRoutingCode IS NOT NULL AND :suffix IS NULL AND :identifiantRoutage IS NOT NULL AND r.routingCodeID = :identifiantRoutage) " +
+        ") " +
+        "AND a.nature = 'D' " +
+        "AND a.effectBeginDate = :dateDebutEffet"
+    )
+    Optional<AddressLine> findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
+        @Param("siren") String siren,
+        @Param("dateDebutEffet") LocalDate dateDebutEffet,
+        @Param("siret") String siret,
+        @Param("identifiantRoutage") String identifiantRoutage,
+        @Param("suffix") String suffix
+    );
 }
