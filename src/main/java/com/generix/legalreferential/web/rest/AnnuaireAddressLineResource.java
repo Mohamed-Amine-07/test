@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
@@ -290,7 +291,22 @@ public class AnnuaireAddressLineResource {
         )
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity searchAddressDetails(@RequestBody(required = true) AnnuaireAddressLineRequest addressLineRequest) {
+    public ResponseEntity searchAddressDetails(
+        @RequestBody(required = true) AnnuaireAddressLineRequest addressLineRequest,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
+
+    ) {
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address Line with requestId {}" , requestId);
         validationRequest(addressLineRequest);
 
         AnnuaireAddressLineResponse addressLineResponse = this.addressLineService.searchByCriteria(addressLineRequest);
@@ -444,8 +460,20 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         ) List<String> rattachements,
-        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest
+        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to create new Address Line with requestId {}" , requestId);
         addressLineService.validateRequestForAdresseLine(
             createAdresseLineRequest.getInformationAdressage().getSiren(),
             createAdresseLineRequest.getInformationAdressage().getSiret(),
@@ -570,10 +598,22 @@ public class AnnuaireAddressLineResource {
             "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId =  RequestIdAspect.getRequestId();
         this.log.debug(
-                "REST request getAddressLineByIdent by identifiant-adressage: {}, {}, {}, {}",
+                "REST request getAddressLineByIdent by identifiant-adressage with requestId : {} ,{}, {}, {}, {}",
+                requestId,
                 identifiantAdressage,
                 dateObservation,
                 inclure,
@@ -687,8 +727,20 @@ public class AnnuaireAddressLineResource {
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
-        ) Long idInstance
+        ) Long idInstance,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to delete Address Line with requestId {}: and instanceId :{}" , requestId, idInstance);
         addressLineService.deleteAnnuaireAddresseLine(language, idInstance);
         log.info("Annuaire address line deleted successfully.");
         return ResponseEntity.noContent().build();
@@ -771,8 +823,21 @@ public class AnnuaireAddressLineResource {
             "Available values : identifiantAdressage, siren, siret, suffixeAdressage, dateDerniereModification, dateCreation, dateFinEffet, modifieePar, dateDebutEffet, creePar, idInstance, plateforme\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AdresseLineFielsToDisplay.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address line with requestId {}" , requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AdresseLineFielsToDisplay.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -877,8 +942,21 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody
+        @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to patch Address line with requestId {}" , requestId);
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,
@@ -981,8 +1059,21 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLinePutRequestBody updateBody
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
+
     ) {
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to update Address line with requestId {}" , requestId);
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,
