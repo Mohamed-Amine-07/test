@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/api/v2/siren")
+@RequestMapping("/v1/siren")
 @Tag(
     name = "Siren",
     description = "Entreprise par numéro de Siren",

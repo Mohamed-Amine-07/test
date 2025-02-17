@@ -40,7 +40,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/api/v2/siret")
+@RequestMapping("/v1/siret")
 @Tag(
     name = "Siret",
     description = "Établissement par numéro de Siret",

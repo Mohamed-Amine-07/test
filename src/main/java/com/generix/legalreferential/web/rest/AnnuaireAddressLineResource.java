@@ -46,7 +46,7 @@ import tech.jhipster.web.util.ResponseUtil;
 import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
 
 @RestController
-@RequestMapping("/api/v2/ligne-annuaire")
+@RequestMapping("/v1/ligne-annuaire")
 @Tag(
     name = "Ligne annuaire",
     description = "Ligne annuaire",

@@ -43,7 +43,7 @@ import org.zalando.problem.Status;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/api/v2/code-routage")
+@RequestMapping("/v1/code-routage")
 @Tag(
     name = "Annuaire code routage",
     description = "Annuaire code routage",
