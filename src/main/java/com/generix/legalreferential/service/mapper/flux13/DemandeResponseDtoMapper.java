@@ -18,6 +18,15 @@ import org.mapstruct.Named;
 
 @Mapper(componentModel = "spring")
 public interface DemandeResponseDtoMapper {
+    /**
+     * Converts a {@link Blob} object to an {@link AnnuaireActualisationRequestDTO} instance.
+     *
+     * @param blob the {@link Blob} to be converted; can be {@code null}
+     * @return an {@link AnnuaireActualisationRequestDTO} object if conversion is successful,
+     *         or {@code null} if the input blob is {@code null}
+     * @throws RuntimeException if there is an error during conversion, such as reading the blob
+     *                          or deserializing the JSON content
+     */
     @Named("blobToAnnuaireActualisationRequestDTO")
     default AnnuaireActualisationRequestDTO blobToAnnuaireActualisationRequestDTO(Blob blob) {
         if (blob == null) {
