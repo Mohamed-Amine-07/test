@@ -56,7 +56,7 @@ public class PlatformResourceIT {
     private static final PlatformType DEFAULT_PLATFORM_TYPE = PlatformType.PPF;
     private static final PlatformType UPDATED_PLATFORM_TYPE = PlatformType.PDP;
 
-    private static final Statut DEFAULT_PLATFORM_STATUS = Statut.A ;
+    private static final Statut DEFAULT_PLATFORM_STATUS = Statut.A;
     private static final Statut UPDATED_PLATFORM_STATUS = Statut.I;
 
     private static final String DEFAULT_PLATFORM_SIREN = "AAAAAAAAAA";
@@ -230,6 +230,7 @@ public class PlatformResourceIT {
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeCreate);
     }
+
     @Test
     @Transactional
     void checkPlatformTypeIsRequired() throws Exception {

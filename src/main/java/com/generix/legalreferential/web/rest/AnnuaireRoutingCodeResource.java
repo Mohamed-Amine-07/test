@@ -1,16 +1,23 @@
 package com.generix.legalreferential.web.rest;
 
+import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+
+import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeInclureInSiretAndSiren;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -18,6 +25,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,18 +38,21 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.zalando.problem.Status;
 import tech.jhipster.web.util.ResponseUtil;
-
-import javax.validation.Valid;
-import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v2/code-routage")
-@Tag(name = "Annuaire code routage", description = "Annuaire code routage")
+@Tag(
+    name = "Annuaire code routage",
+    description = "Annuaire code routage",
+    extensions = {
+        @Extension(
+            name = Constants.OPENAPI_ORDER_EXTENTION,
+            properties = { @ExtensionProperty(name = Constants.OPENAPI_ORDER_PROPERTY, value = "3") }
+        ),
+    }
+)
 public class AnnuaireRoutingCodeResource {
 
     private final Logger log = LoggerFactory.getLogger(AnnuaireAddressLineResource.class);
@@ -45,17 +61,14 @@ public class AnnuaireRoutingCodeResource {
     public AnnuaireRoutingCodeResource(RoutingCodeService routingCodeService) {
         this.routingCodeService = routingCodeService;
     }
+
     @PostMapping
-    @Operation(
-        summary = "Créer un code routage",
-        description = "Créer un code routage."
-    )
+    @Operation(summary = "Créer un code routage", description = "Créer un code routage.")
     @ApiResponses(
         value = {
             @ApiResponse(
                 responseCode = "201",
-                description = "\t\n" +
-                    "Une nouvelle ressource a été créée.",
+                description = "\t\n" + "Une nouvelle ressource a été créée.",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireCodeRoutageResponse.class))
             ),
             @ApiResponse(
@@ -117,25 +130,31 @@ public class AnnuaireRoutingCodeResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
                     ),
                 }
             ),
         }
     )
-
     public ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr") String language,
         @RequestHeader(value = "PPF-Rattachements", required = false) List<String> rattachements,
-        @Valid @RequestBody AnnuaireCodeRoutageRequest request) {
-        routingCodeService.validateRequestRoutingcode(request.getSiret(),request.getTypeIdentifiantRoutage(),request.getIdentifiantRoutage(),false,null);
-        AnnuaireCodeRoutageResponse response = routingCodeService.createAnnuaireCodeRoutage(request);
+        @Valid @RequestBody AnnuaireCodeRoutageRequest request
+    ) {
+        routingCodeService.validateRequestRoutingcode(
+            request.getSiret(),
+            request.getTypeIdentifiantRoutage(),
+            request.getIdentifiantRoutage(),
+            false,
+            null
+        );
+        AnnuaireCodeRoutageResponse response = routingCodeService.createAnnuaireCodeRoutage(language, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -148,9 +167,7 @@ public class AnnuaireRoutingCodeResource {
         value = {
             @ApiResponse(
                 responseCode = "201",
-                description = "\t\n" +
-                    "\t\n" +
-                    "Retourne un code routage.",
+                description = "\t\n" + "\t\n" + "Retourne un code routage.",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireCodeRoutageRequest.class))
             ),
             @ApiResponse(
@@ -212,12 +229,12 @@ public class AnnuaireRoutingCodeResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
                     ),
                 }
@@ -226,36 +243,32 @@ public class AnnuaireRoutingCodeResource {
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED')")
     public ResponseEntity<AnnuaireCodeRoutageRequest> getCodeRoutageByIdInstance(
-    @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
-    @Parameter(
-        description = "Indique la langue dans laquelle la ressource est demandée.\n" +
-            "\n" +
-            "Available values : fr, en\n",
-        in = ParameterIn.QUERY,
-        schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
-    ) String language,
-    @PathVariable(name = "id-instance", required = true)
-    @Parameter(
-        description = "Correspond à l'id instance d’une unité légale.",
-        required = true,
-        in = ParameterIn.PATH,
-        schema = @Schema(type = "integer", format = "int64")
-    ) Long idInstance,
-    @RequestParam(value = "champs", required = false) @Parameter(
-        description = "Champs de la ressource code routage.\n" +
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
+            in = ParameterIn.QUERY,
+            schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
+        ) String language,
+        @PathVariable(name = "id-instance", required = true) @Parameter(
+            description = "Correspond à l'id instance d’une unité légale.",
+            required = true,
+            in = ParameterIn.PATH,
+            schema = @Schema(type = "integer", format = "int64")
+        ) Long idInstance,
+        @RequestParam(value = "champs", required = false) @Parameter(
+            description = "Champs de la ressource code routage.\n" +
             "\n" +
             "Available values : adresse, etatAdministratif, gestionEngagementJuridique, identifiantRoutage, libelleCodeRoutage, typeIdentifiantRoutage, natureEtablissement, siret",
-        in = ParameterIn.QUERY,
-        array = @ArraySchema(schema = @Schema(implementation =  AnnuaireCodeRoutageFields.class))
-        ) List<String> champs)
-    {
-            if (champs != null && !champs.isEmpty()) {
-                List<String> listAllFields = Arrays.stream(AnnuaireCodeRoutageFields.values()).map(Enum::toString).collect(Collectors.toList());
-                if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
-                    throw new BadRequestAlertException("One or More Champs is not defined", "RoutingCode", "champs");
-                }
+            in = ParameterIn.QUERY,
+            array = @ArraySchema(schema = @Schema(implementation = AnnuaireCodeRoutageFields.class))
+        ) List<String> champs
+    ) {
+        if (champs != null && !champs.isEmpty()) {
+            List<String> listAllFields = Arrays.stream(AnnuaireCodeRoutageFields.values()).map(Enum::toString).collect(Collectors.toList());
+            if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
+                throw new BadRequestAlertException("One or More Champs is not defined", "RoutingCode", "champs");
             }
-        AnnuaireCodeRoutageRequest codeRoutageRequest = routingCodeService.getCodeRoutageByIdInstance(idInstance ,champs);
+        }
+        AnnuaireCodeRoutageRequest codeRoutageRequest = routingCodeService.getCodeRoutageByIdInstance(idInstance, champs);
 
         if (codeRoutageRequest != null) {
             return ResponseEntity.ok(codeRoutageRequest);
@@ -264,29 +277,19 @@ public class AnnuaireRoutingCodeResource {
         }
     }
 
-
-
     @PutMapping("/code-routage/{id-instance}")
-    @Operation(
-        summary = "Modifier un code-routage pour une Entité",
-        description = "Mettre à jour un code-routage privé."
-    )
-
+    @Operation(summary = "Modifier un code-routage pour une Entité", description = "Mettre à jour un code-routage privé.")
     @ApiResponses(
         value = {
             @ApiResponse(
                 responseCode = "201",
-                description = "\t\n" +
-                    "\t\n" +
-                    "Succès de la demande.\n",
+                description = "\t\n" + "\t\n" + "Succès de la demande.\n",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireCodeRoutageResponse.class))
             ),
-
             @ApiResponse(
                 responseCode = "206",
                 description = "Requête traitée sans erreur, mais avec un volume d'information réduit.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -347,12 +350,12 @@ public class AnnuaireRoutingCodeResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
                     ),
                 }
@@ -364,54 +367,52 @@ public class AnnuaireRoutingCodeResource {
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.",
             in = ParameterIn.HEADER,
-            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+            schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String language,
-
-        @RequestParam(value = "PPF-Rattachements", required = false)
-        @Parameter(
+        @RequestParam(value = "PPF-Rattachements", required = false) @Parameter(
             description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         ) List<String> rattachements,
-
         @PathVariable(name = "id-instance", required = true) @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-
-        @Valid @RequestBody AnnuaireCodeRoutageRequest updateBody) {
-
-        routingCodeService.validateRequestRoutingcode(updateBody.getSiret(),updateBody.getTypeIdentifiantRoutage(),updateBody.getIdentifiantRoutage(),true,idInstance);
-        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(idInstance, updateBody, rattachements);
+        @Valid @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
+    ) {
+        if (!updateBody.getTypeIdentifiantRoutage().equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
+            throw new AnnuaireException(
+                "Type Identifiant Routage doit être " + TYPE_IDENTIFIANT_ROUTAGE_CODE,
+                "Routing Code",
+                "TypeIdentifiantRoutage",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
+        AnnuaireCodeRoutageResponse updatedCodeRoutage = routingCodeService.updateCodeRoutage(
+            language,
+            idInstance,
+            updateBody,
+            rattachements
+        );
 
         return ResponseEntity.ok(updatedCodeRoutage);
     }
 
-
-
     @PatchMapping("/code-routage/{id-instance}")
-    @Operation(
-        summary = "Modifier un code-routage pour une Entité",
-        description = "Mettre à jour un code-routage privé."
-    )
-
+    @Operation(summary = "Modifier un code-routage pour une Entité", description = "Mettre à jour un code-routage privé.")
     @ApiResponses(
         value = {
             @ApiResponse(
                 responseCode = "201",
-                description = "\t\n" +
-                    "\t\n" +
-                    "Succès de la demande.\n",
+                description = "\t\n" + "\t\n" + "Succès de la demande.\n",
                 content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireCodeRoutageResponse.class))
             ),
-
             @ApiResponse(
                 responseCode = "206",
                 description = "Requête traitée sans erreur, mais avec un volume d'information réduit.",
                 content = @Content(schema = @Schema(implementation = Void.class))
-
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -472,12 +473,12 @@ public class AnnuaireRoutingCodeResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
                     ),
                 }
@@ -489,33 +490,25 @@ public class AnnuaireRoutingCodeResource {
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.",
             in = ParameterIn.HEADER,
-            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+            schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String language,
-
-        @RequestParam(value = "PPF-Rattachements", required = false)
-        @Parameter(
+        @RequestParam(value = "PPF-Rattachements", required = false) @Parameter(
             description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         ) List<String> rattachements,
-
         @PathVariable(name = "id-instance", required = true) @Parameter(
             description = "Correspond à l'id instance d’une unité légale.",
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-
-        @RequestBody AnnuaireCodeRoutageRequest updateBody) {
-
-        // Perform the update
-        AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(idInstance, updateBody, rattachements);
+        @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
+    ) {
+        AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(language, idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(pacthCodeRoutage);
     }
-
-
-
 
     @GetMapping("/siret:{siret}/code:{identifiant-routage}")
     @Operation(
@@ -527,7 +520,10 @@ public class AnnuaireRoutingCodeResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne un code routage.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireRoutingCodeWithSirenAndSiret.class))
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = AnnuaireRoutingCodeWithSirenAndSiret.class)
+                )
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -588,12 +584,12 @@ public class AnnuaireRoutingCodeResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
                     ),
                 }
@@ -602,7 +598,6 @@ public class AnnuaireRoutingCodeResource {
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
     public ResponseEntity getRoutingCodeByIdentAndSiret(
-
         @Parameter(
             name = "siret",
             description = "Correspond au numéro SIRET d’un établissement. <br>Example : 70204275500240"
@@ -617,35 +612,31 @@ public class AnnuaireRoutingCodeResource {
             pattern = "yyyy-MM-dd"
         ) LocalDate dateObservation,
         @RequestParam(value = "inclure", required = false) @Parameter(
-            description = "Relations à inclure dans la réponse.<br>" +
-                "Available values : siren, siret<br>",
+            description = "Relations à inclure dans la réponse.<br>" + "Available values : siren, siret<br>",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = RoutingCodeInclureInSiretAndSiren.class))
         ) List<String> inclure,
         @RequestParam(value = "champs", required = false) @Parameter(
             description = "Champs de la ressource code-routage.\n" +
-                "\n" +
-                "Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
+            "\n" +
+            "Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireCodeRoutageFields.class))
         ) List<String> champs
     ) {
         this.log.debug(
-            "REST request getRoutingCodeByIdentAndSiret by identifiant-routage and siret: {},{}, {}, {}, {}",
-            siret,
-            identifiantRoutage,
-            dateObservation,
-            inclure,
-            champs
-        );
+                "REST request getRoutingCodeByIdentAndSiret by identifiant-routage and siret: {},{}, {}, {}, {}",
+                siret,
+                identifiantRoutage,
+                dateObservation,
+                inclure,
+                champs
+            );
 
         Optional<AnnuaireRoutingCodeWithSirenAndSiret> routingCodeDto =
-            this.routingCodeService.findByIdentifiantRoutageAndSiret( siret,identifiantRoutage, dateObservation, champs, inclure);
+            this.routingCodeService.findByIdentifiantRoutageAndSiret(siret, identifiantRoutage, dateObservation, champs, inclure);
         return ResponseUtil.wrapOrNotFound(routingCodeDto);
     }
-
-
-
 
     @PostMapping("/recherche")
     @Operation(
@@ -657,12 +648,18 @@ public class AnnuaireRoutingCodeResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne la ou les code(s) routage correspondant(s) aux critère de recherche.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireRoutingCodeResponse.class))
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = SearchAnnuaireRoutingCodeResponse.class)
+                )
             ),
             @ApiResponse(
                 responseCode = "206",
                 description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireRoutingCodeResponse.class))
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = SearchAnnuaireRoutingCodeResponse.class)
+                )
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -723,12 +720,12 @@ public class AnnuaireRoutingCodeResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
                         )
                     ),
                 }
@@ -737,19 +734,13 @@ public class AnnuaireRoutingCodeResource {
     )
     @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
     public ResponseEntity<SearchAnnuaireRoutingCodeResponse> searchRoutingCode(
-        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false)
-        @Parameter(
-            description = "Indique la langue dans laquelle la ressource est demandée.\n" +
-                "\n" +
-                "Available values : fr, en\n" ,
+        @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
+            description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
             in = ParameterIn.QUERY,
-            schema = @Schema(type = "string", allowableValues = {"fr", "en"}, defaultValue = "fr")
+            schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String acceptLanguage,
-        @RequestBody
-        @Valid
-        @Parameter(description = "Critères de recherche") AnnuaireRoutingCodeFiltresDTO searchRequest
+        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireRoutingCodeFiltresDTO searchRequest
     ) {
-
         log.debug("REST request to search code routage: {}", searchRequest);
         SearchAnnuaireRoutingCodeResponse response = routingCodeService.searchByCriteria(searchRequest);
 
@@ -759,7 +750,4 @@ public class AnnuaireRoutingCodeResource {
             return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(response);
         }
     }
-
-
 }
-

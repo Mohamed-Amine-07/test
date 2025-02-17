@@ -40,3 +40,13 @@ tokenvalidator:
 application:
   csp:
     url_auth_server: staging_url
+  data:
+    local_out_directory: /c:/generyxWs/legalreferential/out
+    local_error_directory: /c:/generyxWs/legalreferential/error
+    sftp:
+      host: eu-central-1.sftpcloud.io
+      port: 22
+      username: b5cfeb967750452cafeecb0a09216378
+      password: 4Vj4RxjbY8ZNeacess8ts8JvF00c9Cz1
+      remote_directory: /flux13/in/
+  code: application_code

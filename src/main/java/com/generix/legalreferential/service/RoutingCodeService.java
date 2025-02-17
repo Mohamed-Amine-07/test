@@ -5,6 +5,7 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingC
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
+import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import java.time.LocalDate;
@@ -64,14 +65,23 @@ public interface RoutingCodeService {
      */
     void delete(Long id);
     Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
-
-    AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
+    AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(String language, AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
 
     AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance(Long idInstance, List<String> champs);
 
-    AnnuaireCodeRoutageResponse updateCodeRoutage(Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse updateCodeRoutage(
+        String language,
+        Long idInstance,
+        AnnuaireCodeRoutageUpdateRequest updateBody,
+        List<String> rattachements
+    );
 
-    AnnuaireCodeRoutageResponse patchCodeRoutage(Long idInstance, AnnuaireCodeRoutageRequest updateBody, List<String> rattachements);
+    AnnuaireCodeRoutageResponse patchCodeRoutage(
+        String language,
+        Long idInstance,
+        AnnuaireCodeRoutageUpdateRequest updateBody,
+        List<String> rattachements
+    );
 
     Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(
         String siret,
@@ -91,4 +101,7 @@ public interface RoutingCodeService {
     );
 
     RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO);
+
+    Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret);
+
 }

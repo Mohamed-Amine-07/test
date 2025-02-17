@@ -32,6 +32,14 @@ public final class Constants {
     public static final String ENTITY_TYPE = "entityType";
 
     public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "0224";
+    public static final String TYPE_IDENTIFIANT_SIREN = "0002";
+    public static final String TYPE_IDENTIFIANT_SIRET = "0009";
+
+    public static final String OPENAPI_ORDER_EXTENTION = "x-order-property";
+    public static final String OPENAPI_ORDER_PROPERTY = "order";
+    public static final String LEGALREF_CUSTOMER = "LEGALREF_CUSTOMER";
+
+
 
     private Constants() {}
 }

@@ -1,25 +1,50 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.generix.legalreferential.config.Patterns;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class Flux14InformationAdressageDTO implements Serializable {
+
     private static final long serialVersionUID = 1297957682455532844L;
 
     @NotNull
     private String identifiantAdressage;
 
-    @NotNull
+    @Pattern(regexp = Patterns.SIREN, message = "siren doit contenir exactement 9 chiffres")
+    @NotNull(message = "siren ne doit pas être null")
     private String sirenDestinataire;
 
+    @Pattern(regexp = Patterns.SIRET, message = "siret doit contenir exactement 14 chiffres")
     private String siretDestinataire;
+
+    @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
+    @Pattern(
+        regexp = Patterns.REGEX_ALPHANUMERIC_EXTENDED,
+        message = "identifiantRoutage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
+    )
     private String identifiantRoutageDestinataire;
+
+    @Size(max = 100, message = "suffixeAdressage doit contenir maximum 100 caractères")
+    @Pattern(
+        regexp = Patterns.REGEX_ALPHANUMERIC_EXTENDED,
+        message = "suffixeAdressage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
+    )
     private String suffixe;
 
-    public Flux14InformationAdressageDTO() {
-    }
+    public Flux14InformationAdressageDTO() {}
 
-    public Flux14InformationAdressageDTO(String identifiantAdressage, String sirenDestinataire, String siretDestinataire, String identifiantRoutageDestinataire, String suffixe) {
+    public Flux14InformationAdressageDTO(
+        String identifiantAdressage,
+        String sirenDestinataire,
+        String siretDestinataire,
+        String identifiantRoutageDestinataire,
+        String suffixe
+    ) {
         this.identifiantAdressage = identifiantAdressage;
         this.sirenDestinataire = sirenDestinataire;
         this.siretDestinataire = siretDestinataire;

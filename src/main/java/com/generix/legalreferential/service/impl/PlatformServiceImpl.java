@@ -1,17 +1,21 @@
 package com.generix.legalreferential.service.impl;
 
+import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
+
+import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,17 +38,22 @@ public class PlatformServiceImpl implements PlatformService {
 
     private final PlatformMapper platformMapper;
 
+    private final AddressLineRepository addressLineRepository;
+
+
+
     private final RequestPlatformMapper requestPlatformMapper;
 
     public PlatformServiceImpl(
         PlatformRepository platformRepository,
         PlatformMapper platformMapper,
         SirenService sirenService,
-        RequestPlatformMapper platformFlux14Mapper
+        AddressLineRepository addressLineRepository, RequestPlatformMapper platformFlux14Mapper
     ) {
         this.platformRepository = platformRepository;
         this.platformMapper = platformMapper;
         this.sirenService = sirenService;
+        this.addressLineRepository = addressLineRepository;
         this.requestPlatformMapper = platformFlux14Mapper;
     }
 
@@ -104,35 +113,94 @@ public class PlatformServiceImpl implements PlatformService {
         log.debug("Request to get Platform : {}", matricule);
         return platformRepository.findByPlatformMatricule(matricule).map(platformMapper::toDto);
     }
-        public void validatePlatformPayload(String sirenValue){
-            if (sirenValue == null || sirenValue.isEmpty()) {
-                throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
-            }
-            sirenService
-                .findBySirenLatest(sirenValue)
-                .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+
+    public void validatePlatformPayload(String sirenValue) {
+        if (sirenValue == null || sirenValue.isEmpty()) {
+            throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
         }
+        sirenService
+            .findLatestActiveSiren(sirenValue)
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+    }
+    private void checkExisitingPlatformWithInstanceID(RequestFlux14PlatformDTO requestFlux14PlatformDTO){
+        Optional<PlatformDTO> existingPlatformDTO = this.findOne(requestFlux14PlatformDTO.getIdInstance());
+        if(existingPlatformDTO.isPresent() &&
+            !existingPlatformDTO.get().getPlatformMatricule().equals(requestFlux14PlatformDTO.getMatriculePlateforme())){
+            throw new AnnuaireException("Instance id est déja lié a une autre Platform",
+                "Platform",
+                "PlatformAlreadyExists",
+                Status.UNPROCESSABLE_ENTITY);
+
+        }
+    }
+
     @Override
     public RequestFlux14PlatformDTO updatePlatformFlux14(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {
         log.debug("Request to update Platform with data from ppf: {}", requestFlux14PlatformDTO);
         validatePlatformPayload(requestFlux14PlatformDTO.getSirenPlateforme());
-        Platform platform = requestPlatformMapper.toPlatform(requestFlux14PlatformDTO);
-
+        checkExisitingPlatformWithInstanceID(requestFlux14PlatformDTO);
+        PlatformDTO platformDTO = requestPlatformMapper.getPlatformDto(requestFlux14PlatformDTO);
         Motif motif = requestFlux14PlatformDTO.getMotif();
+
         switch (motif) {
             case C:
             case P:
-                platformRepository.save(platform);
-                return requestFlux14PlatformDTO;
+                return handleCreateOrUpdatePlatform(platformDTO);
             case S:
-                Optional<PlatformDTO> PlatformToDelete = this.findOne(platform.getInstanceID());
-                if (PlatformToDelete.isPresent()) {
-                    delete(requestFlux14PlatformDTO.getIdInstance());
-                    return null; // Return nothing for deletion
-                }
-                throw new AnnuaireException("NOT FOUND ", "PLATFORM", "notfound", Status.NOT_FOUND);
+                handlePlatformDeletion(platformDTO);
+                return null;
             default:
-                throw new AnnuaireException("Invalid Motif", "PLATFORM", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+                throw new AnnuaireException("Invalid Motif", "PLATFORM", "invalid_motif", Status.UNPROCESSABLE_ENTITY);
         }
     }
+
+    private RequestFlux14PlatformDTO handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
+        Optional<PlatformDTO> existingPlatformOpt = this.findByMatricule(platformDTO.getPlatformMatricule());
+
+        Platform updatedPlatform;
+        if (existingPlatformOpt.isPresent()) {
+            PlatformDTO existing = existingPlatformOpt.get();
+
+            // Convert DTO to entity
+            Platform updatedPlatformEntity = platformMapper.toEntity(platformDTO);
+            // Save updated platform
+            updatedPlatform = platformRepository.save(updatedPlatformEntity);
+            // Update related address lines
+            updateRelatedAddressLinesWithPlatform(existing.getInstanceID(), updatedPlatformEntity);
+            // Clear address lines and delete existing platform
+            Platform existingPlatform = platformMapper.toEntity(existing);
+            existingPlatform.setPkAddressLines(null);
+            platformRepository.save(existingPlatform); // Saving the cleared entity
+            platformRepository.deleteById(existing.getInstanceID());
+
+
+        } else {
+            // Create new platform
+            updatedPlatform = platformRepository.save(platformMapper.toEntity(platformDTO));
+        }
+
+        return requestPlatformMapper.toPlatformDTO(updatedPlatform);
+    }
+
+
+    private void handlePlatformDeletion(PlatformDTO platformDTO) {
+        this.findByMatricule(platformDTO.getPlatformMatricule())
+            .ifPresentOrElse(
+                existing -> {
+                    delete(existing.getInstanceID());
+                    log.info("Platform deleted successfully with ID: {}", existing.getInstanceID());
+                },
+                () -> {
+                    throw new AnnuaireException("Platform not found", "PLATFORM", "not_found", Status.NOT_FOUND);
+                }
+            );
+    }
+
+
+        private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
+        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLinePlatformInstanceID(instanceID);
+        addressLines.forEach(addressLine -> addressLine.setFkAddressLinePlatform(updatedPlatform));
+        addressLineRepository.saveAll(addressLines);
+    }
+
 }

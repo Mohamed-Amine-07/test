@@ -8,5 +8,4 @@ public enum PlatformType {
     PDP,
     CPRO,
     NA,
-
 }

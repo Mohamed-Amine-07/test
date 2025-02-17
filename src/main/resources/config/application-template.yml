@@ -11,3 +11,24 @@ tokenvalidator:
 application:
   csp:
     url_auth_server: %URL_STAGING%
+  data:
+    local_out_directory: %LOCAL_OUT_DIRECTORY%
+    local_error_directory: %LOCAL_ERROR_DIRECTORY%j
+    sftp:
+      host: %SFTP_HOST%
+      port: 22
+      username: %SFTP_USER%
+      password: %SFTP_PASSWORD%
+      remote_directory: %SFTP_REMOTE_PATH%
+  code: %LEGALREF_APP_CODE%
+  ppf:
+    base-url: %BASE_URL%
+    enabled: true
+  piste:
+    base-url: %BASE_URL%
+    scope: %SCOPE%
+    client-id: %CLIENT_ID%
+    client-secret: %CLIENT_SECRET%
+  feign:
+    maxAttempts: 3
+    backoff: 1000

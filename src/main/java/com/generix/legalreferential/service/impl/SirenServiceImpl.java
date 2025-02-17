@@ -3,9 +3,13 @@ package com.generix.legalreferential.service.impl;
 import static com.generix.legalreferential.config.Constants.ETAT_ADMINISTRATIF;
 import static com.generix.legalreferential.config.Constants.STATUS;
 
+import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Siren;
+import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.repository.SirenRepository;
+import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
@@ -52,17 +56,23 @@ public class SirenServiceImpl implements SirenService {
     private final AnnuaireSirenMapper annuaireSirenMapper;
 
     private final RequestSirenMapper requestSirenMapper;
+    private final AddressLineRepository addressLineRepository;
+
+    private final SiretRepository siretRepository;
+
 
     public SirenServiceImpl(
         SirenRepository sirenRepository,
         SirenMapper sirenMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
-        RequestSirenMapper requestSirenMapper
-    ) {
+        RequestSirenMapper requestSirenMapper,
+        AddressLineRepository addressLineRepository, SiretRepository siretRepository) {
         this.sirenRepository = sirenRepository;
         this.sirenMapper = sirenMapper;
         this.annuaireSirenMapper = annuaireSirenMapper;
         this.requestSirenMapper = requestSirenMapper;
+        this.addressLineRepository = addressLineRepository;
+        this.siretRepository = siretRepository;
     }
 
     @Override
@@ -190,14 +200,49 @@ public class SirenServiceImpl implements SirenService {
         return response;
     }
 
+    private void updateRelatedAddressLinesAndSiret(Long idInstance, SirenDTO sirenDTO) {
+        Siren siren = this.sirenMapper.toEntity(sirenDTO);
+       // update addressLines
+        List<AddressLine> addressLines = addressLineRepository.findByFkAddressLineSirenInstanceID(idInstance);
+        addressLines.forEach(addressLine -> addressLine.setFkAddressLineSiren(siren));
+        addressLineRepository.saveAll(addressLines);
+        // update sirets
+        List<Siret> sirets = siretRepository.findByFkSiretSirenInstanceID(idInstance);
+        sirets.forEach(siret -> siret.setFkSiretSiren(siren));
+        siretRepository.saveAll(sirets);
+
+    }
+
+    public void checkExistingSiren(SirenDTO sirenDTO){
+        Optional<SirenDTO> existingSirenDto = this.findBySiren(sirenDTO.getSiren());
+        save(sirenDTO);
+        if (existingSirenDto.isPresent() && !existingSirenDto.get().getInstanceID().equals(sirenDTO.getInstanceID())) {
+            updateRelatedAddressLinesAndSiret(existingSirenDto.get().getInstanceID(),sirenDTO);
+            Siren existingSiren = this.sirenMapper.toEntity(existingSirenDto.get());
+            existingSiren.setPkAddressLines(null);
+            existingSiren.setPkSirets(null);
+            sirenRepository.save(existingSiren);
+            delete(existingSiren.getInstanceID());
+        }
+        }
+    private void checkExisitingSirenWithInstanceID(RequestFlux14SirenDTO requestFlux14SirenDTO){
+        Optional<SirenDTO> existingSirenDto = this.findOne(requestFlux14SirenDTO.getIdInstance());
+        if(existingSirenDto.isPresent()&& !existingSirenDto.get().getSiren().equals(requestFlux14SirenDTO.getSiren())){
+                throw new AnnuaireException("Instance id est déja lié a une autre siren",
+                    "SIREN",
+                    "SirenAlreadyExists",
+                    Status.UNPROCESSABLE_ENTITY);
+
+        }
+    }
     public SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+        checkExisitingSirenWithInstanceID(requestFlux14SirenDTO);
         SirenDTO sirenDTO = requestSirenMapper.toSirenDTO(requestFlux14SirenDTO);
         Motif motif = requestFlux14SirenDTO.getMotif();
-
         switch (motif) {
             case C:
             case P:
-                update(sirenDTO);
+                checkExistingSiren(sirenDTO);
                 return sirenDTO;
             case S:
                 Optional<SirenDTO> sirenToDelete = this.findOne(sirenDTO.getInstanceID());
@@ -212,9 +257,9 @@ public class SirenServiceImpl implements SirenService {
     }
 
     @Override
-    public Optional<SirenDTO> findBySirenLatest(String siren) {
+    public Optional<SirenDTO> findLatestActiveSiren(String siren) {
         log.debug("Request to get Siren : {}", siren);
-        List<Siren> latestSiren = this.sirenRepository.findLatestSiren(siren);
+        List<Siren> latestSiren = this.sirenRepository.findLatestActiveSiren(siren);
 
         return latestSiren.isEmpty() ? Optional.empty() : Optional.of(this.sirenMapper.toDto(latestSiren.get(0)));
     }

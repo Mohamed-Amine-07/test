@@ -1,0 +1,108 @@
+package com.generix.legalreferential.service.common;
+
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
+import java.net.URI;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import javax.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+/**
+ * A utility class that provides common utility methods.
+ * @since 1.0
+ */
+public final class UtilsService {
+
+    /**
+     * Retrieves the URI of the current HTTP request.
+     * <p>
+     * This method uses the {@link RequestContextHolder} to access the current {@link ServletRequestAttributes},
+     * and from there, it extracts the {@link HttpServletRequest} to obtain the request URI.
+     * If the {@link ServletRequestAttributes} is null, indicating that there is no active HTTP request,
+     * it returns null.
+     * </p>
+     *
+     * @return the URI of the current HTTP request, or null if no active request is found
+     */
+    public static URI getCurrentRequestUri() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attributes != null) {
+            HttpServletRequest request = attributes.getRequest();
+            return URI.create(request.getRequestURI());
+        }
+        return null;
+    }
+
+    /**
+     * Constructs a string representation of a field path from a given {@link InvalidFormatException}.
+     * <p>
+     * This method processes the path elements of the exception, building a path that includes field names and array indexes.
+     * The result will be a dot-separated string representation, with array indexes enclosed in square brackets.
+     * </p>
+     *
+     * @param ex the {@link InvalidFormatException} containing the path information
+     * @return the constructed field path as a {@link String}
+     */
+    public static String getFieldPath(InvalidFormatException ex) {
+        StringBuilder fieldPath = new StringBuilder();
+        List<JsonMappingException.Reference> paths = ex.getPath();
+        for (int i = 0; i < paths.size(); i++) {
+            if (paths.get(i).getFieldName() != null) {
+                fieldPath.append(paths.get(i).getFieldName());
+            }
+            if (paths.get(i).getFieldName() == null && paths.get(i).getIndex() != -1) {
+                fieldPath.append("[" + paths.get(i).getIndex() + "]");
+            }
+            if (i + 1 < paths.size() && paths.get(i + 1).getFieldName() != null) {
+                fieldPath.append(".");
+            }
+        }
+
+        return fieldPath.toString();
+    }
+
+    /**
+     * Génère un identifiant d'adressage pour une ligne d'adresse en combinant le SIREN, un suffixe optionnel,
+     * un SIRET optionnel et un identifiant de routage optionnel.
+     *
+     * <p>L'identifiant d'adressage est construit en concaténant les valeurs non nulles et non vides,
+     * séparées par un underscore (_).</p>
+     *
+     * @param siren Le SIREN de l'entité (obligatoire, non null et non vide).
+     * @param suffix Un suffixe optionnel à ajouter à l'identifiant d'adressage (peut être null ou vide).
+     * @param siret Le SIRET optionnel à inclure (peut être null ou vide).
+     * @param identifiantRoutage Un identifiant de routage optionnel (peut être null ou vide).
+     * @return Une chaîne de caractères représentant l'identifiant d'adressage construit.
+     * @throws IllegalArgumentException Si le SIREN est null ou vide après suppression des espaces.
+     */
+    public static String getIdentifiantAdressageForAddressLine(
+        @Nonnull @SirenNumberConstraint String siren,
+        @Nullable String suffix,
+        @Nullable String siret,
+        @Nullable String identifiantRoutage
+    ) {
+        StringBuilder identifiantAdressage = new StringBuilder();
+
+        if (siren.trim().isEmpty()) {
+            throw new IllegalArgumentException("Le SIREN ne peut pas être null.");
+        }
+        identifiantAdressage.append(siren);
+        if (suffix != null && !suffix.trim().isEmpty()) {
+            identifiantAdressage.append("_").append(suffix);
+        }
+        if (siret != null && !siret.trim().isEmpty()) {
+            identifiantAdressage.append("_").append(siret);
+        }
+        if (identifiantRoutage != null && !identifiantRoutage.trim().isEmpty()) {
+            identifiantAdressage.append("_").append(identifiantRoutage);
+        }
+
+        return identifiantAdressage.toString();
+    }
+}

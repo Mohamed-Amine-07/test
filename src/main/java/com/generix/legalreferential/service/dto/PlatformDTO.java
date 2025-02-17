@@ -2,7 +2,6 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
-
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
