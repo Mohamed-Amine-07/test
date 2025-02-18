@@ -19,6 +19,7 @@ import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisCh
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.*;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
@@ -236,6 +237,28 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
+    private void checkExisitingAdressLineWithInstanceID(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
+        Optional<AddressLineDTO> existingAddressLineDTO = this.findOne(requestFlux14AdresseLigneDTO.getIdInstance());
+        if (
+            existingAddressLineDTO.isPresent() &&
+            !existingAddressLineDTO
+                .get()
+                .getAddressLineID()
+                .equals(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage()) &&
+            !existingAddressLineDTO
+                .get()
+                .getEffectBeginDate()
+                .equals(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter))
+        ) {
+            throw new AnnuaireException(
+                "Instance id est déja lié a une autre ligne adressage",
+                ENTITY_NAME,
+                "AdressLigneAlreadyExists",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
+    }
+
     @Override
     public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
         validateRequestForAdresseLine(
@@ -248,7 +271,24 @@ public class AddressLineServiceImpl implements AddressLineService {
             requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
             Boolean.FALSE
         );
+        //check if effective end date is in range
 
+        if (
+            !isDateRangeValid(
+                requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
+                requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
+                requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective()
+            )
+        ) {
+            throw new AnnuaireException(
+                "La date de fin effective doit être comprise entre la date de début et la date de fin d'effet.",
+                ENTITY_NAME,
+                "dateFinEffetiveOutOfRange",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
+
+        checkExisitingAdressLineWithInstanceID(requestFlux14AdresseLigneDTO);
         LocalDate adressLineBeginDate = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
         Optional<AddressLineDTO> exisitingAddressLineDTO =
             this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(
@@ -349,7 +389,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
 
         // 7. check check begin/end date validity
-        if (!isDateRangeValid(dateDebutEffet, dateFinEffet)) {
+        if (!isDateRangeValid(dateDebutEffet, dateFinEffet, null)) {
             throw new AnnuaireException(
                 "la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.",
                 ENTITY_NAME,
@@ -418,11 +458,19 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
-    private boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr) {
+    private boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr, String dateFinEffetiveStr) {
         if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
+
+            // Check if dateFinEffetive is within range
+            if (dateFinEffetiveStr != null && !dateFinEffetiveStr.isEmpty()) {
+                LocalDate dateFinEffetive = LocalDate.parse(dateFinEffetiveStr);
+                if (dateFinEffetive.isBefore(dateDebutEffet) || dateFinEffetive.isAfter(dateFinEffet)) {
+                    return false;
+                }
+            }
 
             return !dateDebutEffet.isBefore(today) && dateDebutEffet.isBefore(dateFinEffet);
         }

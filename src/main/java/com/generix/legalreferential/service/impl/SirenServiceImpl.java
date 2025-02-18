@@ -226,7 +226,20 @@ public class SirenServiceImpl implements SirenService {
         }
     }
 
+    private void checkExisitingSirenWithInstanceID(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+        Optional<SirenDTO> existingSirenDto = this.findOne(requestFlux14SirenDTO.getIdInstance());
+        if (existingSirenDto.isPresent() && !existingSirenDto.get().getSiren().equals(requestFlux14SirenDTO.getSiren())) {
+            throw new AnnuaireException(
+                "Instance id est déja lié a une autre siren",
+                "SIREN",
+                "SirenAlreadyExists",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
+    }
+
     public SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+        checkExisitingSirenWithInstanceID(requestFlux14SirenDTO);
         SirenDTO sirenDTO = requestSirenMapper.toSirenDTO(requestFlux14SirenDTO);
         Motif motif = requestFlux14SirenDTO.getMotif();
         switch (motif) {
