@@ -2,6 +2,7 @@ package com.generix.legalreferential.web.rest;
 
 import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
@@ -42,7 +43,7 @@ import org.zalando.problem.Status;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/api/v2/code-routage")
+@RequestMapping("/v1/code-routage")
 @Tag(
     name = "Annuaire code routage",
     description = "Annuaire code routage",
@@ -145,8 +146,20 @@ public class AnnuaireRoutingCodeResource {
     public ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr") String language,
         @RequestHeader(value = "PPF-Rattachements", required = false) List<String> rattachements,
-        @Valid @RequestBody AnnuaireCodeRoutageRequest request
+        @Valid @RequestBody AnnuaireCodeRoutageRequest request,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to create Routing Code With requestId {}: {}", requestId, request);
         routingCodeService.validateRequestRoutingcode(
             request.getSiret(),
             request.getTypeIdentifiantRoutage(),
@@ -260,8 +273,20 @@ public class AnnuaireRoutingCodeResource {
             "Available values : adresse, etatAdministratif, gestionEngagementJuridique, identifiantRoutage, libelleCodeRoutage, typeIdentifiantRoutage, natureEtablissement, siret",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireCodeRoutageFields.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Routing code with requestId {}: and InstanceID : {}", requestId, idInstance);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireCodeRoutageFields.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -380,8 +405,25 @@ public class AnnuaireRoutingCodeResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @Valid @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
+        @Valid @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug(
+            "REST request to update routing code: with requestId {},  instanceId : {} and updated Routing Code : {}",
+            requestId,
+            idInstance,
+            updateBody
+        );
         if (!updateBody.getTypeIdentifiantRoutage().equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
             throw new AnnuaireException(
                 "Type Identifiant Routage doit être " + TYPE_IDENTIFIANT_ROUTAGE_CODE,
@@ -503,8 +545,25 @@ public class AnnuaireRoutingCodeResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
+        @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug(
+            "REST request to patch routing code: with requestId {},  instanceId : {} and updated Routing Code : {}",
+            requestId,
+            idInstance,
+            updateBody
+        );
         AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(language, idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(pacthCodeRoutage);
@@ -622,10 +681,22 @@ public class AnnuaireRoutingCodeResource {
             "Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireCodeRoutageFields.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug(
-                "REST request getRoutingCodeByIdentAndSiret by identifiant-routage and siret: {},{}, {}, {}, {}",
+                "REST request getRoutingCodeByIdentAndSiret by identifiant-routage and siret With requestId :{}, {},{}, {}, {}, {}",
+                requestId,
                 siret,
                 identifiantRoutage,
                 dateObservation,
@@ -739,9 +810,20 @@ public class AnnuaireRoutingCodeResource {
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String acceptLanguage,
-        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireRoutingCodeFiltresDTO searchRequest
+        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireRoutingCodeFiltresDTO searchRequest,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        log.debug("REST request to search code routage: {}", searchRequest);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search code routage: {} with requestId {}", searchRequest, requestId);
         SearchAnnuaireRoutingCodeResponse response = routingCodeService.searchByCriteria(searchRequest);
 
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {

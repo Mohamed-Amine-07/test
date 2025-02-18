@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
@@ -38,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/api/v2/siren")
+@RequestMapping("/v1/siren")
 @Tag(
     name = "Siren",
     description = "Entreprise par numéro de Siren",
@@ -158,9 +159,20 @@ public class AnnuaireSirenResource {
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String acceptLanguage,
-        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireSirenRequestFiltresDTO searchRequest
+        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireSirenRequestFiltresDTO searchRequest,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        log.debug("REST request to search Siret: {}", searchRequest);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Siret with requestId: {} and search criteria: {}", requestId, searchRequest);
         SearchAnnuaireSirenResponse response = sirenService.searchByCriteria(searchRequest);
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {
             return ResponseEntity.ok().body(response);
@@ -268,9 +280,20 @@ public class AnnuaireSirenResource {
             "Example : List [ \"siren\", \"raisonSociale\", \"typeEntite\", \"etatAdministratif\", \"idInstance\" ]",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireSirenFields.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        this.log.debug("REST request to get Siren by siren: {}", siren);
+        requestId = RequestIdAspect.getRequestId();
+        this.log.debug("REST request to retrieve Siren by siren: {} with requestId: {}", siren, requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSirenFields.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -381,9 +404,19 @@ public class AnnuaireSirenResource {
             "Example : List [ \"siren\", \"raisonSociale\", \"typeEntite\", \"etatAdministratif\", \"idInstance\" ]",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireSirenFields.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        this.log.debug("REST request to get Siren by id-instance: {}", idInstance);
+        this.log.debug("REST request to retrieve Siren by id-instance: {} with requestId: {}", idInstance, requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSirenFields.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
