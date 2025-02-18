@@ -100,21 +100,6 @@ public class Tracking implements Serializable {
         this.comment = comment;
     }
 
-    // Override equals and hashCode
-
-    //    @Override
-    //    public boolean equals(Object o) {
-    //        if (this == o) return true;
-    //        if (o == null || getClass() != o.getClass()) return false;
-    //        Tracking tracking = (Tracking) o;
-    //        return Objects.equals(requestId, tracking.requestId);
-    //    }
-    //
-    //    @Override
-    //    public int hashCode() {
-    //        return Objects.hash(requestId);
-    //    }
-
     @Override
     public String toString() {
         return (

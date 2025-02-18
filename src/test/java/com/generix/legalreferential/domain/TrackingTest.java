@@ -31,7 +31,7 @@ class TrackingTest {
         Tracking tracking = new Tracking();
         tracking.setRequestId(UUID.randomUUID());
         tracking.setRequestDate(LocalDateTime.now());
-        tracking.setRequesterSiren("12345678901234"); // Valid 14-character SIREN
+        tracking.setRequesterSiren("123456789"); // Valid 14-character SIREN
         tracking.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
         tracking.setRequestStatus(RequestStatus.PENDING);
         tracking.setComment("This is a valid comment.");
