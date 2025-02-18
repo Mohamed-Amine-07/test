@@ -178,7 +178,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     @Override
     public List<DemandeResponseDTO> getBySirenAndDatesRange(String siren, String dateDebutStr, String dateFinStr) {
-        Optional<SirenDTO> sirenDTOOptional = sirenService.findBySiren(siren);
+        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(siren);
         if (sirenDTOOptional.isEmpty()) {
             throw new AnnuaireException(
                 "Method argument not valid",
