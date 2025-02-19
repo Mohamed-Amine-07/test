@@ -1,6 +1,6 @@
 package com.generix.legalreferential.service.dto;
 
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.io.Serializable;
 import java.sql.Blob;
@@ -26,7 +26,7 @@ public class TrackingDTO implements Serializable {
     private Blob requestContent;
 
     @NotNull
-    private RequestStatus requestStatus;
+    private Flux13RequestStatus requestStatus;
 
     @Size(max = 255)
     private String comment;
@@ -63,11 +63,11 @@ public class TrackingDTO implements Serializable {
         this.requestContent = requestContent;
     }
 
-    public RequestStatus getRequestStatus() {
+    public Flux13RequestStatus getRequestStatus() {
         return requestStatus;
     }
 
-    public void setRequestStatus(RequestStatus requestStatus) {
+    public void setRequestStatus(Flux13RequestStatus requestStatus) {
         this.requestStatus = requestStatus;
     }
 
@@ -81,7 +81,13 @@ public class TrackingDTO implements Serializable {
 
     public TrackingDTO() {}
 
-    public TrackingDTO(UUID requestId, LocalDateTime requestDate, String requesterSiren, Blob requestContent, RequestStatus requestStatus) {
+    public TrackingDTO(
+        UUID requestId,
+        LocalDateTime requestDate,
+        String requesterSiren,
+        Blob requestContent,
+        Flux13RequestStatus requestStatus
+    ) {
         this.requestId = requestId;
         this.requestDate = requestDate;
         this.requesterSiren = requesterSiren;
@@ -89,7 +95,7 @@ public class TrackingDTO implements Serializable {
         this.requestStatus = requestStatus;
     }
 
-    public TrackingDTO(LocalDateTime requestDate, String requesterSiren, Blob requestContent, RequestStatus requestStatus) {
+    public TrackingDTO(LocalDateTime requestDate, String requesterSiren, Blob requestContent, Flux13RequestStatus requestStatus) {
         this.requestDate = requestDate;
         this.requesterSiren = requesterSiren;
         this.requestContent = requestContent;
@@ -101,7 +107,7 @@ public class TrackingDTO implements Serializable {
         LocalDateTime requestDate,
         String requesterSiren,
         Blob requestContent,
-        RequestStatus requestStatus,
+        Flux13RequestStatus requestStatus,
         String comment
     ) {
         this.requestId = requestId;

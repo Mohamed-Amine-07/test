@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.service.ExtentionFlux13Service;
 import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
 import com.generix.legalreferential.service.SirenService;
@@ -108,7 +108,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         LocalDateTime currentDate = LocalDateTime.now();
         String jsonPayload = new ObjectMapper().writeValueAsString(annuaireActualisationRequestDTO);
         Blob requestContent = new SerialBlob(jsonPayload.getBytes(StandardCharsets.UTF_8));
-        TrackingDTO trackingDTO = new TrackingDTO(currentDate, sirenDemandeur, requestContent, RequestStatus.PENDING);
+        TrackingDTO trackingDTO = new TrackingDTO(currentDate, sirenDemandeur, requestContent, Flux13RequestStatus.Pending);
         trackingDTO = trackingService.save(trackingDTO);
         if (trackingDTO == null) {
             throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to create Tracking Request due to an unexpected error");
