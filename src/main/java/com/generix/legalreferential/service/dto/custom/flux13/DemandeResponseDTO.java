@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -23,7 +23,7 @@ public class DemandeResponseDTO implements Serializable {
     private AnnuaireActualisationRequestDTO contenu;
 
     @NotNull
-    private RequestStatus etatDemande;
+    private Flux13RequestStatus etatDemande;
 
     @Size(max = 255)
     private String commentaire;
@@ -52,11 +52,11 @@ public class DemandeResponseDTO implements Serializable {
         this.contenu = contenu;
     }
 
-    public RequestStatus getEtatDemande() {
+    public Flux13RequestStatus getEtatDemande() {
         return etatDemande;
     }
 
-    public void setEtatDemande(RequestStatus etatDemande) {
+    public void setEtatDemande(Flux13RequestStatus etatDemande) {
         this.etatDemande = etatDemande;
     }
 

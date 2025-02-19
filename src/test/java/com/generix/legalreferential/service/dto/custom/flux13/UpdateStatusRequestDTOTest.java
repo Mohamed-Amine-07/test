@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import java.util.Set;
 import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
@@ -24,7 +24,7 @@ class UpdateStatusRequestDTOTest {
     @Test
     void testValidDTO() {
         UpdateStatusRequestDTO dto = new UpdateStatusRequestDTO();
-        dto.setStatut(RequestStatus.ACCEPTED); // Assuming RequestStatus is an Enum
+        dto.setStatut(Flux13RequestStatus.Accepted); // Assuming RequestStatus is an Enum
         dto.setRaison("Valid reason");
 
         Set<ConstraintViolation<UpdateStatusRequestDTO>> violations = validator.validate(dto);
@@ -47,7 +47,7 @@ class UpdateStatusRequestDTOTest {
     @Test
     void testValidWhenRaisonIsNull() {
         UpdateStatusRequestDTO dto = new UpdateStatusRequestDTO();
-        dto.setStatut(RequestStatus.REJECTED);
+        dto.setStatut(Flux13RequestStatus.Rejected);
         dto.setRaison(null); // @Size(max = 255) does not require non-null
 
         Set<ConstraintViolation<UpdateStatusRequestDTO>> violations = validator.validate(dto);
@@ -57,7 +57,7 @@ class UpdateStatusRequestDTOTest {
     @Test
     void testValidWhenRaisonIsEmpty() {
         UpdateStatusRequestDTO dto = new UpdateStatusRequestDTO();
-        dto.setStatut(RequestStatus.REJECTED);
+        dto.setStatut(Flux13RequestStatus.Rejected);
         dto.setRaison(""); // Empty but within 255 characters
 
         Set<ConstraintViolation<UpdateStatusRequestDTO>> violations = validator.validate(dto);
@@ -67,7 +67,7 @@ class UpdateStatusRequestDTOTest {
     @Test
     void testInvalidWhenRaisonExceedsMaxSize() {
         UpdateStatusRequestDTO dto = new UpdateStatusRequestDTO();
-        dto.setStatut(RequestStatus.PENDING);
+        dto.setStatut(Flux13RequestStatus.Pending);
         dto.setRaison("a".repeat(256)); // Exceeds 255 character limit
 
         Set<ConstraintViolation<UpdateStatusRequestDTO>> violations = validator.validate(dto);

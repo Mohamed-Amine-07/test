@@ -3,6 +3,10 @@ package com.generix.legalreferential.service.impl;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.validation.AlphanumericExtendedConstraint;
+import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
+import com.generix.legalreferential.service.dto.validation.MatriculePlatformConstraint;
+import com.generix.legalreferential.service.dto.validation.OnlyDigitsConstraint;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -45,7 +49,10 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if both {@code siret} and {@code suffixe} are present, {@code false} otherwise
      */
     @Override
-    public boolean isSiretAndSuffixeCoexist(String siret, String suffixe) {
+    public boolean isSiretAndSuffixeCoexist(
+        @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret,
+        @AlphanumericExtendedConstraint(fieldName = "suffixeAdressage", maxLength = 100) String suffixe
+    ) {
         return siret != null && !siret.isEmpty() && suffixe != null && !suffixe.isEmpty();
     }
 
@@ -60,7 +67,10 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if the SIRET starts with the SIREN, {@code false} otherwise
      */
     @Override
-    public boolean isSiretStartsWithSiren(String siren, String siret) {
+    public boolean isSiretStartsWithSiren(
+        @OnlyDigitsConstraint(fieldName = "siren", length = 9) String siren,
+        @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret
+    ) {
         if (siren != null && siret != null && siren.length() == 9 && siret.length() == 14) {
             return siret.startsWith(siren);
         }
@@ -78,7 +88,10 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if routingCode is present without SIRET, {@code false} otherwise
      */
     @Override
-    public boolean isRoutingCodeExistWithoutSiret(String siret, String routingCode) {
+    public boolean isRoutingCodeExistWithoutSiret(
+        @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret,
+        @AlphanumericExtendedConstraint(fieldName = "identifiantRoutage", maxLength = 100) String routingCode
+    ) {
         return (routingCode != null && !routingCode.isEmpty()) && (siret == null || siret.isEmpty());
     }
 
@@ -102,7 +115,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
     @Override
-    public boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr) {
+    public boolean isDateRangeValid(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr) {
         if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
@@ -140,7 +153,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
     @Override
-    public boolean isDateRangeValidStrict(String dateDebutEffetStr, String dateFinEffetStr) {
+    public boolean isDateRangeValidStrict(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr) {
         if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
@@ -168,7 +181,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if a SIREN record is found and active, {@code false} otherwise
      */
     @Override
-    public boolean isSirenPresent(String sirenValue) {
+    public boolean isSirenPresent(@OnlyDigitsConstraint(fieldName = "siren", length = 9) String sirenValue) {
         return sirenService.findLatestActiveSiren(sirenValue).isPresent();
     }
 
@@ -182,7 +195,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if a platform record is found, {@code false} otherwise
      */
     @Override
-    public boolean isPlatformPresent(String matriculePlateforme) {
+    public boolean isPlatformPresent(@MatriculePlatformConstraint String matriculePlateforme) {
         return platformService.findByMatricule(matriculePlateforme).isPresent();
     }
 
@@ -196,7 +209,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if a SIRET record is found and active, {@code false} otherwise
      */
     @Override
-    public boolean isSiretPresent(String siretValue) {
+    public boolean isSiretPresent(@OnlyDigitsConstraint(fieldName = "siret", length = 14) String siretValue) {
         return siretService.findLatestActiveSiret(siretValue).isPresent();
     }
 
@@ -210,7 +223,9 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if a routing code record is found, {@code false} otherwise
      */
     @Override
-    public boolean isRoutingCodePresent(String routingCodeValue) {
+    public boolean isRoutingCodePresent(
+        @AlphanumericExtendedConstraint(fieldName = "identifiantRoutage", maxLength = 100) String routingCodeValue
+    ) {
         return routingCodeService.findByRoutingCodeID(routingCodeValue).isPresent();
     }
 
@@ -231,13 +246,13 @@ public class ValidatorServiceImpl implements ValidatorService {
      */
     @Override
     public boolean isAddressLineExists(
-        String siren,
-        String suffixe,
-        String siret,
-        String routingCode,
-        String matriculePlateforme,
-        String startDate,
-        String endDate
+        @OnlyDigitsConstraint(fieldName = "siren", length = 9) String siren,
+        @AlphanumericExtendedConstraint(fieldName = "suffixeAdressage", maxLength = 100) String suffixe,
+        @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret,
+        @AlphanumericExtendedConstraint(fieldName = "identifiantRoutage", maxLength = 100) String routingCode,
+        @MatriculePlatformConstraint String matriculePlateforme,
+        @DateFormatConstraint String startDate,
+        @DateFormatConstraint String endDate
     ) {
         // Parse dates using the formatter
         LocalDate start = LocalDate.parse(startDate, formatter);
@@ -262,7 +277,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if `dateFin` is not null and `annuaireAddressLineDTO` has a `dateFinEffet`, {@code false} otherwise.
      */
     @Override
-    public boolean hasOldDateFinWhenUpdatingDateFin(AddressLineDTO addressLineDTO, String dateFin) {
+    public boolean hasOldDateFinWhenUpdatingDateFin(AddressLineDTO addressLineDTO, @DateFormatConstraint String dateFin) {
         return dateFin != null && addressLineDTO != null && addressLineDTO.getEffectEndDate() != null;
     }
 
@@ -278,7 +293,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * {@code false} otherwise.
      */
     @Override
-    public boolean isNewDateFinValidWhenUpdating(AddressLineDTO addressLineDTO, String dateFinStr) {
+    public boolean isNewDateFinValidWhenUpdating(AddressLineDTO addressLineDTO, @DateFormatConstraint String dateFinStr) {
         if (dateFinStr != null && addressLineDTO != null && addressLineDTO.getEffectBeginDate() != null) {
             LocalDate today = LocalDate.now();
             LocalDate dateFin = LocalDate.parse(dateFinStr);
@@ -298,7 +313,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if the platform can be updated, {@code false} otherwise.
      */
     @Override
-    public boolean isAbleToUpdatePlatform(LocalDate dateDebut, String platform) {
+    public boolean isAbleToUpdatePlatform(LocalDate dateDebut, @MatriculePlatformConstraint String platform) {
         if (platform != null && dateDebut != null) {
             LocalDate today = LocalDate.now();
             return dateDebut.isAfter(today);

@@ -3,7 +3,7 @@ package com.generix.legalreferential.domain;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -33,7 +33,7 @@ class TrackingTest {
         tracking.setRequestDate(LocalDateTime.now());
         tracking.setRequesterSiren("123456789"); // Valid 14-character SIREN
         tracking.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
-        tracking.setRequestStatus(RequestStatus.PENDING);
+        tracking.setRequestStatus(Flux13RequestStatus.Pending);
         tracking.setComment("This is a valid comment.");
 
         Set<ConstraintViolation<Tracking>> violations = validator.validate(tracking);
@@ -45,7 +45,7 @@ class TrackingTest {
         Tracking tracking = new Tracking();
         tracking.setRequestId(UUID.randomUUID());
         tracking.setRequesterSiren("12345678901234");
-        tracking.setRequestStatus(RequestStatus.PENDING);
+        tracking.setRequestStatus(Flux13RequestStatus.Pending);
 
         Set<ConstraintViolation<Tracking>> violations = validator.validate(tracking);
         assertFalse(violations.isEmpty(), "Validation should fail when requestDate is null.");
@@ -57,7 +57,7 @@ class TrackingTest {
         Tracking tracking = new Tracking();
         tracking.setRequestId(UUID.randomUUID());
         tracking.setRequestDate(LocalDateTime.now());
-        tracking.setRequestStatus(RequestStatus.PENDING);
+        tracking.setRequestStatus(Flux13RequestStatus.Pending);
 
         Set<ConstraintViolation<Tracking>> violations = validator.validate(tracking);
         assertFalse(violations.isEmpty(), "Validation should fail when requesterSiren is null.");
@@ -70,7 +70,7 @@ class TrackingTest {
         tracking.setRequestId(UUID.randomUUID());
         tracking.setRequestDate(LocalDateTime.now());
         tracking.setRequesterSiren("123456789012345"); // 15 characters, invalid
-        tracking.setRequestStatus(RequestStatus.PENDING);
+        tracking.setRequestStatus(Flux13RequestStatus.Pending);
 
         Set<ConstraintViolation<Tracking>> violations = validator.validate(tracking);
         assertFalse(violations.isEmpty(), "Validation should fail for an invalid requesterSiren length.");
@@ -95,7 +95,7 @@ class TrackingTest {
         tracking.setRequestId(UUID.randomUUID());
         tracking.setRequestDate(LocalDateTime.now());
         tracking.setRequesterSiren("12345678901234");
-        tracking.setRequestStatus(RequestStatus.PENDING);
+        tracking.setRequestStatus(Flux13RequestStatus.Pending);
         tracking.setComment("A".repeat(256)); // 256 characters, invalid
 
         Set<ConstraintViolation<Tracking>> violations = validator.validate(tracking);

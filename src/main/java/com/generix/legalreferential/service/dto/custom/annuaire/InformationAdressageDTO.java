@@ -2,11 +2,11 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.config.Patterns;
+import com.generix.legalreferential.service.dto.validation.AlphanumericExtendedConstraint;
+import com.generix.legalreferential.service.dto.validation.MatriculePlatformConstraint;
+import com.generix.legalreferential.service.dto.validation.OnlyDigitsConstraint;
 import java.io.Serializable;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -14,31 +14,20 @@ public class InformationAdressageDTO implements Serializable {
 
     private static final long serialVersionUID = 1297957682455532574L;
 
-    @Pattern(regexp = Patterns.SIREN, message = "siren doit contenir exactement 9 chiffres")
+    @OnlyDigitsConstraint(fieldName = "siren", length = 9)
     @NotNull(message = "siren ne doit pas être null")
     private String siren;
 
-    @Pattern(regexp = Patterns.SIRET, message = "siret doit contenir exactement 14 chiffres")
+    @OnlyDigitsConstraint(fieldName = "siret", length = 14)
     private String siret;
 
-    @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
-    @Pattern(
-        regexp = Patterns.REGEX_ALPHANUMERIC_EXTENDED,
-        message = "identifiantRoutage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
-    )
+    @AlphanumericExtendedConstraint(fieldName = "identifiantRoutage", maxLength = 100)
     private String identifiantRoutage;
 
-    @Size(max = 100, message = "suffixeAdressage doit contenir maximum 100 caractères")
-    @Pattern(
-        regexp = Patterns.REGEX_ALPHANUMERIC_EXTENDED,
-        message = "suffixeAdressage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
-    )
+    @AlphanumericExtendedConstraint(fieldName = "suffixeAdressage", maxLength = 100)
     private String suffixeAdressage;
 
-    @Pattern(
-        regexp = Patterns.REGEX_MATRICULE_PLATEFORME,
-        message = "matriculePlateforme doit être composé exactement de 4 chiffres et ne peut pas avoir la valeur 9999 ou 0000."
-    )
+    @MatriculePlatformConstraint(fieldName = "matriculePlateforme")
     @NotNull(message = "matriculePlateforme ne doit pas être null")
     private String matriculePlateforme;
 

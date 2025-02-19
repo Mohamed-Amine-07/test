@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.validation;
 
+import com.generix.legalreferential.config.Patterns;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 
@@ -35,6 +36,6 @@ public class SirenNumberValidator implements ConstraintValidator<SirenNumberCons
         if (value == null || value.trim().isEmpty()) {
             return true;
         }
-        return value.matches("\\d{9}");
+        return value.matches(Patterns.SIREN);
     }
 }

@@ -6,7 +6,7 @@ import static org.mockito.Mockito.*;
 import static org.testng.AssertJUnit.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
@@ -47,7 +47,7 @@ class ExtentionFlux13ServiceImplTest {
         requestDTO = new AnnuaireActualisationRequestDTO(); // Mock request DTO
         String jsonPayload = new ObjectMapper().writeValueAsString(requestDTO);
         Blob requestContent = new SerialBlob(jsonPayload.getBytes(StandardCharsets.UTF_8));
-        trackingDTO = new TrackingDTO(LocalDateTime.now(), "12345678901234", new SerialBlob(requestContent), RequestStatus.PENDING);
+        trackingDTO = new TrackingDTO(LocalDateTime.now(), "12345678901234", new SerialBlob(requestContent), Flux13RequestStatus.Pending);
 
         // Mock Tracking Service Save
         lenient().when(trackingService.save(any(TrackingDTO.class))).thenReturn(trackingDTO);
