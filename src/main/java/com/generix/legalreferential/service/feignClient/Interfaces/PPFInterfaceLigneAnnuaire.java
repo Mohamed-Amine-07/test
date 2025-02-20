@@ -1,11 +1,11 @@
 package com.generix.legalreferential.service.feignClient.Interfaces;
 
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.feignClient.Config.FeignConfiguration;
 import java.time.LocalDate;
 import java.util.List;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @FeignClient(name = "PPF-apis-Adress-Ligne", url = "${application.ppf.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceLigneAnnuaire {
     @PostMapping("/v1/ligne-annuaire/recherche")
-    AnnuaireAddressLineResponse searchAddressDetails(@RequestBody AnnuaireAddressLineRequest addressLineRequest);
+    SearchAnnuaireAddressLineResponse searchAddressDetails(@RequestBody SearchLigneAnnuaireRequest addressLineRequest);
 
     @PostMapping(value = "/v1/ligne-annuaire", consumes = "application/json", produces = "application/json")
     ResponseEntity<AnnuaireAddressLineRequestResponse> createLigneAnnuaire(

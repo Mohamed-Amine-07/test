@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 
 import java.io.Serializable;
