@@ -1,0 +1,124 @@
+package com.generix.legalreferential.repository;
+
+import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
+import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
+import com.generix.legalreferential.service.dto.custom.filter.SearchAnnuaireAddressLineRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Repository;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
+import javax.persistence.criteria.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Repository
+public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositoryCustom {
+
+    @PersistenceContext
+    private EntityManager entityManager;
+    private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
+
+    public LigneAnnuaireRepositoryCustomImpl(@Lazy AnnuaireAddressLineMapper annuaireAddressLineMapper) {
+        this.annuaireAddressLineMapper = annuaireAddressLineMapper;
+    }
+
+    @Override
+    public SearchAnnuaireAddressLineResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
+        Root<AddressLine> countRoot = countQuery.from(AddressLine.class);
+        countQuery.select(cb.count(countRoot));
+        countQuery.where(buildPredicates(cb, countRoot, request.getFiltres()).toArray(new Predicate[0]));
+        Long totalResults = entityManager.createQuery(countQuery).getSingleResult();
+
+        if (totalResults == 0) {
+            return new SearchAnnuaireAddressLineResponse(request, totalResults, Collections.emptyList());
+        }
+
+        CriteriaQuery<Long> idQuery = cb.createQuery(Long.class);
+        Root<AddressLine> idRoot = idQuery.from(AddressLine.class);
+        idQuery.select(idRoot.get("instanceID"));
+        idQuery.where(buildPredicates(cb, idRoot, request.getFiltres()).toArray(new Predicate[0]));
+
+        TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
+        if (request.getIgnorer() != null) {
+            idTypedQuery.setFirstResult(request.getIgnorer().intValue());
+        }
+        if (request.getLimite() != null) {
+            idTypedQuery.setMaxResults(request.getLimite().intValue());
+        }
+        List<Long> ids = idTypedQuery.getResultList();
+
+        if (ids.isEmpty()) {
+            return new SearchAnnuaireAddressLineResponse(request, totalResults, Collections.emptyList());
+        }
+
+        CriteriaQuery<AddressLine> query = cb.createQuery(AddressLine.class);
+        Root<AddressLine> root = query.from(AddressLine.class);
+        query.select(root).where(root.get("instanceID").in(ids));
+
+        List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
+        List<AnnuaireAddressLineDTO> resultats = addressLines.stream()
+            .map(annuaireAddressLineMapper::elaborateAnnuaireAddressLineDTO)
+            .collect(Collectors.toList());
+
+        return new SearchAnnuaireAddressLineResponse(request, totalResults, resultats);
+    }
+
+    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<AddressLine> root, SearchAnnuaireAddressLineRequestFiltresDTO filters) {
+        List<Predicate> predicates = new ArrayList<>();
+
+        if (filters == null) {
+            return predicates;
+        }
+
+        addPredicate(predicates, cb, root, filters.getIdentifiantAdressage(), "addressLineID");
+        addPredicate(predicates, cb, root, filters.getSiren(), "fkAddressLineSiren.siren");
+        addPredicate(predicates, cb, root, filters.getSiret(), "fkAddressLineSiret.siret");
+        addPredicate(predicates, cb, root, filters.getSuffixeAdressage(), "addressSuffix");
+        addPredicate(predicates, cb, root, filters.getCodeRoutage(), "fkAddressLineRoutingCode.routingCodeID");
+        addPredicate(predicates, cb, root, filters.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
+
+        return predicates;
+    }
+
+    private void addPredicate(List<Predicate> predicates, CriteriaBuilder cb, Root<AddressLine> root, FilterRequestDTO filter, String fieldPath) {
+        if (filter == null || filter.getValeur() == null) {
+            return;
+        }
+
+        Path<String> field = getFieldPath(root, fieldPath);
+        Predicate predicate = buildFilterPredicate(cb, field, filter);
+
+        if (predicate != null) {
+            predicates.add(predicate);
+        }
+    }
+
+    private Predicate buildFilterPredicate(CriteriaBuilder cb, Expression<String> field, FilterRequestDTO filter) {
+        if (filter.getOp() == FilterRequestOperator.strict) {
+            return cb.equal(field, filter.getValeur());
+        } else if (filter.getOp() == FilterRequestOperator.contient) {
+            return cb.like(field, "%" + filter.getValeur() + "%");
+        }
+        return null;
+    }
+
+    private Path<String> getFieldPath(Root<AddressLine> root, String fieldPath) {
+        String[] pathParts = fieldPath.split("\\.");
+        Path<String> field = root.get(pathParts[0]);
+        for (int i = 1; i < pathParts.length; i++) {
+            field = field.get(pathParts[i]);
+        }
+        return field;
+    }
+}

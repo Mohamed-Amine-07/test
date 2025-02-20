@@ -18,7 +18,7 @@ public class AnnuairePlatformMapper {
     private AnnuairePlatformDTO elaborateAnnuairePlatformDTO(Platform platform) {
         AnnuairePlatformDTO annuairePlatformDTO = new AnnuairePlatformDTO();
         annuairePlatformDTO.setContactOuUrlPlateforme(platform.getPlatformContactOrUrl());
-        annuairePlatformDTO.setMatriculePlateforme(platform.getPlatformID());
+        annuairePlatformDTO.setMatriculePlateforme(platform.getPlatformMatricule());
         annuairePlatformDTO.setNomCommercialPlateforme(platform.getPlatformCommercialName());
         annuairePlatformDTO.setRaisonSocialePlateforme(platform.getPlatformCommercialName());
         annuairePlatformDTO.setStatutPlateforme(platform.getPlatformStatus());

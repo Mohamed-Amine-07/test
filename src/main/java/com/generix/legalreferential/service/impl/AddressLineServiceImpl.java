@@ -23,8 +23,10 @@ import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14Platf
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
 import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import com.generix.legalreferential.service.error.AnnuaireException;
@@ -236,7 +238,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
     }
-    private void checkExisitingAdressLineWithInstanceID(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO){
+    public void checkExisitingAdressLineWithInstanceID(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO){
         Optional<AddressLineDTO> existingAddressLineDTO = this.findOne(requestFlux14AdresseLigneDTO.getIdInstance());
         if(existingAddressLineDTO.isPresent() &&
             !existingAddressLineDTO.get().getAddressLineID().equals(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage())
@@ -330,7 +332,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     ) {
         // 1. check siren is null
         if (sirenValue == null || sirenValue.isEmpty()) {
-            throw new AnnuaireException("Le siren est obligatoire.", ENTITY_NAME, "siren est null", Status.BAD_REQUEST);
+            throw new AnnuaireException("Le siren est obligatoire.", ENTITY_NAME, "sirenIsMandatory", Status.BAD_REQUEST);
         }
 
         // 2. check matricule platform  is null
@@ -338,7 +340,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             throw new AnnuaireException(
                 "Le matriculePlatforme est obligatoire.",
                 ENTITY_NAME,
-                "matriculePlateforme est null",
+                "matriculePlateformeIsMandatory",
                 Status.BAD_REQUEST
             );
         }
@@ -389,7 +391,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         // 8. check siren and actif  in DB
         SirenDTO siren = sirenService
             .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "siren", Status.BAD_REQUEST));
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", ENTITY_NAME, "sirenNotFound", Status.BAD_REQUEST));
 
         // 9. check matricule platform  in DB
         platformService
@@ -439,7 +441,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 throw new AnnuaireException(
                     "La ligne d'adresse doit être unique pour la période et la combinaison données",
                     ENTITY_NAME,
-                    "nonUniqueAddressLine",
+                    "notUniqueAddressLine",
                     Status.UNPROCESSABLE_ENTITY
                 );
             }
@@ -1553,4 +1555,11 @@ public class AddressLineServiceImpl implements AddressLineService {
             return "%" + value + "%";
         }
     }
+
+
+    public SearchAnnuaireAddressLineResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
+        return addressLineRepository.searchLigneAnnuaire(request);
+    }
+
+
 }

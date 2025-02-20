@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
  * Spring Data JPA repository for the AddressLine entity.
  */
 @Repository
-public interface AddressLineRepository extends JpaRepository<AddressLine, Long>, JpaSpecificationExecutor<AddressLine> {
+public interface AddressLineRepository extends JpaRepository<AddressLine, Long>, LigneAnnuaireRepositoryCustom,JpaSpecificationExecutor<AddressLine> {
     @Query(
         value = "SELECT adr1.instance_id " +
         "FROM address_line adr1 " +

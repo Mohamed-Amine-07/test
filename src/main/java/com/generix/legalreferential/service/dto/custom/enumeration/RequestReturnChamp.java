@@ -4,7 +4,6 @@ public enum RequestReturnChamp {
     identifiantAdressage,
     siren,
     siret,
-    identifiantRoutage,
     suffixeAdressage,
     matriculePlateforme,
     dateFinEffet,

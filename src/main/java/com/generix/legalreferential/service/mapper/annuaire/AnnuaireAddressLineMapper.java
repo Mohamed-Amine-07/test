@@ -151,7 +151,7 @@ public class AnnuaireAddressLineMapper {
         }
     }
 
-    private AnnuaireAddressLineDTO elaborateAnnuaireAddressLineDTO(AddressLine addressLine) {
+    public AnnuaireAddressLineDTO elaborateAnnuaireAddressLineDTO(AddressLine addressLine) {
         AnnuaireAddressLineDTO annuaireAddressLineDTO = new AnnuaireAddressLineDTO();
         annuaireAddressLineDTO.setCreePar(addressLine.getCreationBy());
         annuaireAddressLineDTO.setDateCreation(addressLine.getCreationDate());
