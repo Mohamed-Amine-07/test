@@ -102,16 +102,6 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO,
         String sirenDemandeur
     ) throws Exception {
-        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(sirenDemandeur);
-        if (sirenDTOOptional.isEmpty()) {
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                "In n'existe pas de siren avec le numéro de Siren indiqué: " + sirenDemandeur,
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
-        }
-
         extentionFlux13ValidatorService.validateAnnuaireActualisationRequestDTO(annuaireActualisationRequestDTO);
 
         // 1. save request
@@ -193,15 +183,6 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 "Method argument not valid",
                 Status.BAD_REQUEST,
                 "La date de début doit être antérieure à la date de fin.",
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
-        }
-
-        if (!validatorService.isSirenPresent(siren)) {
-            throw new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                "In n'existe pas de siren avec le numéro de Siren indiqué: " + siren,
                 ErrorConstants.CONSTRAINT_VIOLATION_TYPE
             );
         }
