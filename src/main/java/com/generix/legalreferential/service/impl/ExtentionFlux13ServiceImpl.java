@@ -7,10 +7,7 @@ import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import com.generix.legalreferential.service.ExtentionFlux13Service;
-import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
-import com.generix.legalreferential.service.SirenService;
-import com.generix.legalreferential.service.TrackingService;
+import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
@@ -58,6 +55,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
     private final SftpServiceConfiguration sftpServiceConfiguration;
 
     private final ExtentionFlux13ValidatorService extentionFlux13ValidatorService;
+    private final ValidatorService validatorService;
 
     private final SirenService sirenService;
 
@@ -69,12 +67,14 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         TrackingService trackingService,
         SftpServiceConfiguration sftpServiceConfiguration,
         ExtentionFlux13ValidatorService extentionFlux13ValidatorService,
+        ValidatorService validatorService,
         SirenService sirenService,
         DemandeResponseDtoMapper demandeResponseDtoMapper
     ) {
         this.trackingService = trackingService;
         this.sftpServiceConfiguration = sftpServiceConfiguration;
         this.extentionFlux13ValidatorService = extentionFlux13ValidatorService;
+        this.validatorService = validatorService;
         this.sirenService = sirenService;
         this.demandeResponseDtoMapper = demandeResponseDtoMapper;
     }
@@ -102,6 +102,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         AnnuaireActualisationRequestDTO annuaireActualisationRequestDTO,
         String sirenDemandeur
     ) throws Exception {
+        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(sirenDemandeur);
+        if (sirenDTOOptional.isEmpty()) {
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                "In n'existe pas de siren avec le numéro de Siren indiqué: " + sirenDemandeur,
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
         extentionFlux13ValidatorService.validateAnnuaireActualisationRequestDTO(annuaireActualisationRequestDTO);
 
         // 1. save request
@@ -178,8 +188,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     @Override
     public List<DemandeResponseDTO> getBySirenAndDatesRange(String siren, String dateDebutStr, String dateFinStr) {
-        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(siren);
-        if (sirenDTOOptional.isEmpty()) {
+        if (!validatorService.isDateRangeValid(dateDebutStr, dateFinStr)) {
+            throw new AnnuaireException(
+                "Method argument not valid",
+                Status.BAD_REQUEST,
+                "La date de début doit être antérieure à la date de fin.",
+                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+            );
+        }
+
+        if (!validatorService.isSirenPresent(siren)) {
             throw new AnnuaireException(
                 "Method argument not valid",
                 Status.BAD_REQUEST,
@@ -188,8 +206,8 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
             );
         }
 
-        LocalDateTime startDate = LocalDate.parse(dateDebutStr, dateTimeFormatter).atTime(LocalTime.MIN);
-        LocalDateTime endDate = LocalDate.parse(dateFinStr, dateTimeFormatter).atTime(LocalTime.MAX);
+        LocalDateTime startDate = dateDebutStr != null ? LocalDate.parse(dateDebutStr, dateTimeFormatter).atTime(LocalTime.MIN) : null;
+        LocalDateTime endDate = dateFinStr != null ? LocalDate.parse(dateFinStr, dateTimeFormatter).atTime(LocalTime.MAX) : null;
 
         List<TrackingDTO> trackingDTOList = trackingService.findBySirenAndRequestDateBetween(siren, startDate, endDate);
 

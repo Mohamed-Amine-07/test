@@ -96,7 +96,28 @@ public class ValidatorServiceImpl implements ValidatorService {
     }
 
     /**
-     * Validates whether the given date range is valid based on today's date.
+     * Validates whether the given date range is valid.
+     * <p>
+     * The method checks if both start (`dateDebutEffetStr`) and end (`dateFinEffetStr`) dates are
+     * non-null, non-empty, and if the start date is strictly before the end date.
+     * </p>
+     *
+     * @param dateDebutEffetStr The start date as a string, expected to be in a valid date format.
+     * @param dateFinEffetStr   The end date as a string, expected to be in a valid date format.
+     * @return {@code true} if both dates are provided and the start date is before the end date, otherwise {@code false}.
+     */
+    @Override
+    public boolean isDateRangeValid(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr) {
+        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
+            LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
+            LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
+            return dateDebutEffet.isBefore(dateFinEffet);
+        }
+        return true;
+    }
+
+    /**
+     * Validates whether the given date range is valid based on today's date. Aujourd'hui <= dateDebutEffet < dateFinEffet.
      *
      * <p>This method checks the following conditions:
      * <ul>
@@ -115,7 +136,10 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
     @Override
-    public boolean isDateRangeValid(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr) {
+    public boolean isDateRangeValidAndGreaterOrEqualToday(
+        @DateFormatConstraint String dateDebutEffetStr,
+        @DateFormatConstraint String dateFinEffetStr
+    ) {
         if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
@@ -153,7 +177,10 @@ public class ValidatorServiceImpl implements ValidatorService {
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
     @Override
-    public boolean isDateRangeValidStrict(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr) {
+    public boolean isDateRangeValidAndGreaterThenToday(
+        @DateFormatConstraint String dateDebutEffetStr,
+        @DateFormatConstraint String dateFinEffetStr
+    ) {
         if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);

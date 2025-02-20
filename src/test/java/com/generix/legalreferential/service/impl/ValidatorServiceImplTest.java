@@ -66,13 +66,13 @@ class ValidatorServiceImplTest {
         String futureDate2 = today.plusDays(6).toString();
         String pastDate = today.minusDays(5).toString();
 
-        assertTrue(validatorService.isDateRangeValid(futureDate1, futureDate2));
-        assertFalse(validatorService.isDateRangeValid(pastDate, futureDate1));
-        assertFalse(validatorService.isDateRangeValid(futureDate1, pastDate));
-        assertFalse(validatorService.isDateRangeValid(pastDate, null));
-        assertTrue(validatorService.isDateRangeValid(futureDate1, null));
-        assertTrue(validatorService.isDateRangeValid(today.toString(), null));
-        assertTrue(validatorService.isDateRangeValid(today.toString(), futureDate1));
+        assertTrue(validatorService.isDateRangeValidAndGreaterOrEqualToday(futureDate1, futureDate2));
+        assertFalse(validatorService.isDateRangeValidAndGreaterOrEqualToday(pastDate, futureDate1));
+        assertFalse(validatorService.isDateRangeValidAndGreaterOrEqualToday(futureDate1, pastDate));
+        assertFalse(validatorService.isDateRangeValidAndGreaterOrEqualToday(pastDate, null));
+        assertTrue(validatorService.isDateRangeValidAndGreaterOrEqualToday(futureDate1, null));
+        assertTrue(validatorService.isDateRangeValidAndGreaterOrEqualToday(today.toString(), null));
+        assertTrue(validatorService.isDateRangeValidAndGreaterOrEqualToday(today.toString(), futureDate1));
     }
 
     @Test
@@ -81,10 +81,10 @@ class ValidatorServiceImplTest {
         String futureDate1 = today.plusDays(5).toString();
         String futureDate2 = today.plusDays(6).toString();
 
-        assertTrue(validatorService.isDateRangeValidStrict(futureDate1, futureDate2));
-        assertFalse(validatorService.isDateRangeValidStrict(today.toString(), futureDate1));
-        assertTrue(validatorService.isDateRangeValidStrict(futureDate1, null));
-        assertFalse(validatorService.isDateRangeValidStrict(today.toString(), null));
+        assertTrue(validatorService.isDateRangeValidAndGreaterThenToday(futureDate1, futureDate2));
+        assertFalse(validatorService.isDateRangeValidAndGreaterThenToday(today.toString(), futureDate1));
+        assertTrue(validatorService.isDateRangeValidAndGreaterThenToday(futureDate1, null));
+        assertFalse(validatorService.isDateRangeValidAndGreaterThenToday(today.toString(), null));
     }
 
     @Test
