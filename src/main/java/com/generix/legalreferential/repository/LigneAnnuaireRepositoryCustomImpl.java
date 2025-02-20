@@ -68,8 +68,18 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
 
         List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
         List<AnnuaireAddressLineDTO> resultats = addressLines.stream()
-            .map(annuaireAddressLineMapper::elaborateAnnuaireAddressLineDTO)
+            .map(addressLine -> (request.getChamps() != null && !request.getChamps().isEmpty())
+                ? annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(
+                addressLine,
+                request.getChamps().stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList()))
+                : annuaireAddressLineMapper.elaborateAnnuaireAddressLineDTO(addressLine))
             .collect(Collectors.toList());
+
+
+
+
 
         return new SearchAnnuaireAddressLineResponse(request, totalResults, resultats);
     }
