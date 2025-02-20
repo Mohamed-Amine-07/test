@@ -68,6 +68,167 @@ public class AnnuaireAddressLineResource {
     }
 
 
+    @PostMapping("/recherche")
+    @Operation(
+        summary = "Rechercher une ligne-annuaire",
+        description = "Rechercher des lignes d’annuaire satisfaisant à l'ensemble des critères passés en paramètre et retourne les résultats au format souhaité."
+    )
+    @ApiResponses(
+        value = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "retourne La ou les ligne(s) d’annuaire correspondante(s) aux critère de recherche.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
+                content = {
+                    @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
+                        examples = @ExampleObject(
+                            value = "{\n" +
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
+                        )
+                    ),
+                }
+            ),
+        }
+    )
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+        content = @Content(
+            examples = @ExampleObject(
+                value = "{\n" +
+                    "  \"filtres\": {\n" +
+                    "    \"identifiantAdressage\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    },\n" +
+                    "    \"matriculePlateforme\": {\n" +
+                    "      \"op\": \"strict\",\n" +
+                    "      \"valeur\": \"0145\"\n" +
+                    "    },\n" +
+                    "    \"siren\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"702042755\"\n" +
+                    "    },\n" +
+                    "    \"siret\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"70204275500000\"\n" +
+                    "    },\n" +
+                    "    \"codeRoutage\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    },\n" +
+                    "    \"suffixeAdressage\": {\n" +
+                    "      \"op\": \"strict\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    }\n" +
+                    "  },\n" +
+                    "  \"tris\": [\n" +
+                    "    {\n" +
+                    "      \"champ\": \"identifiantAdressage\",\n" +
+                    "      \"ordre\": \"ascendant\"\n" +
+                    "    }\n" +
+                    "  ],\n" +
+                    "  \"champs\": [\n" +
+                    "    \"identifiantAdressage\",\n" +
+                    "    \"siren\",\n" +
+                    "    \"siret\",\n" +
+                    "    \"suffixeAdressage\",\n" +
+                    "    \"matriculePlateforme\",\n" +
+                    "    \"dateFinEffet\",\n" +
+                    "    \"dateFinEffective\",\n" +
+                    "    \"dateDebutEffet\",\n" +
+                    "    \"idInstance\"\n" +
+                    "  ],\n" +
+                    "  \"limite\": 50,\n" +
+                    "  \"ignorer\": 20\n" +
+                    "}"
+            )
+        )
+    )
+    public ResponseEntity<SearchAnnuaireAddressLineResponse> rechercherLigneAnnuaire(
+        @RequestBody @Valid SearchLigneAnnuaireRequest addressLineRequest ,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
+    ) {
+        requestId =  RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address Line with requestId {}" , requestId);
+        validationRequest(addressLineRequest);
+        SearchAnnuaireAddressLineResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
+        return ResponseEntity.ok(results);
+    }
+
     private static void validationRequest(SearchLigneAnnuaireRequest addressLineRequest) {
         if (addressLineRequest == null) {
             throw new BadRequestAlertException("Body cannot be empty", "body", "body");
@@ -824,166 +985,5 @@ public class AnnuaireAddressLineResource {
     }
 
 
-
-    @PostMapping("/recherche")
-    @Operation(
-        summary = "Rechercher une ligne-annuaire",
-        description = "Rechercher des lignes d’annuaire satisfaisant à l'ensemble des critères passés en paramètre et retourne les résultats au format souhaité."
-    )
-    @ApiResponses(
-        value = {
-            @ApiResponse(
-                responseCode = "200",
-                description = "retourne La ou les ligne(s) d’annuaire correspondante(s) aux critère de recherche.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
-            ),
-            @ApiResponse(
-                responseCode = "206",
-                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
-            ),
-            @ApiResponse(
-                responseCode = "400",
-                description = "Mauvaise requête. La requête était invalide ou ne peut aboutir.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "401",
-                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "403",
-                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "404",
-                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "408",
-                description = "Délai de la requête dépassé.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "422",
-                description = "Erreur de validation des données.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "429",
-                description = "Le client a émis trop d'appels dans un délai donné.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "500",
-                description = "Erreur interne du serveur.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "501",
-                description = "Non implémenté.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "503",
-                description = "Service indisponible.",
-                content = @Content(schema = @Schema(implementation = Void.class))
-            ),
-            @ApiResponse(
-                responseCode = "default",
-                description = "Une erreur est survenue - voir le code status et le json problem pour plus d’information.",
-                content = {
-                    @Content(
-                        mediaType = "application/json",
-                        schema = @Schema(implementation = AnnuaireErrorDTO.class),
-                        examples = @ExampleObject(
-                            value = "{\n" +
-                                "  \"type\": \"/chemin/url-de-reference\",\n" +
-                                "  \"titre\": \"Le titre de l’erreur\",\n" +
-                                "  \"statut\": 599,\n" +
-                                "  \"detail\": \"La description de l’erreur\",\n" +
-                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                                "}"
-                        )
-                    ),
-                }
-            ),
-        }
-    )
-    @io.swagger.v3.oas.annotations.parameters.RequestBody(
-        content = @Content(
-            examples = @ExampleObject(
-                value = "{\n" +
-                    "  \"filtres\": {\n" +
-                    "    \"identifiantAdressage\": {\n" +
-                    "      \"op\": \"contient\",\n" +
-                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                    "    },\n" +
-                    "    \"matriculePlateforme\": {\n" +
-                    "      \"op\": \"strict\",\n" +
-                    "      \"valeur\": \"0145\"\n" +
-                    "    },\n" +
-                    "    \"siren\": {\n" +
-                    "      \"op\": \"contient\",\n" +
-                    "      \"valeur\": \"702042755\"\n" +
-                    "    },\n" +
-                    "    \"siret\": {\n" +
-                    "      \"op\": \"contient\",\n" +
-                    "      \"valeur\": \"70204275500000\"\n" +
-                    "    },\n" +
-                    "    \"codeRoutage\": {\n" +
-                    "      \"op\": \"contient\",\n" +
-                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                    "    },\n" +
-                    "    \"suffixeAdressage\": {\n" +
-                    "      \"op\": \"strict\",\n" +
-                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                    "    }\n" +
-                    "  },\n" +
-                    "  \"tris\": [\n" +
-                    "    {\n" +
-                    "      \"champ\": \"identifiantAdressage\",\n" +
-                    "      \"ordre\": \"ascendant\"\n" +
-                    "    }\n" +
-                    "  ],\n" +
-                    "  \"champs\": [\n" +
-                    "    \"identifiantAdressage\",\n" +
-                    "    \"siren\",\n" +
-                    "    \"siret\",\n" +
-                    "    \"suffixeAdressage\",\n" +
-                    "    \"matriculePlateforme\",\n" +
-                    "    \"dateFinEffet\",\n" +
-                    "    \"dateFinEffective\",\n" +
-                    "    \"dateDebutEffet\",\n" +
-                    "    \"idInstance\"\n" +
-                    "  ],\n" +
-                    "  \"limite\": 50,\n" +
-                    "  \"ignorer\": 20\n" +
-                    "}"
-            )
-        )
-    )
-    public ResponseEntity<SearchAnnuaireAddressLineResponse> rechercherLigneAnnuaire(
-        @RequestBody @Valid SearchLigneAnnuaireRequest addressLineRequest ,
-        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
-            in = ParameterIn.HEADER,
-            name = "Request-Id",
-            description = "Header parameter used to correlate logs from several components",
-            schema = @Schema(
-                type = "string",
-                format = "uuid",
-                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
-            )
-        ) String requestId
-    ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to search Address Line with requestId {}" , requestId);
-        validationRequest(addressLineRequest);
-        SearchAnnuaireAddressLineResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
-        return ResponseEntity.ok(results);
-    }
 
 }
