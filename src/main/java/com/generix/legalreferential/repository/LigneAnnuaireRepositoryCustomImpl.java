@@ -91,12 +91,29 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
             return predicates;
         }
 
-        addPredicate(predicates, cb, root, filters.getIdentifiantAdressage(), "addressLineID");
-        addPredicate(predicates, cb, root, filters.getSiren(), "fkAddressLineSiren.siren");
-        addPredicate(predicates, cb, root, filters.getSiret(), "fkAddressLineSiret.siret");
-        addPredicate(predicates, cb, root, filters.getSuffixeAdressage(), "addressSuffix");
-        addPredicate(predicates, cb, root, filters.getCodeRoutage(), "fkAddressLineRoutingCode.routingCodeID");
-        addPredicate(predicates, cb, root, filters.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
+        if (filters != null) {
+            addPredicate(predicates, cb, root, filters.getIdentifiantAdressage(), "addressLineID");
+
+            if (filters.getSiren() != null) {
+                addPredicate(predicates, cb, root, filters.getSiren(),
+                    filters.getSiren().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiren.siren" : "addressLineID");
+            }
+
+            if (filters.getSiret() != null) {
+                addPredicate(predicates, cb, root, filters.getSiret(),
+                    filters.getSiret().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiret.siret" : "addressLineID");
+            }
+
+            addPredicate(predicates, cb, root, filters.getSuffixeAdressage(), "addressSuffix");
+
+            if (filters.getCodeRoutage() != null) {
+                addPredicate(predicates, cb, root, filters.getCodeRoutage(),
+                    filters.getCodeRoutage().getOp() == FilterRequestOperator.strict ? "fkAddressLineRoutingCode.routingCodeID" : "addressLineID");
+            }
+
+            addPredicate(predicates, cb, root, filters.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
+        }
+
 
         return predicates;
     }
