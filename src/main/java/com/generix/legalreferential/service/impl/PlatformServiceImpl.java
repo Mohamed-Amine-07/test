@@ -114,11 +114,11 @@ public class PlatformServiceImpl implements PlatformService {
 
     public void validatePlatformPayload(String sirenValue) {
         if (sirenValue == null || sirenValue.isEmpty()) {
-            throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
+            throw new AnnuaireException("Le siren est obligatoire.", "Siren", "sirenIsMandatory", Status.BAD_REQUEST);
         }
         sirenService
             .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "sirenNotFound", Status.BAD_REQUEST));
     }
 
     private void checkExisitingPlatformWithInstanceID(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {

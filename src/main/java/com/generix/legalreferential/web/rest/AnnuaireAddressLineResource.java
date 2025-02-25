@@ -9,12 +9,12 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressL
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AdresseLineFielsToDisplay;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,6 +40,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -64,6 +67,7 @@ public class AnnuaireAddressLineResource {
         this.addressLineService = addressLineService;
     }
 
+
     @PostMapping("/recherche")
     @Operation(
         summary = "Rechercher une ligne-annuaire",
@@ -74,12 +78,12 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "retourne La ou les ligne(s) d’annuaire correspondante(s) aux critère de recherche.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineResponse.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
             ),
             @ApiResponse(
                 responseCode = "206",
                 description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineResponse.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -140,12 +144,12 @@ public class AnnuaireAddressLineResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                            "  \"type\": \"/chemin/url-de-reference\",\n" +
-                            "  \"titre\": \"Le titre de l’erreur\",\n" +
-                            "  \"statut\": 599,\n" +
-                            "  \"detail\": \"La description de l’erreur\",\n" +
-                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                            "}"
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
                         )
                     ),
                 }
@@ -156,141 +160,57 @@ public class AnnuaireAddressLineResource {
         content = @Content(
             examples = @ExampleObject(
                 value = "{\n" +
-                "  \"filtres\": {\n" +
-                "    \"suffixeAdressage\": {\n" +
-                "      \"op\": \"strict\",\n" +
-                "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                "    },\n" +
-                "    \"uniteLegale\": {\n" +
-                "      \"siren\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"702042755\"\n" +
-                "      },\n" +
-                "      \"typeEntiteSiren\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"Publique\"\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"etablissement\": {\n" +
-                "      \"siret\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"70204275500240\"\n" +
-                "      },\n" +
-                "      \"denominationSiret\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Boulangerie Pascale\"\n" +
-                "      },\n" +
-                "      \"adresseSiret\": {\n" +
-                "        \"lignesAdresseSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"16 BIS RUE HENRI BARBUSSE - CEDEX 1 - Bâtiment le Callipso\"\n" +
-                "        },\n" +
-                "        \"codePostalSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"38100\"\n" +
-                "        },\n" +
-                "        \"localiteSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"Grenoble\"\n" +
-                "        },\n" +
-                "        \"codePaysSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"FR\"\n" +
-                "        }\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"codeRoutage\": {\n" +
-                "      \"libelleCodeRoutage\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Libellé Code routage\"\n" +
-                "      },\n" +
-                "      \"identifiantRoutage\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                "      },\n" +
-                "      \"adresseCodeRoutage\": {\n" +
-                "        \"lignesAdresseCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"16 BIS RUE HENRI BARBUSSE - CEDEX 1 - Bâtiment le Callipso\"\n" +
-                "        },\n" +
-                "        \"codePostalCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"38100\"\n" +
-                "        },\n" +
-                "        \"localiteCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"Grenoble\"\n" +
-                "        },\n" +
-                "        \"codePaysCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"FR\"\n" +
-                "        }\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"plateforme\": {\n" +
-                "      \"typePlateforme\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"PDP\"\n" +
-                "      },\n" +
-                "      \"matriculePlateforme\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"0145\"\n" +
-                "      },\n" +
-                "      \"raisonSocialePlateforme\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Raison sociale plateforme\"\n" +
-                "      },\n" +
-                "      \"nomCommercialPlateforme\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Nom plateforme\"\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"historisation\": {\n" +
-                "      \"dateObservation\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"2024-01-01\"\n" +
-                "      },\n" +
-                "      \"dateDebutRecherche\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"2024-01-01\"\n" +
-                "      },\n" +
-                "      \"dateFinRecherche\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"2024-02-01\"\n" +
-                "      },\n" +
-                "      \"modeAudit\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": true\n" +
-                "      }\n" +
-                "    }\n" +
-                "  },\n" +
-                "  \"tris\": [\n" +
-                "    {\n" +
-                "      \"champ\": \"identifiantAdressage\",\n" +
-                "      \"ordre\": \"ascendant\"\n" +
-                "    }\n" +
-                "  ],\n" +
-                "  \"champs\": [\n" +
-                "    \"identifiantAdressage\",\n" +
-                "    \"siren\",\n" +
-                "    \"siret\",\n" +
-                "    \"identifiantRoutage\",\n" +
-                "    \"suffixeAdressage\",\n" +
-                "    \"matriculePlateforme\",\n" +
-                "    \"dateFinEffet\",\n" +
-                "    \"dateFinEffective\",\n" +
-                "    \"dateDebutEffet\",\n" +
-                "    \"idInstance\"\n" +
-                "  ],\n" +
-                "  \"limite\": 50,\n" +
-                "  \"ignorer\": 20\n" +
-                "}"
+                    "  \"filtres\": {\n" +
+                    "    \"identifiantAdressage\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    },\n" +
+                    "    \"matriculePlateforme\": {\n" +
+                    "      \"op\": \"strict\",\n" +
+                    "      \"valeur\": \"0145\"\n" +
+                    "    },\n" +
+                    "    \"siren\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"702042755\"\n" +
+                    "    },\n" +
+                    "    \"siret\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"70204275500000\"\n" +
+                    "    },\n" +
+                    "    \"codeRoutage\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    },\n" +
+                    "    \"suffixeAdressage\": {\n" +
+                    "      \"op\": \"strict\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    }\n" +
+                    "  },\n" +
+                    "  \"tris\": [\n" +
+                    "    {\n" +
+                    "      \"champ\": \"identifiantAdressage\",\n" +
+                    "      \"ordre\": \"ascendant\"\n" +
+                    "    }\n" +
+                    "  ],\n" +
+                    "  \"champs\": [\n" +
+                    "    \"identifiantAdressage\",\n" +
+                    "    \"siren\",\n" +
+                    "    \"siret\",\n" +
+                    "    \"suffixeAdressage\",\n" +
+                    "    \"matriculePlateforme\",\n" +
+                    "    \"dateFinEffet\",\n" +
+                    "    \"dateFinEffective\",\n" +
+                    "    \"dateDebutEffet\",\n" +
+                    "    \"idInstance\"\n" +
+                    "  ],\n" +
+                    "  \"limite\": 50,\n" +
+                    "  \"ignorer\": 20\n" +
+                    "}"
             )
         )
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity searchAddressDetails(
-        @RequestBody(required = true) AnnuaireAddressLineRequest addressLineRequest,
+    public ResponseEntity<SearchAnnuaireAddressLineResponse> rechercherLigneAnnuaire(
+        @RequestBody @Valid SearchLigneAnnuaireRequest addressLineRequest ,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
             in = ParameterIn.HEADER,
             name = "Request-Id",
@@ -305,25 +225,11 @@ public class AnnuaireAddressLineResource {
         requestId = RequestIdAspect.getRequestId();
         log.debug("REST request to search Address Line with requestId {}", requestId);
         validationRequest(addressLineRequest);
-
-        AnnuaireAddressLineResponse addressLineResponse = this.addressLineService.searchByCriteria(addressLineRequest);
-
-        addressLineResponse.setRecherche(addressLineRequest);
-        if (addressLineResponse.getNombre_total_resultats() <= addressLineRequest.getLimite()) {
-            List<String> roles = addressLineService.getUserRoles();
-
-            if (roles.contains(LEGALREF_CUSTOMER)) {
-                if (addressLineResponse.getResultats() != null) {
-                    addressLineResponse.getResultats().forEach(annuaireAddressLineDTO -> annuaireAddressLineDTO.setPlateforme(null));
-                }
-            }
-            return ResponseEntity.ok().body(addressLineResponse);
-        } else {
-            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(addressLineResponse);
-        }
+        SearchAnnuaireAddressLineResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
+        return ResponseEntity.ok(results);
     }
 
-    private static void validationRequest(AnnuaireAddressLineRequest addressLineRequest) {
+    private static void validationRequest(SearchLigneAnnuaireRequest addressLineRequest) {
         if (addressLineRequest == null) {
             throw new BadRequestAlertException("Body cannot be empty", "body", "body");
         }
@@ -1074,4 +980,7 @@ public class AnnuaireAddressLineResource {
         );
         return ResponseEntity.ok(updatedLine);
     }
+
+
+
 }
