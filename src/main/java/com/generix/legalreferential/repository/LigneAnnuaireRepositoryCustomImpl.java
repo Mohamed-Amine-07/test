@@ -95,20 +95,17 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
             addPredicate(predicates, cb, root, filters.getIdentifiantAdressage(), "addressLineID");
 
             if (filters.getSiren() != null) {
-                addPredicate(predicates, cb, root, filters.getSiren(),
-                    filters.getSiren().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiren.siren" : "addressLineID");
+                addPredicate(predicates, cb, root, filters.getSiren(), "fkAddressLineSiren.siren" );
             }
 
             if (filters.getSiret() != null) {
-                addPredicate(predicates, cb, root, filters.getSiret(),
-                    filters.getSiret().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiret.siret" : "addressLineID");
+                addPredicate(predicates, cb, root, filters.getSiret(),"fkAddressLineSiret.siret" );
             }
 
             addPredicate(predicates, cb, root, filters.getSuffixeAdressage(), "addressSuffix");
 
             if (filters.getCodeRoutage() != null) {
-                addPredicate(predicates, cb, root, filters.getCodeRoutage(),
-                    filters.getCodeRoutage().getOp() == FilterRequestOperator.strict ? "fkAddressLineRoutingCode.routingCodeID" : "addressLineID");
+                addPredicate(predicates, cb, root, filters.getCodeRoutage(), "fkAddressLineRoutingCode.routingCodeID" );
             }
 
             addPredicate(predicates, cb, root, filters.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
