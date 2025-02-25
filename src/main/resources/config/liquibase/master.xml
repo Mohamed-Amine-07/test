@@ -80,5 +80,5 @@
   <include file="/config/liquibase/changelog/20250203103710_update_platform_status_type.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250204143310_update_platform_type_size.xml" relativeToChangelogFile="false"/><include file="/config/liquibase/changelog/20250122182850_update_platform_platform_id.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/202501171037120_added_entity_Tracking.xml" relativeToChangelogFile="false"/>
-
+  <include file="/config/liquibase/changelog/20250225141420_add_index_for_adress_line_id.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
