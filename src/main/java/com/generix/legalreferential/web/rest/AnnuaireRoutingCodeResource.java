@@ -5,6 +5,7 @@ import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROU
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeInclureInSiretAndSiren;
@@ -256,7 +257,7 @@ public class AnnuaireRoutingCodeResource {
         }
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED')")
-    public ResponseEntity<AnnuaireCodeRoutageRequest> getCodeRoutageByIdInstance(
+    public ResponseEntity<AnnuaireRoutingCodeDto> getCodeRoutageByIdInstance(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
             in = ParameterIn.QUERY,
@@ -294,7 +295,7 @@ public class AnnuaireRoutingCodeResource {
                 throw new BadRequestAlertException("One or More Champs is not defined", "RoutingCode", "champs");
             }
         }
-        AnnuaireCodeRoutageRequest codeRoutageRequest = routingCodeService.getCodeRoutageByIdInstance(idInstance, champs);
+        AnnuaireRoutingCodeDto codeRoutageRequest = routingCodeService.getCodeRoutageByIdInstance(idInstance, champs);
 
         if (codeRoutageRequest != null) {
             return ResponseEntity.ok(codeRoutageRequest);

@@ -8,6 +8,7 @@ import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
@@ -85,17 +86,18 @@ public class AnnuaireRoutingCodeMapper {
         }
     }
 
-    public AnnuaireCodeRoutageRequest entitytoAnnuaireCodeRoutageRequest(RoutingCode routingCode) {
-        AnnuaireCodeRoutageRequest codeRoutageRequest = new AnnuaireCodeRoutageRequest();
+    public AnnuaireRoutingCodeDto entitytoAnnuaireCodeRoutageRequest(RoutingCode routingCode) {
+        AnnuaireRoutingCodeDto codeRoutageRequest = new AnnuaireRoutingCodeDto();
+        Historisation historisation = new Historisation();
+        historisation.setIdInstance(routingCode.getInstanceID());
         codeRoutageRequest.setIdentifiantRoutage(routingCode.getRoutingCodeID());
         codeRoutageRequest.setEtatAdministratif(routingCode.getStatus());
         codeRoutageRequest.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
         codeRoutageRequest.setAdresse(setAdresseDtoFromRoutingCode(routingCode));
         codeRoutageRequest.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
-        codeRoutageRequest.setNatureEtablissement(NatureEtablissement.Privée);
         codeRoutageRequest.setSiret(routingCode.getFkRoutingCodeSiret().getSiret());
         codeRoutageRequest.setTypeIdentifiantRoutage(routingCode.getRoutingCodeType());
-
+        codeRoutageRequest.setHistorisation(historisation);
         return codeRoutageRequest;
     }
 
@@ -112,11 +114,11 @@ public class AnnuaireRoutingCodeMapper {
         return annuaireAdresseDTO;
     }
 
-    public AnnuaireCodeRoutageRequest entitytoAnnuaireCodeRoutageRequestWithFields(RoutingCode routingCode, List<String> fieldsToReturn) {
-        AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest = this.entitytoAnnuaireCodeRoutageRequest(routingCode);
-        processFieldsToNull(annuaireCodeRoutageRequest, fieldsToReturn, AnnuaireCodeRoutageFields.values(), null);
+    public AnnuaireRoutingCodeDto entitytoAnnuaireCodeRoutageRequestWithFields(RoutingCode routingCode, List<String> fieldsToReturn) {
+        AnnuaireRoutingCodeDto annuaireRoutingCodeDto = this.entitytoAnnuaireCodeRoutageRequest(routingCode);
+        processFieldsToNull(annuaireRoutingCodeDto, fieldsToReturn, AnnuaireCodeRoutageFields.values(), null);
 
-        return annuaireCodeRoutageRequest;
+        return annuaireRoutingCodeDto;
     }
 
     private <T, F extends Enum<F>> void processFieldsToNull(

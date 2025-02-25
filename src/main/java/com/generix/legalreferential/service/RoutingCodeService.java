@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
@@ -67,7 +68,7 @@ public interface RoutingCodeService {
     Optional<RoutingCodeDTO> findByRoutingCodeID(String routingCodeID);
     AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(String language, AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest);
 
-    AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance(Long idInstance, List<String> champs);
+    AnnuaireRoutingCodeDto getCodeRoutageByIdInstance(Long idInstance, List<String> champs);
 
     AnnuaireCodeRoutageResponse updateCodeRoutage(
         String language,

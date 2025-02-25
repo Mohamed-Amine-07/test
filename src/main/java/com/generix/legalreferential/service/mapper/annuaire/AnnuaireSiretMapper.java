@@ -30,7 +30,7 @@ public class AnnuaireSiretMapper {
 
     public AnnuaireSiretWithSirenDTO siretToAnnuaireSiretWithSirenDTO(Siret siret) {
         if (null != siret) {
-            return elaborateAnnuaireSiretWithSirenDTO(siret);
+            return elaborateAnnuaireSiretWithSirenDTOWithHistorisation(siret);
         } else {
             return null;
         }
@@ -64,7 +64,7 @@ public class AnnuaireSiretMapper {
         if (siret == null) {
             return null;
         } else {
-            AnnuaireSiretWithSirenDTO siretWithSirenDTO = this.elaborateAnnuaireSiretWithSirenDTO(siret);
+            AnnuaireSiretWithSirenDTO siretWithSirenDTO = this.elaborateAnnuaireSiretWithSirenDTOWithHistorisation(siret);
             List<String> lstfieldsToBeNull = Arrays
                 .stream(AnnuaireSiretFields.values())
                 .map(Object::toString)
@@ -172,10 +172,25 @@ public class AnnuaireSiretMapper {
         return annuaireSiretDTO;
     }
 
-    public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTO(Siret siret) {
-        AnnuaireSiretWithSirenDTO annuaireSiretDTO = new AnnuaireSiretWithSirenDTO();
+    public AnnuaireSiretResponse elaborateAnnuaireSiretDTOWithoutHistorisation(Siret siret) {
+        AnnuaireSiretResponse annuaireSiretDTO =
+            elaborateAnnuaireSiretDTO(siret);
+
+        annuaireSiretDTO.setHistorisation(null);
+        return annuaireSiretDTO;
+    }
+    public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTOWithHistorisation(Siret siret) {
+        AnnuaireSiretWithSirenDTO  annuaireSiretDTO =
+            elaborateAnnuaireSiretWithSirenDTO(siret);
         Historisation historisation = new Historisation();
         historisation.setIdInstance(siret.getInstanceID());
+        annuaireSiretDTO.setHistorisation(historisation);
+    return annuaireSiretDTO;
+    }
+
+    public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTO(Siret siret) {
+        AnnuaireSiretWithSirenDTO annuaireSiretDTO = new AnnuaireSiretWithSirenDTO();
+
         annuaireSiretDTO.setSiret(siret.getSiret());
         annuaireSiretDTO.setSiren(siret.getFkSiretSiren().getSiren());
         annuaireSiretDTO.setDenomination(siret.getDenomination());
@@ -209,10 +224,7 @@ public class AnnuaireSiretMapper {
         sirenDTO.setRaisonSociale(siret.getFkSiretSiren().getCompanyName());
         sirenDTO.setTypeEntite(siret.getFkSiretSiren().getEntityType());
         sirenDTO.setEtatAdministratif(siret.getFkSiretSiren().getStatus());
-
         annuaireSiretDTO.setUniteLegale(sirenDTO);
-        annuaireSiretDTO.setHistorisation(historisation);
-
         return annuaireSiretDTO;
     }
 

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
 import java.io.Serializable;
 import java.time.LocalDate;
+
+import com.generix.legalreferential.service.dto.custom.response.Historisation;
 import org.springframework.format.annotation.DateTimeFormat;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -28,6 +30,7 @@ public class AnnuaireAddressLineDTO implements Serializable {
     private LocalDate dateFinEffective;
 
     private String creePar;
+    private Historisation historisation;
     private AnnuaireCodeRoutageDTO codeRoutage;
     private AnnuairePlatformDTO plateforme;
     private AnnuaireSirenWithOutSirenDTO uniteLegale;
@@ -36,21 +39,7 @@ public class AnnuaireAddressLineDTO implements Serializable {
 
     public AnnuaireAddressLineDTO() {}
 
-    public AnnuaireAddressLineDTO(
-        String identifiantAdressage,
-        String siren,
-        String siret,
-        String suffixeAdressage,
-        LocalDate dateCreation,
-        LocalDate dateDebutEffet,
-        LocalDate dateFinEffet,
-        LocalDate dateFinEffective,
-        String creePar,
-        AnnuaireCodeRoutageDTO codeRoutage,
-        AnnuairePlatformDTO plateforme,
-        AnnuaireSirenWithOutSirenDTO uniteLegale,
-        AnnuaireSiretResponse etablissement
-    ) {
+    public AnnuaireAddressLineDTO(String identifiantAdressage, String siren, String siret, String suffixeAdressage, LocalDate dateCreation, LocalDate dateDebutEffet, LocalDate dateFinEffet, LocalDate dateFinEffective, String creePar, Historisation historisation, AnnuaireCodeRoutageDTO codeRoutage, AnnuairePlatformDTO plateforme, AnnuaireSirenWithOutSirenDTO uniteLegale, AnnuaireSiretResponse etablissement) {
         this.identifiantAdressage = identifiantAdressage;
         this.siren = siren;
         this.siret = siret;
@@ -60,6 +49,7 @@ public class AnnuaireAddressLineDTO implements Serializable {
         this.dateFinEffet = dateFinEffet;
         this.dateFinEffective = dateFinEffective;
         this.creePar = creePar;
+        this.historisation = historisation;
         this.codeRoutage = codeRoutage;
         this.plateforme = plateforme;
         this.uniteLegale = uniteLegale;
@@ -168,5 +158,13 @@ public class AnnuaireAddressLineDTO implements Serializable {
 
     public void setDateFinEffective(LocalDate dateFinEffective) {
         this.dateFinEffective = dateFinEffective;
+    }
+
+    public Historisation getHistorisation() {
+        return historisation;
+    }
+
+    public void setHistorisation(Historisation historisation) {
+        this.historisation = historisation;
     }
 }

@@ -32,6 +32,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import com.generix.legalreferential.service.dto.custom.response.Historisation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -153,6 +155,8 @@ public class AnnuaireAddressLineMapper {
 
     public AnnuaireAddressLineDTO elaborateAnnuaireAddressLineDTO(AddressLine addressLine) {
         AnnuaireAddressLineDTO annuaireAddressLineDTO = new AnnuaireAddressLineDTO();
+        Historisation historisation = new Historisation();
+        historisation.setIdInstance(addressLine.getInstanceID());
         annuaireAddressLineDTO.setCreePar(addressLine.getCreationBy());
         annuaireAddressLineDTO.setDateCreation(addressLine.getCreationDate());
         annuaireAddressLineDTO.setDateDebutEffet(addressLine.getEffectBeginDate());
@@ -160,6 +164,7 @@ public class AnnuaireAddressLineMapper {
         annuaireAddressLineDTO.setIdentifiantAdressage(addressLine.getAddressLineID());
         annuaireAddressLineDTO.setSuffixeAdressage(addressLine.getAddressSuffix());
         annuaireAddressLineDTO.setDateFinEffective(addressLine.getEffectiveEndDate());
+        annuaireAddressLineDTO.setHistorisation(historisation);
         RoutingCode routingCode;
         Siret siret;
         Siren siren;
@@ -181,7 +186,7 @@ public class AnnuaireAddressLineMapper {
         annuaireAddressLineDTO.setSiren(siren.getSiren());
         annuaireAddressLineDTO.setSiret(siret != null ? siret.getSiret() : null);
         annuaireAddressLineDTO.setCodeRoutage(routingCode != null ? setRoutingCode(routingCode) : null);
-        annuaireAddressLineDTO.setEtablissement(this.annuaireSiretMapper.siretToAnnuaireSiretDTO(siret));
+        annuaireAddressLineDTO.setEtablissement(this.annuaireSiretMapper.elaborateAnnuaireSiretDTOWithoutHistorisation(siret));
         annuaireAddressLineDTO.setUniteLegale(this.annuaireSirenMapper.sirenToAnnuaireSirenWithOutSirenDTO(siren));
         annuaireAddressLineDTO.setPlateforme(
             this.annuairePlatformMapper.platformToAnnuairePlatformDTO(addressLine.getFkAddressLinePlatform())
