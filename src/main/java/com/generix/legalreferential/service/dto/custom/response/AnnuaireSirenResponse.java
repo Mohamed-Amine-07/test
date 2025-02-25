@@ -27,13 +27,25 @@ public class AnnuaireSirenResponse implements Serializable {
     @NotNull
     private Statut etatAdministratif;
 
+    private Historisation historisation;
+
+
     public AnnuaireSirenResponse() {}
 
-    public AnnuaireSirenResponse(String siren, String raisonSociale, TypeEntiteDestinataire typeEntite, Statut etatAdministratif) {
+    public AnnuaireSirenResponse(String siren, String raisonSociale, TypeEntiteDestinataire typeEntite, Statut etatAdministratif, Historisation historisation) {
         this.siren = siren;
         this.raisonSociale = raisonSociale;
         this.typeEntite = typeEntite;
         this.etatAdministratif = etatAdministratif;
+        this.historisation = historisation;
+    }
+
+    public Historisation getHistorisation() {
+        return historisation;
+    }
+
+    public void setHistorisation(Historisation historisation) {
+        this.historisation = historisation;
     }
 
     public String getSiren() {

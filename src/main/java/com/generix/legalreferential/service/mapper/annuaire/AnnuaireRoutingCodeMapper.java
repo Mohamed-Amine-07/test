@@ -16,6 +16,8 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.generix.legalreferential.service.dto.custom.response.Historisation;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -32,6 +34,7 @@ public class AnnuaireRoutingCodeMapper {
     public RoutingCodeDTO AnnuaireCodeRoutageRequestToDto(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest) {
         if (null != annuaireCodeRoutageRequest) {
             RoutingCodeDTO routingCode = new RoutingCodeDTO();
+
             routingCode.setRoutingCodeID(annuaireCodeRoutageRequest.getIdentifiantRoutage());
             routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif());
             routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage());
@@ -231,6 +234,8 @@ public class AnnuaireRoutingCodeMapper {
 
     public AnnuaireRoutingCodeWithSirenAndSiret entityToAnnuaireRoutingCodeWithSirenAndSiretDto(RoutingCode routingCode) {
         AnnuaireRoutingCodeWithSirenAndSiret annuaireRoutingCodeWithSirenAndSiret = new AnnuaireRoutingCodeWithSirenAndSiret();
+        Historisation historisation = new Historisation();
+        historisation.setIdInstance(routingCode.getInstanceID());
         annuaireRoutingCodeWithSirenAndSiret.setIdentifiantRoutage(routingCode.getRoutingCodeID());
         annuaireRoutingCodeWithSirenAndSiret.setEtatAdministratif(routingCode.getStatus());
         annuaireRoutingCodeWithSirenAndSiret.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
@@ -241,6 +246,7 @@ public class AnnuaireRoutingCodeMapper {
         annuaireRoutingCodeWithSirenAndSiret.setEtablissement(
             annuaireSiretMapper.elaborateAnnuaireSiretWithSirenDTO(routingCode.getFkRoutingCodeSiret())
         );
+        annuaireRoutingCodeWithSirenAndSiret.setHistorisation(historisation);
         return annuaireRoutingCodeWithSirenAndSiret;
     }
 

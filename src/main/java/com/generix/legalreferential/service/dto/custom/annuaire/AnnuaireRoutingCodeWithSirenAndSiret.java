@@ -2,6 +2,8 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.service.dto.custom.response.Historisation;
+
 import java.io.Serializable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -17,21 +19,11 @@ public class AnnuaireRoutingCodeWithSirenAndSiret  implements Serializable {
     private Statut etatAdministratif;
     private String natureEtablissement;
     private AnnuaireAdresseDTO adresse;
+    private Historisation historisation;
     private AnnuaireSirenWithOutSirenDTO uniteLegale;
     private AnnuaireSiretWithSirenDTO etablissement;
 
-    public AnnuaireRoutingCodeWithSirenAndSiret(String identifiantRoutage, String siret, String typeIdentifiantRoutage, String libelleCodeRoutage, Boolean gestionEngagementJuridique, Statut etatAdministratif, String natureEtablissement, AnnuaireAdresseDTO adresse, AnnuaireSiretWithSirenDTO etablissement, AnnuaireSirenWithOutSirenDTO uniteLegale) {
-        this.identifiantRoutage = identifiantRoutage;
-        this.siret = siret;
-        this.typeIdentifiantRoutage = typeIdentifiantRoutage;
-        this.libelleCodeRoutage = libelleCodeRoutage;
-        this.gestionEngagementJuridique = gestionEngagementJuridique;
-        this.etatAdministratif = etatAdministratif;
-        this.natureEtablissement = natureEtablissement;
-        this.adresse = adresse;
-        this.etablissement = etablissement;
-        this.uniteLegale = uniteLegale;
-    }
+
 
     public AnnuaireRoutingCodeWithSirenAndSiret() {
     }
@@ -116,4 +108,11 @@ public class AnnuaireRoutingCodeWithSirenAndSiret  implements Serializable {
         this.uniteLegale = uniteLegale;
     }
 
+    public Historisation getHistorisation() {
+        return historisation;
+    }
+
+    public void setHistorisation(Historisation historisation) {
+        this.historisation = historisation;
+    }
 }
