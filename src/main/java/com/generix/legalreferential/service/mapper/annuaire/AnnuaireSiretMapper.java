@@ -173,11 +173,16 @@ public class AnnuaireSiretMapper {
     }
 
     public AnnuaireSiretResponse elaborateAnnuaireSiretDTOWithoutHistorisation(Siret siret) {
-        AnnuaireSiretResponse annuaireSiretDTO =
-            elaborateAnnuaireSiretDTO(siret);
+        if (null != siret) {
+            AnnuaireSiretResponse annuaireSiretDTO =
+                elaborateAnnuaireSiretDTO(siret);
+            annuaireSiretDTO.setHistorisation(null);
+            return annuaireSiretDTO;
+        }
 
-        annuaireSiretDTO.setHistorisation(null);
-        return annuaireSiretDTO;
+        else {
+            return null;
+        }
     }
     public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTOWithHistorisation(Siret siret) {
         AnnuaireSiretWithSirenDTO  annuaireSiretDTO =

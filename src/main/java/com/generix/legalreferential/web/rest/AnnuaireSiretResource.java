@@ -338,12 +338,12 @@ public class AnnuaireSiretResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne un établissement.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireSiretResponse.class))
             ),
             @ApiResponse(
                 responseCode = "206",
                 description = "Réponse partielle.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireSiretResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
