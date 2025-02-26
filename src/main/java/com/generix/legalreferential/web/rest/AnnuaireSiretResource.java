@@ -175,7 +175,7 @@ public class AnnuaireSiretResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug("REST request to retrieve Siret by instanceID: {} with requestId: {}", instanceID, requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSiretFieldsRest.values()).map(Enum::toString).collect(Collectors.toList());
@@ -310,9 +310,8 @@ public class AnnuaireSiretResource {
                 example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
             )
         ) String requestId
-
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug("REST request to retrieve SIRET details with requestId {}: SIRET {}", requestId, siret);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSiretFieldsRest.values()).map(Enum::toString).collect(Collectors.toList());
@@ -436,7 +435,7 @@ public class AnnuaireSiretResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         log.debug("REST request to search SIRET with requestId {}: search criteria {}", requestId, searchRequest);
         SearchAnnuaireSiretResponse response = siretService.searchByCriteria(searchRequest);
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {

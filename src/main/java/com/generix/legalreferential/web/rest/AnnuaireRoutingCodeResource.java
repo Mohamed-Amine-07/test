@@ -159,9 +159,8 @@ public class AnnuaireRoutingCodeResource {
             )
         ) String requestId
     ) {
-
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to create Routing Code With requestId {}: {}" , requestId, request);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to create Routing Code With requestId {}: {}", requestId, request);
         routingCodeService.validateRequestRoutingcode(
             request.getSiret(),
             request.getTypeIdentifiantRoutage(),
@@ -287,8 +286,8 @@ public class AnnuaireRoutingCodeResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to search Routing code with requestId {}: and InstanceID : {}" , requestId, idInstance);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Routing code with requestId {}: and InstanceID : {}", requestId, idInstance);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireCodeRoutageFields.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -419,8 +418,13 @@ public class AnnuaireRoutingCodeResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to update routing code: with requestId {},  instanceId : {} and updated Routing Code : {}" , requestId, idInstance , updateBody);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug(
+            "REST request to update routing code: with requestId {},  instanceId : {} and updated Routing Code : {}",
+            requestId,
+            idInstance,
+            updateBody
+        );
         if (!updateBody.getTypeIdentifiantRoutage().equals(TYPE_IDENTIFIANT_ROUTAGE_CODE)) {
             throw new AnnuaireException(
                 "Type Identifiant Routage doit être " + TYPE_IDENTIFIANT_ROUTAGE_CODE,
@@ -554,8 +558,13 @@ public class AnnuaireRoutingCodeResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to patch routing code: with requestId {},  instanceId : {} and updated Routing Code : {}" , requestId, idInstance , updateBody);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug(
+            "REST request to patch routing code: with requestId {},  instanceId : {} and updated Routing Code : {}",
+            requestId,
+            idInstance,
+            updateBody
+        );
         AnnuaireCodeRoutageResponse pacthCodeRoutage = routingCodeService.patchCodeRoutage(language, idInstance, updateBody, rattachements);
 
         return ResponseEntity.ok(pacthCodeRoutage);
@@ -685,7 +694,7 @@ public class AnnuaireRoutingCodeResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug(
                 "REST request getRoutingCodeByIdentAndSiret by identifiant-routage and siret With requestId :{}, {},{}, {}, {}, {}",
                 requestId,
@@ -814,8 +823,8 @@ public class AnnuaireRoutingCodeResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to search code routage: {} with requestId {}", searchRequest ,requestId );
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search code routage: {} with requestId {}", searchRequest, requestId);
         SearchAnnuaireRoutingCodeResponse response = routingCodeService.searchByCriteria(searchRequest);
 
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {

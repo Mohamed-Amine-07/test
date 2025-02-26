@@ -91,16 +91,16 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
     @Override
     public void validateAnnuaireActualisationRequestDTO(AnnuaireActualisationRequestDTO dto) {
         if (dto != null) {
-            if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
-                IntStream
-                    .range(0, dto.getLignesAdressage().size())
-                    .forEach(i -> validateLigneAnnuaireRequestDTO(dto.getLignesAdressage().get(i), i, dto));
-            }
-
             if (dto.getCodesRoutage() != null && !dto.getCodesRoutage().isEmpty()) {
                 IntStream
                     .range(0, dto.getCodesRoutage().size())
                     .forEach(i -> validateCodeRoutageRequestDTO(dto.getCodesRoutage().get(i), i, dto.getCodesRoutage()));
+            }
+
+            if (dto.getLignesAdressage() != null && !dto.getLignesAdressage().isEmpty()) {
+                IntStream
+                    .range(0, dto.getLignesAdressage().size())
+                    .forEach(i -> validateLigneAnnuaireRequestDTO(dto.getLignesAdressage().get(i), i, dto));
             }
         }
     }
@@ -288,7 +288,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                 {
                     // 4.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
                     if (
-                        !validatorService.isDateRangeValid(
+                        !validatorService.isDateRangeValidAndGreaterOrEqualToday(
                             obj.getPeriodeEffet().getDateDebutEffet(),
                             obj.getPeriodeEffet().getDateFinEffet()
                         )
@@ -305,7 +305,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                 {
                     // 4.2.1 On Creation Aujourd'hui < dateDebutEffet < dateFinEffet
                     if (
-                        !validatorService.isDateRangeValidStrict(
+                        !validatorService.isDateRangeValidAndGreaterThenToday(
                             obj.getPeriodeEffet().getDateDebutEffet(),
                             obj.getPeriodeEffet().getDateFinEffet()
                         )

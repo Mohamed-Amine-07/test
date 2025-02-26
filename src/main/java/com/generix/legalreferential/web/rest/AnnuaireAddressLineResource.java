@@ -1,5 +1,7 @@
 package com.generix.legalreferential.web.rest;
 
+import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
+
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.AddressLineService;
@@ -43,8 +45,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
-
-import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
 
 @RestController
 @RequestMapping("/v1/ligne-annuaire")
@@ -222,8 +222,8 @@ public class AnnuaireAddressLineResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to search Address Line with requestId {}" , requestId);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address Line with requestId {}", requestId);
         validationRequest(addressLineRequest);
         SearchAnnuaireAddressLineResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
         return ResponseEntity.ok(results);
@@ -373,8 +373,8 @@ public class AnnuaireAddressLineResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to create new Address Line with requestId {}" , requestId);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to create new Address Line with requestId {}", requestId);
         addressLineService.validateRequestForAdresseLine(
             createAdresseLineRequest.getInformationAdressage().getSiren(),
             createAdresseLineRequest.getInformationAdressage().getSiret(),
@@ -511,7 +511,7 @@ public class AnnuaireAddressLineResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug(
                 "REST request getAddressLineByIdent by identifiant-adressage with requestId : {} ,{}, {}, {}, {}",
                 requestId,
@@ -640,8 +640,8 @@ public class AnnuaireAddressLineResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to delete Address Line with requestId {}: and instanceId :{}" , requestId, idInstance);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to delete Address Line with requestId {}: and instanceId :{}", requestId, idInstance);
         addressLineService.deleteAnnuaireAddresseLine(language, idInstance);
         log.info("Annuaire address line deleted successfully.");
         return ResponseEntity.noContent().build();
@@ -736,9 +736,8 @@ public class AnnuaireAddressLineResource {
             )
         ) String requestId
     ) {
-
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to search Address line with requestId {}" , requestId);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address line with requestId {}", requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AdresseLineFielsToDisplay.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -855,9 +854,8 @@ public class AnnuaireAddressLineResource {
             )
         ) String requestId
     ) {
-
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to patch Address line with requestId {}" , requestId);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to patch Address line with requestId {}", requestId);
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,
@@ -971,10 +969,9 @@ public class AnnuaireAddressLineResource {
                 example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
             )
         ) String requestId
-
     ) {
-        requestId =  RequestIdAspect.getRequestId();
-        log.debug("REST request to update Address line with requestId {}" , requestId);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to update Address line with requestId {}", requestId);
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,

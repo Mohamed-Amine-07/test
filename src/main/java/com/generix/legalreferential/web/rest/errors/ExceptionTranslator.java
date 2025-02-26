@@ -85,17 +85,18 @@ public class ExceptionTranslator implements ProblemHandling, SecurityAdviceTrait
                     .withType(Problem.DEFAULT_TYPE.equals(problem.getType()) ? ErrorConstants.DEFAULT_TYPE : problem.getType())
                     .with(STATUS_KEY, problem.getStatus())
                     .with(TITRE_KEY, problem.getTitle())
-                    .withDetail(problem.getTitle())
                     .withInstance(new URI(requestUri));
         } catch (URISyntaxException e) {
             throw new RuntimeException(e);
         }
 
         if (problem instanceof ConstraintViolationProblem) {
-            builder.with(VIOLATIONS_KEY, ((ConstraintViolationProblem) problem).getViolations()).withDetail(ErrorConstants.ERR_VALIDATION);
+            builder.with(FIELD_ERRORS_KEY, ((ConstraintViolationProblem) problem).getViolations());
         } else if (!(problem instanceof BadRequestAlertException)) {
             builder.withCause(((DefaultProblem) problem).getCause()).withDetail(problem.getDetail());
             problem.getParameters().forEach(builder::with);
+        } else {
+            builder.withDetail(problem.getTitle());
         }
         return new ResponseEntity<>(builder.build(), entity.getHeaders(), entity.getStatusCode());
     }

@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
 import java.time.LocalDate;
 
 public interface ValidatorService {
@@ -42,6 +42,19 @@ public interface ValidatorService {
     boolean isRoutingCodeExistWithoutSiret(String siret, String routingCode);
 
     /**
+     * Validates whether the given date range is valid.
+     * <p>
+     * The method checks if both start (`dateDebutEffetStr`) and end (`dateFinEffetStr`) dates are
+     * non-null, non-empty, and if the start date is strictly before the end date.
+     * </p>
+     *
+     * @param dateDebutEffetStr The start date as a string, expected to be in a valid date format.
+     * @param dateFinEffetStr   The end date as a string, expected to be in a valid date format.
+     * @return {@code true} if both dates are provided and the start date is before the end date, otherwise {@code false}.
+     */
+    boolean isDateRangeValid(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr);
+
+    /**
      * Validates whether the given date range is valid based on today's date. Aujourd'hui <= dateDebutEffet < dateFinEffet.
      *
      * <p>This method checks the following conditions:
@@ -60,7 +73,7 @@ public interface ValidatorService {
      * @param dateFinEffetStr   the end date of the validity period (as a String, in the format "yyyy-MM-dd")
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
-    boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr);
+    boolean isDateRangeValidAndGreaterOrEqualToday(String dateDebutEffetStr, String dateFinEffetStr);
 
     /**
      * Validates whether the given date range is valid based on today's date. Aujourd'hui < dateDebutEffet < dateFinEffet.
@@ -81,7 +94,7 @@ public interface ValidatorService {
      * @param dateFinEffetStr   the end date of the validity period (as a String, in the format "yyyy-MM-dd")
      * @return {@code true} if the date range is valid, {@code false} otherwise.
      */
-    boolean isDateRangeValidStrict(String dateDebutEffetStr, String dateFinEffetStr);
+    boolean isDateRangeValidAndGreaterThenToday(String dateDebutEffetStr, String dateFinEffetStr);
 
     /**
      * Checks if the SIREN record is present and active for the given SIREN value.

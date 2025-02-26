@@ -155,9 +155,9 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID , String siret) {
+    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID, String siret) {
         log.debug("Request to get RoutingCode : {}", routingCodeID);
-        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID,siret).map(routingCodeMapper::toDto);
+        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID, siret).map(routingCodeMapper::toDto);
     }
 
     @Override
@@ -549,17 +549,19 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
     }
 
-    private void checkExisitingRoutingCodeWithInstanceID(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO){
+    private void checkExisitingRoutingCodeWithInstanceID(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
         Optional<RoutingCodeDTO> existingRoutingCodeDto = this.findOne(requestFlux14RoutingCodeDTO.getIdInstance());
-        if(existingRoutingCodeDto.isPresent() &&
-            !existingRoutingCodeDto.get().getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage())
-            && !existingRoutingCodeDto.get().getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
-        ){
-            throw new AnnuaireException("Instance id est déja lié a une autre code Routage",
+        if (
+            existingRoutingCodeDto.isPresent() &&
+            !existingRoutingCodeDto.get().getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage()) &&
+            !existingRoutingCodeDto.get().getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
+        ) {
+            throw new AnnuaireException(
+                "Instance id est déja lié a une autre code Routage",
                 ENTITY_NAME,
                 "RoutingCodeAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY);
-
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
     }
 
@@ -590,7 +592,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
-        Optional<RoutingCodeDTO> existingRoutingCodeOpt = this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(),siretDTO.getSiret());
+        Optional<RoutingCodeDTO> existingRoutingCodeOpt =
+            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret());
 
         RoutingCodeDTO updatedRoutingCodeDTO;
 
@@ -622,15 +625,15 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return save(updatedRoutingCodeDTO);
     }
 
-
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
         this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID())
             .ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
-                () -> { throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND); }
+                () -> {
+                    throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);
+                }
             );
     }
-
 
     private RoutingCodeDTO updateFieldsRetainingOldValues(RoutingCodeDTO source, RoutingCodeDTO target) {
         RoutingCodeDTO updatedTarget = new RoutingCodeDTO();

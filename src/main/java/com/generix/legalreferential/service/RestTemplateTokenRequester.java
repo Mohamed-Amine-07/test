@@ -2,6 +2,8 @@ package com.generix.legalreferential.service;
 
 import com.generix.legalreferential.security.RealmConfig;
 import com.generix.legalreferential.service.dto.TokenResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -15,6 +17,8 @@ import org.springframework.web.client.RestTemplate;
 
 @Component
 public class RestTemplateTokenRequester {
+
+    private static final Logger log = LoggerFactory.getLogger(RestTemplateTokenRequester.class);
 
     @Value("${spring.security.oauth2.client.login-user-admin}")
     private String adminLogin;
@@ -35,15 +39,19 @@ public class RestTemplateTokenRequester {
         map.add("grant_type", "password");
 
         HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(map, headers);
+        try {
+            ResponseEntity<TokenResponse> response = restTemplate.exchange(
+                realmConfig.getUrl() + "/protocol/openid-connect/token",
+                HttpMethod.POST,
+                entity,
+                TokenResponse.class
+            );
 
-        ResponseEntity<TokenResponse> response = restTemplate.exchange(
-            realmConfig.getUrl() + "/protocol/openid-connect/token",
-            HttpMethod.POST,
-            entity,
-            TokenResponse.class
-        );
-
-        return response.getBody();
+            return response.getBody();
+        } catch (Exception e) {
+            log.error("could not request access token for user legalref_root", e);
+            throw new RuntimeException(e);
+        }
     }
 
     public TokenResponse requestNewAccessToken(RealmConfig realmConfig, String refreshToken) {

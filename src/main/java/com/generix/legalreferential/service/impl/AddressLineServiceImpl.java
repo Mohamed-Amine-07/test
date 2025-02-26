@@ -222,20 +222,29 @@ public class AddressLineServiceImpl implements AddressLineService {
             );
         }
     }
-    public void checkExisitingAdressLineWithInstanceID(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO){
+
+    public void checkExisitingAdressLineWithInstanceID(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
         Optional<AddressLineDTO> existingAddressLineDTO = this.findOne(requestFlux14AdresseLigneDTO.getIdInstance());
-        if(existingAddressLineDTO.isPresent() &&
-            !existingAddressLineDTO.get().getAddressLineID().equals(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage())
-        &&!existingAddressLineDTO.get().getEffectBeginDate().equals(
-            LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter))
-        ){
-            throw new AnnuaireException("Instance id est déja lié a une autre ligne adressage",
+        if (
+            existingAddressLineDTO.isPresent() &&
+            !existingAddressLineDTO
+                .get()
+                .getAddressLineID()
+                .equals(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage()) &&
+            !existingAddressLineDTO
+                .get()
+                .getEffectBeginDate()
+                .equals(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter))
+        ) {
+            throw new AnnuaireException(
+                "Instance id est déja lié a une autre ligne adressage",
                 ENTITY_NAME,
                 "AdressLigneAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY);
-
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
     }
+
     @Override
     public AddressLineDTO updateAdressLigneFromFlux14(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO) {
         validateRequestForAdresseLine(
@@ -250,9 +259,13 @@ public class AddressLineServiceImpl implements AddressLineService {
         );
         //check if effective end date is in range
 
-        if (!isDateRangeValid(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
-            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
-            requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective())) {
+        if (
+            !isDateRangeValid(
+                requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(),
+                requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateFinEffet(),
+                requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective()
+            )
+        ) {
             throw new AnnuaireException(
                 "La date de fin effective doit être comprise entre la date de début et la date de fin d'effet.",
                 ENTITY_NAME,
@@ -260,7 +273,6 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-
 
         checkExisitingAdressLineWithInstanceID(requestFlux14AdresseLigneDTO);
         LocalDate adressLineBeginDate = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
@@ -363,7 +375,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         validateCombinationConstraints(sirenValue, suffixe, siretValue, routingCodeValue);
 
         // 7. check check begin/end date validity
-        if (!isDateRangeValid(dateDebutEffet, dateFinEffet , null)) {
+        if (!isDateRangeValid(dateDebutEffet, dateFinEffet, null)) {
             throw new AnnuaireException(
                 "la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.",
                 ENTITY_NAME,
@@ -433,9 +445,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     private boolean isDateRangeValid(String dateDebutEffetStr, String dateFinEffetStr, String dateFinEffetiveStr) {
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() &&
-            dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
-
+        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
@@ -459,7 +469,6 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         return false;
     }
-
 
     private void validateCombinationConstraints(String sirenValue, String suffixe, String siretValue, String routingCodeValue) {
         boolean isSirenOnly = sirenValue != null && suffixe == null && siretValue == null && routingCodeValue == null;
@@ -730,8 +739,13 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     @Override
     public List<String> getUserRoles() {
-        return  SecurityContextHolder.getContext().getAuthentication()
-            .getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
+        return SecurityContextHolder
+            .getContext()
+            .getAuthentication()
+            .getAuthorities()
+            .stream()
+            .map(GrantedAuthority::getAuthority)
+            .collect(Collectors.toList());
     }
 
     private AnnuaireException extractDetailsFromFeignException(FeignException e) {

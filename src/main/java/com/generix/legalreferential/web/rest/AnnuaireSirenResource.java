@@ -171,7 +171,7 @@ public class AnnuaireSirenResource {
             )
         ) String requestId
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         log.debug("REST request to search Siret with requestId: {} and search criteria: {}", requestId, searchRequest);
         SearchAnnuaireSirenResponse response = sirenService.searchByCriteria(searchRequest);
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {
@@ -291,9 +291,8 @@ public class AnnuaireSirenResource {
                 example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
             )
         ) String requestId
-
     ) {
-        requestId =  RequestIdAspect.getRequestId();
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug("REST request to retrieve Siren by siren: {} with requestId: {}", siren, requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSirenFields.values()).map(Enum::toString).collect(Collectors.toList());

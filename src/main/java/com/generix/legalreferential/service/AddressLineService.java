@@ -134,7 +134,6 @@ public interface AddressLineService {
         @Nullable String suffix
     );
 
-
     List<String> getUserRoles();
 
 

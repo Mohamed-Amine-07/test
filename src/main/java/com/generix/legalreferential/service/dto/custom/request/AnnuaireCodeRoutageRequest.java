@@ -113,15 +113,29 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
 
     @Override
     public String toString() {
-        return "AnnuaireCodeRoutageRequest{" +
-            "natureEtablissement=" + natureEtablissement +
-            ", identifiantRoutage='" + identifiantRoutage + '\'' +
-            ", siret='" + siret + '\'' +
-            ", typeIdentifiantRoutage='" + typeIdentifiantRoutage + '\'' +
-            ", libelleCodeRoutage='" + libelleCodeRoutage + '\'' +
-            ", gestionEngagementJuridique=" + gestionEngagementJuridique +
-            ", etatAdministratif=" + etatAdministratif +
-            ", adresse=" + adresse +
-            '}';
+        return (
+            "AnnuaireCodeRoutageRequest{" +
+            "natureEtablissement=" +
+            natureEtablissement +
+            ", identifiantRoutage='" +
+            identifiantRoutage +
+            '\'' +
+            ", siret='" +
+            siret +
+            '\'' +
+            ", typeIdentifiantRoutage='" +
+            typeIdentifiantRoutage +
+            '\'' +
+            ", libelleCodeRoutage='" +
+            libelleCodeRoutage +
+            '\'' +
+            ", gestionEngagementJuridique=" +
+            gestionEngagementJuridique +
+            ", etatAdministratif=" +
+            etatAdministratif +
+            ", adresse=" +
+            adresse +
+            '}'
+        );
     }
 }
