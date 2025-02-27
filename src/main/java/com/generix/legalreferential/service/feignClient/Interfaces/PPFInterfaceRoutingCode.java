@@ -14,21 +14,21 @@ import org.springframework.web.bind.annotation.*;
 
 @FeignClient(name = "PPF-apis-RoutingCode", url = "${application.ppf.base-url}", configuration = FeignConfiguration.class)
 public interface PPFInterfaceRoutingCode {
-    @PostMapping("/api/v2/code-routage")
+    @PostMapping("/v1/code-routage")
     ResponseEntity<AnnuaireCodeRoutageResponse> createCodeRoutage(
         @RequestHeader("Accept-Language") String language,
         @RequestHeader("PPF-Rattachements") List<String> rattachements,
         @RequestBody AnnuaireCodeRoutageRequest request
     );
 
-    @GetMapping("/api/v2/code-routage/id-instance:{id-instance}")
+    @GetMapping("/v1/code-routage/id-instance:{id-instance}")
     AnnuaireCodeRoutageRequest getCodeRoutageByIdInstance(
         @RequestHeader("Accept-Language") String language,
         @PathVariable("id-instance") Long idInstance,
         @RequestParam("champs") List<String> champs
     );
 
-    @PutMapping("/api/v2/code-routage/code-routage/{id-instance}")
+    @PutMapping("/v1/code-routage/code-routage/{id-instance}")
     ResponseEntity<AnnuaireCodeRoutageResponse> updatePutCodeRoutage(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
@@ -36,7 +36,7 @@ public interface PPFInterfaceRoutingCode {
         @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
     );
 
-    @PatchMapping("/api/v2/code-routage/code-routage/{id-instance}")
+    @PatchMapping("/v1/code-routage/code-routage/{id-instance}")
     ResponseEntity<AnnuaireCodeRoutageResponse> updatePatchCodeRoutage(
         @RequestHeader("Accept-Language") String language,
         @RequestParam("PPF-Rattachements") List<String> rattachements,
@@ -44,7 +44,7 @@ public interface PPFInterfaceRoutingCode {
         @RequestBody AnnuaireCodeRoutageUpdateRequest updateBody
     );
 
-    @GetMapping("/api/v2/code-routage/siret:{siret}/code:{identifiant-routage}")
+    @GetMapping("/v1/code-routage/siret:{siret}/code:{identifiant-routage}")
     AnnuaireRoutingCodeWithSirenAndSiret getRoutingCodeByIdentAndSiret(
         @PathVariable("siret") String siret,
         @PathVariable("identifiant-routage") String identifiantRoutage,
@@ -53,7 +53,7 @@ public interface PPFInterfaceRoutingCode {
         @RequestParam("champs") List<String> champs
     );
 
-    @PostMapping("/api/v2/code-routage/recherche")
+    @PostMapping("/v1/code-routage/recherche")
     SearchAnnuaireRoutingCodeResponse searchRoutingCode(
         @RequestHeader("Accept-Language") String acceptLanguage,
         @RequestBody AnnuaireRoutingCodeFiltresDTO searchRequest

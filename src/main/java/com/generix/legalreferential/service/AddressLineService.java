@@ -3,11 +3,11 @@ package com.generix.legalreferential.service;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
 import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.time.LocalDate;
@@ -99,14 +99,6 @@ public interface AddressLineService {
      */
     void delete(Long id);
 
-    /**
-     * Search by Criteria
-     *
-     * @param addressLineRequest
-     * @return
-     */
-    AnnuaireAddressLineResponse searchByCriteria(AnnuaireAddressLineRequest addressLineRequest);
-
     Optional<AnnuaireAddressLineDTO> findByIdentifiantAdressage(
         String identifiantAdressage,
         LocalDate dateObservation,
@@ -142,6 +134,9 @@ public interface AddressLineService {
         @Nullable String suffix
     );
 
-
     List<String> getUserRoles();
+
+
+    public SearchAnnuaireAddressLineResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request);
+
 }

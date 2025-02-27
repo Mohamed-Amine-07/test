@@ -179,11 +179,10 @@ spring:
         password-user-admin: Generix@123
         provider:
           oidc:
-            issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential
+            issuer-uri: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
         registration:
           oidc:
-            client-id: legalRef2
-            client-secret: 4blGcPDq7k2GSxPQ2RDyBsLApGhlgTed
+            client-id: legalref_client
             scope: openid, profile, email # last one for refresh tokens
   sleuth:
     # https://github.com/spring-projects/spring-framework/issues/27844#issuescomment-1002866885

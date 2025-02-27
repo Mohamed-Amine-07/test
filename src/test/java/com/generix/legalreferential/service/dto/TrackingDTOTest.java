@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.dto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import java.sql.Blob;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -32,7 +32,7 @@ class TrackingDTOTest {
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234"); // 14 chars
         dto.setRequestContent(new javax.sql.rowset.serial.SerialBlob("Sample content".getBytes()));
-        dto.setRequestStatus(RequestStatus.PENDING);
+        dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("This is a valid comment.");
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);
@@ -46,7 +46,7 @@ class TrackingDTOTest {
         dto.setRequestDate(null); // Invalid
         dto.setRequesterSiren("12345678901234");
         dto.setRequestContent(createBlob("Test"));
-        dto.setRequestStatus(RequestStatus.PENDING);
+        dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Valid comment");
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);
@@ -60,7 +60,7 @@ class TrackingDTOTest {
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("123456789012345"); // 15 chars
         dto.setRequestContent(createBlob("Test"));
-        dto.setRequestStatus(RequestStatus.PENDING);
+        dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Valid comment");
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);
@@ -74,7 +74,7 @@ class TrackingDTOTest {
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234");
         dto.setRequestContent(null); // Invalid
-        dto.setRequestStatus(RequestStatus.PENDING);
+        dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Valid comment");
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);
@@ -102,7 +102,7 @@ class TrackingDTOTest {
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234");
         dto.setRequestContent(createBlob("Test"));
-        dto.setRequestStatus(RequestStatus.PENDING);
+        dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("A".repeat(256)); // Invalid
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);

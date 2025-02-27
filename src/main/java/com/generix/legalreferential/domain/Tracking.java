@@ -1,6 +1,6 @@
 package com.generix.legalreferential.domain;
 
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
 import java.io.Serializable;
 import java.sql.Blob;
@@ -8,12 +8,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
-import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Type;
 
 /**
  * A Tracking entity.
@@ -45,7 +41,7 @@ public class Tracking implements Serializable {
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "request_status", length = 20)
-    private RequestStatus requestStatus;
+    private Flux13RequestStatus requestStatus;
 
     @Size(max = 255)
     @Column(name = "comment", length = 255)
@@ -84,12 +80,12 @@ public class Tracking implements Serializable {
         this.requestContent = requestContent;
     }
 
-    public RequestStatus getRequestStatus() {
+    public Flux13RequestStatus getRequestStatus() {
         return requestStatus;
     }
 
-    public void setRequestStatus(RequestStatus requestStatus) {
-        this.requestStatus = requestStatus;
+    public void setRequestStatus(Flux13RequestStatus flux13RequestStatus) {
+        this.requestStatus = flux13RequestStatus;
     }
 
     public String getComment() {
@@ -99,21 +95,6 @@ public class Tracking implements Serializable {
     public void setComment(String comment) {
         this.comment = comment;
     }
-
-    // Override equals and hashCode
-
-    //    @Override
-    //    public boolean equals(Object o) {
-    //        if (this == o) return true;
-    //        if (o == null || getClass() != o.getClass()) return false;
-    //        Tracking tracking = (Tracking) o;
-    //        return Objects.equals(requestId, tracking.requestId);
-    //    }
-    //
-    //    @Override
-    //    public int hashCode() {
-    //        return Objects.hash(requestId);
-    //    }
 
     @Override
     public String toString() {

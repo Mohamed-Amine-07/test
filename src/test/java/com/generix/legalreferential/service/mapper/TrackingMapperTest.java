@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.generix.legalreferential.domain.Tracking;
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -30,7 +30,7 @@ class TrackingMapperTest {
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234");
         dto.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
-        dto.setRequestStatus(RequestStatus.PENDING);
+        dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Test comment");
 
         Tracking entity = trackingMapper.toEntity(dto);
@@ -49,7 +49,7 @@ class TrackingMapperTest {
         entity.setRequestDate(LocalDateTime.now());
         entity.setRequesterSiren("12345678901234");
         entity.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 4, 5, 6 }));
-        entity.setRequestStatus(RequestStatus.ACCEPTED);
+        entity.setRequestStatus(Flux13RequestStatus.Accepted);
         entity.setComment("Entity comment");
 
         TrackingDTO dto = trackingMapper.toDto(entity);
@@ -67,13 +67,13 @@ class TrackingMapperTest {
         dto1.setRequestId(UUID.randomUUID());
         dto1.setRequestDate(LocalDateTime.now());
         dto1.setRequesterSiren("12345678901234");
-        dto1.setRequestStatus(RequestStatus.PENDING);
+        dto1.setRequestStatus(Flux13RequestStatus.Pending);
 
         TrackingDTO dto2 = new TrackingDTO();
         dto2.setRequestId(UUID.randomUUID());
         dto2.setRequestDate(LocalDateTime.now());
         dto2.setRequesterSiren("56789012345678");
-        dto2.setRequestStatus(RequestStatus.REJECTED);
+        dto2.setRequestStatus(Flux13RequestStatus.Rejected);
 
         List<Tracking> entityList = trackingMapper.toEntity(List.of(dto1, dto2));
         assertNotNull(entityList);
@@ -88,13 +88,13 @@ class TrackingMapperTest {
         entity1.setRequestId(UUID.randomUUID());
         entity1.setRequestDate(LocalDateTime.now());
         entity1.setRequesterSiren("12345678901234");
-        entity1.setRequestStatus(RequestStatus.PENDING);
+        entity1.setRequestStatus(Flux13RequestStatus.Pending);
 
         Tracking entity2 = new Tracking();
         entity2.setRequestId(UUID.randomUUID());
         entity2.setRequestDate(LocalDateTime.now());
         entity2.setRequesterSiren("56789012345678");
-        entity2.setRequestStatus(RequestStatus.ACCEPTED);
+        entity2.setRequestStatus(Flux13RequestStatus.Accepted);
 
         List<TrackingDTO> dtoList = trackingMapper.toDto(List.of(entity1, entity2));
         assertNotNull(dtoList);
@@ -109,7 +109,7 @@ class TrackingMapperTest {
         entity.setRequestId(UUID.randomUUID());
         entity.setRequestDate(LocalDateTime.now());
         entity.setRequesterSiren("11111111111111");
-        entity.setRequestStatus(RequestStatus.PENDING);
+        entity.setRequestStatus(Flux13RequestStatus.Pending);
         entity.setComment("Original Comment");
 
         TrackingDTO dto = new TrackingDTO();
@@ -118,7 +118,7 @@ class TrackingMapperTest {
         trackingMapper.partialUpdate(entity, dto);
 
         assertEquals("22222222222222", entity.getRequesterSiren());
-        assertEquals(RequestStatus.PENDING, entity.getRequestStatus()); // Should remain unchanged
+        assertEquals(Flux13RequestStatus.Pending, entity.getRequestStatus()); // Should remain unchanged
         assertEquals("Original Comment", entity.getComment()); // Should remain unchanged
     }
 }

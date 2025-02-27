@@ -45,6 +45,8 @@ public class CodeRoutageXmlDTO implements Serializable {
     @XmlElement(name = "CodePays")
     private String codePays;
 
+    public CodeRoutageXmlDTO() {}
+
     public String getStatut() {
         return statut;
     }

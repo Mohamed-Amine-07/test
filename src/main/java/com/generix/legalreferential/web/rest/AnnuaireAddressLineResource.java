@@ -1,17 +1,20 @@
 package com.generix.legalreferential.web.rest;
 
+import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
+
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AdresseLineFielsToDisplay;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireAddressLineFields;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAddressLineRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -39,13 +42,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
-import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
-
 @RestController
-@RequestMapping("/api/v2/ligne-annuaire")
+@RequestMapping("/v1/ligne-annuaire")
 @Tag(
     name = "Ligne annuaire",
     description = "Ligne annuaire",
@@ -65,6 +67,7 @@ public class AnnuaireAddressLineResource {
         this.addressLineService = addressLineService;
     }
 
+
     @PostMapping("/recherche")
     @Operation(
         summary = "Rechercher une ligne-annuaire",
@@ -75,12 +78,12 @@ public class AnnuaireAddressLineResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "retourne La ou les ligne(s) d’annuaire correspondante(s) aux critère de recherche.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineResponse.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
             ),
             @ApiResponse(
                 responseCode = "206",
                 description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireAddressLineResponse.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireAddressLineResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -141,12 +144,12 @@ public class AnnuaireAddressLineResource {
                         schema = @Schema(implementation = AnnuaireErrorDTO.class),
                         examples = @ExampleObject(
                             value = "{\n" +
-                            "  \"type\": \"/chemin/url-de-reference\",\n" +
-                            "  \"titre\": \"Le titre de l’erreur\",\n" +
-                            "  \"statut\": 599,\n" +
-                            "  \"detail\": \"La description de l’erreur\",\n" +
-                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                            "}"
+                                "  \"type\": \"/chemin/url-de-reference\",\n" +
+                                "  \"titre\": \"Le titre de l’erreur\",\n" +
+                                "  \"statut\": 599,\n" +
+                                "  \"detail\": \"La description de l’erreur\",\n" +
+                                "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                                "}"
                         )
                     ),
                 }
@@ -157,162 +160,76 @@ public class AnnuaireAddressLineResource {
         content = @Content(
             examples = @ExampleObject(
                 value = "{\n" +
-                "  \"filtres\": {\n" +
-                "    \"suffixeAdressage\": {\n" +
-                "      \"op\": \"strict\",\n" +
-                "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                "    },\n" +
-                "    \"uniteLegale\": {\n" +
-                "      \"siren\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"702042755\"\n" +
-                "      },\n" +
-                "      \"typeEntiteSiren\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"Publique\"\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"etablissement\": {\n" +
-                "      \"siret\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"70204275500240\"\n" +
-                "      },\n" +
-                "      \"denominationSiret\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Boulangerie Pascale\"\n" +
-                "      },\n" +
-                "      \"adresseSiret\": {\n" +
-                "        \"lignesAdresseSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"16 BIS RUE HENRI BARBUSSE - CEDEX 1 - Bâtiment le Callipso\"\n" +
-                "        },\n" +
-                "        \"codePostalSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"38100\"\n" +
-                "        },\n" +
-                "        \"localiteSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"Grenoble\"\n" +
-                "        },\n" +
-                "        \"codePaysSiret\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"FR\"\n" +
-                "        }\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"codeRoutage\": {\n" +
-                "      \"libelleCodeRoutage\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Libellé Code routage\"\n" +
-                "      },\n" +
-                "      \"identifiantRoutage\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"dcsc456sdcsdcs556\"\n" +
-                "      },\n" +
-                "      \"adresseCodeRoutage\": {\n" +
-                "        \"lignesAdresseCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"16 BIS RUE HENRI BARBUSSE - CEDEX 1 - Bâtiment le Callipso\"\n" +
-                "        },\n" +
-                "        \"codePostalCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"38100\"\n" +
-                "        },\n" +
-                "        \"localiteCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"Grenoble\"\n" +
-                "        },\n" +
-                "        \"codePaysCodeRoutage\": {\n" +
-                "          \"op\": \"contient\",\n" +
-                "          \"valeur\": \"FR\"\n" +
-                "        }\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"plateforme\": {\n" +
-                "      \"typePlateforme\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"PDP\"\n" +
-                "      },\n" +
-                "      \"matriculePlateforme\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"0145\"\n" +
-                "      },\n" +
-                "      \"raisonSocialePlateforme\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Raison sociale plateforme\"\n" +
-                "      },\n" +
-                "      \"nomCommercialPlateforme\": {\n" +
-                "        \"op\": \"contient\",\n" +
-                "        \"valeur\": \"Nom plateforme\"\n" +
-                "      }\n" +
-                "    },\n" +
-                "    \"historisation\": {\n" +
-                "      \"dateObservation\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"2024-01-01\"\n" +
-                "      },\n" +
-                "      \"dateDebutRecherche\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"2024-01-01\"\n" +
-                "      },\n" +
-                "      \"dateFinRecherche\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": \"2024-02-01\"\n" +
-                "      },\n" +
-                "      \"modeAudit\": {\n" +
-                "        \"op\": \"strict\",\n" +
-                "        \"valeur\": true\n" +
-                "      }\n" +
-                "    }\n" +
-                "  },\n" +
-                "  \"tris\": [\n" +
-                "    {\n" +
-                "      \"champ\": \"identifiantAdressage\",\n" +
-                "      \"ordre\": \"ascendant\"\n" +
-                "    }\n" +
-                "  ],\n" +
-                "  \"champs\": [\n" +
-                "    \"identifiantAdressage\",\n" +
-                "    \"siren\",\n" +
-                "    \"siret\",\n" +
-                "    \"identifiantRoutage\",\n" +
-                "    \"suffixeAdressage\",\n" +
-                "    \"matriculePlateforme\",\n" +
-                "    \"dateFinEffet\",\n" +
-                "    \"dateFinEffective\",\n" +
-                "    \"dateDebutEffet\",\n" +
-                "    \"idInstance\"\n" +
-                "  ],\n" +
-                "  \"limite\": 50,\n" +
-                "  \"ignorer\": 20\n" +
-                "}"
+                    "  \"filtres\": {\n" +
+                    "    \"identifiantAdressage\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    },\n" +
+                    "    \"matriculePlateforme\": {\n" +
+                    "      \"op\": \"strict\",\n" +
+                    "      \"valeur\": \"0145\"\n" +
+                    "    },\n" +
+                    "    \"siren\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"702042755\"\n" +
+                    "    },\n" +
+                    "    \"siret\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"70204275500000\"\n" +
+                    "    },\n" +
+                    "    \"codeRoutage\": {\n" +
+                    "      \"op\": \"contient\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    },\n" +
+                    "    \"suffixeAdressage\": {\n" +
+                    "      \"op\": \"strict\",\n" +
+                    "      \"valeur\": \"dcsc456sdcsdcs556\"\n" +
+                    "    }\n" +
+                    "  },\n" +
+                    "  \"tris\": [\n" +
+                    "    {\n" +
+                    "      \"champ\": \"identifiantAdressage\",\n" +
+                    "      \"ordre\": \"ascendant\"\n" +
+                    "    }\n" +
+                    "  ],\n" +
+                    "  \"champs\": [\n" +
+                    "    \"identifiantAdressage\",\n" +
+                    "    \"siren\",\n" +
+                    "    \"siret\",\n" +
+                    "    \"suffixeAdressage\",\n" +
+                    "    \"matriculePlateforme\",\n" +
+                    "    \"dateFinEffet\",\n" +
+                    "    \"dateFinEffective\",\n" +
+                    "    \"dateDebutEffet\",\n" +
+                    "    \"idInstance\"\n" +
+                    "  ],\n" +
+                    "  \"limite\": 50,\n" +
+                    "  \"ignorer\": 20\n" +
+                    "}"
             )
         )
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity searchAddressDetails(@RequestBody(required = true) AnnuaireAddressLineRequest addressLineRequest) {
+    public ResponseEntity<SearchAnnuaireAddressLineResponse> rechercherLigneAnnuaire(
+        @RequestBody @Valid SearchLigneAnnuaireRequest addressLineRequest ,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
+    ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address Line with requestId {}", requestId);
         validationRequest(addressLineRequest);
-
-        AnnuaireAddressLineResponse addressLineResponse = this.addressLineService.searchByCriteria(addressLineRequest);
-
-        addressLineResponse.setRecherche(addressLineRequest);
-        if (addressLineResponse.getNombre_total_resultats() <= addressLineRequest.getLimite()) {
-
-            List<String> roles = addressLineService.getUserRoles();
-
-            if (roles.contains(LEGALREF_CUSTOMER)) {
-                if (addressLineResponse.getResultats()!=null) {
-                    addressLineResponse.getResultats().forEach(annuaireAddressLineDTO ->
-                        annuaireAddressLineDTO.setPlateforme(null));
-                }
-            }
-            return ResponseEntity.ok().body(addressLineResponse);
-        } else {
-            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(addressLineResponse);
-        }
+        SearchAnnuaireAddressLineResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
+        return ResponseEntity.ok(results);
     }
 
-    private static void validationRequest(AnnuaireAddressLineRequest addressLineRequest) {
+    private static void validationRequest(SearchLigneAnnuaireRequest addressLineRequest) {
         if (addressLineRequest == null) {
             throw new BadRequestAlertException("Body cannot be empty", "body", "body");
         }
@@ -444,8 +361,20 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         ) List<String> rattachements,
-        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest
+        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to create new Address Line with requestId {}", requestId);
         addressLineService.validateRequestForAdresseLine(
             createAdresseLineRequest.getInformationAdressage().getSiren(),
             createAdresseLineRequest.getInformationAdressage().getSiret(),
@@ -570,10 +499,22 @@ public class AnnuaireAddressLineResource {
             "Available values : identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireAddressLineFields.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
         this.log.debug(
-                "REST request getAddressLineByIdent by identifiant-adressage: {}, {}, {}, {}",
+                "REST request getAddressLineByIdent by identifiant-adressage with requestId : {} ,{}, {}, {}, {}",
+                requestId,
                 identifiantAdressage,
                 dateObservation,
                 inclure,
@@ -687,8 +628,20 @@ public class AnnuaireAddressLineResource {
             required = true,
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
-        ) Long idInstance
+        ) Long idInstance,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to delete Address Line with requestId {}: and instanceId :{}", requestId, idInstance);
         addressLineService.deleteAnnuaireAddresseLine(language, idInstance);
         log.info("Annuaire address line deleted successfully.");
         return ResponseEntity.noContent().build();
@@ -771,8 +724,20 @@ public class AnnuaireAddressLineResource {
             "Available values : identifiantAdressage, siren, siret, suffixeAdressage, dateDerniereModification, dateCreation, dateFinEffet, modifieePar, dateDebutEffet, creePar, idInstance, plateforme\n",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AdresseLineFielsToDisplay.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search Address line with requestId {}", requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AdresseLineFielsToDisplay.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -877,8 +842,20 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody
+        @Valid @RequestBody AnnuaireAdressLinePutRequestBody updateBody,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to patch Address line with requestId {}", requestId);
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,
@@ -981,8 +958,20 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLinePutRequestBody updateBody
+        @RequestBody AnnuaireAdressLinePutRequestBody updateBody,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to update Address line with requestId {}", requestId);
         AnnuaireAddressLineRequestResponse updatedLine = addressLineService.patchAnnuaireAdresseLine(
             idInstance,
             updateBody,
@@ -991,4 +980,7 @@ public class AnnuaireAddressLineResource {
         );
         return ResponseEntity.ok(updatedLine);
     }
+
+
+
 }

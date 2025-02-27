@@ -64,7 +64,6 @@ public class SiretServiceImpl implements SiretService {
     private final AddressLineRepository addressLineRepository;
     private final RoutingCodeRepository routingCodeRepository;
 
-
     public SiretServiceImpl(
         SiretRepository siretRepository,
         SirenRepository sirenRepository,
@@ -72,7 +71,9 @@ public class SiretServiceImpl implements SiretService {
         AnnuaireSiretMapper annuaireSiretMapper,
         RequestSiretMapper requestSiretMapper,
         SirenService sirenService,
-        AddressLineRepository addressLineRepository, RoutingCodeRepository routingCodeRepository) {
+        AddressLineRepository addressLineRepository,
+        RoutingCodeRepository routingCodeRepository
+    ) {
         this.siretRepository = siretRepository;
         this.sirenRepository = sirenRepository;
         this.siretMapper = siretMapper;
@@ -228,8 +229,8 @@ public class SiretServiceImpl implements SiretService {
         List<RoutingCode> RoutingCodes = routingCodeRepository.findByFkRoutingCodeSiretInstanceID(idInstance);
         RoutingCodes.forEach(routingCode -> routingCode.setFkRoutingCodeSiret(siren));
         routingCodeRepository.saveAll(RoutingCodes);
-
     }
+
     public void checkExistingSiret(SiretDTO siretDTO) {
         Optional<SiretDTO> existingSiretDto = findBySiret(siretDTO.getSiret());
         save(siretDTO);
@@ -243,14 +244,16 @@ public class SiretServiceImpl implements SiretService {
             delete(existingSiret.getInstanceID());
         });
     }
-    private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO){
+
+    private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO) {
         Optional<SiretDTO> existingSiretDto = this.findOne(requestFlux14SiretDTO.getIdInstance());
-        if(existingSiretDto.isPresent()&& !existingSiretDto.get().getSiret().equals(requestFlux14SiretDTO.getSiret())){
-            throw new AnnuaireException("Instance id est déja lié a une autre siret",
+        if (existingSiretDto.isPresent() && !existingSiretDto.get().getSiret().equals(requestFlux14SiretDTO.getSiret())) {
+            throw new AnnuaireException(
+                "Instance id est déja lié a une autre siret",
                 "SIREN",
                 "SiretAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY);
-
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
     }
 
@@ -280,11 +283,12 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private SirenDTO getValidatedSiren(String siren) {
-        return sirenService.findLatestActiveSiren(siren)
+        return sirenService
+            .findLatestActiveSiren(siren)
             .orElseThrow(() -> new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND));
     }
 
-    private SiretDTO  handleCreateOrUpdate(SiretDTO siretDTO, SirenDTO sirenDTO) {
+    private SiretDTO handleCreateOrUpdate(SiretDTO siretDTO, SirenDTO sirenDTO) {
         Optional<SiretDTO> existingSiretOpt = findBySiret(siretDTO.getSiret());
 
         SiretDTO updatedSiretDTO = existingSiretOpt
@@ -296,18 +300,18 @@ public class SiretServiceImpl implements SiretService {
             .orElse(siretDTO);
 
         updatedSiretDTO.setFkSiretSiren(sirenDTO);
-      return   save(updatedSiretDTO);
+        return save(updatedSiretDTO);
     }
-
 
     private void handleDeletion(SiretDTO siretDTO) {
         findBySiret(siretDTO.getSiret())
             .ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
-                () -> { throw new AnnuaireException("NOT FOUND", "SIRET", "notfound", Status.NOT_FOUND); }
+                () -> {
+                    throw new AnnuaireException("NOT FOUND", "SIRET", "notfound", Status.NOT_FOUND);
+                }
             );
     }
-
 
     public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
         SiretDTO updatedTarget = new SiretDTO();
