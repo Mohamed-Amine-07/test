@@ -42,7 +42,7 @@ public class AnnuaireSiretResponse implements Serializable {
     private Statut etatAdministratif;
 
     private AnnuaireAdresseDTO adresse;
-    private Historisation historisation;
+    private HistorisationResponse historisation;
     private AnnuaireDonneesB2gDTO donneesB2gComplementaires;
 
     public AnnuaireSiretResponse() {}
@@ -111,11 +111,11 @@ public class AnnuaireSiretResponse implements Serializable {
         this.donneesB2gComplementaires = donneesB2gComplementaires;
     }
 
-    public Historisation getHistorisation() {
+    public HistorisationResponse getHistorisation() {
         return historisation;
     }
 
-    public void setHistorisation(Historisation historisation) {
+    public void setHistorisation(HistorisationResponse historisation) {
         this.historisation = historisation;
     }
 }

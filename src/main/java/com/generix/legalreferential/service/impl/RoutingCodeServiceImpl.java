@@ -18,7 +18,6 @@ import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOr
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
@@ -435,12 +434,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         Specification<RoutingCode> specification = RoutingCodeSpecification.buildSpecification(searchRequest);
         Page<RoutingCode> resultsPage = routingCodeRepository.findAll(specification, pageable);
         if (resultsPage.isEmpty()) {
-            throw new AnnuaireException(
-                "No Routing Code records found for the given criteria.",
-                ENTITY_NAME,
-                "noRoutingCodeFound",
-                Status.NOT_FOUND
-            );
+            SearchAnnuaireRoutingCodeResponse response = new SearchAnnuaireRoutingCodeResponse();
+            response.setRecherche(searchRequest);
+            response.setNombre_total_resultats((long)0);
+            return response;
         }
         results = resultsPage.getContent();
         SearchAnnuaireRoutingCodeResponse response = new SearchAnnuaireRoutingCodeResponse();

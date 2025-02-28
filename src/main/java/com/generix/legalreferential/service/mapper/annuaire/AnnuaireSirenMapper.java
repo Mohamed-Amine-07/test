@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.generix.legalreferential.service.dto.custom.response.Historisation;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.stereotype.Service;
 
 /**
@@ -68,12 +68,12 @@ public class AnnuaireSirenMapper {
 
     private AnnuaireSirenResponse elaborateAnnuaireSirenDTO(Siren siren) {
         AnnuaireSirenResponse annuaireSirenDTO = new AnnuaireSirenResponse();
-        Historisation historisation = new Historisation();
-        historisation.setIdInstance(siren.getInstanceID());
         annuaireSirenDTO.setSiren(siren.getSiren());
         annuaireSirenDTO.setRaisonSociale(siren.getCompanyName());
         annuaireSirenDTO.setTypeEntite(siren.getEntityType());
         annuaireSirenDTO.setEtatAdministratif(siren.getStatus());
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(siren.getInstanceID());
         annuaireSirenDTO.setHistorisation(historisation);
         return annuaireSirenDTO;
     }

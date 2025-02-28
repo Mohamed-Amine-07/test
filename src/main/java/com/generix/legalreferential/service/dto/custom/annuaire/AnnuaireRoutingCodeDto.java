@@ -2,14 +2,14 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.response.Historisation;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 
 import java.io.Serializable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
 public class AnnuaireRoutingCodeDto implements Serializable {
-    private static final long serialVersionUID = 6353750652191955589L;
+    private static final long serialVersionUID = -6530840110026618592L;
 
     private String identifiantRoutage;
     private String siret;
@@ -19,7 +19,7 @@ public class AnnuaireRoutingCodeDto implements Serializable {
     private Statut etatAdministratif;
     private String natureEtablissement;
     private AnnuaireAdresseDTO adresse;
-    private Historisation historisation;
+    private HistorisationResponse historisation;
 
 
 
@@ -90,11 +90,11 @@ public class AnnuaireRoutingCodeDto implements Serializable {
         this.adresse = adresse;
     }
 
-    public Historisation getHistorisation() {
+    public HistorisationResponse getHistorisation() {
         return historisation;
     }
 
-    public void setHistorisation(Historisation historisation) {
+    public void setHistorisation(HistorisationResponse historisation) {
         this.historisation = historisation;
     }
 }

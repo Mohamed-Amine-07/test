@@ -12,7 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.generix.legalreferential.service.dto.custom.response.Historisation;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -137,8 +137,6 @@ public class AnnuaireSiretMapper {
 
     private AnnuaireSiretResponse elaborateAnnuaireSiretDTO(Siret siret) {
         AnnuaireSiretResponse annuaireSiretDTO = new AnnuaireSiretResponse();
-        Historisation historisation = new Historisation();
-        historisation.setIdInstance(siret.getInstanceID());
         annuaireSiretDTO.setSiret(siret.getSiret());
         annuaireSiretDTO.setSiren(siret.getFkSiretSiren().getSiren());
         annuaireSiretDTO.setDenomination(siret.getDenomination());
@@ -167,6 +165,8 @@ public class AnnuaireSiretMapper {
         annuaireDonneesB2gDTO.setGestionCodeService(siret.getB2gServiceCodeManagement());
 
         annuaireSiretDTO.setDonneesB2gComplementaires(annuaireDonneesB2gDTO);
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(siret.getInstanceID());
         annuaireSiretDTO.setHistorisation(historisation);
 
         return annuaireSiretDTO;
@@ -187,7 +187,7 @@ public class AnnuaireSiretMapper {
     public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTOWithHistorisation(Siret siret) {
         AnnuaireSiretWithSirenDTO  annuaireSiretDTO =
             elaborateAnnuaireSiretWithSirenDTO(siret);
-        Historisation historisation = new Historisation();
+        HistorisationResponse historisation = new HistorisationResponse();
         historisation.setIdInstance(siret.getInstanceID());
         annuaireSiretDTO.setHistorisation(historisation);
     return annuaireSiretDTO;

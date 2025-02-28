@@ -202,7 +202,11 @@ public class SiretServiceImpl implements SiretService {
         Page<Siret> resultsPage = siretRepository.findAll(specification, pageable);
 
         if (resultsPage.isEmpty()) {
-            throw new AnnuaireException("No Siret records found for the given criteria.", ENTITY_NAME, "noSiretFound", Status.NOT_FOUND);
+            SearchAnnuaireSiretResponse response = new SearchAnnuaireSiretResponse();
+            response.setRecherche(searchRequest);
+            response.setNombre_total_resultats((long)0);
+
+            return response;
         }
 
         results = resultsPage.getContent();

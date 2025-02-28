@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 
-public class Historisation {
+public class HistorisationResponse {
     private Long idInstance;
 
     public Long getIdInstance() {

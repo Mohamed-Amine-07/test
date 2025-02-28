@@ -33,7 +33,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.generix.legalreferential.service.dto.custom.response.Historisation;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -155,8 +155,6 @@ public class AnnuaireAddressLineMapper {
 
     public AnnuaireAddressLineDTO elaborateAnnuaireAddressLineDTO(AddressLine addressLine) {
         AnnuaireAddressLineDTO annuaireAddressLineDTO = new AnnuaireAddressLineDTO();
-        Historisation historisation = new Historisation();
-        historisation.setIdInstance(addressLine.getInstanceID());
         annuaireAddressLineDTO.setCreePar(addressLine.getCreationBy());
         annuaireAddressLineDTO.setDateCreation(addressLine.getCreationDate());
         annuaireAddressLineDTO.setDateDebutEffet(addressLine.getEffectBeginDate());
@@ -164,6 +162,8 @@ public class AnnuaireAddressLineMapper {
         annuaireAddressLineDTO.setIdentifiantAdressage(addressLine.getAddressLineID());
         annuaireAddressLineDTO.setSuffixeAdressage(addressLine.getAddressSuffix());
         annuaireAddressLineDTO.setDateFinEffective(addressLine.getEffectiveEndDate());
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(addressLine.getInstanceID());
         annuaireAddressLineDTO.setHistorisation(historisation);
         RoutingCode routingCode;
         Siret siret;

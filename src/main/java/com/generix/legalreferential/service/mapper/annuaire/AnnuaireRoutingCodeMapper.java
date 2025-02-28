@@ -4,7 +4,6 @@ import static com.generix.legalreferential.config.Constants.SIREN;
 import static com.generix.legalreferential.config.Constants.SIRET;
 
 import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
@@ -18,7 +17,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.generix.legalreferential.service.dto.custom.response.Historisation;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -88,8 +87,6 @@ public class AnnuaireRoutingCodeMapper {
 
     public AnnuaireRoutingCodeDto entitytoAnnuaireCodeRoutageRequest(RoutingCode routingCode) {
         AnnuaireRoutingCodeDto codeRoutageRequest = new AnnuaireRoutingCodeDto();
-        Historisation historisation = new Historisation();
-        historisation.setIdInstance(routingCode.getInstanceID());
         codeRoutageRequest.setIdentifiantRoutage(routingCode.getRoutingCodeID());
         codeRoutageRequest.setEtatAdministratif(routingCode.getStatus());
         codeRoutageRequest.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
@@ -97,6 +94,8 @@ public class AnnuaireRoutingCodeMapper {
         codeRoutageRequest.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
         codeRoutageRequest.setSiret(routingCode.getFkRoutingCodeSiret().getSiret());
         codeRoutageRequest.setTypeIdentifiantRoutage(routingCode.getRoutingCodeType());
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(routingCode.getInstanceID());
         codeRoutageRequest.setHistorisation(historisation);
         return codeRoutageRequest;
     }
@@ -236,8 +235,6 @@ public class AnnuaireRoutingCodeMapper {
 
     public AnnuaireRoutingCodeWithSirenAndSiret entityToAnnuaireRoutingCodeWithSirenAndSiretDto(RoutingCode routingCode) {
         AnnuaireRoutingCodeWithSirenAndSiret annuaireRoutingCodeWithSirenAndSiret = new AnnuaireRoutingCodeWithSirenAndSiret();
-        Historisation historisation = new Historisation();
-        historisation.setIdInstance(routingCode.getInstanceID());
         annuaireRoutingCodeWithSirenAndSiret.setIdentifiantRoutage(routingCode.getRoutingCodeID());
         annuaireRoutingCodeWithSirenAndSiret.setEtatAdministratif(routingCode.getStatus());
         annuaireRoutingCodeWithSirenAndSiret.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
@@ -248,6 +245,8 @@ public class AnnuaireRoutingCodeMapper {
         annuaireRoutingCodeWithSirenAndSiret.setEtablissement(
             annuaireSiretMapper.elaborateAnnuaireSiretWithSirenDTO(routingCode.getFkRoutingCodeSiret())
         );
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(routingCode.getInstanceID());
         annuaireRoutingCodeWithSirenAndSiret.setHistorisation(historisation);
         return annuaireRoutingCodeWithSirenAndSiret;
     }

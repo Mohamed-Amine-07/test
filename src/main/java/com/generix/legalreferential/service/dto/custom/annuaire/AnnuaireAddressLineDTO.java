@@ -5,7 +5,7 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretRes
 import java.io.Serializable;
 import java.time.LocalDate;
 
-import com.generix.legalreferential.service.dto.custom.response.Historisation;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.format.annotation.DateTimeFormat;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -30,7 +30,7 @@ public class AnnuaireAddressLineDTO implements Serializable {
     private LocalDate dateFinEffective;
 
     private String creePar;
-    private Historisation historisation;
+    private HistorisationResponse historisation;
     private AnnuaireCodeRoutageDTO codeRoutage;
     private AnnuairePlatformDTO plateforme;
     private AnnuaireSirenWithOutSirenDTO uniteLegale;
@@ -39,7 +39,7 @@ public class AnnuaireAddressLineDTO implements Serializable {
 
     public AnnuaireAddressLineDTO() {}
 
-    public AnnuaireAddressLineDTO(String identifiantAdressage, String siren, String siret, String suffixeAdressage, LocalDate dateCreation, LocalDate dateDebutEffet, LocalDate dateFinEffet, LocalDate dateFinEffective, String creePar, Historisation historisation, AnnuaireCodeRoutageDTO codeRoutage, AnnuairePlatformDTO plateforme, AnnuaireSirenWithOutSirenDTO uniteLegale, AnnuaireSiretResponse etablissement) {
+    public AnnuaireAddressLineDTO(String identifiantAdressage, String siren, String siret, String suffixeAdressage, LocalDate dateCreation, LocalDate dateDebutEffet, LocalDate dateFinEffet, LocalDate dateFinEffective, String creePar, HistorisationResponse historisation, AnnuaireCodeRoutageDTO codeRoutage, AnnuairePlatformDTO plateforme, AnnuaireSirenWithOutSirenDTO uniteLegale, AnnuaireSiretResponse etablissement) {
         this.identifiantAdressage = identifiantAdressage;
         this.siren = siren;
         this.siret = siret;
@@ -160,11 +160,11 @@ public class AnnuaireAddressLineDTO implements Serializable {
         this.dateFinEffective = dateFinEffective;
     }
 
-    public Historisation getHistorisation() {
+    public HistorisationResponse getHistorisation() {
         return historisation;
     }
 
-    public void setHistorisation(Historisation historisation) {
+    public void setHistorisation(HistorisationResponse historisation) {
         this.historisation = historisation;
     }
 }
