@@ -74,12 +74,12 @@ public class AnnuaireSirenResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne une entreprise ou plusieurs.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSirenRequestFiltresDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireSirenResponse.class))
             ),
             @ApiResponse(
                 responseCode = "206",
                 description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSirenRequestFiltresDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireSirenResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",

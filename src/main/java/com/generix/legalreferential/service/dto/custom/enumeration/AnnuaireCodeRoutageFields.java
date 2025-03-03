@@ -11,6 +11,5 @@ public enum AnnuaireCodeRoutageFields {
      identifiantRoutage,
      libelleCodeRoutage,
      typeIdentifiantRoutage,
-    natureEtablissement,
 
 }

@@ -190,7 +190,10 @@ public class SirenServiceImpl implements SirenService {
         Page<Siren> resultsPage = sirenRepository.findAll(specification, pageable);
 
         if (resultsPage.isEmpty()) {
-            throw new AnnuaireException("No Siren records found for the given criteria.", "SIREN", "nullResponse", Status.NOT_FOUND);
+            SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
+            response.setRecherche(annuaireSirenRequestFiltresDTO);
+            response.setNombre_total_resultats((long)0);
+            return response;
         }
 
         results = resultsPage.getContent();
