@@ -122,7 +122,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         // Find the line by idInstance
         Optional<AddressLine> annuaireAddressLine = addressLineRepository.findById(idInstance);
         if (!annuaireAddressLine.isPresent()) {
-            throw new EntityNotFoundException("Annuaire Adresse Line not found for id-instance: " + idInstance);
+            throw new AnnuaireException("Annuaire Adresse Line not found for id-instance: " + idInstance, ENTITY_NAME, "AddressLinenotFound", Status.NOT_FOUND);
         }
         if (
             annuaireAddressLine.get().getEffectBeginDate().isBefore(LocalDate.now()) ||
@@ -393,7 +393,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         platformService
             .findByMatricule(matriculePlateforme)
             .orElseThrow(() ->
-                new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateforme", Status.UNPROCESSABLE_ENTITY)
+                new AnnuaireException("matriculePlatforme non trouvé", ENTITY_NAME, "MatriculePlateformeNotFound", Status.UNPROCESSABLE_ENTITY)
             );
 
         // 10. check siret in DB
@@ -401,7 +401,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             // 10.1. check siret exist and actif in DB
             SiretDTO siretDTO = siretService
                 .findLatestActiveSiret(siretValue)
-                .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siret", Status.UNPROCESSABLE_ENTITY));
+                .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", ENTITY_NAME, "siretNotFound", Status.UNPROCESSABLE_ENTITY));
 
             // 10.2. check siret well related to siren in DB
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
@@ -413,7 +413,7 @@ public class AddressLineServiceImpl implements AddressLineService {
                 Long fkRoutingCodeSiret = routingCodeService
                     .findByRoutingCodeID(routingCodeValue)
                     .orElseThrow(() ->
-                        new AnnuaireException("Code de routage non trouvé", ENTITY_NAME, "routingCode", Status.UNPROCESSABLE_ENTITY)
+                        new AnnuaireException("Code de routage non trouvé", ENTITY_NAME, "routingCodeNotFound", Status.UNPROCESSABLE_ENTITY)
                     )
                     .getFkRoutingCodeSiret()
                     .getInstanceID();
@@ -587,11 +587,11 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (champs != null && !champs.isEmpty()) {
             return this.addressLineRepository.findByInstanceID(idInstance)
                 .map(el -> this.annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(el, champs))
-                .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+                .orElseThrow(() -> new AnnuaireException("Address line not found", ENTITY_NAME, "AddressLinenotFound", Status.NOT_FOUND));
         } else {
             return this.addressLineRepository.findByInstanceID(idInstance)
                 .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO)
-                .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+                .orElseThrow(() -> new AnnuaireException("Address line not found", ENTITY_NAME, "AddressLinenotFound", Status.NOT_FOUND));
         }
     }
 
@@ -624,7 +624,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         // 2. check address line exist in DB
         AddressLine existingAddressLine = addressLineRepository
             .findByInstanceID(idInstance)
-            .orElseThrow(() -> new EntityNotFoundException("Address line not found"));
+            .orElseThrow(() -> new AnnuaireException("Address line not found", ENTITY_NAME, "AddressLinenotFound", Status.NOT_FOUND));
         // 3. cannot update address line dateFin when is already exist
         if (existingAddressLine.getEffectEndDate() != null) {
             throw new AnnuaireException(
