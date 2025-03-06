@@ -1,9 +1,13 @@
 package com.generix.legalreferential.repository;
 
 import com.generix.legalreferential.domain.AddressLine;
+import com.generix.legalreferential.repository.LigneAnnuaireRepositoryCustom;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
+import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
+import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
+import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
 import com.generix.legalreferential.service.dto.custom.filter.SearchAnnuaireAddressLineRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
@@ -49,6 +53,11 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         idQuery.select(idRoot.get("instanceID"));
         idQuery.where(buildPredicates(cb, idRoot, request.getFiltres()).toArray(new Predicate[0]));
 
+        List<Order> orders = buildOrderBy(cb, idRoot, request.getTris());
+        if (!orders.isEmpty()) {
+            idQuery.orderBy(orders);
+        }
+
         TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
         if (request.getIgnorer() != null) {
             idTypedQuery.setFirstResult(request.getIgnorer().intValue());
@@ -65,6 +74,9 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         CriteriaQuery<AddressLine> query = cb.createQuery(AddressLine.class);
         Root<AddressLine> root = query.from(AddressLine.class);
         query.select(root).where(root.get("instanceID").in(ids));
+        if (!orders.isEmpty()) {
+            query.orderBy(orders);
+        }
 
         List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
         List<AnnuaireAddressLineDTO> resultats = addressLines.stream()
@@ -76,11 +88,6 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
                     .collect(Collectors.toList()))
                 : annuaireAddressLineMapper.elaborateAnnuaireAddressLineDTO(addressLine))
             .collect(Collectors.toList());
-
-
-
-
-
         return new SearchAnnuaireAddressLineResponse(request, totalResults, resultats);
     }
 
@@ -147,5 +154,33 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
             field = field.get(pathParts[i]);
         }
         return field;
+    }
+
+    private List<Order> buildOrderBy(CriteriaBuilder cb, Root<AddressLine> root, List<RequestTrisDTO> tris) {
+        List<Order> orders = new ArrayList<>();
+        if (tris == null || tris.isEmpty()) {
+            return orders;
+        }
+        for (RequestTrisDTO sort : tris) {
+            if (sort.getChamp() != null && sort.getOrdre() != null) {
+                String fieldName = mapFieldName(sort.getChamp().name());
+                Path<?> fieldPath = getFieldPath(root, fieldName);
+                if (RequestTrisOrdre.ascendant.name().equalsIgnoreCase(sort.getOrdre().name())) {
+                    orders.add(cb.asc(fieldPath));
+                } else if (RequestTrisOrdre.descendant.name().equalsIgnoreCase(sort.getOrdre().name())) {
+                    orders.add(cb.desc(fieldPath));
+                }
+            }
+        }
+        return orders;
+    }
+
+    private String mapFieldName(String champ) {
+        switch (champ) {
+            case "identifiantAdressage":
+                return "addressLineID";
+            default:
+                return champ;
+        }
     }
 }
