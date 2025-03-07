@@ -152,6 +152,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         TrackingDTO trackingDTO = trackingDTOOptional.get();
 
         trackingDTO.setRequestStatus(updateStatusRequestDTO.getStatut());
+        trackingDTO.setUpdatedDate(LocalDateTime.now());
         trackingDTO.setComment(updateStatusRequestDTO.getRaison());
 
         trackingDTO = trackingService.save(trackingDTO);

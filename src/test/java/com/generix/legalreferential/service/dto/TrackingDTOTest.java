@@ -33,6 +33,7 @@ class TrackingDTOTest {
         dto.setRequesterSiren("12345678901234"); // 14 chars
         dto.setRequestContent(new javax.sql.rowset.serial.SerialBlob("Sample content".getBytes()));
         dto.setRequestStatus(Flux13RequestStatus.Pending);
+        dto.setUpdatedDate(LocalDateTime.now());
         dto.setComment("This is a valid comment.");
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);

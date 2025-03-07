@@ -25,6 +25,8 @@ public class DemandeResponseDTO implements Serializable {
     @NotNull
     private Flux13RequestStatus etatDemande;
 
+    private LocalDateTime dateMajEtat;
+
     @Size(max = 255)
     private String commentaire;
 
@@ -66,5 +68,13 @@ public class DemandeResponseDTO implements Serializable {
 
     public void setCommentaire(String commentaire) {
         this.commentaire = commentaire;
+    }
+
+    public LocalDateTime getDateMajEtat() {
+        return dateMajEtat;
+    }
+
+    public void setDateMajEtat(LocalDateTime dateMajEtat) {
+        this.dateMajEtat = dateMajEtat;
     }
 }

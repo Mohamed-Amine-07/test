@@ -34,6 +34,7 @@ class TrackingTest {
         tracking.setRequesterSiren("123456789"); // Valid 14-character SIREN
         tracking.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
         tracking.setRequestStatus(Flux13RequestStatus.Pending);
+        tracking.setUpdatedDate(LocalDateTime.now());
         tracking.setComment("This is a valid comment.");
 
         Set<ConstraintViolation<Tracking>> violations = validator.validate(tracking);
