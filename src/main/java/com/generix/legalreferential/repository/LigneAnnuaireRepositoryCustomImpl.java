@@ -179,6 +179,24 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         switch (champ) {
             case "identifiantAdressage":
                 return "addressLineID";
+            case "siren":
+                return "fkAddressLineSiren.siren";
+            case "siret":
+                return "fkAddressLineSiret.siret";
+            case "identifiantRoutage":
+                return "fkAddressLineRoutingCode.routingCodeID";
+            case "suffixeAdressage":
+                return "addressSuffix";
+            case "matriculePlateforme":
+                return "fkAddressLinePlatform.platformMatricule";
+            case "dateFinEffet":
+                return "effectEndDate";
+            case "dateFinEffective":
+                return "effectiveEndDate";
+            case "dateDebutEffet":
+                return "effectBeginDate";
+            case "idInstance":
+                return "instanceID";
             default:
                 return champ;
         }
