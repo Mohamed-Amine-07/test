@@ -65,37 +65,30 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @Column(name = "legal_engagement_management", nullable = false)
     private Boolean legalEngagementManagement;
 
-    @NotNull
     @Size(max = 255)
     @Column(name = "address_line_1", length = 255, nullable = false)
     private String addressLine1;
 
-    @NotNull
     @Size(max = 255)
     @Column(name = "address_line_2", length = 255, nullable = false)
     private String addressLine2;
 
-    @NotNull
     @Size(max = 255)
     @Column(name = "address_line_3", length = 255, nullable = false)
     private String addressLine3;
 
-    @NotNull
     @Size(max = 10)
     @Column(name = "address_postal_code", length = 10, nullable = false)
     private String addressPostalCode;
 
-    @NotNull
     @Size(max = 255)
     @Column(name = "address_city", length = 255, nullable = false)
     private String addressCity;
 
-    @NotNull
     @Size(max = 255)
     @Column(name = "address_country_subdivision", length = 255, nullable = false)
     private String addressCountrySubdivision;
 
-    @NotNull
     @Size(max = 10)
     @Column(name = "address_country_code", length = 10, nullable = false)
     private String addressCountryCode;
