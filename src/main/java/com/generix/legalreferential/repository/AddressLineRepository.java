@@ -49,14 +49,15 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         "AND (?3 IS NULL OR siret.siret = ?3) " +
         "AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
         "AND al.nature = 'D' " +
-        "AND (" +
-        "   ?5 >= al.effectBeginDate AND " +
-        "   (" +
-        "       (al.effectiveEndDate IS NOT NULL AND ?6 <= al.effectiveEndDate) OR " +
-        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NOT NULL AND ?6 <= al.effectEndDate) OR " +
-        "       (al.effectiveEndDate IS NULL AND al.effectEndDate IS NULL) " +
-        "   )" +
-        ")"
+            "AND (" +
+            "   ( " +
+            "       ?5 BETWEEN al.effectBeginDate AND COALESCE(al.effectiveEndDate, al.effectEndDate) " +
+            "       OR " +
+            "       (?6 BETWEEN al.effectBeginDate AND COALESCE(al.effectiveEndDate, al.effectEndDate)) " +
+            "       OR " +
+            "       (al.effectBeginDate BETWEEN ?5 AND ?6) " +
+            "   )" +
+            ")"
     )
     List<Long> findMatchingInstanceIds(
         String siren,
