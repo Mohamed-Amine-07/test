@@ -4,6 +4,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.repository.LigneAnnuaireRepositoryCustom;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
+import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
@@ -19,9 +20,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.criteria.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Repository
@@ -53,10 +52,7 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         idQuery.select(idRoot.get("instanceID"));
         idQuery.where(buildPredicates(cb, idRoot, request.getFiltres()).toArray(new Predicate[0]));
 
-        List<Order> orders = buildOrderBy(cb, idRoot, request.getTris());
-        if (!orders.isEmpty()) {
-            idQuery.orderBy(orders);
-        }
+
 
         TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
         if (request.getIgnorer() != null) {
@@ -74,11 +70,10 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         CriteriaQuery<AddressLine> query = cb.createQuery(AddressLine.class);
         Root<AddressLine> root = query.from(AddressLine.class);
         query.select(root).where(root.get("instanceID").in(ids));
-        if (!orders.isEmpty()) {
-            query.orderBy(orders);
-        }
+
 
         List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
+        addressLines = sortAddressLines(addressLines,request.getTris());
         List<AnnuaireAddressLineDTO> resultats = addressLines.stream()
             .map(addressLine -> (request.getChamps() != null && !request.getChamps().isEmpty())
                 ? annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(
@@ -156,23 +151,103 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         return field;
     }
 
-    private List<Order> buildOrderBy(CriteriaBuilder cb, Root<AddressLine> root, List<RequestTrisDTO> tris) {
-        List<Order> orders = new ArrayList<>();
+    public List<AddressLine> sortAddressLines(List<AddressLine> addressLines, List<RequestTrisDTO> tris) {
         if (tris == null || tris.isEmpty()) {
-            return orders;
+            return addressLines; // Return unsorted list if no sorting criteria provided
         }
-        for (RequestTrisDTO sort : tris) {
-            if (sort.getChamp() != null && sort.getOrdre() != null) {
-                String fieldName = mapFieldName(sort.getChamp().name());
-                Path<?> fieldPath = getFieldPath(root, fieldName);
-                if (RequestTrisOrdre.ascendant.name().equalsIgnoreCase(sort.getOrdre().name())) {
-                    orders.add(cb.asc(fieldPath));
-                } else if (RequestTrisOrdre.descendant.name().equalsIgnoreCase(sort.getOrdre().name())) {
-                    orders.add(cb.desc(fieldPath));
-                }
+
+        // Create a comparator based on the sorting criteria
+        Comparator<AddressLine> comparator = null;
+
+        for (RequestTrisDTO tri : tris) {
+            RequestTrisChamp champ = tri.getChamp();
+            RequestTrisOrdre ordre = tri.getOrdre();
+
+            // Map enum to actual field name
+            String fieldName = mapFieldName(champ.name());
+
+            // Build comparator for each sorting criterion
+            Comparator<AddressLine> fieldComparator = buildFieldComparator(fieldName);
+
+            // Apply ascending or descending order
+            if (ordre == RequestTrisOrdre.descendant) {
+                fieldComparator = fieldComparator.reversed();
+            }
+
+            // Chain comparators if multiple sorting criteria exist
+            if (comparator == null) {
+                comparator = fieldComparator;
+            } else {
+                comparator = comparator.thenComparing(fieldComparator);
             }
         }
-        return orders;
+
+        // Sort the list
+        addressLines.sort(comparator);
+        return addressLines;
+    }
+
+    private Comparator<AddressLine> buildFieldComparator(String fieldName) {
+        try {
+            switch (fieldName) {
+                case "addressLineID":
+                    return Comparator.comparing(
+                        AddressLine::getAddressLineID,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "fkAddressLineSiren.siren":
+                    return Comparator.comparing(
+                        al -> al.getFkAddressLineSiren() != null ? al.getFkAddressLineSiren().getSiren() : null,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "fkAddressLineSiret.siret":
+                    return Comparator.comparing(
+                        al -> al.getFkAddressLineSiret() != null ? al.getFkAddressLineSiret().getSiret() : null,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "fkAddressLineRoutingCode.routingCodeID":
+                    return Comparator.comparing(
+                        al -> al.getFkAddressLineRoutingCode() != null ? al.getFkAddressLineRoutingCode().getRoutingCodeID() : null,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "addressSuffix":
+                    return Comparator.comparing(
+                        AddressLine::getAddressSuffix,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "fkAddressLinePlatform.platformMatricule":
+                    return Comparator.comparing(
+                        al -> al.getFkAddressLinePlatform() != null ? al.getFkAddressLinePlatform().getPlatformMatricule() : null,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "effectEndDate":
+                    return Comparator.comparing(
+                        AddressLine::getEffectEndDate,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "effectiveEndDate":
+                    return Comparator.comparing(
+                        AddressLine::getEffectiveEndDate,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "effectBeginDate":
+                    return Comparator.comparing(
+                        AddressLine::getEffectBeginDate,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                case "instanceID":
+                    return Comparator.comparing(
+                        AddressLine::getInstanceID,
+                        Comparator.nullsLast(Comparator.naturalOrder())
+                    );
+                default:
+                    System.err.println("Unknown field name for sorting: " + fieldName);
+                    return Comparator.comparing(al -> 0);
+            }
+        } catch (Exception e) {
+            System.err.println("Error creating comparator for field " + fieldName + ": " + e.getMessage());
+            return Comparator.comparing(al -> 0);
+        }
     }
 
     private String mapFieldName(String champ) {
