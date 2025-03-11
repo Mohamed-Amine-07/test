@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
@@ -39,7 +40,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/api/v2/siret")
+@RequestMapping("/v1/siret")
 @Tag(
     name = "Siret",
     description = "Établissement par numéro de Siret",
@@ -162,9 +163,20 @@ public class AnnuaireSiretResource {
             "Example : List [ \"siret\", \"siren\", \"denomination\", \"typeEtablissement\", \"adresse\", \"diffusible\", \"etatAdministratif\", \"moa\", \"moaUniquement\", \"gestionStatutMiseEnPaiement\", \"gestionEngagementJuridique\", \"gestionEngagementJuridiqueOuService\", \"gestionCodeService\", \"idInstance\" ]",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = AnnuaireSiretFieldsRest.class))
-        ) List<String> champs
+        ) List<String> champs,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        this.log.debug("REST request to get Siret by instanceID: {}", instanceID);
+        requestId = RequestIdAspect.getRequestId();
+        this.log.debug("REST request to retrieve Siret by instanceID: {} with requestId: {}", instanceID, requestId);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSiretFieldsRest.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -287,9 +299,20 @@ public class AnnuaireSiretResource {
             description = "Relations à inclure dans la réponse.<br>" + "Available values : siren<br>" + "Example : List [ \"siren\" ]",
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(implementation = SirenInclureInSiret.class))
-        ) List<String> inclure
+        ) List<String> inclure,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        this.log.debug("REST request to get Siret by code-insee: {}", siret);
+        requestId = RequestIdAspect.getRequestId();
+        this.log.debug("REST request to retrieve SIRET details with requestId {}: SIRET {}", requestId, siret);
         if (champs != null && !champs.isEmpty()) {
             List<String> listAllFields = Arrays.stream(AnnuaireSiretFieldsRest.values()).map(Enum::toString).collect(Collectors.toList());
             if (!champs.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
@@ -315,12 +338,12 @@ public class AnnuaireSiretResource {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne un établissement.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireSiretResponse.class))
             ),
             @ApiResponse(
                 responseCode = "206",
                 description = "Réponse partielle.",
-                content = @Content(mediaType = "application/json", schema = @Schema(implementation = AnnuaireSiretRequestFiltresDTO.class))
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SearchAnnuaireSiretResponse.class))
             ),
             @ApiResponse(
                 responseCode = "400",
@@ -400,9 +423,20 @@ public class AnnuaireSiretResource {
             in = ParameterIn.QUERY,
             schema = @Schema(type = "string", allowableValues = { "fr", "en" }, defaultValue = "fr")
         ) String acceptLanguage,
-        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireSiretRequestFiltresDTO searchRequest
+        @RequestBody @Valid @Parameter(description = "Critères de recherche") AnnuaireSiretRequestFiltresDTO searchRequest,
+        @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
+            in = ParameterIn.HEADER,
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            schema = @Schema(
+                type = "string",
+                format = "uuid",
+                example = "a5323949-aef8-4da1-85a5-6f78a0fbf6ce" // Example UUID
+            )
+        ) String requestId
     ) {
-        log.debug("REST request to search Siret: {}", searchRequest);
+        requestId = RequestIdAspect.getRequestId();
+        log.debug("REST request to search SIRET with requestId {}: search criteria {}", requestId, searchRequest);
         SearchAnnuaireSiretResponse response = siretService.searchByCriteria(searchRequest);
         if (response.getNombre_total_resultats() <= searchRequest.getLimite()) {
             return ResponseEntity.ok().body(response);

@@ -3,23 +3,31 @@ package com.generix.legalreferential.web.rest;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.Flux14PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.impl.AddressLineServiceImpl;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+
+import javax.persistence.EntityNotFoundException;
 
 public class AnnuaireAddressLineResourceIT {
 
@@ -37,9 +45,13 @@ public class AnnuaireAddressLineResourceIT {
 
     @Mock
     private RoutingCodeService routingCodeService;
-
+    @Mock
+    private AddressLineMapper addressLineMapper;
     @Mock
     private AddressLineRepository addressLineRepository;
+    private static final String DATE_PATTERN = "yyyy-MM-dd";
+
+    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
 
     @BeforeEach
     public void setup() {
@@ -62,7 +74,7 @@ public class AnnuaireAddressLineResourceIT {
                     true
                 )
         );
-        assertEquals("Le siren est obligatoire.", exception.getTitle());
+        assertEquals("sirenIsMandatory", exception.getTitle());
     }
 
     @Test
@@ -81,7 +93,7 @@ public class AnnuaireAddressLineResourceIT {
                     true
                 )
         );
-        assertEquals("Le matriculePlatforme est obligatoire.", exception.getTitle());
+        assertEquals("matriculePlateformeIsMandatory", exception.getTitle());
     }
 
     @Test
@@ -97,13 +109,13 @@ public class AnnuaireAddressLineResourceIT {
                     "12345678901234",
                     "R123",
                     "MP123",
-                    "Suffixe",
+                    null,
                     "2024-01-01",
                     "2024-12-31",
                     true
                 )
         );
-        assertEquals("siren non trouvé", exception.getTitle());
+        assertEquals("sirenNotFound", exception.getTitle());
     }
 
     @Test
@@ -122,12 +134,12 @@ public class AnnuaireAddressLineResourceIT {
                     "R123",
                     "MP123",
                     "Suffixe",
-                    "2024-01-01",
-                    "2024-12-31",
+                    "2039-01-01",
+                    "2040-12-31",
                     true
                 )
         );
-        assertEquals("Le suffixe et le SIRET sont mutuellement exclusifs", exception.getTitle());
+        assertEquals("suffixeSiretExclusivity", exception.getTitle());
     }
 
     @Test
@@ -161,7 +173,7 @@ public class AnnuaireAddressLineResourceIT {
                     true
                 )
         );
-        assertEquals("Le code de routage ne peut pas être présent sans SIRET", exception.getTitle());
+        assertEquals("routingCodeWithoutSiret", exception.getTitle());
     }
 
     @Test
@@ -194,7 +206,7 @@ public class AnnuaireAddressLineResourceIT {
                     true
                 )
         );
-        assertEquals("La date de début doit être antérieure à la date de fin", exception.getTitle());
+        assertEquals("dateDebutGreaterorEqualsThenToday", exception.getTitle());
     }
 
     @Test
@@ -257,6 +269,56 @@ public class AnnuaireAddressLineResourceIT {
                     true
                 )
         );
-        assertEquals("La ligne d'adresse doit être unique pour la période et la combinaison données", exception.getTitle());
+        assertEquals("notUniqueAddressLine", exception.getTitle());
+    }
+
+    @Test
+    void whenDeletingExistingAddressLine_thenSuccess() {
+        Long idInstance = 1L;
+        AddressLine mockAddressLine = new AddressLine();
+        mockAddressLine.setInstanceID(idInstance);
+        mockAddressLine.setEffectBeginDate(LocalDate.now().plusDays(1)); // Future date allows deletion
+
+        when(addressLineRepository.findById(idInstance)).thenReturn(Optional.of(mockAddressLine));
+
+        assertDoesNotThrow(() -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance));
+
+        verify(addressLineRepository).delete(mockAddressLine);
+    }
+
+    @Test
+    void whenDeletingNonExistingAddressLine() {
+        Long idInstance = 2L;
+
+        when(addressLineRepository.findById(idInstance)).thenReturn(Optional.empty());
+
+        var exception = assertThrows(
+            EntityNotFoundException.class,  // Expecting EntityNotFoundException
+            () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance)
+        );
+
+        assertEquals("Annuaire Adresse Line not found for id-instance: " + idInstance, exception.getMessage());
+    }
+
+
+
+    @Test
+    void whenDeletingAddressLineWithPastOrTodayEffectDate() {
+        Long idInstance = 3L;
+        AddressLine mockAddressLine = new AddressLine();
+        mockAddressLine.setInstanceID(idInstance);
+        mockAddressLine.setEffectBeginDate(LocalDate.now()); // Today, so it shouldn't be deleted
+
+        when(addressLineRepository.findById(idInstance)).thenReturn(Optional.of(mockAddressLine));
+
+        var exception = assertThrows(
+            AnnuaireException.class,
+            () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance)
+        );
+
+        assertEquals(
+            "Suppression_impossible: Impossible de supprimer une ligne d'adresse déjà commencée",
+            exception.getMessage()
+        );
     }
 }

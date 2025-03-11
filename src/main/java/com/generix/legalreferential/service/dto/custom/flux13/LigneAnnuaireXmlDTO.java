@@ -23,6 +23,8 @@ public class LigneAnnuaireXmlDTO implements Serializable {
     @XmlElement(name = "IdPlateforme")
     private String idPlateforme;
 
+    public LigneAnnuaireXmlDTO() {}
+
     public Nature getNature() {
         return nature;
     }

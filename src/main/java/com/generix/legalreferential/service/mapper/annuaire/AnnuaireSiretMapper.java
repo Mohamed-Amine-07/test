@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -28,7 +30,7 @@ public class AnnuaireSiretMapper {
 
     public AnnuaireSiretWithSirenDTO siretToAnnuaireSiretWithSirenDTO(Siret siret) {
         if (null != siret) {
-            return elaborateAnnuaireSiretWithSirenDTO(siret);
+            return elaborateAnnuaireSiretWithSirenDTOWithHistorisation(siret);
         } else {
             return null;
         }
@@ -62,7 +64,7 @@ public class AnnuaireSiretMapper {
         if (siret == null) {
             return null;
         } else {
-            AnnuaireSiretWithSirenDTO siretWithSirenDTO = this.elaborateAnnuaireSiretWithSirenDTO(siret);
+            AnnuaireSiretWithSirenDTO siretWithSirenDTO = this.elaborateAnnuaireSiretWithSirenDTOWithHistorisation(siret);
             List<String> lstfieldsToBeNull = Arrays
                 .stream(AnnuaireSiretFields.values())
                 .map(Object::toString)
@@ -163,8 +165,32 @@ public class AnnuaireSiretMapper {
         annuaireDonneesB2gDTO.setGestionCodeService(siret.getB2gServiceCodeManagement());
 
         annuaireSiretDTO.setDonneesB2gComplementaires(annuaireDonneesB2gDTO);
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(siret.getInstanceID());
+        annuaireSiretDTO.setHistorisation(historisation);
 
         return annuaireSiretDTO;
+    }
+
+    public AnnuaireSiretResponse elaborateAnnuaireSiretDTOWithoutHistorisation(Siret siret) {
+        if (null != siret) {
+            AnnuaireSiretResponse annuaireSiretDTO =
+                elaborateAnnuaireSiretDTO(siret);
+            annuaireSiretDTO.setHistorisation(null);
+            return annuaireSiretDTO;
+        }
+
+        else {
+            return null;
+        }
+    }
+    public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTOWithHistorisation(Siret siret) {
+        AnnuaireSiretWithSirenDTO  annuaireSiretDTO =
+            elaborateAnnuaireSiretWithSirenDTO(siret);
+        HistorisationResponse historisation = new HistorisationResponse();
+        historisation.setIdInstance(siret.getInstanceID());
+        annuaireSiretDTO.setHistorisation(historisation);
+    return annuaireSiretDTO;
     }
 
     public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTO(Siret siret) {
@@ -203,9 +229,7 @@ public class AnnuaireSiretMapper {
         sirenDTO.setRaisonSociale(siret.getFkSiretSiren().getCompanyName());
         sirenDTO.setTypeEntite(siret.getFkSiretSiren().getEntityType());
         sirenDTO.setEtatAdministratif(siret.getFkSiretSiren().getStatus());
-
         annuaireSiretDTO.setUniteLegale(sirenDTO);
-
         return annuaireSiretDTO;
     }
 

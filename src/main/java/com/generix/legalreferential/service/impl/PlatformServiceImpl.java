@@ -14,7 +14,6 @@ import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14Routi
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
-
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -40,15 +39,14 @@ public class PlatformServiceImpl implements PlatformService {
 
     private final AddressLineRepository addressLineRepository;
 
-
-
     private final RequestPlatformMapper requestPlatformMapper;
 
     public PlatformServiceImpl(
         PlatformRepository platformRepository,
         PlatformMapper platformMapper,
         SirenService sirenService,
-        AddressLineRepository addressLineRepository, RequestPlatformMapper platformFlux14Mapper
+        AddressLineRepository addressLineRepository,
+        RequestPlatformMapper platformFlux14Mapper
     ) {
         this.platformRepository = platformRepository;
         this.platformMapper = platformMapper;
@@ -116,21 +114,25 @@ public class PlatformServiceImpl implements PlatformService {
 
     public void validatePlatformPayload(String sirenValue) {
         if (sirenValue == null || sirenValue.isEmpty()) {
-            throw new AnnuaireException("Le siren est obligatoire.", "Siren", "siren est null", Status.BAD_REQUEST);
+            throw new AnnuaireException("Le siren est obligatoire.", "Siren", "sirenIsMandatory", Status.BAD_REQUEST);
         }
         sirenService
             .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "siren", Status.BAD_REQUEST));
+            .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "sirenNotFound", Status.BAD_REQUEST));
     }
-    private void checkExisitingPlatformWithInstanceID(RequestFlux14PlatformDTO requestFlux14PlatformDTO){
+
+    private void checkExisitingPlatformWithInstanceID(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {
         Optional<PlatformDTO> existingPlatformDTO = this.findOne(requestFlux14PlatformDTO.getIdInstance());
-        if(existingPlatformDTO.isPresent() &&
-            !existingPlatformDTO.get().getPlatformMatricule().equals(requestFlux14PlatformDTO.getMatriculePlateforme())){
-            throw new AnnuaireException("Instance id est déja lié a une autre Platform",
+        if (
+            existingPlatformDTO.isPresent() &&
+            !existingPlatformDTO.get().getPlatformMatricule().equals(requestFlux14PlatformDTO.getMatriculePlateforme())
+        ) {
+            throw new AnnuaireException(
+                "Instance id est déja lié a une autre Platform",
                 "Platform",
                 "PlatformAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY);
-
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
     }
 
@@ -172,8 +174,6 @@ public class PlatformServiceImpl implements PlatformService {
             existingPlatform.setPkAddressLines(null);
             platformRepository.save(existingPlatform); // Saving the cleared entity
             platformRepository.deleteById(existing.getInstanceID());
-
-
         } else {
             // Create new platform
             updatedPlatform = platformRepository.save(platformMapper.toEntity(platformDTO));
@@ -181,7 +181,6 @@ public class PlatformServiceImpl implements PlatformService {
 
         return requestPlatformMapper.toPlatformDTO(updatedPlatform);
     }
-
 
     private void handlePlatformDeletion(PlatformDTO platformDTO) {
         this.findByMatricule(platformDTO.getPlatformMatricule())
@@ -196,11 +195,9 @@ public class PlatformServiceImpl implements PlatformService {
             );
     }
 
-
-        private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
+    private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
         List<AddressLine> addressLines = addressLineRepository.findByFkAddressLinePlatformInstanceID(instanceID);
         addressLines.forEach(addressLine -> addressLine.setFkAddressLinePlatform(updatedPlatform));
         addressLineRepository.saveAll(addressLines);
     }
-
 }

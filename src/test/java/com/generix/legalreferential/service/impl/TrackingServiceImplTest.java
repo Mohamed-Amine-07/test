@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.generix.legalreferential.domain.Tracking;
-import com.generix.legalreferential.domain.enumeration.RequestStatus;
+import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.repository.TrackingRepository;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.mapper.TrackingMapper;
@@ -43,7 +43,7 @@ class TrackingServiceImplTest {
         trackingDTO.setRequestId(trackingId);
         trackingDTO.setRequestDate(LocalDateTime.now());
         trackingDTO.setRequesterSiren("12345678901234");
-        trackingDTO.setRequestStatus(RequestStatus.PENDING);
+        trackingDTO.setRequestStatus(Flux13RequestStatus.Pending);
         trackingDTO.setComment("Test comment");
 
         tracking = new Tracking();

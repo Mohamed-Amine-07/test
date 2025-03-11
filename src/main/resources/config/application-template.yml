@@ -1,4 +1,11 @@
 spring:
+  security:
+    oauth2:
+      client:
+        password-user-admin: %PASSWORD_USER_ADMIN% # the password of legalref_root user
+        provider:
+          oidc:
+            issuer-uri: %ISSUER_URI% #exemple https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
   datasource:
     url: %LR_DB_URL%
     username: %LR_DB_USERNAME%
