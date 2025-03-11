@@ -40,24 +40,32 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     @Query(
         "SELECT al.instanceID " +
-        "FROM AddressLine al " +
-        "LEFT JOIN al.fkAddressLineSiren siren " +
-        "LEFT JOIN al.fkAddressLineSiret siret " +
-        "LEFT JOIN al.fkAddressLineRoutingCode routingCode " +
-        "WHERE (?1 IS NULL OR siren.siren = ?1) " +
-        "AND (( ?2 IS NULL AND al.addressSuffix IS NULL ) OR ( ?2 IS NOT NULL AND al.addressSuffix = ?2 ))" +
-        "AND (?3 IS NULL OR siret.siret = ?3) " +
-        "AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
-        "AND al.nature = 'D' " +
-            "AND (" +
-            "   ( " +
-            "       ?5 BETWEEN al.effectBeginDate AND COALESCE(al.effectiveEndDate, al.effectEndDate) " +
-            "       OR " +
-            "       (?6 BETWEEN al.effectBeginDate AND COALESCE(al.effectiveEndDate, al.effectEndDate)) " +
-            "       OR " +
-            "       (al.effectBeginDate BETWEEN ?5 AND ?6) " +
-            "   )" +
-            ")"
+            "FROM AddressLine al " +
+            "LEFT JOIN al.fkAddressLineSiren siren " +
+            "LEFT JOIN al.fkAddressLineSiret siret " +
+            "LEFT JOIN al.fkAddressLineRoutingCode routingCode " +
+            "WHERE " +
+            "    (?1 IS NULL OR siren.siren = ?1) " +
+            "    AND ((?2 IS NULL AND al.addressSuffix IS NULL) OR (?2 IS NOT NULL AND al.addressSuffix = ?2)) " +
+            "    AND (?3 IS NULL OR siret.siret = ?3) " +
+            "    AND (?4 IS NULL OR routingCode.routingCodeID = ?4) " +
+            "    AND al.nature = 'D' " +
+            "    AND ( " +
+            "        ( " +
+            "            al.effectiveEndDate IS NULL AND al.effectEndDate IS NULL " +
+            "            AND ( " +
+            "                ?5 >= al.effectBeginDate " +
+            "                OR ?6 >= al.effectBeginDate " +
+            "                OR (al.effectBeginDate BETWEEN ?5 AND ?6) " +
+            "            ) " +
+            "        ) " +
+            "        OR " +
+            "        ( " +
+            "            ?5 BETWEEN al.effectBeginDate AND COALESCE(al.effectiveEndDate, al.effectEndDate) " +
+            "            OR ?6 BETWEEN al.effectBeginDate AND COALESCE(al.effectiveEndDate, al.effectEndDate) " +
+            "            OR al.effectBeginDate BETWEEN ?5 AND ?6 " +
+            "        ) " +
+            "    )"
     )
     List<Long> findMatchingInstanceIds(
         String siren,
@@ -68,6 +76,7 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
         LocalDate endDate,
         String matriculePlatform
     );
+
 
     Optional<AddressLine> findByAddressLineIDAndEffectBeginDate(String addressLineID, LocalDate effectBeginDate);
 
