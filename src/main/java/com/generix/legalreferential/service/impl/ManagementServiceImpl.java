@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.impl;
 
-import com.generix.legalreferential.domain.enumeration.AppStatus;
 import com.generix.legalreferential.service.ManagementService;
 import com.generix.legalreferential.service.dto.custom.AppHealthDTO;
 import java.util.HashMap;
@@ -26,7 +25,7 @@ public class ManagementServiceImpl implements ManagementService {
         Map<String, HealthComponent> components = ((SystemHealth) healthComponent).getComponents();
 
         if (healthComponent.getStatus().equals(Status.UP)) {
-            return new AppHealthDTO(AppStatus.UP, "API is running smoothly");
+            return new AppHealthDTO(Status.UP, "API is running smoothly");
         } else {
             return createComponentFailureResponse(components);
         }
@@ -49,9 +48,9 @@ public class ManagementServiceImpl implements ManagementService {
         }
 
         if (failedComponents.isEmpty()) {
-            return new AppHealthDTO(AppStatus.DOWN, "Unknown issue detected");
+            return new AppHealthDTO(Status.DOWN, "Unknown issue detected");
         } else {
-            return new AppHealthDTO(AppStatus.DOWN, failedComponents);
+            return new AppHealthDTO(Status.DOWN, failedComponents);
         }
     }
 }
