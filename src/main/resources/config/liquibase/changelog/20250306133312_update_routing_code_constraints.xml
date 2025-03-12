@@ -1,0 +1,44 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20250306133312" author="sofiene">
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_line_1"
+            columnDataType="varchar(255)" />
+
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_line_2"
+            columnDataType="varchar(255)" />
+
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_line_3"
+            columnDataType="varchar(255)" />
+
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_postal_code"
+            columnDataType="varchar(255)" />
+
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_city"
+            columnDataType="varchar(255)" />
+
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_country_subdivision"
+            columnDataType="varchar(255)" />
+
+        <dropNotNullConstraint
+            tableName="routing_code"
+            columnName="address_country_code"
+            columnDataType="varchar(255)" />
+    </changeSet>
+
+</databaseChangeLog>
