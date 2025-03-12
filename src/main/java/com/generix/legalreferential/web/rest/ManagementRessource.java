@@ -70,7 +70,7 @@ public class ManagementRessource {
     )
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN')")
-    public ResponseEntity<AppHealthDTO> healthCheck() throws Exception {
+    public ResponseEntity<AppHealthDTO> healthCheck() {
         log.debug("REST request to check app health");
 
         AppHealthDTO appHealthDTO = managementService.healthCheck();
