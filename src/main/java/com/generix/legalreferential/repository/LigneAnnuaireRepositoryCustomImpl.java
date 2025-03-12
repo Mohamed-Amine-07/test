@@ -71,7 +71,6 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
 
 
         List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
-        addressLines = sortAddressLines(addressLines,request.getTris());
         List<AnnuaireAddressLineDTO> resultats = addressLines.stream()
             .map(addressLine -> (request.getChamps() != null && !request.getChamps().isEmpty())
                 ? annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(
@@ -81,6 +80,7 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
                     .collect(Collectors.toList()))
                 : annuaireAddressLineMapper.elaborateAnnuaireAddressLineDTO(addressLine))
             .collect(Collectors.toList());
+        resultats = sortAddressLines(resultats,request.getTris());
         return new SearchAnnuaireAddressLineResponse(request, totalResults, resultats);
     }
 
@@ -149,13 +149,13 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         return field;
     }
 
-    public List<AddressLine> sortAddressLines(List<AddressLine> addressLines, List<RequestTrisDTO> tris) {
+    public List<AnnuaireAddressLineDTO> sortAddressLines(List<AnnuaireAddressLineDTO> addressLines, List<RequestTrisDTO> tris) {
         if (tris == null || tris.isEmpty()) {
             return addressLines; // Return unsorted list if no sorting criteria provided
         }
 
         // Create a comparator based on the sorting criteria
-        Comparator<AddressLine> comparator = null;
+        Comparator<AnnuaireAddressLineDTO> comparator = null;
 
         for (RequestTrisDTO tri : tris) {
             RequestTrisChamp champ = tri.getChamp();
@@ -165,7 +165,7 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
             String fieldName = mapFieldName(champ.name());
 
             // Build comparator for each sorting criterion
-            Comparator<AddressLine> fieldComparator = buildFieldComparator(fieldName);
+            Comparator<AnnuaireAddressLineDTO> fieldComparator = buildFieldComparator(fieldName);
 
             // Apply ascending or descending order
             if (ordre == RequestTrisOrdre.descendant) {
@@ -185,57 +185,57 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         return addressLines;
     }
 
-    private Comparator<AddressLine> buildFieldComparator(String fieldName) {
+    private Comparator<AnnuaireAddressLineDTO> buildFieldComparator(String fieldName) {
         try {
             switch (fieldName) {
                 case "addressLineID":
                     return Comparator.comparing(
-                        AddressLine::getAddressLineID,
+                        AnnuaireAddressLineDTO::getIdentifiantAdressage,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "fkAddressLineSiren.siren":
                     return Comparator.comparing(
-                        al -> al.getFkAddressLineSiren() != null ? al.getFkAddressLineSiren().getSiren() : null,
+                        al -> al.getSiren() != null ? al.getSiren() : null,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "fkAddressLineSiret.siret":
                     return Comparator.comparing(
-                        al -> al.getFkAddressLineSiret() != null ? al.getFkAddressLineSiret().getSiret() : null,
+                        al -> al.getSiret() != null ? al.getSiret() : null,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "fkAddressLineRoutingCode.routingCodeID":
                     return Comparator.comparing(
-                        al -> al.getFkAddressLineRoutingCode() != null ? al.getFkAddressLineRoutingCode().getRoutingCodeID() : null,
+                        al -> al.getCodeRoutage() != null ? al.getCodeRoutage().getIdentifiantRoutage() : null,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "addressSuffix":
                     return Comparator.comparing(
-                        AddressLine::getAddressSuffix,
+                        AnnuaireAddressLineDTO::getSuffixeAdressage,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "fkAddressLinePlatform.platformMatricule":
                     return Comparator.comparing(
-                        al -> al.getFkAddressLinePlatform() != null ? al.getFkAddressLinePlatform().getPlatformMatricule() : null,
+                        al -> al.getPlateforme() != null ? al.getPlateforme().getMatriculePlateforme() : null,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "effectEndDate":
                     return Comparator.comparing(
-                        AddressLine::getEffectEndDate,
+                        AnnuaireAddressLineDTO::getDateFinEffet,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "effectiveEndDate":
                     return Comparator.comparing(
-                        AddressLine::getEffectiveEndDate,
+                        AnnuaireAddressLineDTO::getDateFinEffective,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "effectBeginDate":
                     return Comparator.comparing(
-                        AddressLine::getEffectBeginDate,
+                        AnnuaireAddressLineDTO::getDateDebutEffet,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "instanceID":
                     return Comparator.comparing(
-                        AddressLine::getInstanceID,
+                        al -> al.getHistorisation() != null ? al.getHistorisation().getIdInstance() : null,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 default:
