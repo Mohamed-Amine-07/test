@@ -50,7 +50,7 @@ public class WebConfigurer implements ServletContextInitializer {
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
-            source.registerCorsConfiguration("/v1/**", config);
+            source.registerCorsConfiguration("/ppf/**", config);
 
             /**
              * this conf needed for bug in springdoc-api for disable cors filter

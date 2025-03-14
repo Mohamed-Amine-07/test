@@ -148,4 +148,11 @@ public class Examples {
         "  \"etatDemande\": \"PENDING\",\n" +
         "  \"commentaire\": \"string\"\n" +
         "}";
+    public static final String VERSION_DTO_EXAMPLE =
+        "{\n" +
+        "  \"apiVersion\": \"1.2\",\n" +
+        "  \"buildVersion\": \"3.7.5-SNAPSHOT\",\n" +
+        "  \"buildDate\": \"2025-03-12T01:07:37.918Z\",\n" +
+        "  \"buildNumber\": \"546739\"\n" +
+        "}";
 }

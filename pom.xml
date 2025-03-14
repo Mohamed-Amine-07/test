@@ -24,11 +24,12 @@
 
     <properties>
         <!-- Build properties -->
+        <project.version>${project.version}</project.version>
         <maven.version>3.2.5</maven.version>
         <java.version>11</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.build.timestamp.format>yyyyMMddHHmmss</maven.build.timestamp.format>
+        <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss</maven.build.timestamp.format>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <start-class>com.generix.legalreferential.LegalReferentialApp</start-class>
@@ -925,6 +926,13 @@
                             <excludes>
                                 <exclude>config/application-*.yml</exclude>
                             </excludes>
+                            <archive>
+                                <manifestEntries>
+                                    <Build-Time>${maven.build.timestamp}</Build-Time>
+                                    <Implementation-Version>${project.version}</Implementation-Version>
+                                    <Build-Number>${env.BUILD_NUMBER}</Build-Number>
+                                </manifestEntries>
+                            </archive>
                         </configuration>
                     </plugin>
                     <plugin>
@@ -993,6 +1001,13 @@
                             <excludes>
                                 <exclude>config/application-*.yml</exclude>
                             </excludes>
+                            <archive>
+                                <manifestEntries>
+                                    <Build-Time>${maven.build.timestamp}</Build-Time>
+                                    <Implementation-Version>${project.version}</Implementation-Version>
+                                    <Build-Number>${env.BUILD_NUMBER}</Build-Number>
+                                </manifestEntries>
+                            </archive>
                         </configuration>
                     </plugin>
 
@@ -1063,6 +1078,13 @@
                             <excludes>
                                 <exclude>config/application-*.yml</exclude>
                             </excludes>
+                            <archive>
+                                <manifestEntries>
+                                    <Build-Time>${maven.build.timestamp}</Build-Time>
+                                    <Implementation-Version>${project.version}</Implementation-Version>
+                                    <Build-Number>${env.BUILD_NUMBER}</Build-Number>
+                                </manifestEntries>
+                            </archive>
                         </configuration>
                     </plugin>
                     <plugin>
@@ -1139,6 +1161,13 @@
                             <excludes>
                                 <exclude>config/application-*.yml</exclude>
                             </excludes>
+                            <archive>
+                                <manifestEntries>
+                                    <Build-Time>${maven.build.timestamp}</Build-Time>
+                                    <Implementation-Version>${project.version}</Implementation-Version>
+                                    <Build-Number>${env.BUILD_NUMBER}</Build-Number>
+                                </manifestEntries>
+                            </archive>
                         </configuration>
                     </plugin>
                     <plugin>
