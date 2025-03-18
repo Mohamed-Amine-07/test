@@ -405,7 +405,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                             false
                         )
                 )
-                .orElseThrow(() ->  new AnnuaireException("Routing code not found", ENTITY_NAME, "RoutingCodenotFound", Status.NOT_FOUND))
+                .orElseThrow(() -> new AnnuaireException("Routing code not found", ENTITY_NAME, "RoutingCodenotFound", Status.NOT_FOUND))
         );
     }
 
@@ -436,7 +436,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         if (resultsPage.isEmpty()) {
             SearchAnnuaireRoutingCodeResponse response = new SearchAnnuaireRoutingCodeResponse();
             response.setRecherche(searchRequest);
-            response.setNombre_total_resultats((long)0);
+            response.setNombre_total_resultats((long) 0);
             return response;
         }
         results = resultsPage.getContent();
@@ -449,7 +449,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 )
                 .collect(Collectors.toList())
         );
-        response.setNombre_total_resultats((long) resultsPage.getContent().size());
+        long nombreTotalRésultats = routingCodeRepository.count(specification);
+        response.setNombre_total_resultats(nombreTotalRésultats);
         return response;
     }
 
