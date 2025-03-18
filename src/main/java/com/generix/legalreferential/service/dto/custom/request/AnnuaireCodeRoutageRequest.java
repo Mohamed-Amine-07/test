@@ -2,6 +2,7 @@ package com.generix.legalreferential.service.dto.custom.request;
 
 import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Statut;
@@ -11,8 +12,10 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
+import org.json.JSONPropertyIgnore;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AnnuaireCodeRoutageRequest implements Serializable {
 
     private static final long serialVersionUID = 4240029952710935602L;

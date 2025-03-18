@@ -501,7 +501,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             Objects.isNull(routingCode) ? siret : null,
             routingCode,
             LocalDate.parse(startDate, formatter),
-            Objects.isNull(endDate) ? null : LocalDate.parse(endDate, formatter),
+            Objects.isNull(endDate) ? LocalDate.of(9999, 12, 31) : LocalDate.parse(endDate, formatter),
             matriculePlateforme
         );
     }

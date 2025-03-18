@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.request;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
@@ -8,6 +9,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AnnuaireCodeRoutageUpdateRequest implements Serializable {
 
     private static final long serialVersionUID = 4240029952710935682L;
