@@ -148,4 +148,5 @@ public class Examples {
         "  \"etatDemande\": \"PENDING\",\n" +
         "  \"commentaire\": \"string\"\n" +
         "}";
+    public static final String APP_HEALTH_EXAMPLE = "{ \"statut\": \"UP\", \"message\": \"API is running smoothly\" }";
 }
