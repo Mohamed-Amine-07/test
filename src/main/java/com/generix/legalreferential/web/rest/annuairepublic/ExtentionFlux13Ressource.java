@@ -1,4 +1,4 @@
-package com.generix.legalreferential.web.rest.flux13;
+package com.generix.legalreferential.web.rest.annuairepublic;
 
 import static com.generix.legalreferential.service.dto.custom.flux13.Examples.*;
 
@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Validated
 @RestController
-@RequestMapping("/v1/lignes-annuaire-et-codes-routage")
+@RequestMapping("/ppf/annuaire-public/v1/lignes-annuaire-et-codes-routage")
 @Tag(
     name = "Extensions Flux 13",
     description = "Extensions Flux 13",

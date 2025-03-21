@@ -13,6 +13,7 @@ import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14Platf
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
 import com.generix.legalreferential.web.rest.PlatformResourceIT;
 import com.generix.legalreferential.web.rest.TestUtil;
+import com.generix.legalreferential.web.rest.servicesynchro.PlatformeFlux14Ressource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;

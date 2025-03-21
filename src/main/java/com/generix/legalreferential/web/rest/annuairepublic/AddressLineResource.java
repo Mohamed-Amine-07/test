@@ -1,11 +1,11 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.annuairepublic;
 
 import com.generix.legalreferential.repository.AddressLineRepository;
 import com.generix.legalreferential.service.AddressLineQueryService;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.criteria.AddressLineCriteria;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -90,7 +90,6 @@ public class AddressLineResource {
             .location(new URI("/api/address-lines/" + result.getInstanceID()))
             .headers(HeaderUtil.createEntityCreationAlert(this.applicationName, true, ENTITY_NAME, result.getInstanceID().toString()))
             .body(result);
-
     }
 
     /**

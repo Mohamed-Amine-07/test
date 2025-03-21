@@ -24,6 +24,7 @@ import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
+import com.generix.legalreferential.web.rest.annuairepublic.AddressLineResource;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;

@@ -1,4 +1,4 @@
-package com.generix.legalreferential.web.rest.errors;
+package com.generix.legalreferential.web.errors;
 
 import java.io.Serializable;
 

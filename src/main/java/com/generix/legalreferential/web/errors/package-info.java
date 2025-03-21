@@ -3,4 +3,4 @@
  *
  * More information on https://github.com/zalando/problem-spring-web
  */
-package com.generix.legalreferential.web.rest.errors;
+package com.generix.legalreferential.web.errors;

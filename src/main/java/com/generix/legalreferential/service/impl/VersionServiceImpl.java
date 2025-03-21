@@ -1,25 +1,19 @@
 package com.generix.legalreferential.service.impl;
 
-import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
-
 import com.generix.legalreferential.config.OpenApiConfiguration;
+import com.generix.legalreferential.config.OpenApiGroup;
 import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import com.generix.legalreferential.service.VersionService;
 import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.custom.VersionDTO;
-import io.vavr.collection.Array;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
-import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationContext;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
@@ -27,30 +21,10 @@ import org.springframework.stereotype.Service;
 public class VersionServiceImpl implements VersionService {
 
     @Override
-    public VersionDTO getVersion(String groupName) throws IOException {
+    public VersionDTO getVersion(OpenApiGroup openApiGroup) throws IOException {
         VersionDTO versionDTO = new VersionDTO();
-        if (OpenApiConfiguration.GROUP_INFO.containsKey(groupName)) {
-            List<String> roles = UtilsService.getUserRoles();
 
-            Set<String> defaultGroupRoles = Set.of(
-                AuthoritiesConstants.LEGALREF_ADMIN.toString(),
-                AuthoritiesConstants.LEGALREF_CUSTOMER.toString(),
-                AuthoritiesConstants.LEGALREF_BUSINESS.toString()
-            );
-
-            String groupNameToUse = null;
-
-            if (roles.stream().anyMatch(defaultGroupRoles::contains)) {
-                groupNameToUse = OpenApiConfiguration.DEFAULT_GROUP_NAME;
-            } else if (roles.contains(AuthoritiesConstants.LEGALREF_SYNCHRONIZER.toString())) {
-                groupNameToUse = OpenApiConfiguration.FLUX14_GROUP_NAME;
-            }
-
-            if (groupNameToUse != null) {
-                Map<String, String> groupInfo = OpenApiConfiguration.GROUP_INFO.get(groupNameToUse);
-                versionDTO.setApiVersion(groupInfo.get("version"));
-            }
-        }
+        versionDTO.setApiVersion(openApiGroup.getVersion());
 
         Attributes buildAttributes = this.getBuildVersion();
         if (buildAttributes != null && !buildAttributes.isEmpty()) {
