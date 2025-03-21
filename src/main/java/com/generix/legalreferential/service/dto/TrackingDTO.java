@@ -25,6 +25,8 @@ public class TrackingDTO implements Serializable {
     @NotNull
     private Blob requestContent;
 
+    private LocalDateTime updatedDate;
+
     @NotNull
     private Flux13RequestStatus requestStatus;
 
@@ -79,21 +81,15 @@ public class TrackingDTO implements Serializable {
         this.comment = comment;
     }
 
-    public TrackingDTO() {}
-
-    public TrackingDTO(
-        UUID requestId,
-        LocalDateTime requestDate,
-        String requesterSiren,
-        Blob requestContent,
-        Flux13RequestStatus requestStatus
-    ) {
-        this.requestId = requestId;
-        this.requestDate = requestDate;
-        this.requesterSiren = requesterSiren;
-        this.requestContent = requestContent;
-        this.requestStatus = requestStatus;
+    public LocalDateTime getUpdatedDate() {
+        return updatedDate;
     }
+
+    public void setUpdatedDate(LocalDateTime updatedDate) {
+        this.updatedDate = updatedDate;
+    }
+
+    public TrackingDTO() {}
 
     public TrackingDTO(LocalDateTime requestDate, String requesterSiren, Blob requestContent, Flux13RequestStatus requestStatus) {
         this.requestDate = requestDate;
@@ -102,39 +98,27 @@ public class TrackingDTO implements Serializable {
         this.requestStatus = requestStatus;
     }
 
-    public TrackingDTO(
-        UUID requestId,
-        LocalDateTime requestDate,
-        String requesterSiren,
-        Blob requestContent,
-        Flux13RequestStatus requestStatus,
-        String comment
-    ) {
-        this.requestId = requestId;
-        this.requestDate = requestDate;
-        this.requesterSiren = requesterSiren;
-        this.requestContent = requestContent;
-        this.requestStatus = requestStatus;
-        this.comment = comment;
-    }
-
     @Override
     public String toString() {
         return (
             "TrackingDTO{" +
             "requestId=" +
-            getRequestId() +
+            requestId +
             ", requestDate=" +
-            getRequestDate() +
+            requestDate +
             ", requesterSiren='" +
-            getRequesterSiren() +
-            "'" +
+            requesterSiren +
+            '\'' +
+            ", requestContent=" +
+            requestContent +
+            ", updatedDate=" +
+            updatedDate +
             ", requestStatus=" +
-            getRequestStatus() +
+            requestStatus +
             ", comment='" +
-            getComment() +
-            "'" +
-            "}"
+            comment +
+            '\'' +
+            '}'
         );
     }
 }

@@ -98,7 +98,8 @@ public class Examples {
         "        }\n" +
         "      ]\n" +
         "    },\n" +
-        "    \"etatDemande\": \"PENDING\",\n" +
+        "    \"etatDemande\": \"Pending\",\n" +
+        "    \"dateMajEtat\": \"2025-03-07T11:11:50.31033\",\n" +
         "    \"commentaire\": \"string\"\n" +
         "  }\n" +
         "]";
@@ -145,7 +146,8 @@ public class Examples {
         "      }\n" +
         "    ]\n" +
         "  },\n" +
-        "  \"etatDemande\": \"PENDING\",\n" +
+        "  \"etatDemande\": \"Pending\",\n" +
+        "  \"dateMajEtat\": \"2025-03-07T11:11:50.31033\",\n" +
         "  \"commentaire\": \"string\"\n" +
         "}";
     public static final String VERSION_DTO_EXAMPLE =

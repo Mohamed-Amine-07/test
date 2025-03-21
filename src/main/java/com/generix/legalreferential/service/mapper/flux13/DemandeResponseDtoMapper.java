@@ -49,6 +49,7 @@ public interface DemandeResponseDtoMapper {
      * @return The corresponding DemandeResponseDTO object.
      */
     @Mapping(source = "comment", target = "commentaire")
+    @Mapping(source = "updatedDate", target = "dateMajEtat", dateFormat = Patterns.DEFAULT_DATE_FORMAT)
     @Mapping(source = "requestStatus", target = "etatDemande")
     @Mapping(source = "requestContent", target = "contenu", qualifiedByName = "blobToAnnuaireActualisationRequestDTO")
     @Mapping(source = "requestDate", target = "dateDepot", dateFormat = Patterns.DEFAULT_DATE_FORMAT)
