@@ -43,6 +43,9 @@ public class Tracking implements Serializable {
     @Column(name = "request_status", length = 20)
     private Flux13RequestStatus requestStatus;
 
+    @Column(name = "updated_date")
+    private LocalDateTime updatedDate;
+
     @Size(max = 255)
     @Column(name = "comment", length = 255)
     private String comment;
@@ -96,6 +99,14 @@ public class Tracking implements Serializable {
         this.comment = comment;
     }
 
+    public LocalDateTime getUpdatedDate() {
+        return updatedDate;
+    }
+
+    public void setUpdatedDate(LocalDateTime updatedDate) {
+        this.updatedDate = updatedDate;
+    }
+
     @Override
     public String toString() {
         return (
@@ -108,9 +119,11 @@ public class Tracking implements Serializable {
             requesterSiren +
             '\'' +
             ", requestContent=" +
-            (requestContent != null ? "[BLOB]" : "null") +
+            requestContent +
             ", requestStatus=" +
             requestStatus +
+            ", updatedDate=" +
+            updatedDate +
             ", comment='" +
             comment +
             '\'' +
