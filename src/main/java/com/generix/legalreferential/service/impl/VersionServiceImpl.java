@@ -1,24 +1,28 @@
 package com.generix.legalreferential.service.impl;
 
-import com.generix.legalreferential.config.OpenApiConfiguration;
 import com.generix.legalreferential.config.OpenApiGroup;
-import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import com.generix.legalreferential.service.VersionService;
-import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.custom.VersionDTO;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.time.ZoneId;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 @Service
 public class VersionServiceImpl implements VersionService {
+
+    private final BuildProperties buildProperties; // From Spring Boot Actuator
+
+    VersionServiceImpl(BuildProperties buildProperties) {
+        this.buildProperties = buildProperties;
+    }
 
     @Override
     public VersionDTO getVersion(OpenApiGroup openApiGroup) throws IOException {
@@ -26,23 +30,11 @@ public class VersionServiceImpl implements VersionService {
 
         versionDTO.setApiVersion(openApiGroup.getVersion());
 
-        Attributes buildAttributes = this.getBuildVersion();
-        if (buildAttributes != null && !buildAttributes.isEmpty()) {
-            if (buildAttributes.containsKey("Implementation-Version")) {
-                versionDTO.setBuildVersion(buildAttributes.getValue("Implementation-Version"));
-            }
-            if (buildAttributes.containsKey("Build-Time")) {
-                versionDTO.setBuildDate(LocalDateTime.parse(buildAttributes.getValue("Build-Time")));
-            }
-        }
-        return versionDTO;
-    }
+        versionDTO.setBuildVersion(buildProperties.getVersion());
+        versionDTO.setBuildDate(LocalDateTime.ofInstant(buildProperties.getTime(), ZoneId.systemDefault()));
+        String buildNumber = StringUtils.isNoneEmpty(buildProperties.get("build.number")) ? System.getenv("build.number") : "UNKNOWN";
+        versionDTO.setBuildNumber(buildNumber);
 
-    public Attributes getBuildVersion() throws IOException {
-        ClassPathResource classPathResource = new ClassPathResource("META-INF/MANIFEST.MF");
-        try (InputStream inputStream = classPathResource.getInputStream()) {
-            Manifest manifest = new Manifest(inputStream);
-            return manifest.getMainAttributes();
-        }
+        return versionDTO;
     }
 }

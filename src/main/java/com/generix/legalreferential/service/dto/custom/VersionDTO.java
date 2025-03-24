@@ -13,7 +13,7 @@ public class VersionDTO implements Serializable {
     private String apiVersion;
     private String buildVersion;
     private LocalDateTime buildDate;
-    private Long buildNumber;
+    private String buildNumber;
 
     public String getApiVersion() {
         return apiVersion;
@@ -39,11 +39,11 @@ public class VersionDTO implements Serializable {
         this.buildDate = buildDate;
     }
 
-    public Long getBuildNumber() {
+    public String getBuildNumber() {
         return buildNumber;
     }
 
-    public void setBuildNumber(Long buildNumber) {
+    public void setBuildNumber(String buildNumber) {
         this.buildNumber = buildNumber;
     }
 }
