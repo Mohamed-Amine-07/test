@@ -5,5 +5,5 @@ import com.generix.legalreferential.service.dto.custom.VersionDTO;
 import java.io.IOException;
 
 public interface VersionService {
-    VersionDTO getVersion(OpenApiGroup groupName) throws IOException;
+    VersionDTO getVersion(OpenApiGroup groupName);
 }

@@ -65,7 +65,7 @@ public class VersionRessource {
     )
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
-    public ResponseEntity<VersionDTO> getVersionAnnuairePublique() throws IOException {
+    public ResponseEntity<VersionDTO> getVersionAnnuairePublique() {
         log.info("REST request to get API & Build versions");
 
         VersionDTO versionDTO = versionService.getVersion(OpenApiConfiguration.DEFAULT_GROUP);
@@ -92,7 +92,7 @@ public class VersionRessource {
     )
     //@formatter:on
     @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_SYNCHRONIZER')")
-    public ResponseEntity<VersionDTO> getVersionServiceSynchro() throws IOException {
+    public ResponseEntity<VersionDTO> getVersionServiceSynchro() {
         log.info("REST request to get API & Build versions");
 
         VersionDTO versionDTO = versionService.getVersion(OpenApiConfiguration.FLUX14_GROUP);

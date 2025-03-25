@@ -25,14 +25,18 @@ public class VersionServiceImpl implements VersionService {
     }
 
     @Override
-    public VersionDTO getVersion(OpenApiGroup openApiGroup) throws IOException {
+    public VersionDTO getVersion(OpenApiGroup openApiGroup) {
         VersionDTO versionDTO = new VersionDTO();
 
         versionDTO.setApiVersion(openApiGroup.getVersion());
 
         versionDTO.setBuildVersion(buildProperties.getVersion());
-        versionDTO.setBuildDate(LocalDateTime.ofInstant(buildProperties.getTime(), ZoneId.systemDefault()));
-        String buildNumber = StringUtils.isNoneEmpty(buildProperties.get("build.number")) ? System.getenv("build.number") : "UNKNOWN";
+        if (buildProperties.getTime() != null) {
+            versionDTO.setBuildDate(LocalDateTime.ofInstant(buildProperties.getTime(), ZoneId.systemDefault()));
+        }
+        String buildNumber = StringUtils.isNotEmpty(System.getenv("build.number"))
+            ? System.getenv("build.number")
+            : buildProperties.get("build.number");
         versionDTO.setBuildNumber(buildNumber);
 
         return versionDTO;
