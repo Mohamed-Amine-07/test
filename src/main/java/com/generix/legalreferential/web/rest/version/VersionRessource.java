@@ -64,7 +64,6 @@ public class VersionRessource {
         operationId = "1"
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
     public ResponseEntity<VersionDTO> getVersionAnnuairePublique() {
         log.info("REST request to get API & Build versions");
 
