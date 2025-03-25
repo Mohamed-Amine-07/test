@@ -8,6 +8,8 @@ import io.swagger.v3.oas.models.servers.Server;
 import java.util.*;
 import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springdoc.core.GroupedOpenApi;
 import org.springdoc.core.customizers.OpenApiCustomiser;
 import org.springdoc.core.customizers.OperationCustomizer;
@@ -30,6 +32,8 @@ import tech.jhipster.config.JHipsterConstants;
 @Configuration
 @Profile(JHipsterConstants.SPRING_PROFILE_API_DOCS)
 public class OpenApiConfiguration {
+
+    private final Logger log = LoggerFactory.getLogger(OpenApiConfiguration.class);
 
     // Define OpenAPI groups
     public static final OpenApiGroup DEFAULT_GROUP = new OpenApiGroup(
@@ -143,7 +147,7 @@ public class OpenApiConfiguration {
                 return Optional.of(attributes.getRequest());
             }
         } catch (IllegalStateException e) {
-            System.err.println("No HTTP request available: " + e.getMessage());
+            log.error("No HTTP request available: " + e.getMessage());
         }
         return Optional.empty();
     }
