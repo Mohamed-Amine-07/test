@@ -208,11 +208,15 @@ public class OpenApiConfiguration {
      * @param tag The {@link io.swagger.v3.oas.models.tags.Tag} to inspect.
      * @return The order of the tag, or {@link Integer#MAX_VALUE} if no order is specified.
      */
-    private int getTagOrder(io.swagger.v3.oas.models.tags.Tag tag) {
+    private int getTagOrder(io.swagger.v3.oas.models.tags.Tag tag) throws NumberFormatException {
         Map<String, Object> extensions = tag.getExtensions();
         if (extensions != null && extensions.containsKey(Constants.OPENAPI_ORDER_EXTENTION)) {
             Map<String, Object> orderProperties = (Map<String, Object>) extensions.get(Constants.OPENAPI_ORDER_EXTENTION);
-            return Integer.parseInt(orderProperties.get(Constants.OPENAPI_ORDER_PROPERTY).toString());
+            try {
+                return Integer.parseInt(orderProperties.get(Constants.OPENAPI_ORDER_PROPERTY).toString());
+            } catch (Exception e) {
+                return Integer.MAX_VALUE;
+            }
         }
         return Integer.MAX_VALUE;
     }
