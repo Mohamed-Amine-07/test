@@ -955,12 +955,6 @@
                                 <goals>
                                     <goal>build-info</goal>
                                 </goals>
-                                <configuration>
-                                    <additionalProperties>
-                                        <!--suppress UnresolvedMavenProperty -->
-                                        <number>${env.BUILD_NUMBER:-UNKNOWN}</number>
-                                    </additionalProperties>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
@@ -1041,12 +1035,6 @@
                                 <goals>
                                     <goal>build-info</goal>
                                 </goals>
-                                <configuration>
-                                    <additionalProperties>
-                                        <!--suppress UnresolvedMavenProperty -->
-                                        <number>${env.BUILD_NUMBER:-UNKNOWN}</number>
-                                    </additionalProperties>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
@@ -1125,12 +1113,6 @@
                                 <goals>
                                     <goal>build-info</goal>
                                 </goals>
-                                <configuration>
-                                    <additionalProperties>
-                                        <!--suppress UnresolvedMavenProperty -->
-                                        <number>${env.BUILD_NUMBER:-UNKNOWN}</number>
-                                    </additionalProperties>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
@@ -1217,12 +1199,6 @@
                                 <goals>
                                     <goal>build-info</goal>
                                 </goals>
-                                <configuration>
-                                    <additionalProperties>
-                                        <!--suppress UnresolvedMavenProperty -->
-                                        <number>UNKNOWN</number>
-                                    </additionalProperties>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
@@ -1442,12 +1418,6 @@
                                 <goals>
                                     <goal>build-info</goal>
                                 </goals>
-                                <configuration>
-                                    <additionalProperties>
-                                        <!--suppress UnresolvedMavenProperty -->
-                                        <number>${env.BUILD_NUMBER:-UNKNOWN}</number>
-                                    </additionalProperties>
-                                </configuration>
                             </execution>
                         </executions>
                     </plugin>

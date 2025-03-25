@@ -34,9 +34,7 @@ public class VersionServiceImpl implements VersionService {
         if (buildProperties.getTime() != null) {
             versionDTO.setBuildDate(LocalDateTime.ofInstant(buildProperties.getTime(), ZoneId.systemDefault()));
         }
-        String buildNumber = StringUtils.isNotEmpty(System.getenv("build.number"))
-            ? System.getenv("build.number")
-            : buildProperties.get("build.number");
+        String buildNumber = StringUtils.isNotEmpty(System.getenv("build.number")) ? System.getenv("build.number") : "UNKNOWN";
         versionDTO.setBuildNumber(buildNumber);
 
         return versionDTO;
