@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.criteria;
 
+import com.generix.legalreferential.web.rest.annuairepublic.AddressLineResource;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.api.annotations.ParameterObject;
@@ -12,7 +13,7 @@ import tech.jhipster.service.filter.StringFilter;
 
 /**
  * Criteria class for the {@link com.generix.legalreferential.domain.AddressLine} entity. This class is used
- * in {@link com.generix.legalreferential.web.rest.AddressLineResource} to receive all the possible filtering options from
+ * in {@link AddressLineResource} to receive all the possible filtering options from
  * the Http GET request parameters.
  * For example the following could be a valid request:
  * {@code /address-lines?id.greaterThan=5&attr1.contains=something&attr2.specified=false}

@@ -5,7 +5,7 @@ import com.generix.legalreferential.service.RoutingCodeQueryService;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.criteria.RoutingCodeCriteria;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
 import java.net.URISyntaxException;

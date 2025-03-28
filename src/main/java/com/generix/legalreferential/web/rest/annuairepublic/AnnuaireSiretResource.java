@@ -1,4 +1,4 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.annuairepublic;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.config.Constants;
@@ -9,9 +9,8 @@ import com.generix.legalreferential.service.dto.custom.enumeration.SirenInclureI
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -40,7 +39,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
-@RequestMapping("/v1/siret")
+@RequestMapping("/ppf/annuaire-public/v1/siret")
 @Tag(
     name = "Siret",
     description = "Établissement par numéro de Siret",

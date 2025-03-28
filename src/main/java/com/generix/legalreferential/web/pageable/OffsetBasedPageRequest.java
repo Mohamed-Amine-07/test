@@ -1,6 +1,6 @@
-package com.generix.legalreferential.web.rest.pageable;
+package com.generix.legalreferential.web.pageable;
 
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import java.io.Serializable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;

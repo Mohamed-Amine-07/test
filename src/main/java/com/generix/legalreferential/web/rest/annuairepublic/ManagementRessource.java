@@ -1,4 +1,4 @@
-package com.generix.legalreferential.web.rest;
+package com.generix.legalreferential.web.rest.annuairepublic;
 
 import com.generix.legalreferential.config.Constants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Validated
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/ppf/annuaire-public/v1/healthcheck")
 @Tag(
     name = "Superviseur",
     description = "Réservé au superviseur",
@@ -45,7 +45,7 @@ public class ManagementRessource {
         this.healthEndpoint = healthEndpoint;
     }
 
-    @GetMapping("/healthcheck")
+    @GetMapping("")
     //@formatter:off
     @ApiResponses(
         value = {

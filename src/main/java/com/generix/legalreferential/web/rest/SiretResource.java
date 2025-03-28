@@ -5,7 +5,7 @@ import com.generix.legalreferential.service.SiretQueryService;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.criteria.SiretCriteria;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
 import java.net.URISyntaxException;

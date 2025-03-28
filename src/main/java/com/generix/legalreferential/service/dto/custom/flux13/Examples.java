@@ -150,5 +150,11 @@ public class Examples {
         "  \"dateMajEtat\": \"2025-03-07T11:11:50.31033\",\n" +
         "  \"commentaire\": \"string\"\n" +
         "}";
-    public static final String APP_HEALTH_EXAMPLE = "{ \"statut\": \"UP\", \"message\": \"API is running smoothly\" }";
+    public static final String VERSION_DTO_EXAMPLE =
+        "{\n" +
+        "  \"apiVersion\": \"1.2\",\n" +
+        "  \"buildVersion\": \"3.7.5-SNAPSHOT\",\n" +
+        "  \"buildDate\": \"2025-03-12T01:07:37.918Z\",\n" +
+        "  \"buildNumber\": \"546739\"\n" +
+        "}";
 }

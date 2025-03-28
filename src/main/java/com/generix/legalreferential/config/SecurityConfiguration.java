@@ -70,7 +70,7 @@ public class SecurityConfiguration {
             .antMatchers("/management/info").permitAll()
             .antMatchers("/management/prometheus").permitAll()
             .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
-            .antMatchers("/v1/**").authenticated()
+            .antMatchers("/ppf/**").authenticated()
             .and()
             .httpBasic()
             .and()

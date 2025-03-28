@@ -1,10 +1,10 @@
-package com.generix.legalreferential.web.rest.flux14;
+package com.generix.legalreferential.web.rest.servicesynchro;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -28,7 +28,7 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.AddressLine}.
  */
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/ppf/service-synchro/v1/ligne-adressage")
 @Tag(name = "Actualisation annuaire", description = "Ligne d'adressage 14")
 @PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
 public class AdresseLineFlux14Resource {
@@ -46,7 +46,7 @@ public class AdresseLineFlux14Resource {
         this.addressLineService = addressLineService;
     }
 
-    @PutMapping("/ligne-adressage")
+    @PutMapping("")
     @Operation(summary = "Adresse Ligne", operationId = "4")
     @ApiResponses(
         {

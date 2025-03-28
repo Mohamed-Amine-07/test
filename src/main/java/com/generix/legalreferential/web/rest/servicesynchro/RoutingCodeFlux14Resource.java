@@ -1,10 +1,10 @@
-package com.generix.legalreferential.web.rest.flux14;
+package com.generix.legalreferential.web.rest.servicesynchro;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -31,7 +31,7 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing routing codes.
  */
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/ppf/service-synchro/v1/code-routage")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 @PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
 public class RoutingCodeFlux14Resource {
@@ -49,7 +49,7 @@ public class RoutingCodeFlux14Resource {
         this.routingCodeService = routingCodeService;
     }
 
-    @PutMapping("/code-routage")
+    @PutMapping("")
     @Operation(summary = "Code routage", operationId = "3")
     @ApiResponses(
         {

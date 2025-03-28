@@ -1,10 +1,10 @@
-package com.generix.legalreferential.web.rest.flux14;
+package com.generix.legalreferential.web.rest.servicesynchro;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -28,7 +28,7 @@ import tech.jhipster.web.util.HeaderUtil;
  * REST controller for managing {@link com.generix.legalreferential.domain.Siren}.
  */
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/ppf/service-synchro/v1/siren")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 @PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
 public class SirenFlux14Resource {
@@ -46,7 +46,7 @@ public class SirenFlux14Resource {
         this.sirenService = sirenService;
     }
 
-    @PutMapping("/siren")
+    @PutMapping("")
     @Operation(
         summary = "Unité légale",
         operationId = "1",

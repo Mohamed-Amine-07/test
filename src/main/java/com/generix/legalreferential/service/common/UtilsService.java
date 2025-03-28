@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import javax.servlet.http.HttpServletRequest;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -104,5 +106,22 @@ public final class UtilsService {
         }
 
         return identifiantAdressage.toString();
+    }
+
+    /**
+     * Retrieves a list of roles assigned to the currently authenticated user.
+     * This method extracts the user's roles from the SecurityContext by accessing the
+     * authentication object, then maps the authorities to a list of strings representing the roles.
+     *
+     * @return a List of strings, where each string is a role assigned to the authenticated user
+     */
+    public static List<String> getUserRoles() {
+        return SecurityContextHolder
+            .getContext()
+            .getAuthentication()
+            .getAuthorities()
+            .stream()
+            .map(GrantedAuthority::getAuthority)
+            .collect(Collectors.toList());
     }
 }

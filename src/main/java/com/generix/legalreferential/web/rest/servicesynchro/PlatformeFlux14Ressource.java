@@ -1,11 +1,10 @@
-package com.generix.legalreferential.web.rest.flux14;
+package com.generix.legalreferential.web.rest.servicesynchro;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import com.generix.legalreferential.web.rest.PlatformResource;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
-import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -27,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.HeaderUtil;
 
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/ppf/service-synchro/v1/plateforme")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 @PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
 public class PlatformeFlux14Ressource {
@@ -46,7 +45,7 @@ public class PlatformeFlux14Ressource {
     }
 
     @Operation(summary = "Plateformes PDP", operationId = "5")
-    @PutMapping("/plateforme")
+    @PutMapping("")
     public ResponseEntity<RequestFlux14PlatformDTO> updatePlatformFromPpf(
         @io.swagger.v3.oas.annotations.parameters.RequestBody(
             description = "Input data for updating a PLATFORM record.",

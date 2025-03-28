@@ -5,7 +5,7 @@ import com.generix.legalreferential.service.PlatformQueryService;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.criteria.PlatformCriteria;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
 import java.net.URISyntaxException;

@@ -15,6 +15,7 @@ import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.TypeEntiteDestinataireFlux14DTO;
 import com.generix.legalreferential.web.rest.TestUtil;
+import com.generix.legalreferential.web.rest.servicesynchro.SirenFlux14Resource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
