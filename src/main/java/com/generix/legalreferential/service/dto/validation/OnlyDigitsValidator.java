@@ -5,6 +5,7 @@ import static java.lang.String.format;
 import com.generix.legalreferential.config.Patterns;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
+import org.apache.commons.lang3.StringUtils;
 
 public class OnlyDigitsValidator implements ConstraintValidator<OnlyDigitsConstraint, String> {
 
@@ -27,11 +28,30 @@ public class OnlyDigitsValidator implements ConstraintValidator<OnlyDigitsConstr
     public boolean isValid(String value, ConstraintValidatorContext context) {
         validateLengthConstraints(context);
 
-        if (value == null || value.trim().isEmpty()) {
+        if (StringUtils.isBlank(value)) {
             return true;
         }
 
-        if (!value.matches(Patterns.DIGITS_ONLY_REGEX)) {
+        int trimmedLength = value.trim().length();
+
+        boolean validLength =
+            (length != Integer.MAX_VALUE && minLength == Integer.MIN_VALUE && maxLength == Integer.MAX_VALUE && trimmedLength == length) ||
+            (
+                length == Integer.MAX_VALUE &&
+                minLength != Integer.MIN_VALUE &&
+                maxLength != Integer.MAX_VALUE &&
+                minLength <= trimmedLength &&
+                trimmedLength <= maxLength
+            ) ||
+            (
+                length == Integer.MAX_VALUE &&
+                minLength != Integer.MIN_VALUE &&
+                maxLength == Integer.MAX_VALUE &&
+                minLength <= trimmedLength
+            ) ||
+            (length == Integer.MAX_VALUE && minLength == Integer.MIN_VALUE && maxLength != Integer.MAX_VALUE && trimmedLength <= maxLength);
+
+        if (!value.matches(Patterns.DIGITS_ONLY_REGEX) || !validLength) {
             throwError(context, generateErrorMessage());
             return false;
         }

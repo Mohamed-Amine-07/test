@@ -295,7 +295,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet", index);
                         detail =
-                            "On cas de création la période d'effet doit vérifier cette condition : Aujourd'hui <= dateDebutEffet < dateFinEffet.";
+                            "En cas de création la période d'effet doit vérifier la condition Aujourd'hui <= dateDebutEffet < dateFinEffet.";
 
                         throwValidationException(field, detail);
                     }
@@ -311,7 +311,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                         )
                     ) {
                         field = format("lignesAdressage[%s].periodeEffet", index);
-                        detail = "On cas d'annulation la période d'effet doit vérifier cette condition : Aujourd'hui < dateDebutEffet.";
+                        detail = "En cas d'annulation la période d'effet doit vérifier la condition Aujourd'hui < dateDebutEffet.";
 
                         throwValidationException(field, detail);
                     }

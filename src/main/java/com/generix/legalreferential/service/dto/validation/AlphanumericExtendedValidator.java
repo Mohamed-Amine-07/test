@@ -5,6 +5,7 @@ import static java.lang.String.format;
 import com.generix.legalreferential.config.Patterns;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
+import org.apache.commons.lang3.StringUtils;
 
 public class AlphanumericExtendedValidator implements ConstraintValidator<AlphanumericExtendedConstraint, String> {
 
@@ -27,11 +28,30 @@ public class AlphanumericExtendedValidator implements ConstraintValidator<Alphan
     public boolean isValid(String value, ConstraintValidatorContext context) {
         validateLengthConstraints(context);
 
-        if (value == null || value.trim().isEmpty()) {
+        if (StringUtils.isBlank(value)) {
             return true;
         }
 
-        if (!value.matches(Patterns.REGEX_ALPHANUMERIC_EXTENDED)) {
+        int trimmedLength = value.trim().length();
+
+        boolean validLength =
+            (length != Integer.MAX_VALUE && minLength == Integer.MIN_VALUE && maxLength == Integer.MAX_VALUE && trimmedLength == length) ||
+            (
+                length == Integer.MAX_VALUE &&
+                minLength != Integer.MIN_VALUE &&
+                maxLength != Integer.MAX_VALUE &&
+                minLength <= trimmedLength &&
+                trimmedLength <= maxLength
+            ) ||
+            (
+                length == Integer.MAX_VALUE &&
+                minLength != Integer.MIN_VALUE &&
+                maxLength == Integer.MAX_VALUE &&
+                minLength <= trimmedLength
+            ) ||
+            (length == Integer.MAX_VALUE && minLength == Integer.MIN_VALUE && maxLength != Integer.MAX_VALUE && trimmedLength <= maxLength);
+
+        if (!value.matches(Patterns.REGEX_ALPHANUMERIC_EXTENDED) || !validLength) {
             throwError(context, generateErrorMessage());
             return false;
         }
@@ -54,14 +74,14 @@ public class AlphanumericExtendedValidator implements ConstraintValidator<Alphan
     private String generateErrorMessage() {
         if (length != Integer.MAX_VALUE) {
             return formatMessage(
-                "% doit être d'une longeur exactement %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
+                "%s doit être d'une longeur exactement %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
                 fieldName,
                 length
             );
         }
         if (minLength != Integer.MIN_VALUE && maxLength != Integer.MAX_VALUE) {
             return formatMessage(
-                "% doit être d'une longeur entre %s et %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
+                "%s doit être d'une longeur entre %s et %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
                 fieldName,
                 minLength,
                 maxLength
@@ -69,14 +89,14 @@ public class AlphanumericExtendedValidator implements ConstraintValidator<Alphan
         }
         if (minLength != Integer.MIN_VALUE) {
             return formatMessage(
-                "% doit être d'une longeur minimim %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
+                "%s doit être d'une longeur minimim %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
                 fieldName,
                 minLength
             );
         }
         if (maxLength != Integer.MAX_VALUE) {
             return formatMessage(
-                "% doit être d'une longeur maximum %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
+                "%s doit être d'une longeur maximum %s et ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_).",
                 fieldName,
                 maxLength
             );
