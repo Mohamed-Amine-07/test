@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.zalando.problem.Status;
 
@@ -260,7 +261,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
 
         // 2. Checks if the given SIRET number starts with the specified SIREN.
         if (
-            obj.getInformationAdressage().getSiret() != null &&
+            StringUtils.isNotBlank(obj.getInformationAdressage().getSiret()) &&
             !validatorService.isSiretStartsWithSiren(obj.getInformationAdressage().getSiren(), obj.getInformationAdressage().getSiret())
         ) {
             field = format("lignesAdressage[%s].informationAdressage.siret", index);
@@ -345,7 +346,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         SirenDTO sirenDTO = sirenDTOOptional.get();
 
         // 8. Validate the siret in DB
-        if (obj.getInformationAdressage().getSiret() != null) {
+        if (StringUtils.isNotBlank(obj.getInformationAdressage().getSiret())) {
             // 7.1. Checks if the SIRET record is present and active for the given SIRET value.
             Optional<SiretDTO> siretDTOOptional = siretService.findLatestActiveSiret(obj.getInformationAdressage().getSiret());
             if (siretDTOOptional.isEmpty()) {
@@ -366,7 +367,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         }
 
         // 9. Validate the given RoutingCode in DB
-        if (obj.getInformationAdressage().getIdentifiantRoutage() != null) {
+        if (StringUtils.isNotBlank(obj.getInformationAdressage().getIdentifiantRoutage())) {
             // 7.1. Checks if the RoutingCode record is present and active for the given identifiantRoutage value in DB or in the given codesRoutage list.
             Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeIDAndSiret(
                 obj.getInformationAdressage().getIdentifiantRoutage(),

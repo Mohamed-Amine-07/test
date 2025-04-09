@@ -10,6 +10,7 @@ import com.generix.legalreferential.service.dto.validation.OnlyDigitsConstraint;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -53,7 +54,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret,
         @AlphanumericExtendedConstraint(fieldName = "suffixeAdressage", maxLength = 100) String suffixe
     ) {
-        return siret != null && !siret.isEmpty() && suffixe != null && !suffixe.isEmpty();
+        return StringUtils.isNotBlank(siret) && StringUtils.isNotBlank(suffixe);
     }
 
     /**
@@ -71,7 +72,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         @OnlyDigitsConstraint(fieldName = "siren", length = 9) String siren,
         @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret
     ) {
-        if (siren != null && siret != null && siren.length() == 9 && siret.length() == 14) {
+        if (StringUtils.isNotBlank(siren) && siren.trim().length() == 9 && StringUtils.isNotBlank(siret) && siret.trim().length() == 14) {
             return siret.startsWith(siren);
         }
         return false;
@@ -92,7 +93,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         @OnlyDigitsConstraint(fieldName = "siret", length = 14) String siret,
         @AlphanumericExtendedConstraint(fieldName = "identifiantRoutage", maxLength = 100) String routingCode
     ) {
-        return (routingCode != null && !routingCode.isEmpty()) && (siret == null || siret.isEmpty());
+        return StringUtils.isNotBlank(routingCode) && StringUtils.isBlank(siret);
     }
 
     /**
@@ -108,7 +109,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      */
     @Override
     public boolean isDateRangeValid(@DateFormatConstraint String dateDebutEffetStr, @DateFormatConstraint String dateFinEffetStr) {
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
+        if (StringUtils.isNotBlank(dateDebutEffetStr) && StringUtils.isNotBlank(dateFinEffetStr)) {
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
             return dateDebutEffet.isBefore(dateFinEffet);
@@ -140,7 +141,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         @DateFormatConstraint String dateDebutEffetStr,
         @DateFormatConstraint String dateFinEffetStr
     ) {
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
+        if (StringUtils.isNotBlank(dateDebutEffetStr) && StringUtils.isNotBlank(dateFinEffetStr)) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
@@ -148,7 +149,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             return !dateDebutEffet.isBefore(today) && dateDebutEffet.isBefore(dateFinEffet);
         }
 
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty()) {
+        if (StringUtils.isNotBlank(dateDebutEffetStr)) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             return !dateDebutEffet.isBefore(today);
@@ -181,7 +182,7 @@ public class ValidatorServiceImpl implements ValidatorService {
         @DateFormatConstraint String dateDebutEffetStr,
         @DateFormatConstraint String dateFinEffetStr
     ) {
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty() && dateFinEffetStr != null && !dateFinEffetStr.isEmpty()) {
+        if (StringUtils.isNotBlank(dateDebutEffetStr) && StringUtils.isNotBlank(dateFinEffetStr)) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             LocalDate dateFinEffet = LocalDate.parse(dateFinEffetStr);
@@ -189,7 +190,7 @@ public class ValidatorServiceImpl implements ValidatorService {
             return dateDebutEffet.isAfter(today) && dateDebutEffet.isBefore(dateFinEffet);
         }
 
-        if (dateDebutEffetStr != null && !dateDebutEffetStr.isEmpty()) {
+        if (StringUtils.isNotBlank(dateDebutEffetStr)) {
             LocalDate today = LocalDate.now();
             LocalDate dateDebutEffet = LocalDate.parse(dateDebutEffetStr);
             return dateDebutEffet.isAfter(today);
@@ -305,7 +306,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      */
     @Override
     public boolean hasOldDateFinWhenUpdatingDateFin(AddressLineDTO addressLineDTO, @DateFormatConstraint String dateFin) {
-        return dateFin != null && addressLineDTO != null && addressLineDTO.getEffectEndDate() != null;
+        return StringUtils.isNotBlank(dateFin) && addressLineDTO != null && addressLineDTO.getEffectEndDate() != null;
     }
 
     /**
@@ -321,7 +322,7 @@ public class ValidatorServiceImpl implements ValidatorService {
      */
     @Override
     public boolean isNewDateFinValidWhenUpdating(AddressLineDTO addressLineDTO, @DateFormatConstraint String dateFinStr) {
-        if (dateFinStr != null && addressLineDTO != null && addressLineDTO.getEffectBeginDate() != null) {
+        if (StringUtils.isNotBlank(dateFinStr) && addressLineDTO != null && addressLineDTO.getEffectBeginDate() != null) {
             LocalDate today = LocalDate.now();
             LocalDate dateFin = LocalDate.parse(dateFinStr);
             return addressLineDTO.getEffectBeginDate().isBefore(dateFin) && dateFin.isAfter(today);
