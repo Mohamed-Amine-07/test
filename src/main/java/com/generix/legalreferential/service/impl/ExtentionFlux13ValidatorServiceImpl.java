@@ -208,18 +208,15 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         boolean siretNullOrEmpty = info1.getSiret() != null && !info1.getSiret().trim().isEmpty();
         boolean identifiantRoutageNullOrEmpty = info1.getIdentifiantRoutage() != null && !info1.getIdentifiantRoutage().trim().isEmpty();
         boolean suffixNullOrEmpty = info1.getSuffixeAdressage() != null && !info1.getSuffixeAdressage().trim().isEmpty();
-
-        return (
-            start1.isBefore(end2) &&
-            start2.isBefore(end1) &&
+        return
             (
                 // @formatter:off
                     (suffixNullOrEmpty && !identifiantRoutageNullOrEmpty && !siretNullOrEmpty && !sirenNullOrEmpty && info1.getIdentifiantRoutage().equals(info2.getIdentifiantRoutage()))
                         || (suffixNullOrEmpty && identifiantRoutageNullOrEmpty && !siretNullOrEmpty && !sirenNullOrEmpty && info1.getSiret().equals(info2.getSiret()))
                         || (suffixNullOrEmpty && identifiantRoutageNullOrEmpty && siretNullOrEmpty && !sirenNullOrEmpty && info1.getSiren().equals(info2.getSiren()))
                         || (!suffixNullOrEmpty && identifiantRoutageNullOrEmpty && siretNullOrEmpty && !sirenNullOrEmpty && info1.getSuffixeAdressage().equals(info2.getSuffixeAdressage()))
+                        || !(start2.isAfter(end1) || (start2.isBefore(start1) && end2.isBefore(start1)))
                 // @formatter:on
-            )
         );
     }
 
