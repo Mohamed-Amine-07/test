@@ -201,25 +201,35 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
             ? LocalDate.parse(add.getPeriodeEffet().getDateFinEffet(), formatter)
             : LocalDate.MAX;
 
-        InformationAdressageDTO info1 = obj.getInformationAdressage();
-        InformationAdressageDTO info2 = add.getInformationAdressage();
+        boolean datesOverlapOrSameStart = !(start2.isAfter(end1) || (start2.isBefore(start1) && end2.isBefore(start1)));
+        if (hasMatchingIdentifiers( obj.getInformationAdressage(), add.getInformationAdressage()))
+        {
+            return datesOverlapOrSameStart;
+        }
+        return false;
+    }
+    private boolean hasMatchingIdentifiers(InformationAdressageDTO info1, InformationAdressageDTO info2) {
+        return checkIdentifierMatch(info1, info2) && checkIdentifierMatch(info2, info1);
+    }
+    private boolean checkIdentifierMatch(InformationAdressageDTO source, InformationAdressageDTO target) {
+        boolean suffixEmpty = isNullOrEmpty(source.getSuffixeAdressage());
+        boolean identifiantRoutageEmpty = isNullOrEmpty(source.getIdentifiantRoutage());
+        boolean siretEmpty = isNullOrEmpty(source.getSiret());
+        boolean sirenEmpty = isNullOrEmpty(source.getSiren());
 
-        boolean sirenNullOrEmpty = info1.getSiren() != null && !info1.getSiren().trim().isEmpty();
-        boolean siretNullOrEmpty = info1.getSiret() != null && !info1.getSiret().trim().isEmpty();
-        boolean identifiantRoutageNullOrEmpty = info1.getIdentifiantRoutage() != null && !info1.getIdentifiantRoutage().trim().isEmpty();
-        boolean suffixNullOrEmpty = info1.getSuffixeAdressage() != null && !info1.getSuffixeAdressage().trim().isEmpty();
-        return
-            (
-                // @formatter:off
-                    (suffixNullOrEmpty && !identifiantRoutageNullOrEmpty && !siretNullOrEmpty && !sirenNullOrEmpty && info1.getIdentifiantRoutage().equals(info2.getIdentifiantRoutage()))
-                        || (suffixNullOrEmpty && identifiantRoutageNullOrEmpty && !siretNullOrEmpty && !sirenNullOrEmpty && info1.getSiret().equals(info2.getSiret()))
-                        || (suffixNullOrEmpty && identifiantRoutageNullOrEmpty && siretNullOrEmpty && !sirenNullOrEmpty && info1.getSiren().equals(info2.getSiren()))
-                        || (!suffixNullOrEmpty && identifiantRoutageNullOrEmpty && siretNullOrEmpty && !sirenNullOrEmpty && info1.getSuffixeAdressage().equals(info2.getSuffixeAdressage()))
-                        || !(start2.isAfter(end1) || (start2.isBefore(start1) && end2.isBefore(start1)))
-                // @formatter:on
-        );
+        return (suffixEmpty && !identifiantRoutageEmpty && !siretEmpty && !sirenEmpty
+            && source.getIdentifiantRoutage().equals(target.getIdentifiantRoutage()))
+            || (suffixEmpty && identifiantRoutageEmpty && !siretEmpty && !sirenEmpty
+            && source.getSiret().equals(target.getSiret()))
+            || (suffixEmpty && identifiantRoutageEmpty && siretEmpty && !sirenEmpty
+            && source.getSiren().equals(target.getSiren()))
+            || (!suffixEmpty && identifiantRoutageEmpty && siretEmpty && !sirenEmpty
+            && source.getSuffixeAdressage().equals(target.getSuffixeAdressage()));
     }
 
+    private boolean isNullOrEmpty(String value) {
+        return value == null || value.trim().isEmpty();
+    }
     /**
      * Validates a single {@link LigneAnnuaireRequestDTO} address line.
      * Performs several business rule validations such as:
@@ -317,7 +327,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         }
 
         // 5. Checks if this addressLine exists already in the given list
-        if (dto.getLignesAdressage().parallelStream().filter(add -> this.compareTwoLigneAnnuaireRequestDTO(obj, add)).count() > 1) {
+        if (dto.getLignesAdressage().stream().filter(add -> this.compareTwoLigneAnnuaireRequestDTO(obj, add)).count() > 1) {
             field = format("lignesAdressage[%s]", index);
             detail = "Il existe déjà un autre adresse line dans la liste fourni pour la période et la combinaison de celle ci.";
 
