@@ -84,7 +84,7 @@ public class ExtentionFlux13Ressource {
         requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AnnuaireActualisationRequestDTO.class), examples = @ExampleObject(value = ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> actualisationAnnuaireRest(
         @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") @Valid @SirenNumberConstraint String sirenDemandeur,
         @RequestHeader(
