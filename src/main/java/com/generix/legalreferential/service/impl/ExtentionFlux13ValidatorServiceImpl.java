@@ -27,10 +27,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.zalando.problem.Status;
 
-/**
- * Service Implementation for managing {@link AddressLine}.
- */
-
 @Service
 public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13ValidatorService {
 
@@ -182,54 +178,69 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
      *     </li>
      * </ul>
      *
-     * @param obj The first {@link LigneAnnuaireRequestDTO} object.
-     * @param add The second {@link LigneAnnuaireRequestDTO} object.
+     * @param add1 The first {@link LigneAnnuaireRequestDTO} object.
+     * @param add2 The second {@link LigneAnnuaireRequestDTO} object.
      * @return {@code true} if the objects overlap in date range and match according to business rules,
      *         {@code false} otherwise.
      */
-    public boolean compareTwoLigneAnnuaireRequestDTO(LigneAnnuaireRequestDTO obj, LigneAnnuaireRequestDTO add) {
-        if (obj == null || add == null) {
+    public boolean compareTwoLigneAnnuaireRequestDTO(LigneAnnuaireRequestDTO add1, LigneAnnuaireRequestDTO add2) {
+        if (add1 == null || add2 == null) {
             return true;
         }
 
-        LocalDate start1 = LocalDate.parse(obj.getPeriodeEffet().getDateDebutEffet(), formatter);
-        LocalDate end1 = obj.getPeriodeEffet().getDateFinEffet() != null
-            ? LocalDate.parse(obj.getPeriodeEffet().getDateFinEffet(), formatter)
-            : LocalDate.MAX;
-        LocalDate start2 = LocalDate.parse(add.getPeriodeEffet().getDateDebutEffet(), formatter);
-        LocalDate end2 = add.getPeriodeEffet().getDateFinEffet() != null
-            ? LocalDate.parse(add.getPeriodeEffet().getDateFinEffet(), formatter)
-            : LocalDate.MAX;
+        String dateDebutEffetStr1 = add1.getPeriodeEffet().getDateDebutEffet();
+        String dateFinEffetStr1 = add1.getPeriodeEffet().getDateFinEffet();
 
-        boolean datesOverlapOrSameStart = !(start2.isAfter(end1) || (start2.isBefore(start1) && end2.isBefore(start1)));
-        if (hasMatchingIdentifiers( obj.getInformationAdressage(), add.getInformationAdressage()))
-        {
+        LocalDate dateDebutEffet1 = LocalDate.parse(dateDebutEffetStr1, formatter);
+        LocalDate dateFinEffet1 = StringUtils.isNotBlank(dateFinEffetStr1) ? LocalDate.parse(dateFinEffetStr1, formatter) : LocalDate.MAX;
+
+        String dateDebutEffetStr2 = add2.getPeriodeEffet().getDateDebutEffet();
+        String dateFinEffetStr2 = add2.getPeriodeEffet().getDateFinEffet();
+
+        LocalDate dateDebutEffet2 = LocalDate.parse(dateDebutEffetStr2, formatter);
+        LocalDate dateFinEffet2 = StringUtils.isNotBlank(dateFinEffetStr2) ? LocalDate.parse(dateFinEffetStr2, formatter) : LocalDate.MAX;
+
+        boolean datesOverlapOrSameStart =
+            !(
+                dateDebutEffet2.isAfter(dateFinEffet1) ||
+                (dateDebutEffet2.isBefore(dateDebutEffet1) && dateFinEffet2.isBefore(dateDebutEffet1))
+            );
+        if (hasMatchingIdentifiers(add1.getInformationAdressage(), add2.getInformationAdressage())) {
             return datesOverlapOrSameStart;
         }
         return false;
     }
+
     private boolean hasMatchingIdentifiers(InformationAdressageDTO info1, InformationAdressageDTO info2) {
         return checkIdentifierMatch(info1, info2) && checkIdentifierMatch(info2, info1);
     }
+
     private boolean checkIdentifierMatch(InformationAdressageDTO source, InformationAdressageDTO target) {
-        boolean suffixEmpty = isNullOrEmpty(source.getSuffixeAdressage());
-        boolean identifiantRoutageEmpty = isNullOrEmpty(source.getIdentifiantRoutage());
-        boolean siretEmpty = isNullOrEmpty(source.getSiret());
-        boolean sirenEmpty = isNullOrEmpty(source.getSiren());
+        boolean suffixEmpty = StringUtils.isBlank(source.getSuffixeAdressage());
+        boolean identifiantRoutageEmpty = StringUtils.isBlank(source.getIdentifiantRoutage());
+        boolean siretEmpty = StringUtils.isBlank(source.getSiret());
+        boolean sirenEmpty = StringUtils.isBlank(source.getSiren());
 
-        return (suffixEmpty && !identifiantRoutageEmpty && !siretEmpty && !sirenEmpty
-            && source.getIdentifiantRoutage().equals(target.getIdentifiantRoutage()))
-            || (suffixEmpty && identifiantRoutageEmpty && !siretEmpty && !sirenEmpty
-            && source.getSiret().equals(target.getSiret()))
-            || (suffixEmpty && identifiantRoutageEmpty && siretEmpty && !sirenEmpty
-            && source.getSiren().equals(target.getSiren()))
-            || (!suffixEmpty && identifiantRoutageEmpty && siretEmpty && !sirenEmpty
-            && source.getSuffixeAdressage().equals(target.getSuffixeAdressage()));
+        return (
+            (
+                suffixEmpty &&
+                !identifiantRoutageEmpty &&
+                !siretEmpty &&
+                !sirenEmpty &&
+                source.getIdentifiantRoutage().equals(target.getIdentifiantRoutage())
+            ) ||
+            (suffixEmpty && identifiantRoutageEmpty && !siretEmpty && !sirenEmpty && source.getSiret().equals(target.getSiret())) ||
+            (suffixEmpty && identifiantRoutageEmpty && siretEmpty && !sirenEmpty && source.getSiren().equals(target.getSiren())) ||
+            (
+                !suffixEmpty &&
+                identifiantRoutageEmpty &&
+                siretEmpty &&
+                !sirenEmpty &&
+                source.getSuffixeAdressage().equals(target.getSuffixeAdressage())
+            )
+        );
     }
 
-    private boolean isNullOrEmpty(String value) {
-        return value == null || value.trim().isEmpty();
-    }
     /**
      * Validates a single {@link LigneAnnuaireRequestDTO} address line.
      * Performs several business rule validations such as:
@@ -453,7 +464,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                             );
                     // 9.2.1 check if addressLine to update with given info exists
                     if (addressLineDTOOptional.isEmpty()) {
-                        field = "lignesAdressage[%s]"; // Utilisez l'index si la ligne d'adresse est dans une liste
+                        field = format("lignesAdressage[%s]", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas modifier une ligne d'adresse qui n'existe pas.";
 
                         throwValidationException(field, detail);

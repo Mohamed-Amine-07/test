@@ -34,24 +34,10 @@ public class AlphanumericExtendedValidator implements ConstraintValidator<Alphan
 
         int trimmedLength = value.trim().length();
 
-        boolean validLength =
-            (length != Integer.MAX_VALUE && minLength == Integer.MIN_VALUE && maxLength == Integer.MAX_VALUE && trimmedLength == length) ||
-            (
-                length == Integer.MAX_VALUE &&
-                minLength != Integer.MIN_VALUE &&
-                maxLength != Integer.MAX_VALUE &&
-                minLength <= trimmedLength &&
-                trimmedLength <= maxLength
-            ) ||
-            (
-                length == Integer.MAX_VALUE &&
-                minLength != Integer.MIN_VALUE &&
-                maxLength == Integer.MAX_VALUE &&
-                minLength <= trimmedLength
-            ) ||
-            (length == Integer.MAX_VALUE && minLength == Integer.MIN_VALUE && maxLength != Integer.MAX_VALUE && trimmedLength <= maxLength);
+        boolean matchesPattern = value.matches(Patterns.REGEX_ALPHANUMERIC_EXTENDED);
+        boolean validLength = isValidLength(trimmedLength);
 
-        if (!value.matches(Patterns.REGEX_ALPHANUMERIC_EXTENDED) || !validLength) {
+        if (!matchesPattern || !validLength) {
             throwError(context, generateErrorMessage());
             return false;
         }
@@ -59,15 +45,41 @@ public class AlphanumericExtendedValidator implements ConstraintValidator<Alphan
         return true;
     }
 
+    private boolean isValidLength(int length) {
+        if (this.length != Integer.MAX_VALUE) {
+            return length == this.length;
+        }
+
+        if (minLength != Integer.MIN_VALUE && maxLength != Integer.MAX_VALUE) {
+            return length >= minLength && length <= maxLength;
+        }
+
+        if (minLength != Integer.MIN_VALUE) {
+            return length >= minLength;
+        }
+
+        if (maxLength != Integer.MAX_VALUE) {
+            return length <= maxLength;
+        }
+
+        // Aucun critère de longueur défini, on considère comme valide
+        return true;
+    }
+
     private void validateLengthConstraints(ConstraintValidatorContext context) {
-        boolean isInvalidLengthCombination =
-            (length != Integer.MAX_VALUE && minLength != Integer.MIN_VALUE) ||
-            (length != Integer.MAX_VALUE && maxLength != Integer.MAX_VALUE);
-        if (isInvalidLengthCombination) {
-            throwError(
-                context,
-                "Tu ne peux pas spécifier simultanément les valeurs des combinaisons `(length, minLength)` ou `(length, maxLength)`dans`AlphanumericExtendedConstraint`."
-            );
+        // Cas interdits : combinaison simultanée de length avec minLength ou maxLength
+        if (length != Integer.MAX_VALUE) {
+            if (minLength != Integer.MIN_VALUE || maxLength != Integer.MAX_VALUE) {
+                throwError(
+                    context,
+                    "Tu ne peux pas spécifier `length` avec `minLength` ou `maxLength` dans `AlphanumericExtendedConstraint`."
+                );
+            }
+        }
+
+        // Cas interdit : minLength >= maxLength
+        if (length == Integer.MAX_VALUE && minLength != Integer.MIN_VALUE && maxLength != Integer.MAX_VALUE && minLength >= maxLength) {
+            throwError(context, "`minLength` doit être strictement inférieur à `maxLength` dans `AlphanumericExtendedConstraint`.");
         }
     }
 
