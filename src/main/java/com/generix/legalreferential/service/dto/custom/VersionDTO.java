@@ -3,7 +3,6 @@ package com.generix.legalreferential.service.dto.custom;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class VersionDTO implements Serializable {

@@ -1,7 +1,13 @@
 package com.generix.legalreferential.security;
 
 import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.security.core.Authentication;

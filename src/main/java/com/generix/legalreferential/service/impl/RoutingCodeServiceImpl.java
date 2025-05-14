@@ -1,6 +1,10 @@
 package com.generix.legalreferential.service.impl;
 
-import static com.generix.legalreferential.config.Constants.*;
+import static com.generix.legalreferential.shared.Constants.IDENTIFIANT_ROUTAGE;
+import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_ID;
+import static com.generix.legalreferential.shared.Constants.SIREN;
+import static com.generix.legalreferential.shared.Constants.SIREN_ROOT;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,20 +28,21 @@ import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRout
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.dto.custom.specification.RoutingCodeSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.feignClient.Interfaces.PPFInterfaceRoutingCode;
+import com.generix.legalreferential.service.feignclient.Interfaces.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireRoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestRoutingCodeMapper;
 import feign.FeignException;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import javax.persistence.EntityNotFoundException;
-import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -532,11 +537,11 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 );
             }
         } else {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
+            RoutingCode existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
                 identifiantRoutage,
                 siret
-            );
-            if (existingRoutingCode.isPresent() && !existingRoutingCode.get().getInstanceID().equals(routingCodeId)) {
+            ).orElse(null);
+            if (Objects.nonNull(existingRoutingCode) && !existingRoutingCode.getInstanceID().equals(routingCodeId)) {
                 throw new AnnuaireException(
                     "Un autre Routing code existe déjà avec le même SIRET et Identifiant-Routage.",
                     "Routing Code",
@@ -548,14 +553,20 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private void checkExisitingRoutingCodeWithInstanceID(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
-        Optional<RoutingCodeDTO> existingRoutingCodeDto = this.findOne(requestFlux14RoutingCodeDTO.getIdInstance());
+        RoutingCodeDTO existingRoutingCodeDto = this.findOne(requestFlux14RoutingCodeDTO.getIdInstance())
+            .orElseThrow(() -> new AnnuaireException(
+                "Instance id non trouvée",
+                ENTITY_NAME,
+                "RoutingCodeNotFound",
+                Status.NOT_FOUND
+            ));
+
         if (
-            existingRoutingCodeDto.isPresent() &&
-            !existingRoutingCodeDto.get().getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage()) &&
-            !existingRoutingCodeDto.get().getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
+            !existingRoutingCodeDto.getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage()) &&
+                !existingRoutingCodeDto.getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
         ) {
             throw new AnnuaireException(
-                "Instance id est déja lié a une autre code Routage",
+                "Instance id est déjà lié à un autre code Routage",
                 ENTITY_NAME,
                 "RoutingCodeAlreadyExists",
                 Status.UNPROCESSABLE_ENTITY
@@ -567,12 +578,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
         // Verify the SIRET and ensure it exists
         String siret = requestFlux14RoutingCodeDTO.getSiret();
-        Optional<SiretDTO> siretToCheckOpt = siretService.findLatestActiveSiret(siret);
-        if (siret == null || !siretToCheckOpt.isPresent()) {
+        SiretDTO siretToCheckOpt = siretService.findLatestActiveSiret(siret).orElse(null);
+        if (siret == null || Objects.isNull(siretToCheckOpt)) {
             throw new AnnuaireException("Siret NOT FOUND", "Siret", "notfound", Status.NOT_FOUND);
         }
 
-        SiretDTO siretDTO = siretToCheckOpt.get();
+        SiretDTO siretDTO = siretToCheckOpt;
         checkExisitingRoutingCodeWithInstanceID(requestFlux14RoutingCodeDTO);
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
         routingCodeDTO.setRoutingCodeType(TYPE_IDENTIFIANT_ROUTAGE_CODE);
@@ -590,13 +601,13 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
-        Optional<RoutingCodeDTO> existingRoutingCodeOpt =
-            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret());
+        RoutingCodeDTO existingRoutingCodeOpt =
+            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret()).orElse(null);
 
         RoutingCodeDTO updatedRoutingCodeDTO;
 
-        if (existingRoutingCodeOpt.isPresent()) {
-            RoutingCodeDTO existing = existingRoutingCodeOpt.get();
+        if (Objects.nonNull(existingRoutingCodeOpt)) {
+            RoutingCodeDTO existing = existingRoutingCodeOpt;
 
             // Update fields while retaining old values
             RoutingCodeDTO updated = updateFieldsRetainingOldValues(routingCodeDTO, existing);

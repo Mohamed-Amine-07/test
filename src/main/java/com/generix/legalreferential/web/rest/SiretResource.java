@@ -5,17 +5,18 @@ import com.generix.legalreferential.service.SiretQueryService;
 import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.criteria.SiretCriteria;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.web.errors.BadRequestAlertException;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Hidden;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -169,7 +170,7 @@ public class SiretResource {
     @Hidden
     public ResponseEntity<List<SiretDTO>> getAllSirets(
         SiretCriteria criteria,
-        @org.springdoc.api.annotations.ParameterObject Pageable pageable
+        @ParameterObject Pageable pageable
     ) {
         this.log.debug("REST request to get Sirets by criteria: {}", criteria);
         Page<SiretDTO> page = this.siretQueryService.findByCriteria(criteria, pageable);

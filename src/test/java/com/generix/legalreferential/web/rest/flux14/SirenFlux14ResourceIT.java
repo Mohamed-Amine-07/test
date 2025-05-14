@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUser(authorities = { "LEGALREF_SYNCHRONIZER" })
 class SirenFlux14ResourceIT {
 
+    private static final String ENTITY_API_URL = "/ppf/service-synchro/v1/siren";
     private static final Long DEFAULT_ID_INSTANCE = 12345L;
     private static final String DEFAULT_SIREN = "123456789";
     private static final String DEFAULT_RAISON_SOCIALE = "Company ABC";
@@ -101,7 +102,7 @@ class SirenFlux14ResourceIT {
 
         restMockMvc
             .perform(
-                put("/v1/siren").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
+                put(ENTITY_API_URL).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
             )
             .andExpect(status().isOk());
 
@@ -120,7 +121,7 @@ class SirenFlux14ResourceIT {
         RequestFlux14SirenDTO requestDTO = createValidRequestDTO();
         requestDTO.setIdInstance(null);
         restMockMvc
-            .perform(put("/v1/siren").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isBadRequest());
     }
 
@@ -130,10 +131,10 @@ class SirenFlux14ResourceIT {
         // Create the Request DTO for a non-existent Siren
         RequestFlux14SirenDTO requestDTO = createValidRequestDTO();
         ResultActions resultActions = restMockMvc.perform(
-            put("/v1/siren").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
+            put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO))
         );
 
-        resultActions.andExpect(status().isOk()); // Assuming it creates a deletion alert when the record is not found
+        resultActions.andExpect(status().isNotFound()); // Assuming it creates a deletion alert when the record is not found
     }
 
     //TODO IT CASE for the case of delete

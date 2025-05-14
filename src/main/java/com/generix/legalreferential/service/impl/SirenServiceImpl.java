@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service.impl;
 
-import static com.generix.legalreferential.config.Constants.ETAT_ADMINISTRATIF;
-import static com.generix.legalreferential.config.Constants.STATUS;
+import static com.generix.legalreferential.shared.Constants.ETAT_ADMINISTRATIF;
+import static com.generix.legalreferential.shared.Constants.STATUS;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Siren;
@@ -26,6 +26,7 @@ import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -217,11 +218,11 @@ public class SirenServiceImpl implements SirenService {
     }
 
     public void checkExistingSiren(SirenDTO sirenDTO) {
-        Optional<SirenDTO> existingSirenDto = this.findBySiren(sirenDTO.getSiren());
+        SirenDTO existingSirenDto = this.findBySiren(sirenDTO.getSiren()).orElse(null);
         save(sirenDTO);
-        if (existingSirenDto.isPresent() && !existingSirenDto.get().getInstanceID().equals(sirenDTO.getInstanceID())) {
-            updateRelatedAddressLinesAndSiret(existingSirenDto.get().getInstanceID(), sirenDTO);
-            Siren existingSiren = this.sirenMapper.toEntity(existingSirenDto.get());
+        if (Objects.nonNull(existingSirenDto) && !existingSirenDto.getInstanceID().equals(sirenDTO.getInstanceID())) {
+            updateRelatedAddressLinesAndSiret(existingSirenDto.getInstanceID(), sirenDTO);
+            Siren existingSiren = this.sirenMapper.toEntity(existingSirenDto);
             existingSiren.setPkAddressLines(null);
             existingSiren.setPkSirets(null);
             sirenRepository.save(existingSiren);
@@ -230,10 +231,17 @@ public class SirenServiceImpl implements SirenService {
     }
 
     private void checkExisitingSirenWithInstanceID(RequestFlux14SirenDTO requestFlux14SirenDTO) {
-        Optional<SirenDTO> existingSirenDto = this.findOne(requestFlux14SirenDTO.getIdInstance());
-        if (existingSirenDto.isPresent() && !existingSirenDto.get().getSiren().equals(requestFlux14SirenDTO.getSiren())) {
+        SirenDTO existingSirenDto = this.findOne(requestFlux14SirenDTO.getIdInstance())
+            .orElseThrow(() -> new AnnuaireException(
+                "Instance id non trouvée",
+                "SIREN",
+                "SirenNotFound",
+                Status.NOT_FOUND
+            ));
+
+        if (!existingSirenDto.getSiren().equals(requestFlux14SirenDTO.getSiren())) {
             throw new AnnuaireException(
-                "Instance id est déja lié a une autre siren",
+                "Instance id est déjà lié à une autre siren",
                 "SIREN",
                 "SirenAlreadyExists",
                 Status.UNPROCESSABLE_ENTITY

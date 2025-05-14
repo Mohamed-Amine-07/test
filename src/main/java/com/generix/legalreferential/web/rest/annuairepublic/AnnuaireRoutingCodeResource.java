@@ -1,9 +1,8 @@
 package com.generix.legalreferential.web.rest.annuairepublic;
 
-import static com.generix.legalreferential.config.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
-import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.RoutingCodeService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
@@ -12,9 +11,12 @@ import com.generix.legalreferential.service.dto.custom.enumeration.RoutingCodeIn
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
-import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
+import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
+import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.web.errors.BadRequestAlertException;
+import com.generix.legalreferential.shared.Constants;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -27,19 +29,28 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.zalando.problem.Status;
 import tech.jhipster.web.util.ResponseUtil;
 

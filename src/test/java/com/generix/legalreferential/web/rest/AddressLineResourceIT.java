@@ -25,6 +25,8 @@ import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.web.rest.annuairepublic.AddressLineResource;
+import io.jsonwebtoken.lang.Assert;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -32,7 +34,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
-import javax.persistence.EntityManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -1147,7 +1148,8 @@ class AddressLineResourceIT {
         int databaseSizeBeforeUpdate = this.addressLineRepository.findAll().size();
 
         // Update the addressLine
-        AddressLine updatedAddressLine = this.addressLineRepository.findById(this.addressLine.getInstanceID()).get();
+        AddressLine updatedAddressLine = this.addressLineRepository.findById(this.addressLine.getInstanceID()).orElse(null);
+        Assert.notNull(updatedAddressLine);
         // Disconnect from session so that the updates on updatedAddressLine are not directly saved in db
         this.em.detach(updatedAddressLine);
         updatedAddressLine

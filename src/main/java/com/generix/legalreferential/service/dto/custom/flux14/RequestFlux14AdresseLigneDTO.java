@@ -5,11 +5,11 @@ import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
 import java.util.Objects;
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
 
 /**
  * A DTO responsible for Flux 14  enable to map for the {@link com.generix.legalreferential.domain.AddressLine} entity.

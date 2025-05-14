@@ -2,12 +2,9 @@ package com.generix.legalreferential.service.dto.custom.request;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestReturnChamp;
-import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
 import com.generix.legalreferential.service.dto.custom.filter.SearchAnnuaireAddressLineRequestFiltresDTO;
-
 import java.util.List;
-import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class SearchLigneAnnuaireRequest {
     private SearchAnnuaireAddressLineRequestFiltresDTO filtres;

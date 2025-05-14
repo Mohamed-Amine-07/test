@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
-import static com.generix.legalreferential.config.Constants.SIREN;
-import static com.generix.legalreferential.config.Constants.SIRET;
+import static com.generix.legalreferential.shared.Constants.SIREN;
+import static com.generix.legalreferential.shared.Constants.SIRET;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
@@ -18,11 +18,16 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressL
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineDtoFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuairePlatformFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFields;
 import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -30,10 +35,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.stream.Collectors;
-
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -225,7 +227,7 @@ public class AnnuaireAddressLineMapper {
         AnnuaireAdressLineRequestBody annuaireAdressLineRequestBody
     ) {
         AddressLineDTO addressLineDTO = new AddressLineDTO();
-        String currentUser = SecurityUtils.getCurrentUserLogin().get();
+        String currentUser = SecurityUtils.getCurrentUserLogin().orElse(null);
         addressLineDTO.setInstanceID(annuaireAddressLineRequestResponse.getIdInstance());
         addressLineDTO.setAddressLineID(annuaireAddressLineRequestResponse.getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(annuaireAdressLineRequestBody.getPeriodeEffet().getDateDebutEffet(), formatter));
@@ -258,10 +260,10 @@ public class AnnuaireAddressLineMapper {
 
     public AddressLineDTO mapToAddressLineDTO(
         RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO,
-        Optional<AddressLineDTO> exisitingAddressLineDTO
+        AddressLineDTO exisitingAddressLineDTO
     ) {
         AddressLineDTO addressLineDTO = new AddressLineDTO();
-        String currentUser = SecurityUtils.getCurrentUserLogin().get();
+        String currentUser = SecurityUtils.getCurrentUserLogin().orElse(null);
         addressLineDTO.setInstanceID(requestFlux14AdresseLigneDTO.getIdInstance());
         addressLineDTO.setAddressLineID(requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage());
         addressLineDTO.setEffectBeginDate(LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter));
@@ -276,9 +278,9 @@ public class AnnuaireAddressLineMapper {
                 : LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDatefinEffective(), formatter)
         );
         addressLineDTO.setAddressSuffix(requestFlux14AdresseLigneDTO.getInformationsAdressage().getSuffixe());
-        if (exisitingAddressLineDTO.isPresent()) {
-            addressLineDTO.setCreationDate(exisitingAddressLineDTO.get().getCreationDate());
-            addressLineDTO.setCreationBy(exisitingAddressLineDTO.get().getCreationBy());
+        if (Objects.nonNull(exisitingAddressLineDTO)) {
+            addressLineDTO.setCreationDate(exisitingAddressLineDTO.getCreationDate());
+            addressLineDTO.setCreationBy(exisitingAddressLineDTO.getCreationBy());
         } else {
             addressLineDTO.setCreationDate(LocalDate.now());
             addressLineDTO.setCreationBy(currentUser);

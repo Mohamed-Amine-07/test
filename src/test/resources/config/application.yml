@@ -16,6 +16,7 @@
 spring:
   application:
     name: legalReferential
+  cloud:
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: test
@@ -26,11 +27,21 @@ spring:
     host: localhost
   main:
     allow-bean-definition-overriding: true
-  mvc:
-    pathmatch:
-      matching-strategy: ant_path_matcher
   messages:
     basename: i18n/messages
+  security:
+    oauth2:
+      client:
+        base-uri: http://DO_NOT_CALL:9080/
+        realms-name: jhipster
+        login-user-admin: admin
+        password-user-admin: admin
+        provider:
+          oidc:
+            issuer-uri: http://DO_NOT_CALL:9080/realms/jhipster
+      resourceserver:
+        jwt:
+          principal-claim-name: preferred_username
   task:
     execution:
       thread-name-prefix: legal-referential-task-
@@ -44,17 +55,6 @@ spring:
         size: 20
   thymeleaf:
     mode: HTML
-  # Allow SecurityConfiguration to initialize w/o specifying an empty issuer-uri is OK
-  security:
-    oauth2:
-      client:
-        base-uri: http://DO_NOT_CALL:9080/
-        realms-name: jhipster
-        login-user-admin: admin
-        password-user-admin: admin
-        provider:
-          oidc:
-            issuer-uri: http://DO_NOT_CALL:9080/realms/jhipster
 
 server:
   port: 10344
@@ -69,7 +69,7 @@ jhipster:
   clientApp:
     name: 'legalReferentialApp'
   mail:
-    from: legal-referential@localhost.com
+    from: legalReferential@localhost.com
     base-url: http://127.0.0.1:8080
   logging:
     # To test json console appender
@@ -78,7 +78,7 @@ jhipster:
       enabled: false
       host: localhost
       port: 5000
-      queue-size: 512
+      ring-buffer-size: 512
 
 # ===================================================================
 # Application specific properties

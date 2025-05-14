@@ -1,13 +1,26 @@
 package com.generix.legalreferential.service.mapper.flux13;
 
-import static com.generix.legalreferential.config.Constants.*;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_SIREN;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_SIRET;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.*;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.BlocCodesRoutageXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.BlocLignesAnnuaireXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.DateEffetXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.ElementWithQualifiantXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.IdentifiantXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.InfoAdressageXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireXmlDTO;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
@@ -30,12 +43,16 @@ public interface AnnuaireActualisationDtoXmlMapper {
 
     @Named("convertToStatut")
     default String convertToStatut(Statut etatAdministratif) {
+        if(etatAdministratif == null) {
+            return null;
+        }
         Map<Statut, Statut> statutMap = Map.of(Statut.F, Statut.I, Statut.C, Statut.I);
         return statutMap.getOrDefault(etatAdministratif, etatAdministratif).name();
     }
 
     @Named("convertToNature")
     default Nature convertToNature(Operation operation) {
+        if (operation == null) return null;
         Map<Operation, Nature> operationMap = Map.of(
             Operation.Creation,
             Nature.D,

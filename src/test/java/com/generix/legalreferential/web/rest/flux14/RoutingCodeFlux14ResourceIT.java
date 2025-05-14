@@ -45,7 +45,7 @@ class RoutingCodeFlux14ResourceIT {
     private static final String DEFAULT_ISSUER = "https://auth.staging.apps.generix.biz/auth/realms/legalreferential2";
     private static final String DEFAULT_CLIENTID = "legalref_client";
     private static final String DEFAULT_OWNER = "legalref_admin";
-    public static final String API_FLUX14_ROUTING_CODE = "/v1/code-routage";
+    public static final String API_FLUX14_ROUTING_CODE = "/ppf/service-synchro/v1/code-routage";
 
     @Autowired
     private MockMvc restMockMvc;

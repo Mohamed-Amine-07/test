@@ -15,7 +15,6 @@ import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWit
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSiretResponse;
@@ -250,15 +249,23 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO) {
-        Optional<SiretDTO> existingSiretDto = this.findOne(requestFlux14SiretDTO.getIdInstance());
-        if (existingSiretDto.isPresent() && !existingSiretDto.get().getSiret().equals(requestFlux14SiretDTO.getSiret())) {
+        SiretDTO existingSiretDto = this.findOne(requestFlux14SiretDTO.getIdInstance())
+            .orElseThrow(() -> new AnnuaireException(
+                "Instance id non trouvée",
+                "SIREN",
+                "SiretNotFound",
+                Status.NOT_FOUND
+            ));
+
+        if (!existingSiretDto.getSiret().equals(requestFlux14SiretDTO.getSiret())) {
             throw new AnnuaireException(
-                "Instance id est déja lié a une autre siret",
+                "Instance id est déjà lié à un autre siret",
                 "SIREN",
                 "SiretAlreadyExists",
                 Status.UNPROCESSABLE_ENTITY
             );
         }
+
     }
 
     @Override

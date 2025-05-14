@@ -21,10 +21,12 @@ logging:
     com.generix.legalreferential: DEBUG
 
 management:
-  metrics:
-    export:
-      prometheus:
-        enabled: true
+  zipkin: # Use the "zipkin" Maven profile to have the Spring Cloud Zipkin dependencies
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+  tracing:
+    sampling:
+      probability: 1.0 # report 100% of traces
 
 spring:
   devtools:
@@ -36,9 +38,6 @@ spring:
   jackson:
     serialization:
       indent-output: true
-    deserialization:
-      fail-on-unknown-properties: true
-
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:postgresql://localhost:5432/postgres
@@ -48,8 +47,6 @@ spring:
       poolName: Hikari
       auto-commit: false
       schema: public
-  jpa:
-    database-platform: tech.jhipster.domain.util.FixedPostgreSQL10Dialect
   liquibase:
     # Remove 'faker' if you do not want the sample data to be loaded automatically
     contexts: dev
@@ -60,6 +57,8 @@ spring:
 
 server:
   port: 8081
+  # make sure requests the proxy uri instead of the server one
+  forward-headers-strategy: native
 
 # ===================================================================
 # JHipster specific properties
@@ -87,7 +86,7 @@ jhipster:
       enabled: false
       host: localhost
       port: 5000
-      queue-size: 512
+      ring-buffer-size: 512
 # ===================================================================
 # Application specific properties
 # Add your own application properties here, see the ApplicationProperties class

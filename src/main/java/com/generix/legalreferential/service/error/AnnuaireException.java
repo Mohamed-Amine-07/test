@@ -1,13 +1,11 @@
 package com.generix.legalreferential.service.error;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
-import javax.servlet.http.HttpServletRequest;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.zalando.problem.AbstractThrowableProblem;
 import org.zalando.problem.Status;
-import org.zalando.problem.ThrowableProblem;
 
 public class AnnuaireException extends AbstractThrowableProblem {
 

@@ -5,8 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
-import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.*;
+import com.generix.legalreferential.service.AddressLineService;
+import com.generix.legalreferential.service.PlatformService;
+import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.dto.AddressLineDTO;
+import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import java.time.LocalDate;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

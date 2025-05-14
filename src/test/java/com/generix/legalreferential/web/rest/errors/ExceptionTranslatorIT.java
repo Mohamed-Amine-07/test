@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.generix.legalreferential.IntegrationTest;
-import com.generix.legalreferential.web.errors.ExceptionTranslator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,7 +16,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Integration tests {@link ExceptionTranslator} controller advice.
+ * Integration tests {@link com.generix.legalreferential.web.errors.ExceptionTranslator} controller advice.
  */
 @WithMockUser
 @AutoConfigureMockMvc
@@ -76,7 +75,7 @@ class ExceptionTranslatorIT {
         this.mockMvc.perform(post("/api/exception-translator-test/access-denied").with(csrf()))
             .andExpect(status().isMethodNotAllowed())
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-            .andExpect(jsonPath("$.detail").value("Request method 'POST' not supported"));
+            .andExpect(jsonPath("$.detail").value("Request method 'POST' is not supported"));
     }
 
     @Test

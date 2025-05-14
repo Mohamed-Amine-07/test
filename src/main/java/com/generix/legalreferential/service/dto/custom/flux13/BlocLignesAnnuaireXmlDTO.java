@@ -1,11 +1,10 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlElement;
 import java.io.Serializable;
 import java.util.List;
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlElement;
-
 @XmlAccessorType(XmlAccessType.FIELD)
 public class BlocLignesAnnuaireXmlDTO implements Serializable {
 

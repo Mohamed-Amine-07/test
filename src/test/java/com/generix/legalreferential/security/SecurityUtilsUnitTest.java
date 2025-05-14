@@ -29,7 +29,6 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
  * Test class for the {@link SecurityUtils} utility class.
  */
 class SecurityUtilsUnitTest {
-
     @BeforeEach
     @AfterEach
     void cleanup() {

@@ -1,8 +1,8 @@
 package com.generix.legalreferential.service.dto.custom.flux13.validation;
 
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 
 /**
  * Validator for {@link AnnuaireActualisationRequestDTOConstraint}.

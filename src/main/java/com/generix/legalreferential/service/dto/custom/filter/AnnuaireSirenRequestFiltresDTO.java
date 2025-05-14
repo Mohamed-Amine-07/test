@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.filter;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-
 import java.io.Serializable;
 import java.util.List;
 

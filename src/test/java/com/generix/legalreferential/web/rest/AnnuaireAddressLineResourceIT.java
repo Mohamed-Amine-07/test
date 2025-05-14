@@ -1,33 +1,37 @@
 package com.generix.legalreferential.web.rest;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.*;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.PlatformService;
+import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.dto.RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.impl.AddressLineServiceImpl;
+import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-
-import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-
-import javax.persistence.EntityNotFoundException;
 
 public class AnnuaireAddressLineResourceIT {
 
@@ -101,6 +105,11 @@ public class AnnuaireAddressLineResourceIT {
         PlatformDTO mockPlatform = new PlatformDTO();
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.empty());
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
+
+        String dateDebutEffet = LocalDate.now().plusDays(1).format(formatter);
+        String dateFinEffet = LocalDate.now().plusMonths(1).format(formatter);
+
         var exception = assertThrows(
             AnnuaireException.class,
             () ->
@@ -110,8 +119,8 @@ public class AnnuaireAddressLineResourceIT {
                     "R123",
                     "MP123",
                     null,
-                    "2024-01-01",
-                    "2024-12-31",
+                    dateDebutEffet,
+                    dateFinEffet,
                     true
                 )
         );
@@ -224,6 +233,11 @@ public class AnnuaireAddressLineResourceIT {
         RoutingCodeDTO mockRoutingCodeDTO = new RoutingCodeDTO();
         mockRoutingCodeDTO.setFkRoutingCodeSiret(mockSiretDTO);
 
+        LocalDate dateDebutEffetLocalDate = LocalDate.now().plusDays(1);
+        LocalDate dateFinEffetLocalDate = LocalDate.now().plusMonths(1);
+        String dateDebutEffet = dateDebutEffetLocalDate.format(formatter);
+        String dateFinEffet = dateFinEffetLocalDate.format(formatter);
+
         // Mocked services behavior
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
@@ -236,12 +250,13 @@ public class AnnuaireAddressLineResourceIT {
                 isNull(),
                 eq(null),
                 eq(null),
-                eq(LocalDate.of(2024, 1, 1)),
-                eq(LocalDate.of(2024, 12, 31)),
+                eq(dateDebutEffetLocalDate),
+                eq(dateFinEffetLocalDate),
                 eq("MP123")
             )
         )
             .thenReturn(mockInstanceIds);
+
 
         assertFalse(
             addressLineServiceImpl.isUniqueForPeriod(
@@ -249,11 +264,13 @@ public class AnnuaireAddressLineResourceIT {
                 null,
                 null,
                 null,
-                LocalDate.of(2024, 1, 1),
-                LocalDate.of(2024, 12, 31),
+                dateDebutEffetLocalDate,
+                dateFinEffetLocalDate,
                 "MP123"
             )
         );
+
+        DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
 
         var exception = assertThrows(
             AnnuaireException.class,
@@ -264,8 +281,8 @@ public class AnnuaireAddressLineResourceIT {
                     null,
                     "MP123",
                     null,
-                    LocalDate.of(2024, 1, 1).toString(),
-                    LocalDate.of(2024, 12, 31).toString(),
+                    dateDebutEffet,
+                    dateFinEffet,
                     true
                 )
         );
@@ -293,11 +310,11 @@ public class AnnuaireAddressLineResourceIT {
         when(addressLineRepository.findById(idInstance)).thenReturn(Optional.empty());
 
         var exception = assertThrows(
-            EntityNotFoundException.class,  // Expecting EntityNotFoundException
+            AnnuaireException.class,  // Expecting EntityNotFoundException
             () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance)
         );
 
-        assertEquals("Annuaire Adresse Line not found for id-instance: " + idInstance, exception.getMessage());
+        assertEquals("AddressLinenotFound: Annuaire Adresse Line not found for id-instance: " + idInstance, exception.getMessage());
     }
 
 

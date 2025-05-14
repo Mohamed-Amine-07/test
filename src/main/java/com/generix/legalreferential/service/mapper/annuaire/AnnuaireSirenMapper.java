@@ -4,12 +4,11 @@ import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSirenWithOutSirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.stereotype.Service;
 
 /**

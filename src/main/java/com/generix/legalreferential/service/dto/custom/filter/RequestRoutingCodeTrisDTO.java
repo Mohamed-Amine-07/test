@@ -2,8 +2,6 @@ package com.generix.legalreferential.service.dto.custom.filter;
 
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChampRoutingCode;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisSiretChamp;
-
 import java.io.Serializable;
 
 public class RequestRoutingCodeTrisDTO implements Serializable {

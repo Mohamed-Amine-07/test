@@ -1,13 +1,12 @@
 package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
+import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
-import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.util.UUID;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
 public class TrackingDTO implements Serializable {
 
@@ -23,7 +22,7 @@ public class TrackingDTO implements Serializable {
     private String requesterSiren;
 
     @NotNull
-    private Blob requestContent;
+    private byte[] requestContent;
 
     private LocalDateTime updatedDate;
 
@@ -57,11 +56,11 @@ public class TrackingDTO implements Serializable {
         this.requesterSiren = requesterSiren;
     }
 
-    public Blob getRequestContent() {
+    public byte[] getRequestContent() {
         return requestContent;
     }
 
-    public void setRequestContent(Blob requestContent) {
+    public void setRequestContent(byte[] requestContent) {
         this.requestContent = requestContent;
     }
 
@@ -91,7 +90,7 @@ public class TrackingDTO implements Serializable {
 
     public TrackingDTO() {}
 
-    public TrackingDTO(LocalDateTime requestDate, String requesterSiren, Blob requestContent, Flux13RequestStatus requestStatus) {
+    public TrackingDTO(LocalDateTime requestDate, String requesterSiren, byte[] requestContent, Flux13RequestStatus requestStatus) {
         this.requestDate = requestDate;
         this.requesterSiren = requesterSiren;
         this.requestContent = requestContent;

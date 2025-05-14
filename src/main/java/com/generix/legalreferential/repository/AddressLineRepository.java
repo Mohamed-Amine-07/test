@@ -4,7 +4,6 @@ import com.generix.legalreferential.domain.AddressLine;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -15,7 +14,7 @@ import org.springframework.stereotype.Repository;
  * Spring Data JPA repository for the AddressLine entity.
  */
 @Repository
-public interface AddressLineRepository extends JpaRepository<AddressLine, Long>, LigneAnnuaireRepositoryCustom,JpaSpecificationExecutor<AddressLine> {
+public interface AddressLineRepository extends JpaRepository<AddressLine, Long>, JpaSpecificationExecutor<AddressLine> {
 
     @Query(
         value = "SELECT adr1.* " +

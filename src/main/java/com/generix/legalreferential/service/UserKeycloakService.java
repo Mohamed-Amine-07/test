@@ -45,15 +45,15 @@ public class UserKeycloakService {
         UserKeycloak userToUpdate = UserKeycloakMapper.userKeycloakDtoToUserKeycloak(userKeycloakDTO);
         oAuth2RestTemplate.postForEntity(uriUsers, userToUpdate, UserKeycloak.class);
 
-        Optional<UserKeycloakDTO> userUpdated =
-            this.getAll().stream().filter(el -> el != null && el.getUsername().equals(userKeycloakDTO.getUsername())).findFirst();
-        if (userUpdated.isPresent()) {
+        UserKeycloakDTO userUpdated =
+            this.getAll().stream().filter(el -> el != null && el.getUsername().equals(userKeycloakDTO.getUsername())).findFirst().orElse(null);
+        if (Objects.nonNull(userUpdated)) {
             if (userKeycloakDTO.getRoles() != null && !userKeycloakDTO.getRoles().isEmpty()) {
-                String urlRoles = uriUsers + "/" + userUpdated.get().getId() + "/role-mappings/realm";
+                String urlRoles = uriUsers + "/" + userUpdated.getId() + "/role-mappings/realm";
                 oAuth2RestTemplate.postForEntity(urlRoles, userKeycloakDTO.getRoles(), UserKeycloakRoles.class);
             }
 
-            updatePassword(userKeycloakDTO, uriUsers, userUpdated.get());
+            updatePassword(userKeycloakDTO, uriUsers, userUpdated);
 
             return this.getAll()
                 .stream()
@@ -149,10 +149,10 @@ public class UserKeycloakService {
 
     public Optional<UserKeycloakDTO> getById(String id) {
         RealmConfig realmConfig = SecurityUtils.getRealmFromConnectedUser();
-        Optional<UserKeycloakDTO> userKeycloakDTOOptional =
-            this.getAll().stream().filter(el -> el != null && el.getId().equals(id)).findFirst();
-        if (userKeycloakDTOOptional.isPresent()) {
-            UserKeycloakDTO user = userKeycloakDTOOptional.get();
+        UserKeycloakDTO userKeycloakDTOOptional =
+            this.getAll().stream().filter(el -> el != null && el.getId().equals(id)).findFirst().orElse(null);
+        if (Objects.nonNull(userKeycloakDTOOptional)) {
+            UserKeycloakDTO user = userKeycloakDTOOptional;
             String uriListUsers = realmConfig.getUrlbase() + uriAdmin + realmConfig.getRealm() + "/users";
             String urlRoles = uriListUsers + "/" + user.getId() + "/role-mappings";
             Map<String, Object> rolesMapping = oAuth2RestTemplate.getForObject(urlRoles, Map.class);
@@ -169,7 +169,7 @@ public class UserKeycloakService {
             }
             return Optional.of(user);
         } else {
-            return userKeycloakDTOOptional;
+            return Optional.of(userKeycloakDTOOptional);
         }
     }
 

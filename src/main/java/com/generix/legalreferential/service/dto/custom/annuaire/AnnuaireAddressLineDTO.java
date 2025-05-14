@@ -2,10 +2,9 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import java.io.Serializable;
 import java.time.LocalDate;
-
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.format.annotation.DateTimeFormat;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)

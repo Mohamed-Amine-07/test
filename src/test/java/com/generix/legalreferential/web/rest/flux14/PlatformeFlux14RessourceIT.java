@@ -6,8 +6,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.Platform;
+import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.enumeration.Motif;
+import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.repository.PlatformRepository;
+import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
@@ -35,16 +39,16 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUser(authorities = { "LEGALREF_SYNCHRONIZER" })
 class PlatformeFlux14RessourceIT {
 
-    private static final String ENTITY_API_URL = "/v1/plateforme";
-
-    private static final String DEFAULT_PLATFORM_ID = "AAAAAAAAAA";
-    private static final String UPDATED_PLATFORM_ID = "BBBBBBBBBB";
-
+    private static final String ENTITY_API_URL = "/ppf/service-synchro/v1/plateforme";
     private static final Motif DEFAULT_MOTIF = Motif.C;
     private static final Motif UPDATED_MOTIF = Motif.P;
     private static final Motif DELETE_MOTIF = Motif.S;
-    public static final String SIREN_PLATEFORME = "Raison Sociale2";
-    public static final long DEFAULT_ID_INSTANCE = 100L;
+    public static final String SIREN_PLATEFORME = "123456789";
+    public static final long DEFAULT_ID_INSTANCE = 1000L;
+    private static final String DEFAULT_SIREN = "123456789";
+    private static final String DEFAULT_RAISON_SOCIALE = "Company ABC";
+    private static final TypeEntiteDestinataire DEFAULT_TYPE_ENTITE = TypeEntiteDestinataire.PUBLIQUE;
+    private static final Statut DEFAULT_STATUS = Statut.A;
 
     @Autowired
     private PlatformRepository platformRepository;
@@ -55,6 +59,8 @@ class PlatformeFlux14RessourceIT {
     @Autowired
     private MockMvc restPlatformMockMvc;
 
+    @Autowired
+    private SirenRepository sirenRepository;
     private Platform platform;
 
     private RequestFlux14PlatformDTO requestFlux14PlatformDTO;
@@ -92,8 +98,15 @@ class PlatformeFlux14RessourceIT {
     public static RequestFlux14PlatformDTO createDTO() {
         RequestFlux14PlatformDTO dto = new RequestFlux14PlatformDTO();
         dto.setIdInstance(DEFAULT_ID_INSTANCE);
-        //dto.setPlatformID(DEFAULT_PLATFORM_ID);
         dto.setMotif(DEFAULT_MOTIF);
+        dto.setMatriculePlateforme("0001");
+        dto.setStatut(Statut.A);
+        dto.setTypePlateforme("PPF");
+        dto.setSirenPlateforme(DEFAULT_SIREN);
+        dto.setRaisonSociale("social raison");
+        dto.setAppellationCommerciale("appellationCommerciale");
+        dto.setContactPlateforme("contact pltf");
+
         return dto;
     }
 
@@ -102,8 +115,21 @@ class PlatformeFlux14RessourceIT {
      */
     @BeforeEach
     public void initTest() {
+        Siren existingSiren = createExistingSiren();
+        sirenRepository.saveAndFlush(existingSiren);
         platform = createEntity();
         requestFlux14PlatformDTO = createDTO();
+
+    }
+
+    private Siren createExistingSiren() {
+        Siren siren = new Siren();
+        siren.setInstanceID(DEFAULT_ID_INSTANCE);
+        siren.setSiren(DEFAULT_SIREN);
+        siren.setCompanyName(DEFAULT_RAISON_SOCIALE);
+        siren.setEntityType(DEFAULT_TYPE_ENTITE);
+        siren.setStatus(DEFAULT_STATUS);
+        return siren;
     }
 
     @Test
@@ -114,22 +140,22 @@ class PlatformeFlux14RessourceIT {
 
         int databaseSizeBeforeUpdate = platformRepository.findAll().size();
 
-        requestFlux14PlatformDTO = requestPlatformMapper.toPlatformDTO(platform);
+        RequestFlux14PlatformDTO requestFlux14PlatformDTO2 = requestPlatformMapper.toPlatformDTO(platform);
         // Update the platform
-        requestFlux14PlatformDTO.setMotif(UPDATED_MOTIF);
-        requestFlux14PlatformDTO.setIdInstance(DEFAULT_ID_INSTANCE);
-        requestFlux14PlatformDTO.setSirenPlateforme(SIREN_PLATEFORME);
+        requestFlux14PlatformDTO2.setMotif(UPDATED_MOTIF);
+        requestFlux14PlatformDTO2.setIdInstance(DEFAULT_ID_INSTANCE);
+        requestFlux14PlatformDTO2.setSirenPlateforme(SIREN_PLATEFORME);
 
         restPlatformMockMvc
             .perform(
                 put(ENTITY_API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(requestFlux14PlatformDTO))
+                    .content(TestUtil.convertObjectToJsonBytes(requestFlux14PlatformDTO2))
             )
             .andExpect(status().isOk());
 
         // Validate the Platform in the database
-        Platform testPlatform = platformRepository.findById(platform.getInstanceID()).get();
+        Platform testPlatform = platformRepository.findById(DEFAULT_ID_INSTANCE).orElse(null);
         assertThat(testPlatform.getPlatformSiren()).isEqualTo(SIREN_PLATEFORME);
         assertThat(platformRepository.findAll()).hasSize(databaseSizeBeforeUpdate);
     }
@@ -164,7 +190,7 @@ class PlatformeFlux14RessourceIT {
 
         // Set the motif to 'S' (for delete)
         requestFlux14PlatformDTO.setMotif(Motif.S);
-        requestFlux14PlatformDTO.setIdInstance(1L);
+        requestFlux14PlatformDTO.setMatriculePlateforme("1212");
         restPlatformMockMvc
             .perform(
                 put(ENTITY_API_URL)
@@ -185,6 +211,7 @@ class PlatformeFlux14RessourceIT {
         int databaseSizeBeforeDelete = platformRepository.findAll().size();
         // Set the motif to 'S' (for delete)
         requestFlux14PlatformDTO.setMotif(Motif.S);
+
         restPlatformMockMvc
             .perform(
                 put(ENTITY_API_URL)

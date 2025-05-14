@@ -3,11 +3,11 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
 public class AnnuaireSiretWithSirenDTO extends AnnuaireSiretResponse implements Serializable {
 

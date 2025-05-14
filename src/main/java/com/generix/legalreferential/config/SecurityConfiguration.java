@@ -1,27 +1,30 @@
 package com.generix.legalreferential.config;
 
+import static org.springframework.security.config.Customizer.withDefaults;
+
 import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
-import com.generix.legalreferential.security.jwt.JWTConfigurer;
+import com.generix.legalreferential.security.jwt.JWTFilter;
+import com.generix.legalreferential.security.jwt.JwtAuthenticationEntryPoint;
 import com.generix.legalreferential.security.jwt.TokenProvider;
+import com.generix.tokenvalidator.check.config.TokenValidatorFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.channel.ChannelProcessingFilter;
-import org.zalando.problem.spring.web.advice.security.SecurityProblemSupport;
-import tech.jhipster.config.JHipsterProperties;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
+import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
-@EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true, securedEnabled = true)
-@Import(SecurityProblemSupport.class)
+@Configuration
+@EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfiguration {
 
-    private final SecurityProblemSupport problemSupport;
     private final TokenProvider tokenProvider;
     private final CSPFilter cspFilter;
 
@@ -37,52 +40,63 @@ public class SecurityConfiguration {
     @Value("${application.csp.url_auth_server}")
     private String urlStaging;
 
-    public SecurityConfiguration(SecurityProblemSupport problemSupport, TokenProvider tokenProvider, CSPFilter cspFilter) {
-        this.problemSupport = problemSupport;
+    public SecurityConfiguration(TokenProvider tokenProvider, CSPFilter cspFilter) {
         this.tokenProvider = tokenProvider;
         this.cspFilter = cspFilter;
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // @formatter:off
+    public SecurityFilterChain filterChain(HttpSecurity http, MvcRequestMatcher.Builder mvc) throws Exception {
         http
-            .csrf().disable()
-            .exceptionHandling()
-            .authenticationEntryPoint(this.problemSupport)
-            .accessDeniedHandler(this.problemSupport)
-            .and()
-            .sessionManagement()
-            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
-            .authorizeRequests()
-            .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-            .antMatchers("/app/**/*.{js,html}").permitAll()
-            .antMatchers("/i18n/**").permitAll()
-            .antMatchers("/swagger-ui/**").permitAll()
-            .antMatchers("/api/authenticate").permitAll()
-            .antMatchers("/api/auth-info").permitAll()
-            .antMatchers("/api/authserv/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
-            .antMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
-            .antMatchers("/api/**").authenticated()
-            .antMatchers("/management/health").permitAll()
-            .antMatchers("/management/health/**").permitAll()
-            .antMatchers("/management/info").permitAll()
-            .antMatchers("/management/prometheus").permitAll()
-            .antMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
-            .antMatchers("/ppf/**").authenticated()
-            .and()
-            .httpBasic()
-            .and()
-            .apply(securityConfigurerAdapter());
-
-        http.addFilterAfter(cspFilter, ChannelProcessingFilter.class);
+            .cors(Customizer.withDefaults())
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(authz ->
+                // prettier-ignore
+                authz
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .requestMatchers("/i18n/**").permitAll()
+                    .requestMatchers("/swagger-ui/**").permitAll()
+                    .requestMatchers("/api/authenticate").permitAll()
+                    .requestMatchers("/api/auth-info").permitAll()
+                    .requestMatchers("/v3/api-docs/**").authenticated()
+                    .requestMatchers("/api/authserv/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
+                    .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
+                    .requestMatchers("/api/**").authenticated()
+                    .requestMatchers("/management/health", "/management/health/**", "/management/info", "/management/prometheus").permitAll()
+                    .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
+                    .requestMatchers("/ppf/**").authenticated()
+            )
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .addFilterBefore(tokenValidatorFilter(), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(cspFilter(), ChannelProcessingFilter.class)
+            .oauth2Client(withDefaults());
 
         return http.build();
-        // @formatter:on
     }
 
-    private JWTConfigurer securityConfigurerAdapter() {
-        return new JWTConfigurer(this.tokenProvider, this.urlBaseKeycloak, this.delayCachetoken, this.delayCacheCertsKeys);
+    @Bean
+    MvcRequestMatcher.Builder mvc(HandlerMappingIntrospector introspector) {
+        return new MvcRequestMatcher.Builder(introspector);
+    }
+
+    @Bean
+    public TokenValidatorFilter tokenValidatorFilter() {
+        return new TokenValidatorFilter(
+            new JwtAuthenticationEntryPoint(),
+            urlBaseKeycloak,
+            delayCachetoken,
+            delayCacheCertsKeys
+        );
+    }
+
+    @Bean
+    public JWTFilter jwtFilter() {
+        return new JWTFilter(tokenProvider);
+    }
+
+    @Bean
+    public CSPFilter cspFilter() {
+        return this.cspFilter;
     }
 }

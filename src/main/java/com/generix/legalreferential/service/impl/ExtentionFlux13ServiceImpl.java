@@ -4,31 +4,37 @@ import static java.lang.String.format;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.config.SftpServiceConfiguration;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.SirenDTO;
+import com.generix.legalreferential.service.ExtentionFlux13Service;
+import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
+import com.generix.legalreferential.service.SftpService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.TrackingService;
+import com.generix.legalreferential.service.ValidatorService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.*;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.DemandeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.UpdateStatusRequestDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
 import com.generix.legalreferential.service.mapper.flux13.DemandeResponseDtoMapper;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Marshaller;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.sql.Blob;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
-import javax.sql.rowset.serial.SerialBlob;
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.Marshaller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,7 +58,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     private final TrackingService trackingService;
 
-    private final SftpServiceConfiguration sftpServiceConfiguration;
+    private final SftpService sftpServiceConfiguration;
 
     private final ExtentionFlux13ValidatorService extentionFlux13ValidatorService;
     private final ValidatorService validatorService;
@@ -65,7 +71,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
 
     ExtentionFlux13ServiceImpl(
         TrackingService trackingService,
-        SftpServiceConfiguration sftpServiceConfiguration,
+        SftpService sftpServiceConfiguration,
         ExtentionFlux13ValidatorService extentionFlux13ValidatorService,
         ValidatorService validatorService,
         SirenService sirenService,
@@ -107,7 +113,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         // 1. save request
         LocalDateTime currentDate = LocalDateTime.now();
         String jsonPayload = new ObjectMapper().writeValueAsString(annuaireActualisationRequestDTO);
-        Blob requestContent = new SerialBlob(jsonPayload.getBytes(StandardCharsets.UTF_8));
+        byte[] requestContent = jsonPayload.getBytes(StandardCharsets.UTF_8);
         TrackingDTO trackingDTO = new TrackingDTO(currentDate, sirenDemandeur, requestContent, Flux13RequestStatus.Pending);
         trackingDTO = trackingService.save(trackingDTO);
         if (trackingDTO == null) {
@@ -139,31 +145,29 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     @Override
     public void updateStatus(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO) {
-        Optional<TrackingDTO> trackingDTOOptional = trackingService.findOne(trackingRequestId);
-        if (trackingDTOOptional.isEmpty()) {
-            throw new AnnuaireException(
+        TrackingDTO trackingDTO = trackingService.findOne(trackingRequestId)
+            .orElseThrow(() -> new AnnuaireException(
                 "Method argument not valid",
                 Status.BAD_REQUEST,
-                "In n'existe pas de requête avec cette idRequete: " + trackingRequestId,
+                "Il n'existe pas de requête avec cette idRequete: " + trackingRequestId,
                 ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
-        }
-
-        TrackingDTO trackingDTO = trackingDTOOptional.get();
+            ));
 
         trackingDTO.setRequestStatus(updateStatusRequestDTO.getStatut());
         trackingDTO.setUpdatedDate(LocalDateTime.now());
         trackingDTO.setComment(updateStatusRequestDTO.getRaison());
 
-        trackingDTO = trackingService.save(trackingDTO);
-        if (trackingDTO == null) {
+        TrackingDTO savedDTO = trackingService.save(trackingDTO);
+
+        if (savedDTO == null) {
             throw new AnnuaireException(
                 Status.INTERNAL_SERVER_ERROR.getReasonPhrase(),
                 Status.INTERNAL_SERVER_ERROR,
-                "Il y'a un problème lors de la maj de la requête avec idRequete: " + trackingRequestId,
+                "Il y a un problème lors de la mise à jour de la requête avec idRequete: " + trackingRequestId,
                 ErrorConstants.DEFAULT_TYPE
             );
         }
+
     }
 
     /**
@@ -205,16 +209,15 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     @Override
     public DemandeResponseDTO getByEdiRequestId(UUID ediRequestId) {
-        Optional<TrackingDTO> trackingDTO = trackingService.findOne(ediRequestId);
-        if (trackingDTO.isEmpty()) {
-            throw new AnnuaireException(
+        TrackingDTO tracking = trackingService.findOne(ediRequestId)
+            .orElseThrow(() -> new AnnuaireException(
                 "Method argument not valid",
                 Status.BAD_REQUEST,
-                "In n'existe pas de demande avec id-requete foruni: " + ediRequestId,
+                "Il n'existe pas de demande avec id-requete fourni: " + ediRequestId,
                 ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            );
-        }
-        return demandeResponseDtoMapper.toDemandeResponseDTO(trackingDTO.get());
+            ));
+
+        return demandeResponseDtoMapper.toDemandeResponseDTO(tracking);
     }
 
     /**
@@ -226,23 +229,25 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      * @throws Exception If any error occurs during conversion.
      */
     private static File convertJsonToXmlFile(AnnuaireActualisationRequestDTO requestDTO, String filePath) throws Exception {
-        // Use MapStruct to map DTO to JAXB-annotated classes
-        AnnuaireActualisationXmlDTO annuaireActualisation = AnnuaireActualisationDtoXmlMapper.INSTANCE.mapToAnnuaireActualisationXmlDTO(
-            requestDTO
-        );
+        // Mapper DTO vers classe JAXB avec MapStruct
+        AnnuaireActualisationXmlDTO annuaireActualisation = AnnuaireActualisationDtoXmlMapper.INSTANCE
+            .mapToAnnuaireActualisationXmlDTO(requestDTO);
 
-        // Generate XML using JAXB
+        // Créer le contexte JAXB
         JAXBContext jaxbContext = JAXBContext.newInstance(AnnuaireActualisationXmlDTO.class);
         Marshaller marshaller = jaxbContext.createMarshaller();
-        marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-        marshaller.setProperty("com.sun.xml.bind.xmlHeaders", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-        marshaller.setProperty(Marshaller.JAXB_FRAGMENT, true);
 
-        // Create the output file
+        // Formatage et encodage
+        marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
+        marshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
+
+        // Créer le fichier cible
         File xmlFile = new File(filePath);
 
-        // Write the XML content to the file
-        marshaller.marshal(annuaireActualisation, xmlFile);
+        // Sérialiser le contenu XML dans le fichier
+        try (OutputStream outputStream = new FileOutputStream(xmlFile)) {
+            marshaller.marshal(annuaireActualisation, outputStream);
+        }
 
         return xmlFile;
     }

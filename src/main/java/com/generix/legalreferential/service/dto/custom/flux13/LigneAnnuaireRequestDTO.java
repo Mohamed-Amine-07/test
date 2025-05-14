@@ -3,8 +3,8 @@ package com.generix.legalreferential.service.dto.custom.flux13;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.domain.enumeration.Operation;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import javax.validation.constraints.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class LigneAnnuaireRequestDTO extends AnnuaireAdressLineRequestBody implements Serializable {

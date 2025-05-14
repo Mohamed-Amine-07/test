@@ -23,10 +23,10 @@ import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.mapper.SiretMapper;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
-import javax.persistence.EntityManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -1811,7 +1811,7 @@ class SiretResourceIT {
         int databaseSizeBeforeUpdate = this.siretRepository.findAll().size();
 
         // Update the siret
-        Siret updatedSiret = this.siretRepository.findById(this.siret.getInstanceID()).get();
+        Siret updatedSiret = this.siretRepository.findById(this.siret.getInstanceID()).orElse(null);
         // Disconnect from session so that the updates on updatedSiret are not directly saved in db
         this.em.detach(updatedSiret);
         updatedSiret

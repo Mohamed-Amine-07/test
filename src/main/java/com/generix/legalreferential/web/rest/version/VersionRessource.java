@@ -1,10 +1,9 @@
 package com.generix.legalreferential.web.rest.version;
 
-import com.generix.legalreferential.config.Constants;
-import com.generix.legalreferential.config.OpenApiConfiguration;
 import com.generix.legalreferential.service.VersionService;
 import com.generix.legalreferential.service.dto.custom.VersionDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.Examples;
+import com.generix.legalreferential.shared.Constants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.extensions.Extension;
 import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
@@ -14,7 +13,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -67,7 +65,7 @@ public class VersionRessource {
     public ResponseEntity<VersionDTO> getVersionAnnuairePublique() {
         log.info("REST request to get API & Build versions");
 
-        VersionDTO versionDTO = versionService.getVersion(OpenApiConfiguration.DEFAULT_GROUP);
+        VersionDTO versionDTO = versionService.getVersion(Constants.DEFAULT_GROUP);
 
         return ResponseEntity.status(HttpStatus.OK).body(versionDTO);
     }
@@ -94,7 +92,7 @@ public class VersionRessource {
     public ResponseEntity<VersionDTO> getVersionServiceSynchro() {
         log.info("REST request to get API & Build versions");
 
-        VersionDTO versionDTO = versionService.getVersion(OpenApiConfiguration.FLUX14_GROUP);
+        VersionDTO versionDTO = versionService.getVersion(Constants.FLUX14_GROUP);
 
         return ResponseEntity.status(HttpStatus.OK).body(versionDTO);
     }

@@ -1,13 +1,20 @@
 package com.generix.legalreferential.web.rest.annuairepublic;
 
-import static com.generix.legalreferential.service.dto.custom.flux13.Examples.*;
+import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE;
+import static com.generix.legalreferential.service.dto.custom.flux13.Examples.ANNUAIRE_ACTUALISATION_UPDATE_STATUS_REQUEST_DTO_EXAMPLE;
+import static com.generix.legalreferential.service.dto.custom.flux13.Examples.REST_ERROR_EXAMPLE;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
-import com.generix.legalreferential.config.Constants;
+import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
 import com.generix.legalreferential.service.ExtentionFlux13Service;
-import com.generix.legalreferential.service.dto.custom.flux13.*;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.DemandeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.Examples;
+import com.generix.legalreferential.service.dto.custom.flux13.UpdateStatusRequestDTO;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
-import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
+import com.generix.legalreferential.shared.Constants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -20,9 +27,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
-import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -30,7 +37,15 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @Validated
 @RestController

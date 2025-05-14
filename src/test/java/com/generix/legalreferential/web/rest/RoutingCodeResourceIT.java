@@ -22,10 +22,10 @@ import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
-import javax.persistence.EntityManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -1591,7 +1591,7 @@ public class RoutingCodeResourceIT {
         int databaseSizeBeforeUpdate = this.routingCodeRepository.findAll().size();
 
         // Update the routingCode
-        RoutingCode updatedRoutingCode = this.routingCodeRepository.findById(this.routingCode.getInstanceID()).get();
+        RoutingCode updatedRoutingCode = this.routingCodeRepository.findById(this.routingCode.getInstanceID()).orElse(null);
         // Disconnect from session so that the updates on updatedRoutingCode are not directly saved in db
         this.em.detach(updatedRoutingCode);
         updatedRoutingCode

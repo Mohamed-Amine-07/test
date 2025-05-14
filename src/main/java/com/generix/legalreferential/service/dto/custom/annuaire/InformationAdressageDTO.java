@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.validation.AlphanumericExtendedConstraint;
 import com.generix.legalreferential.service.dto.validation.MatriculePlatformConstraint;
 import com.generix.legalreferential.service.dto.validation.OnlyDigitsConstraint;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import javax.validation.constraints.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)

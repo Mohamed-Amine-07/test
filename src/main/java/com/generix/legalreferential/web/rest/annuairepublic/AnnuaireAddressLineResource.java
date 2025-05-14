@@ -1,9 +1,8 @@
 package com.generix.legalreferential.web.rest.annuairepublic;
 
-import static com.generix.legalreferential.config.Constants.LEGALREF_CUSTOMER;
+import static com.generix.legalreferential.shared.Constants.LEGALREF_CUSTOMER;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
-import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.AddressLineService;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineInclureFields;
@@ -15,7 +14,8 @@ import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuai
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
-import com.generix.legalreferential.web.errors.BadRequestAlertException;
+import com.generix.legalreferential.shared.Constants;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -28,19 +28,30 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController
@@ -523,16 +534,16 @@ public class AnnuaireAddressLineResource {
                 champs
             );
 
-        Optional<AnnuaireAddressLineDTO> addressLineDTO =
-            this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure);
+        AnnuaireAddressLineDTO addressLineDTO =
+            this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure).orElse(null);
         List<String> roles = addressLineService.getUserRoles();
 
         if (roles.contains(LEGALREF_CUSTOMER)) {
-            if (addressLineDTO.isPresent()) {
-                addressLineDTO.get().setPlateforme(null);
+            if (Objects.nonNull(addressLineDTO)) {
+                addressLineDTO.setPlateforme(null);
             }
         }
-        return ResponseUtil.wrapOrNotFound(addressLineDTO);
+        return ResponseUtil.wrapOrNotFound(Optional.of(addressLineDTO));
     }
 
     @DeleteMapping("/id-instance/{id-instance}")
