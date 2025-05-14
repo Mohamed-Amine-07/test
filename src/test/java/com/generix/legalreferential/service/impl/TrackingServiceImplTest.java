@@ -1,7 +1,14 @@
 package com.generix.legalreferential.service.impl;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.generix.legalreferential.domain.Tracking;
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
@@ -9,14 +16,18 @@ import com.generix.legalreferential.repository.TrackingRepository;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.mapper.TrackingMapper;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 class TrackingServiceImplTest {
 
@@ -91,10 +102,10 @@ class TrackingServiceImplTest {
         when(trackingRepository.save(tracking)).thenReturn(tracking);
         when(trackingMapper.toDto(tracking)).thenReturn(trackingDTO);
 
-        Optional<TrackingDTO> result = trackingService.partialUpdate(trackingDTO);
+        TrackingDTO result = trackingService.partialUpdate(trackingDTO).orElse(null);
 
-        assertTrue(result.isPresent());
-        assertEquals(trackingId, result.get().getRequestId());
+        assertNotNull(result);
+        assertEquals(trackingId, result.getRequestId());
         verify(trackingRepository, times(1)).findById(trackingId);
         verify(trackingMapper, times(1)).partialUpdate(tracking, trackingDTO);
         verify(trackingRepository, times(1)).save(tracking);
@@ -123,10 +134,10 @@ class TrackingServiceImplTest {
         when(trackingRepository.findById(trackingId)).thenReturn(Optional.of(tracking));
         when(trackingMapper.toDto(tracking)).thenReturn(trackingDTO);
 
-        Optional<TrackingDTO> result = trackingService.findOne(trackingId);
+        TrackingDTO result = trackingService.findOne(trackingId).orElse(null);
 
-        assertTrue(result.isPresent());
-        assertEquals(trackingId, result.get().getRequestId());
+        assertNotNull(result);
+        assertEquals(trackingId, result.getRequestId());
         verify(trackingRepository, times(1)).findById(trackingId);
         verify(trackingMapper, times(1)).toDto(tracking);
     }

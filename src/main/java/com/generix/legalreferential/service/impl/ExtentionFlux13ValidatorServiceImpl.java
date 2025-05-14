@@ -5,7 +5,12 @@ import static java.lang.String.format;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.AddressLineService;
+import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
+import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.ValidatorService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SirenDTO;
@@ -20,6 +25,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -354,45 +360,43 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         }
 
         // 7.Checks if the SIREN record is present and active for the given SIREN value.
-        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(obj.getInformationAdressage().getSiren());
-        if (sirenDTOOptional.isEmpty()) {
-            field = format("lignesAdressage[%s].informationAdressage.siren", index);
-            detail = "Il n'existe pas de Siren actif avec la valeur siren donnée.";
-
-            throwValidationException(field, detail);
-        }
-        SirenDTO sirenDTO = sirenDTOOptional.get();
+        SirenDTO sirenDTO = sirenService.findLatestActiveSiren(obj.getInformationAdressage().getSiren())
+            .orElseGet(() -> {
+                String fieldTmp = format("lignesAdressage[%s].informationAdressage.siren", index);
+                String detailTmp = "Il n'existe pas de Siren actif avec la valeur siren donnée.";
+                throwValidationException(fieldTmp, detailTmp);
+                return null; // Unreachable, mais nécessaire pour le compilateur
+            });
 
         // 8. Validate the siret in DB
         if (StringUtils.isNotBlank(obj.getInformationAdressage().getSiret())) {
             // 7.1. Checks if the SIRET record is present and active for the given SIRET value.
-            Optional<SiretDTO> siretDTOOptional = siretService.findLatestActiveSiret(obj.getInformationAdressage().getSiret());
-            if (siretDTOOptional.isEmpty()) {
-                field = format("lignesAdressage[%s].informationAdressage.siret", index);
-                detail = "Il n'existe pas de Siret actif avec la valeur siret donnée.";
-
-                throwValidationException(field, detail);
-            }
-            SiretDTO siretDTO = siretDTOOptional.get();
+            SiretDTO siretDTO = siretService.findLatestActiveSiret(obj.getInformationAdressage().getSiret())
+                .orElseGet(() -> {
+                    String fieldTmp = format("lignesAdressage[%s].informationAdressage.siret", index);
+                    String detailTmp = "Il n'existe pas de Siret actif avec la valeur siret donnée.";
+                    throwValidationException(fieldTmp, detailTmp);
+                    return null; // unreachable, pour satisfaire le compilateur
+                });
 
             // 7.1. Checks if the given SIRET is really related to an existing SIREN
             if (siretDTO.getFkSiretSiren() != null && !siretDTO.getFkSiretSiren().getInstanceID().equals(sirenDTO.getInstanceID())) {
-                field = format("lignesAdressage[%s].informationAdressage.siret", index);
-                detail = "Le SIRET fourni ne correspond pas au SIREN indiqué.";
-
+                 field = format("lignesAdressage[%s].informationAdressage.siret", index);
+                 detail = "Le SIRET fourni ne correspond pas au SIREN indiqué.";
                 throwValidationException(field, detail);
             }
+
         }
 
         // 9. Validate the given RoutingCode in DB
         if (StringUtils.isNotBlank(obj.getInformationAdressage().getIdentifiantRoutage())) {
             // 7.1. Checks if the RoutingCode record is present and active for the given identifiantRoutage value in DB or in the given codesRoutage list.
-            Optional<RoutingCodeDTO> routingCodeDTOOptional = routingCodeService.findByRoutingCodeIDAndSiret(
+            RoutingCodeDTO routingCodeDTOOptional = routingCodeService.findByRoutingCodeIDAndSiret(
                 obj.getInformationAdressage().getIdentifiantRoutage(),
                 obj.getInformationAdressage().getSiret()
-            );
+            ).orElse(null);
             List<CodeRoutageRequestDTO> listCodesRoutagesOptional = new ArrayList<>();
-            if (routingCodeDTOOptional.isEmpty()) {
+            if (Objects.isNull(routingCodeDTOOptional)) {
                 listCodesRoutagesOptional =
                     Optional
                         .ofNullable(dto.getCodesRoutage())
@@ -418,9 +422,9 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
             }
 
             // 7.2. Checks if the RoutingCode record is related to the given siret
-            boolean routingCodeMismatch = routingCodeDTOOptional.isEmpty()
+            boolean routingCodeMismatch = Objects.isNull(routingCodeDTOOptional)
                 ? listCodesRoutagesOptional.stream().anyMatch(code -> code.getSiret().equals(obj.getInformationAdressage().getSiret()))
-                : routingCodeDTOOptional.get().getFkRoutingCodeSiret().getSiret().equals(obj.getInformationAdressage().getSiret());
+                : routingCodeDTOOptional.getFkRoutingCodeSiret().getSiret().equals(obj.getInformationAdressage().getSiret());
 
             if (!routingCodeMismatch) {
                 field = format("lignesAdressage[%s].informationAdressage.identifiantRoutage", index);
@@ -454,23 +458,23 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                 }
             case Modification:
                 {
-                    Optional<AddressLineDTO> addressLineDTOOptional =
+                    AddressLineDTO addressLineDTOOptional =
                         this.addressLineService.findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
                                 obj.getInformationAdressage().getSiren(),
                                 obj.getPeriodeEffet().getDateDebutEffet(),
                                 obj.getInformationAdressage().getSiret(),
                                 obj.getInformationAdressage().getIdentifiantRoutage(),
                                 obj.getInformationAdressage().getSuffixeAdressage()
-                            );
+                            ).orElse(null);
                     // 9.2.1 check if addressLine to update with given info exists
-                    if (addressLineDTOOptional.isEmpty()) {
+                    if (Objects.isNull(addressLineDTOOptional)) {
                         field = format("lignesAdressage[%s]", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas modifier une ligne d'adresse qui n'existe pas.";
 
                         throwValidationException(field, detail);
                     }
 
-                    AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
+                    AddressLineDTO addressLineDTO = addressLineDTOOptional;
 
                     // 9.2.2 Checks whether an address line has a non-null `dateFinEffet` when updating `dateFin`.
                     if (validatorService.hasOldDateFinWhenUpdatingDateFin(addressLineDTO, obj.getPeriodeEffet().getDateFinEffet())) {
@@ -507,23 +511,23 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
                 }
             case Annulation:
                 {
-                    Optional<AddressLineDTO> addressLineDTOOptional =
+                    AddressLineDTO addressLineDTOOptional =
                         this.addressLineService.findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
                                 obj.getInformationAdressage().getSiren(),
                                 obj.getPeriodeEffet().getDateDebutEffet(),
                                 obj.getInformationAdressage().getSiret(),
                                 obj.getInformationAdressage().getIdentifiantRoutage(),
                                 obj.getInformationAdressage().getSuffixeAdressage()
-                            );
+                            ).orElse(null);
                     // 9.3.1 check if addressLine to delete with given info exists
-                    if (addressLineDTOOptional.isEmpty()) {
+                    if (Objects.isNull(addressLineDTOOptional)) {
                         field = format("lignesAdressage[%s]", index); // Utilisez l'index si la ligne d'adresse est dans une liste
                         detail = "On ne peut pas supprimer une ligne d'adresse qui n'existe pas.";
 
                         throwValidationException(field, detail);
                     }
 
-                    AddressLineDTO addressLineDTO = addressLineDTOOptional.get();
+                    AddressLineDTO addressLineDTO = addressLineDTOOptional;
 
                     // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
                     if (!validatorService.isAbleToDeleteAddressLine(addressLineDTO.getEffectBeginDate())) {

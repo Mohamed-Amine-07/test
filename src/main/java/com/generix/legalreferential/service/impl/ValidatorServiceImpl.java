@@ -1,7 +1,12 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.AddressLineService;
+import com.generix.legalreferential.service.PlatformService;
+import com.generix.legalreferential.service.RoutingCodeService;
+import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.service.SiretService;
+import com.generix.legalreferential.service.ValidatorService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.validation.AlphanumericExtendedConstraint;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;

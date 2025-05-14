@@ -170,7 +170,7 @@ class SiretFlux14ResourceIT {
         requestDTO.setMotif(Motif.P);
         // Perform the request
         restMockMvc
-            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isOk());
 
         // Validate the Siret in the database
@@ -190,7 +190,7 @@ class SiretFlux14ResourceIT {
 
         // Perform the request
         restMockMvc
-            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isBadRequest());
     }
 
@@ -202,7 +202,7 @@ class SiretFlux14ResourceIT {
         requestDTO.setMotif(Motif.S);
         // Perform the request
         restMockMvc
-            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
             .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
     }
 
@@ -214,7 +214,7 @@ class SiretFlux14ResourceIT {
         RequestFlux14SiretDTO validRequestDTO = createValidRequestDTO();
         validRequestDTO.setMotif(Motif.S);
         restMockMvc
-            .perform(put("/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validRequestDTO)))
+            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validRequestDTO)))
             .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
     }
 

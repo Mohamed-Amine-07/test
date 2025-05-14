@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service;
 
+import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
@@ -9,12 +10,11 @@ import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuai
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
-import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

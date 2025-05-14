@@ -1,18 +1,26 @@
 package com.generix.legalreferential.config;
 
+import com.generix.legalreferential.shared.Constants;
+import com.generix.legalreferential.shared.OpenApiGroup;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
-import java.util.*;
+import io.swagger.v3.oas.models.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springdoc.core.GroupedOpenApi;
-import org.springdoc.core.customizers.OpenApiCustomiser;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,40 +43,19 @@ public class OpenApiConfiguration {
 
     private final Logger log = LoggerFactory.getLogger(OpenApiConfiguration.class);
 
-    // Define OpenAPI groups
-    public static final OpenApiGroup DEFAULT_GROUP = new OpenApiGroup(
-        "springdocDefault",
-        "B2B-GIS-Legal_Referential",
-        "2.1.0-WORKING",
-        "/ppf/annuaire-public/**",
-        "/ppf/annuaire-public/v1",
-        "Url d'accès au service d'annuaire",
-        List.of("com.generix.legalreferential.web.rest.annuairepublic", "com.generix.legalreferential.web.rest.version")
-    );
-
-    public static final OpenApiGroup FLUX14_GROUP = new OpenApiGroup(
-        "flux14",
-        "B2B-GIS-Legal_Referential_PPF_Synchronization",
-        "1.0.0-WORKING",
-        "/ppf/service-synchro/**",
-        "/ppf/service-synchro/v1",
-        "Url d'accès au service de syncho de l'annuaire",
-        List.of("com.generix.legalreferential.web.rest.servicesynchro", "com.generix.legalreferential.web.rest.version")
-    );
-
     /**
      * Creates a {@link GroupedOpenApi} bean for the default API group.
      *
-     * @param openApiCustomisers    List of {@link OpenApiCustomiser} beans to customize the OpenAPI specification.
+     * @param openApiCustomizers    List of {@link openApiCustomizers} beans to customize the OpenAPI specification.
      * @param operationCustomizers  List of {@link OperationCustomizer} beans to customize API operations.
      * @return A configured {@link GroupedOpenApi} instance for the default group.
      */
     @Bean(name = "openAPIDefaultGroupedOpenAPI")
     public GroupedOpenApi openAPIDefaultGroupedOpenAPI(
-        List<OpenApiCustomiser> openApiCustomisers,
+        List<OpenApiCustomizer> openApiCustomizers,
         List<OperationCustomizer> operationCustomizers
     ) {
-        return createGroupedOpenApi(DEFAULT_GROUP);
+        return createGroupedOpenApi(Constants.DEFAULT_GROUP);
     }
 
     /**
@@ -79,7 +66,7 @@ public class OpenApiConfiguration {
     @Bean
     @ConditionalOnMissingBean(name = "Flux14GroupedOpenAPI")
     public GroupedOpenApi apiFirstGroupedFlux14() {
-        return createGroupedOpenApi(FLUX14_GROUP);
+        return createGroupedOpenApi(Constants.FLUX14_GROUP);
     }
 
     /**
@@ -92,12 +79,12 @@ public class OpenApiConfiguration {
         return GroupedOpenApi
             .builder()
             .group(group.getName())
-            .addOpenApiCustomiser(sortTagsAndOperations())
-            .addOpenApiCustomiser(this::stripBasePathFromPaths)
             .pathsToMatch(group.getUrlPattern())
             .packagesToScan(group.getPackagesToScan().toArray(new String[0]))
-            .addOpenApiCustomiser(setGroupInfos(group))
-            .addOpenApiCustomiser(setGroupServer(group))
+            .addOpenApiCustomizer(sortTagsAndOperations())
+            .addOpenApiCustomizer(this::stripBasePathFromPaths)
+            .addOpenApiCustomizer(setGroupInfos(group))
+            .addOpenApiCustomizer(setGroupServer(group))
             .build();
     }
 
@@ -105,9 +92,9 @@ public class OpenApiConfiguration {
      * Customizes the OpenAPI specification to include server information for a given group.
      *
      * @param group The {@link OpenApiGroup} containing server details.
-     * @return An {@link OpenApiCustomiser} that sets the server URL and description.
+     * @return An {@link OpenApiCustomizer} that sets the server URL and description.
      */
-    private OpenApiCustomiser setGroupServer(OpenApiGroup group) {
+    private OpenApiCustomizer setGroupServer(OpenApiGroup group) {
         return openApi -> {
             String serverUrl = getServerBaseUrl() + group.getUrl();
             openApi.setServers(List.of(new Server().url(serverUrl).description(group.getDescription())));
@@ -118,9 +105,9 @@ public class OpenApiConfiguration {
      * Customizes the OpenAPI specification to include group-specific information (title and version).
      *
      * @param group The {@link OpenApiGroup} containing info details.
-     * @return An {@link OpenApiCustomiser} that sets the title and version.
+     * @return An {@link OpenApiCustomizer} that sets the title and version.
      */
-    private OpenApiCustomiser setGroupInfos(OpenApiGroup group) {
+    private OpenApiCustomizer setGroupInfos(OpenApiGroup group) {
         return openApi -> openApi.info(new Info().title(group.getTitle()).version(group.getVersion()));
     }
 
@@ -158,7 +145,7 @@ public class OpenApiConfiguration {
      * @param openApi The {@link OpenAPI} instance to customize.
      */
     private void stripBasePathFromPaths(OpenAPI openApi) {
-        List<String> basePaths = List.of(DEFAULT_GROUP.getUrl(), FLUX14_GROUP.getUrl());
+        List<String> basePaths = List.of(Constants.DEFAULT_GROUP.getUrl(), Constants.FLUX14_GROUP.getUrl());
 
         Paths paths = openApi.getPaths();
         Map<String, PathItem> updatedPaths = new HashMap<>();
@@ -181,9 +168,9 @@ public class OpenApiConfiguration {
     /**
      * Customizes the OpenAPI specification to sort tags and operations.
      *
-     * @return An {@link OpenApiCustomiser} that sorts tags and operations.
+     * @return An {@link OpenApiCustomizer} that sorts tags and operations.
      */
-    private OpenApiCustomiser sortTagsAndOperations() {
+    private OpenApiCustomizer sortTagsAndOperations() {
         return openApi -> {
             if (openApi.getTags() != null) {
                 openApi.setTags(openApi.getTags().stream().sorted(Comparator.comparingInt(this::getTagOrder)).collect(Collectors.toList()));
@@ -208,13 +195,14 @@ public class OpenApiConfiguration {
      * @param tag The {@link io.swagger.v3.oas.models.tags.Tag} to inspect.
      * @return The order of the tag, or {@link Integer#MAX_VALUE} if no order is specified.
      */
-    private int getTagOrder(io.swagger.v3.oas.models.tags.Tag tag) throws NumberFormatException {
+    private int getTagOrder(Tag tag) {
         Map<String, Object> extensions = tag.getExtensions();
         if (extensions != null && extensions.containsKey(Constants.OPENAPI_ORDER_EXTENTION)) {
-            Map<String, Object> orderProperties = (Map<String, Object>) extensions.get(Constants.OPENAPI_ORDER_EXTENTION);
             try {
+                Map<String, Object> orderProperties = (Map<String, Object>) extensions.get(Constants.OPENAPI_ORDER_EXTENTION);
                 return Integer.parseInt(orderProperties.get(Constants.OPENAPI_ORDER_PROPERTY).toString());
             } catch (Exception e) {
+                log.warn("Erreur de parsing du tag order: {}", e.getMessage());
                 return Integer.MAX_VALUE;
             }
         }

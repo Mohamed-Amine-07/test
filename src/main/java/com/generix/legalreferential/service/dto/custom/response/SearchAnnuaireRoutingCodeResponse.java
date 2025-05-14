@@ -2,8 +2,6 @@ package com.generix.legalreferential.service.dto.custom.response;
 
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
-
 import java.io.Serializable;
 import java.util.List;
 

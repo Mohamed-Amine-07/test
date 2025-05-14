@@ -1,23 +1,22 @@
 package com.generix.legalreferential.service.dto.custom.specification;
 
+import static com.generix.legalreferential.shared.Constants.COMPANY_NAME;
+import static com.generix.legalreferential.shared.Constants.ENTITY_TYPE;
+import static com.generix.legalreferential.shared.Constants.SIREN;
+import static com.generix.legalreferential.shared.Constants.STATUS;
+
 import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
-import org.springframework.data.jpa.domain.Specification;
-
-import javax.persistence.criteria.CriteriaBuilder;
-import javax.persistence.criteria.Predicate;
-import javax.persistence.criteria.Root;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import java.util.ArrayList;
 import java.util.List;
-
-import static com.generix.legalreferential.config.Constants.*;
+import org.springframework.data.jpa.domain.Specification;
 
 public class SirenSpecification {
 public static Specification<Siren> buildSpecification(AnnuaireSirenRequestFiltresDTO searchRequest) {

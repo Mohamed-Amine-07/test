@@ -4,7 +4,7 @@ import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.Objects;
-import org.springdoc.api.annotations.ParameterObject;
+import org.springdoc.core.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
 import tech.jhipster.service.filter.Filter;
 import tech.jhipster.service.filter.LocalDateFilter;

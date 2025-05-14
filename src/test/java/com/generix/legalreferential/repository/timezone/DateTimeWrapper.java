@@ -1,9 +1,21 @@
 package com.generix.legalreferential.repository.timezone;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 import java.io.Serializable;
-import java.time.*;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.OffsetTime;
+import java.time.ZonedDateTime;
 import java.util.Objects;
-import javax.persistence.*;
 
 @Entity
 @Table(name = "jhi_date_time_wrapper")
@@ -37,7 +49,7 @@ public class DateTimeWrapper implements Serializable {
     @Column(name = "local_date")
     private LocalDate localDate;
 
-    public Long getInstanceID() {
+    public Long getId() {
         return id;
     }
 
@@ -111,15 +123,12 @@ public class DateTimeWrapper implements Serializable {
         }
 
         DateTimeWrapper dateTimeWrapper = (DateTimeWrapper) o;
-        return (
-            !(dateTimeWrapper.getInstanceID() == null || getInstanceID() == null) &&
-            Objects.equals(getInstanceID(), dateTimeWrapper.getInstanceID())
-        );
+        return !(dateTimeWrapper.getId() == null || getId() == null) && Objects.equals(getId(), dateTimeWrapper.getId());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(getInstanceID());
+        return Objects.hashCode(getId());
     }
 
     // prettier-ignore

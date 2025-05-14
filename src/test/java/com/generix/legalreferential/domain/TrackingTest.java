@@ -4,14 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import org.hibernate.validator.HibernateValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class TrackingTest {
         tracking.setRequestId(UUID.randomUUID());
         tracking.setRequestDate(LocalDateTime.now());
         tracking.setRequesterSiren("123456789"); // Valid 14-character SIREN
-        tracking.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
+        tracking.setRequestContent(new byte[] { 1, 2, 3 });
         tracking.setRequestStatus(Flux13RequestStatus.Pending);
         tracking.setUpdatedDate(LocalDateTime.now());
         tracking.setComment("This is a valid comment.");

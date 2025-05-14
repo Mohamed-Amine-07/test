@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service;
 
+import com.generix.legalreferential.client.TokenResponse;
 import com.generix.legalreferential.security.RealmConfig;
-import com.generix.legalreferential.service.dto.TokenResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

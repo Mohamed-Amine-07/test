@@ -1,11 +1,11 @@
 package com.generix.legalreferential.service.dto.validation;
 
 import com.generix.legalreferential.config.Patterns;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
 
 public class DateFormatValidator implements ConstraintValidator<DateFormatConstraint, String> {
 

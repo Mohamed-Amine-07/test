@@ -1,14 +1,14 @@
 package com.generix.legalreferential.web.rest.annuairepublic;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
-import com.generix.legalreferential.config.Constants;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireErrorDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
-import com.generix.legalreferential.web.errors.BadRequestAlertException;
+import com.generix.legalreferential.shared.Constants;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -21,19 +21,26 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import tech.jhipster.web.util.ResponseUtil;
 
 @RestController

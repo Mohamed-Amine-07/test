@@ -2,9 +2,9 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
 import com.generix.legalreferential.domain.enumeration.CheckStatus;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Objects;
-import javax.validation.constraints.NotNull;
 
 public class PermissionsMatrixDTO implements Serializable {
 

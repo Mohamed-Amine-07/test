@@ -2,14 +2,13 @@ package com.generix.legalreferential.service.common;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
+import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
+import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import javax.servlet.http.HttpServletRequest;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;

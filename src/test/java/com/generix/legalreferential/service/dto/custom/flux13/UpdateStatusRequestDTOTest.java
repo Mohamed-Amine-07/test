@@ -1,13 +1,15 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.util.Set;
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +43,7 @@ class UpdateStatusRequestDTOTest {
         assertFalse(violations.isEmpty(), "DTO with null statut should be invalid");
         assertEquals(1, violations.size());
         assertTrue(violations.iterator().next().getPropertyPath().toString().equals("statut"));
-        assertTrue(violations.iterator().next().getMessageTemplate().equals("{javax.validation.constraints.NotNull.message}"));
+        assertTrue(violations.iterator().next().getMessageTemplate().equals("{jakarta.validation.constraints.NotNull.message}"));
     }
 
     @Test
@@ -74,6 +76,6 @@ class UpdateStatusRequestDTOTest {
         assertFalse(violations.isEmpty(), "DTO with raison longer than 255 should be invalid");
         assertEquals(1, violations.size());
         assertTrue(violations.iterator().next().getPropertyPath().toString().equals("raison"));
-        assertTrue(violations.iterator().next().getMessageTemplate().contains("{javax.validation.constraints.Size.message}"));
+        assertTrue(violations.iterator().next().getMessageTemplate().contains("{jakarta.validation.constraints.Size.message}"));
     }
 }

@@ -2,8 +2,8 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
+import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
-import javax.validation.constraints.NotNull;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class PeriodeEffetDTO implements Serializable {

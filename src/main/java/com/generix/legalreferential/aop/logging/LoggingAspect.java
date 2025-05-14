@@ -1,15 +1,6 @@
 package com.generix.legalreferential.aop.logging;
 
-import static org.slf4j.LoggerFactory.getLogger;
-
-import com.generix.legalreferential.security.SecurityUtils;
-import java.sql.Timestamp;
 import java.util.Arrays;
-import java.util.Date;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-import javax.ws.rs.core.Response;
-import org.apache.logging.log4j.Level;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.AfterThrowing;
@@ -18,35 +9,21 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Scope;
-import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
-import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import tech.jhipster.config.JHipsterConstants;
 
 /**
  * Aspect for logging execution of service and repository Spring components.
- * <p>
+ *
  * By default, it only runs with the "dev" profile.
  */
 @Aspect
-@Component
-@Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)
-public class LoggingAspect extends ServletRequestAttributes {
+public class LoggingAspect {
 
     private final Environment env;
 
-    @Autowired(required = false)
-    protected HttpServletRequest request;
-
-    private static final Logger log = getLogger(LoggingAspect.class);
-
-    public LoggingAspect(Environment env, HttpServletRequest request) {
-        super(request);
+    public LoggingAspect(Environment env) {
         this.env = env;
     }
 
@@ -88,26 +65,24 @@ public class LoggingAspect extends ServletRequestAttributes {
      * Advice that logs methods throwing exceptions.
      *
      * @param joinPoint join point for advice.
-     * @param e         exception.
+     * @param e exception.
      */
     @AfterThrowing(pointcut = "applicationPackagePointcut() && springBeanPointcut()", throwing = "e")
     public void logAfterThrowing(JoinPoint joinPoint, Throwable e) {
-        if (this.env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
-            logger(joinPoint)
-                .error(
-                    "Exception in {}() with cause = '{}' and exception = '{}'",
-                    joinPoint.getSignature().getName(),
-                    e.getCause() != null ? e.getCause() : "NULL",
-                    e.getMessage(),
-                    e
-                );
+        if (env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
+            logger(joinPoint).error(
+                "Exception in {}() with cause = '{}' and exception = '{}'",
+                joinPoint.getSignature().getName(),
+                e.getCause() != null ? e.getCause() : "NULL",
+                e.getMessage(),
+                e
+            );
         } else {
-            logger(joinPoint)
-                .error(
-                    "Exception in {}() with cause = {}",
-                    joinPoint.getSignature().getName(),
-                    e.getCause() != null ? e.getCause() : "NULL"
-                );
+            logger(joinPoint).error(
+                "Exception in {}() with cause = {}",
+                joinPoint.getSignature().getName(),
+                e.getCause() != null ? String.valueOf(e.getCause()) : "NULL"
+            );
         }
     }
 
@@ -119,84 +94,20 @@ public class LoggingAspect extends ServletRequestAttributes {
      * @throws Throwable throws {@link IllegalArgumentException}.
      */
     @Around("applicationPackagePointcut() && springBeanPointcut()")
-    @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
     public Object logAround(ProceedingJoinPoint joinPoint) throws Throwable {
         Logger log = logger(joinPoint);
-        long start = System.currentTimeMillis();
-        Object proceed;
-        Response response = null;
-        log.debug("Enter: {}() with argument[s] = {}", joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
+        if (log.isDebugEnabled()) {
+            log.debug("Enter: {}() with argument[s] = {}", joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
+        }
         try {
-            if (RequestContextHolder.getRequestAttributes() != null) {
-                Object result = joinPoint.proceed();
-                if (result instanceof Response) {
-                    response = (Response) result;
-                }
+            Object result = joinPoint.proceed();
+            if (log.isDebugEnabled()) {
                 log.debug("Exit: {}() with result = {}", joinPoint.getSignature().getName(), result);
-                if (response != null) {
-                    logDetails(
-                        joinPoint,
-                        System.currentTimeMillis() - start,
-                        response.getStatusInfo().getStatusCode(),
-                        response.getStatusInfo().getReasonPhrase()
-                    );
-                }
-                return result;
             }
-            return null;
+            return result;
         } catch (IllegalArgumentException e) {
-            if (response != null) {
-                logDetails(joinPoint, System.currentTimeMillis() - start, response.getStatusInfo().getStatusCode(), e.getMessage());
-            }
             log.error("Illegal argument: {} in {}()", Arrays.toString(joinPoint.getArgs()), joinPoint.getSignature().getName());
             throw e;
-        }
-    }
-
-    private void logDetails(ProceedingJoinPoint joinPoint, long executionTime, int status, String statusMessage) {
-        String endpoint = joinPoint.getSignature().getDeclaringTypeName() + "." + joinPoint.getSignature().getName();
-        String user = "";
-        try {
-            user = String.valueOf(SecurityUtils.getCurrentUserLogin());
-        } catch (Exception e) {
-            user = SecurityUtils.getClientIDCurrentUser();
-        }
-
-        String timestamp = new Date().toString();
-        String method = this.request.getMethod();
-        String tenantName = this.request.getHeader("X-TenantID");
-
-        long start = System.currentTimeMillis();
-        log.info("\"level\" : \"" + ((log.isDebugEnabled()) ? Level.DEBUG.name() : Level.INFO.name()));
-        log.info("\"timestamp\" : \"" + (new Timestamp(start)).toString());
-        log.info("\"SystemId\" : \"" + SecurityUtils.getClientIDCurrentUser());
-        log.info("\"ComponentID\" : \"TBD\"");
-        log.info("\"operationId\" : \"" + endpoint.split("\\.")[endpoint.split("\\.").length - 1] + "\"");
-        log.info("\"CorrelationId\" : \"" + this.request.getParameter("requestId") + "\"");
-        log.info("\"TenantId\" : \"" + tenantName + "\"");
-        log.info("\"insatnceId\" : \"" + this.request.getSession().getId() + "\"");
-        log.info("\"Starttime\" : \"" + start + "ms" + "\"");
-        log.info("\"Execution time\" : \"" + executionTime + "ms" + "\"");
-        log.info("\"message\" : \"" + statusMessage + "\"");
-        log.info("\"http method\" : \"" + method + "\"");
-        log.info("\"Status\" : \"" + status + "\"");
-        log.info("\"identity\" : \" {" + "\"");
-        log.info("               \"clientId\" :" + SecurityUtils.getClientIDCurrentUser() + "\"");
-        log.info("               \"realm\" : " + this.request.getHeader("Origin") + "\"");
-        log.info("               \"userId\" : " + user + "\"");
-        log.info("}" + "\"");
-    }
-
-    @Override
-    public void setAttribute(String name, Object value, int scope) {
-        if (scope == SCOPE_REQUEST) {
-            if (!isRequestActive()) {
-                return;
-            }
-            this.request.setAttribute(name, value);
-        } else {
-            HttpSession session = super.getSession(true);
-            session.setAttribute(name, value);
         }
     }
 }

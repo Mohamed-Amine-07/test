@@ -23,10 +23,10 @@ import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.mapper.SirenMapper;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
-import javax.persistence.EntityManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +38,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -655,7 +654,7 @@ class SirenResourceIT {
         int databaseSizeBeforeUpdate = this.sirenRepository.findAll().size();
 
         // Update the siren
-        Siren updatedSiren = this.sirenRepository.findById(this.siren.getInstanceID()).get();
+        Siren updatedSiren = this.sirenRepository.findById(this.siren.getInstanceID()).orElse(null);
         // Disconnect from session so that the updates on updatedSiren are not directly saved in db
         this.em.detach(updatedSiren);
         updatedSiren.siren(UPDATED_SIREN).companyName(UPDATED_COMPANY_NAME).entityType(UPDATED_ENTITY_TYPE).status(UPDATED_STATUS);

@@ -1,9 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
 public class UpdateStatusRequestDTO implements Serializable {
 

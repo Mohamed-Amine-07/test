@@ -1,8 +1,7 @@
 package com.generix.legalreferential.config;
 
+import jakarta.servlet.ServletContext;
 import java.util.Arrays;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
@@ -21,7 +20,7 @@ import tech.jhipster.config.JHipsterProperties;
 @Configuration
 public class WebConfigurer implements ServletContextInitializer {
 
-    private final Logger log = LoggerFactory.getLogger(WebConfigurer.class);
+    private static final Logger LOG = LoggerFactory.getLogger(WebConfigurer.class);
 
     private final Environment env;
 
@@ -33,24 +32,24 @@ public class WebConfigurer implements ServletContextInitializer {
     }
 
     @Override
-    public void onStartup(ServletContext servletContext) throws ServletException {
-        if (this.env.getActiveProfiles().length != 0) {
-            this.log.info("Web application configuration, using profiles: {}", (Object[]) this.env.getActiveProfiles());
+    public void onStartup(ServletContext servletContext) {
+        if (env.getActiveProfiles().length != 0) {
+            LOG.info("Web application configuration, using profiles: {}", (Object[]) env.getActiveProfiles());
         }
 
-        this.log.info("Web application fully configured");
+        LOG.info("Web application fully configured");
     }
 
     @Bean
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        CorsConfiguration config = this.jHipsterProperties.getCors();
+        CorsConfiguration config = jHipsterProperties.getCors();
         if (!CollectionUtils.isEmpty(config.getAllowedOrigins()) || !CollectionUtils.isEmpty(config.getAllowedOriginPatterns())) {
-            this.log.debug("Registering CORS filter");
+            LOG.debug("Registering CORS filter");
+            config.setAllowCredentials(true);
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
-            source.registerCorsConfiguration("/ppf/**", config);
 
             /**
              * this conf needed for bug in springdoc-api for disable cors filter
@@ -69,14 +68,16 @@ public class WebConfigurer implements ServletContextInitializer {
                     "Access-Control-Request-Method",
                     "Access-Control-Request-Headers",
                     "Access-control-allow-origin",
-                    "tenant"
+                    "tenant",
+                    "request-id",
+                    "siren-demandeur"
                 )
             );
             configuration.setExposedHeaders(Arrays.asList("Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"));
             configuration.setAllowCredentials(true);
             configuration.setMaxAge(3600L);
             source.registerCorsConfiguration("/v3/api-docs/**", configuration);
-            //source.registerCorsConfiguration("/management/**", configuration);
+            source.registerCorsConfiguration("/ppf/**", configuration);
         }
         return new CorsFilter(source);
     }

@@ -3,7 +3,7 @@ package com.generix.legalreferential.service.criteria;
 import com.generix.legalreferential.web.rest.annuairepublic.AddressLineResource;
 import java.io.Serializable;
 import java.util.Objects;
-import org.springdoc.api.annotations.ParameterObject;
+import org.springdoc.core.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
 import tech.jhipster.service.filter.Filter;
 import tech.jhipster.service.filter.InstantFilter;

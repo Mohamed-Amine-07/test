@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -97,17 +96,18 @@ public class TokenProvider {
             .filter(auth -> auth != null && auth.getAuthority().startsWith("LEGALREF_"))
             .forEach(auth -> {
                 try {
-                    Optional<PermissionsMatrix> optMatrix =
+                    PermissionsMatrix optMatrix =
                         this.listPermissionMatrix.stream()
                             .filter(el -> el.getRole().equals(AuthoritiesConstants.valueOf(auth.getAuthority())))
-                            .findFirst();
-                    if (optMatrix.isPresent()) {
-                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_READ_" + optMatrix.get().getRead().name()));
-                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_CREATE_" + optMatrix.get().getCreate().name()));
-                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_UPDATE_" + optMatrix.get().getUpdate().name()));
-                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_DELETE_" + optMatrix.get().getDelete().name()));
-                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_OWNER_" + optMatrix.get().getOwner().name()));
-                    }
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalStateException("Aucune permission trouvée pour le rôle " + auth.getAuthority()));
+
+                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_READ_" + optMatrix.getRead().name()));
+                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_CREATE_" + optMatrix.getCreate().name()));
+                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_UPDATE_" + optMatrix.getUpdate().name()));
+                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_DELETE_" + optMatrix.getDelete().name()));
+                        lstPermissions.add(new SimpleGrantedAuthority("LEGALREF_OWNER_" + optMatrix.getOwner().name()));
+
                 } catch (IllegalArgumentException ex) {
                     //ignore exception
                 }

@@ -1,18 +1,12 @@
 package com.generix.legalreferential.service.impl;
 
-import com.generix.legalreferential.config.OpenApiGroup;
 import com.generix.legalreferential.service.VersionService;
 import com.generix.legalreferential.service.dto.custom.VersionDTO;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
+import com.generix.legalreferential.shared.OpenApiGroup;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.jar.Attributes;
-import java.util.jar.Manifest;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.info.BuildProperties;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 @Service

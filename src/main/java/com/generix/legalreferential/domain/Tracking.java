@@ -1,14 +1,19 @@
 package com.generix.legalreferential.domain;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import com.generix.legalreferential.service.dto.validation.SirenNumberConstraint;
+import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
-import java.sql.Blob;
 import java.time.LocalDateTime;
 import java.util.UUID;
-import javax.persistence.*;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 import org.hibernate.annotations.GenericGenerator;
 
 /**
@@ -34,9 +39,9 @@ public class Tracking implements Serializable {
     @SirenNumberConstraint
     private String requesterSiren;
 
-    @Lob
-    @Column(name = "request_content")
-    private Blob requestContent;
+    //@Lob
+    @Column(name = "request_content", columnDefinition = "BYTEA")
+    private byte[] requestContent;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -75,11 +80,11 @@ public class Tracking implements Serializable {
         this.requesterSiren = requesterSiren;
     }
 
-    public Blob getRequestContent() {
+    public byte[] getRequestContent() {
         return requestContent;
     }
 
-    public void setRequestContent(Blob requestContent) {
+    public void setRequestContent(byte[] requestContent) {
         this.requestContent = requestContent;
     }
 

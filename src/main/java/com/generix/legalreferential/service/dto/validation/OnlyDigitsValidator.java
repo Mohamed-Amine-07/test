@@ -3,8 +3,8 @@ package com.generix.legalreferential.service.dto.validation;
 import static java.lang.String.format;
 
 import com.generix.legalreferential.config.Patterns;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 import org.apache.commons.lang3.StringUtils;
 
 public class OnlyDigitsValidator implements ConstraintValidator<OnlyDigitsConstraint, String> {

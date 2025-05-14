@@ -1,10 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.filter;
 
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestSiretReturnChamp;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisSiretChamp;
-
 import java.io.Serializable;
 
 public class RequestSiretTrisDTO implements Serializable {

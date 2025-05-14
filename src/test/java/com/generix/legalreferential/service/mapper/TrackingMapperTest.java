@@ -29,7 +29,7 @@ class TrackingMapperTest {
         dto.setRequestId(UUID.randomUUID());
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234");
-        dto.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
+        dto.setRequestContent(new byte[] { 1, 2, 3 });
         dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Test comment");
 
@@ -48,7 +48,7 @@ class TrackingMapperTest {
         entity.setRequestId(UUID.randomUUID());
         entity.setRequestDate(LocalDateTime.now());
         entity.setRequesterSiren("12345678901234");
-        entity.setRequestContent(new javax.sql.rowset.serial.SerialBlob(new byte[] { 4, 5, 6 }));
+        entity.setRequestContent(new byte[] { 4, 5, 6 });
         entity.setRequestStatus(Flux13RequestStatus.Accepted);
         entity.setComment("Entity comment");
 

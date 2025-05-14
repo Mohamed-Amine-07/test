@@ -1,17 +1,18 @@
 package com.generix.legalreferential.service.dto;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import java.sql.Blob;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.UUID;
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,8 +31,8 @@ class TrackingDTOTest {
         TrackingDTO dto = new TrackingDTO();
         dto.setRequestId(UUID.randomUUID());
         dto.setRequestDate(LocalDateTime.now());
-        dto.setRequesterSiren("12345678901234"); // 14 chars
-        dto.setRequestContent(new javax.sql.rowset.serial.SerialBlob("Sample content".getBytes()));
+        dto.setRequesterSiren("123456789"); // 9 chars
+        dto.setRequestContent("Sample content".getBytes(StandardCharsets.UTF_8));
         dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setUpdatedDate(LocalDateTime.now());
         dto.setComment("This is a valid comment.");
@@ -46,7 +47,7 @@ class TrackingDTOTest {
         dto.setRequestId(UUID.randomUUID());
         dto.setRequestDate(null); // Invalid
         dto.setRequesterSiren("12345678901234");
-        dto.setRequestContent(createBlob("Test"));
+        dto.setRequestContent("Test".getBytes(StandardCharsets.UTF_8));
         dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Valid comment");
 
@@ -60,7 +61,7 @@ class TrackingDTOTest {
         dto.setRequestId(UUID.randomUUID());
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("123456789012345"); // 15 chars
-        dto.setRequestContent(createBlob("Test"));
+        dto.setRequestContent("Test".getBytes(StandardCharsets.UTF_8));
         dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("Valid comment");
 
@@ -88,7 +89,7 @@ class TrackingDTOTest {
         dto.setRequestId(UUID.randomUUID());
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234");
-        dto.setRequestContent(createBlob("Test"));
+        dto.setRequestContent("Test".getBytes(StandardCharsets.UTF_8));
         dto.setRequestStatus(null); // Invalid
         dto.setComment("Valid comment");
 
@@ -102,20 +103,11 @@ class TrackingDTOTest {
         dto.setRequestId(UUID.randomUUID());
         dto.setRequestDate(LocalDateTime.now());
         dto.setRequesterSiren("12345678901234");
-        dto.setRequestContent(createBlob("Test"));
+        dto.setRequestContent("Test".getBytes(StandardCharsets.UTF_8));
         dto.setRequestStatus(Flux13RequestStatus.Pending);
         dto.setComment("A".repeat(256)); // Invalid
 
         Set<ConstraintViolation<TrackingDTO>> violations = validator.validate(dto);
         assertFalse(violations.isEmpty(), "Comment should have max 255 characters");
-    }
-
-    // Helper method to create a Blob
-    private Blob createBlob(String content) {
-        try {
-            return new javax.sql.rowset.serial.SerialBlob(content.getBytes());
-        } catch (SQLException e) {
-            throw new RuntimeException("Error creating Blob", e);
-        }
     }
 }

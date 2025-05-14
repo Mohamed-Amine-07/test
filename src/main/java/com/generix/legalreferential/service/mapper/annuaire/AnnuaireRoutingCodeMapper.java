@@ -1,7 +1,7 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
-import static com.generix.legalreferential.config.Constants.SIREN;
-import static com.generix.legalreferential.config.Constants.SIRET;
+import static com.generix.legalreferential.shared.Constants.SIREN;
+import static com.generix.legalreferential.shared.Constants.SIRET;
 
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.service.SiretService;
@@ -9,15 +9,14 @@ import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
-import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
+import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -49,7 +48,7 @@ public class AnnuaireRoutingCodeMapper {
             routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse().getLocalite());
             routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
             routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
-            routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).get());
+            routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null));
 
             return routingCode;
         } else {

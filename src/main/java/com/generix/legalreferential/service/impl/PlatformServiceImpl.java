@@ -8,13 +8,12 @@ import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.service.PlatformService;
 import com.generix.legalreferential.service.SirenService;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -122,10 +121,10 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     private void checkExisitingPlatformWithInstanceID(RequestFlux14PlatformDTO requestFlux14PlatformDTO) {
-        Optional<PlatformDTO> existingPlatformDTO = this.findOne(requestFlux14PlatformDTO.getIdInstance());
+        PlatformDTO existingPlatformDTO = this.findOne(requestFlux14PlatformDTO.getIdInstance()).orElse(null);
         if (
-            existingPlatformDTO.isPresent() &&
-            !existingPlatformDTO.get().getPlatformMatricule().equals(requestFlux14PlatformDTO.getMatriculePlateforme())
+            Objects.nonNull(existingPlatformDTO) &&
+            !existingPlatformDTO.getPlatformMatricule().equals(requestFlux14PlatformDTO.getMatriculePlateforme())
         ) {
             throw new AnnuaireException(
                 "Instance id est déja lié a une autre Platform",
@@ -157,11 +156,11 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     private RequestFlux14PlatformDTO handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
-        Optional<PlatformDTO> existingPlatformOpt = this.findByMatricule(platformDTO.getPlatformMatricule());
+        PlatformDTO existingPlatformOpt = this.findByMatricule(platformDTO.getPlatformMatricule()).orElse(null);
 
         Platform updatedPlatform;
-        if (existingPlatformOpt.isPresent()) {
-            PlatformDTO existing = existingPlatformOpt.get();
+        if (Objects.nonNull(existingPlatformOpt)) {
+            PlatformDTO existing = existingPlatformOpt;
 
             // Convert DTO to entity
             Platform updatedPlatformEntity = platformMapper.toEntity(platformDTO);

@@ -1,6 +1,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic;
 
-import com.generix.legalreferential.config.Constants;
+import com.generix.legalreferential.shared.Constants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.extensions.Extension;
 import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;

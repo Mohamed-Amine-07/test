@@ -23,12 +23,12 @@ import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.PlatformDTO;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
+import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
-import javax.persistence.EntityManager;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,7 +70,7 @@ public class PlatformResourceIT {
 
     private static final String DEFAULT_PLATFORM_CONTACT_OR_URL = "AAAAAAAAAA";
     private static final String UPDATED_PLATFORM_CONTACT_OR_URL = "BBBBBBBBBB";
-    private static final String PLATFORM_MATRICULE = "CCCCCCCCCCCC";
+    private static final String PLATFORM_MATRICULE = "0001";
 
     private static final LocalDate DEFAULT_REGISTRATION_BEGIN_DATE = LocalDate.ofEpochDay(0L);
     private static final LocalDate UPDATED_REGISTRATION_BEGIN_DATE = LocalDate.now(ZoneId.systemDefault());
@@ -631,11 +631,11 @@ public class PlatformResourceIT {
         // Initialize the database
         this.platformRepository.saveAndFlush(this.platform);
 
-        // Get all the platformList where platformStatus does not contain DEFAULT_PLATFORM_STATUS
-        defaultPlatformShouldNotBeFound("platformStatus.equals=" + DEFAULT_PLATFORM_STATUS);
+        // Get all the platformList where platformStatus contain UPDATED_PLATFORM_STATUS
+        defaultPlatformShouldNotBeFound("platformStatus.equals=" + UPDATED_PLATFORM_STATUS);
 
-        // Get all the platformList where platformStatus does not contain UPDATED_PLATFORM_STATUS
-        defaultPlatformShouldBeFound("platformStatus.equals=" + UPDATED_PLATFORM_STATUS);
+        // Get all the platformList where platformStatus contain DEFAULT_PLATFORM_STATUS
+        defaultPlatformShouldBeFound("platformStatus.equals=" + DEFAULT_PLATFORM_STATUS);
     }
 
     @Test
@@ -1165,7 +1165,7 @@ public class PlatformResourceIT {
         int databaseSizeBeforeUpdate = this.platformRepository.findAll().size();
 
         // Update the platform
-        Platform updatedPlatform = this.platformRepository.findById(this.platform.getInstanceID()).get();
+        Platform updatedPlatform = this.platformRepository.findById(this.platform.getInstanceID()).orElse(null);
         // Disconnect from session so that the updates on updatedPlatform are not directly saved in db
         this.em.detach(updatedPlatform);
         updatedPlatform

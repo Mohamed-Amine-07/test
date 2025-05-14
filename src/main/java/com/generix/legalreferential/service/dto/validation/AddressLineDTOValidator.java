@@ -1,8 +1,8 @@
 package com.generix.legalreferential.service.dto.validation;
 
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintValidator;
+import jakarta.validation.ConstraintValidatorContext;
 
 public class AddressLineDTOValidator implements ConstraintValidator<AddressLineDTOConstraint, Object> {
 

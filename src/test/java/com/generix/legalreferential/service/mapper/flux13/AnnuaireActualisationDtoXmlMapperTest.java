@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service.mapper.flux13;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.enumeration.Operation;
@@ -8,7 +10,14 @@ import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.*;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.DateEffetXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.IdentifiantXmlDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireXmlDTO;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,8 +34,8 @@ class AnnuaireActualisationDtoXmlMapperTest {
 
     @Test
     void testConvertToStatut() {
-        assertEquals(Statut.I, mapper.convertToStatut(Statut.F));
-        assertEquals(Statut.A, mapper.convertToStatut(Statut.A));
+        assertEquals(Statut.I.name(), mapper.convertToStatut(Statut.F));
+        assertEquals(Statut.A.name(), mapper.convertToStatut(Statut.A));
         assertNull(mapper.convertToStatut(null));
     }
 
@@ -59,8 +68,8 @@ class AnnuaireActualisationDtoXmlMapperTest {
 
         CodeRoutageXmlDTO result = mapper.mapToCodeRoutageXmlDTO(requestDTO);
         assertNotNull(result);
-        assertEquals("12345678901234", result.getIdSIRET());
-        assertEquals("R001", result.getIdRoutage());
+        assertEquals("12345678901234", result.getIdSIRET().getValue());
+        assertEquals("R001", result.getIdRoutage().getValue());
         assertEquals("Test Routage", result.getNom());
         assertEquals("123 Main St", result.getLigneAdresse1());
         assertEquals("Apt 4B", result.getLigneAdresse2());
@@ -79,8 +88,8 @@ class AnnuaireActualisationDtoXmlMapperTest {
 
         DateEffetXmlDTO result = mapper.mapToDateEffetXmlDTO(periodeEffet);
         assertNotNull(result);
-        assertEquals("2024-01-01", result.getDateDebut());
-        assertEquals("2025-01-01", result.getDateFin());
+        assertEquals("20240101", result.getDateDebut());
+        assertEquals("20250101", result.getDateFin());
     }
 
     @Test
@@ -116,9 +125,9 @@ class AnnuaireActualisationDtoXmlMapperTest {
         LigneAnnuaireXmlDTO result = mapper.mapToLigneAnnuaireXmlDTO(request);
         assertNotNull(result);
         assertEquals(Nature.D, result.getNature());
-        assertEquals("2024-01-01", result.getDateEffet().getDateDebut());
-        assertEquals("2025-01-01", result.getDateEffet().getDateFin());
-        assertEquals("Platform123", result.getIdPlateforme());
+        assertEquals("20240101", result.getDateEffet().getDateDebut());
+        assertEquals("20250101", result.getDateEffet().getDateFin());
+        assertEquals("0045", result.getIdPlateforme());
     }
 
     @Test
@@ -127,10 +136,12 @@ class AnnuaireActualisationDtoXmlMapperTest {
 
         CodeRoutageRequestDTO code1 = new CodeRoutageRequestDTO();
         code1.setSiret("SIRET1");
+        //code1.setEtatAdministratif(Statut.A);
 
         CodeRoutageRequestDTO code2 = new CodeRoutageRequestDTO();
         code2.setSiret("SIRET2");
 
+        code2.setEtatAdministratif(Statut.A);
         requestDTO.setCodesRoutage(List.of(code1, code2));
 
         LigneAnnuaireRequestDTO ligne1 = new LigneAnnuaireRequestDTO();

@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.dto.custom.request;
 
-import com.generix.legalreferential.domain.enumeration.Nature;
 import java.io.Serializable;
 
 public class AnnuaireAdressLinePutRequestBody implements Serializable {

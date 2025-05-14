@@ -4,7 +4,6 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-
 import java.util.List;
 
 public interface PPFService {
