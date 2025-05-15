@@ -30,31 +30,24 @@ public class SiretDTO implements Serializable {
     @Size(max = 100)
     private String denomination;
 
-    @NotNull
     @Size(max = 255)
     private String addressLine1;
 
-    @NotNull
     @Size(max = 255)
     private String addressLine2;
 
-    @NotNull
     @Size(max = 255)
     private String addressLine3;
 
-    @NotNull
     @Size(max = 255)
     private String addressCity;
 
-    @NotNull
     @Size(max = 255)
     private String addressCountrySubdivision;
 
-    @NotNull
     @Size(max = 10)
     private String addressCountryCode;
 
-    @NotNull
     @Size(max = 2)
     private String addressCountryLabel;
 
@@ -73,7 +66,6 @@ public class SiretDTO implements Serializable {
     //@NotNull
     private Boolean diffusible;
 
-    @NotNull
     @Size(min = 2, max = 5)
     private String addressPostalCode;
 

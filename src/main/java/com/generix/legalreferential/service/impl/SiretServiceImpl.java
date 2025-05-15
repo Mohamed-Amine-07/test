@@ -95,8 +95,9 @@ public class SiretServiceImpl implements SiretService {
     public SiretDTO findBysiret(String siret) {
         this.log.debug("Request to get by Siret : {}", siret);
         return this.siretMapper.toDto(
-                this.siretRepository.findBySiret(siret)
-                    .orElseThrow(() -> new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY))
+                this.siretRepository.findBySiret(siret).orElseThrow(() ->
+                        new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY)
+                    )
             );
     }
 
@@ -168,11 +169,13 @@ public class SiretServiceImpl implements SiretService {
     ) {
         this.log.debug("Request to get Siret by codeInsee : {}, {}, [{}], [{}]", codeInsee, dateObservation, champs, inclure);
         if (champs != null && !champs.isEmpty()) {
-            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation)
-                .map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs, inclure));
+            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation).map(el ->
+                    this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs, inclure)
+                );
         } else {
-            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation)
-                .map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(el));
+            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation).map(el ->
+                    this.annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(el)
+                );
         }
     }
 
@@ -203,7 +206,7 @@ public class SiretServiceImpl implements SiretService {
         if (resultsPage.isEmpty()) {
             SearchAnnuaireSiretResponse response = new SearchAnnuaireSiretResponse();
             response.setRecherche(searchRequest);
-            response.setNombre_total_resultats((long)0);
+            response.setNombre_total_resultats((long) 0);
 
             return response;
         }
@@ -219,7 +222,12 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {
         this.log.debug("Request to get Siret : {}", siret);
-        return this.siretRepository.findBySiret(siret).map(this.siretMapper::toDto);
+        List<Siret> sirets = this.siretRepository.findLatestActiveSiret(siret);
+        if (sirets.isEmpty()) {
+            return Optional.empty();
+        }
+        // Return the most recent one (first in the list since it's ordered by instanceID DESC)
+        return Optional.of(this.siretMapper.toDto(sirets.get(0)));
     }
 
     private void updateRelatedAddressLinesAndRoutingCode(Long idInstance, SiretDTO siretDTO) {
@@ -249,13 +257,10 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO) {
-        SiretDTO existingSiretDto = this.findOne(requestFlux14SiretDTO.getIdInstance())
-            .orElseThrow(() -> new AnnuaireException(
-                "Instance id non trouvée",
-                "SIREN",
-                "SiretNotFound",
-                Status.NOT_FOUND
-            ));
+        SiretDTO existingSiretDto =
+            this.findOne(requestFlux14SiretDTO.getIdInstance()).orElseThrow(() ->
+                    new AnnuaireException("Instance id non trouvée", "SIREN", "SiretNotFound", Status.NOT_FOUND)
+                );
 
         if (!existingSiretDto.getSiret().equals(requestFlux14SiretDTO.getSiret())) {
             throw new AnnuaireException(
@@ -265,7 +270,6 @@ public class SiretServiceImpl implements SiretService {
                 Status.UNPROCESSABLE_ENTITY
             );
         }
-
     }
 
     @Override
@@ -315,13 +319,12 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void handleDeletion(SiretDTO siretDTO) {
-        findBySiret(siretDTO.getSiret())
-            .ifPresentOrElse(
-                existing -> delete(existing.getInstanceID()),
-                () -> {
-                    throw new AnnuaireException("NOT FOUND", "SIRET", "notfound", Status.NOT_FOUND);
-                }
-            );
+        findBySiret(siretDTO.getSiret()).ifPresentOrElse(
+            existing -> delete(existing.getInstanceID()),
+            () -> {
+                throw new AnnuaireException("NOT FOUND", "SIRET", "notfound", Status.NOT_FOUND);
+            }
+        );
     }
 
     public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {
