@@ -297,7 +297,7 @@ public class SiretServiceImpl implements SiretService {
     private SirenDTO getValidatedSiren(String siren) {
         return sirenService
             .findLatestActiveSiren(siren)
-            .orElseThrow(() -> new AnnuaireException("NOT FOUND", "Siren", "notfound", Status.NOT_FOUND));
+            .orElseThrow(() -> new AnnuaireException("Siren not found", "Siren", "notfound", Status.NOT_FOUND));
     }
 
     private SiretDTO handleCreateOrUpdate(SiretDTO siretDTO, SirenDTO sirenDTO) {
