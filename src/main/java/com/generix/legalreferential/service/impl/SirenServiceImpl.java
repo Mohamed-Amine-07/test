@@ -137,11 +137,13 @@ public class SirenServiceImpl implements SirenService {
     public Optional<AnnuaireSirenResponse> findByCodeInseeAndEnvigueur(String siren, LocalDate dateObservation, List<String> champs) {
         log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
         if (champs != null && !champs.isEmpty()) {
-            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation)
-                .map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs));
+            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation).map(el ->
+                    this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs)
+                );
         } else {
-            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation)
-                .map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
+            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation).map(el ->
+                    this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el)
+                );
         }
     }
 
@@ -193,7 +195,7 @@ public class SirenServiceImpl implements SirenService {
         if (resultsPage.isEmpty()) {
             SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
             response.setRecherche(annuaireSirenRequestFiltresDTO);
-            response.setNombre_total_resultats((long)0);
+            response.setNombre_total_resultats((long) 0);
             return response;
         }
 
@@ -231,22 +233,16 @@ public class SirenServiceImpl implements SirenService {
     }
 
     private void checkExisitingSirenWithInstanceID(RequestFlux14SirenDTO requestFlux14SirenDTO) {
-        SirenDTO existingSirenDto = this.findOne(requestFlux14SirenDTO.getIdInstance())
-            .orElseThrow(() -> new AnnuaireException(
-                "Instance id non trouvée",
-                "SIREN",
-                "SirenNotFound",
-                Status.NOT_FOUND
-            ));
-
-        if (!existingSirenDto.getSiren().equals(requestFlux14SirenDTO.getSiren())) {
-            throw new AnnuaireException(
-                "Instance id est déjà lié à une autre siren",
-                "SIREN",
-                "SirenAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY
-            );
-        }
+        this.findOne(requestFlux14SirenDTO.getIdInstance()).ifPresent(existing -> {
+                if (!existing.getSiren().equals(requestFlux14SirenDTO.getSiren())) {
+                    throw new AnnuaireException(
+                        "Instance id est déja lié a une autre siren",
+                        "SIREN",
+                        "SirenAlreadyExists",
+                        Status.UNPROCESSABLE_ENTITY
+                    );
+                }
+            });
     }
 
     public SirenDTO updateSirenFromFlux14(RequestFlux14SirenDTO requestFlux14SirenDTO) {

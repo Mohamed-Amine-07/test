@@ -257,19 +257,16 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO) {
-        SiretDTO existingSiretDto =
-            this.findOne(requestFlux14SiretDTO.getIdInstance()).orElseThrow(() ->
-                    new AnnuaireException("Instance id non trouvée", "SIREN", "SiretNotFound", Status.NOT_FOUND)
+        this.findOne(requestFlux14SiretDTO.getIdInstance())
+            .filter(existing -> !existing.getSiret().equals(requestFlux14SiretDTO.getSiret()))
+            .ifPresent(conflict -> {
+                throw new AnnuaireException(
+                    "Instance id est déjà lié à un autre siret",
+                    "SIREN",
+                    "SiretAlreadyExists",
+                    Status.UNPROCESSABLE_ENTITY
                 );
-
-        if (!existingSiretDto.getSiret().equals(requestFlux14SiretDTO.getSiret())) {
-            throw new AnnuaireException(
-                "Instance id est déjà lié à un autre siret",
-                "SIREN",
-                "SiretAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY
-            );
-        }
+            });
     }
 
     @Override
