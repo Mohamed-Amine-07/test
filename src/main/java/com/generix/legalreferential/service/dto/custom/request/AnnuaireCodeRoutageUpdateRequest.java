@@ -25,8 +25,6 @@ public class AnnuaireCodeRoutageUpdateRequest implements Serializable {
     @NotNull(message = "etatAdministratif cannot be null")
     private Statut etatAdministratif;
 
-    @NotNull(message = "adresse cannot be null")
-    @Valid
     private AnnuaireAdresseDTO adresse;
 
     public AnnuaireCodeRoutageUpdateRequest() {}
