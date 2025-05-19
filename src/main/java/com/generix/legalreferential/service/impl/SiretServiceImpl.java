@@ -262,7 +262,7 @@ public class SiretServiceImpl implements SiretService {
             .ifPresent(conflict -> {
                 throw new AnnuaireException(
                     "Instance id est déjà lié à un autre siret",
-                    "SIREN",
+                    "SIRET",
                     "SiretAlreadyExists",
                     Status.UNPROCESSABLE_ENTITY
                 );

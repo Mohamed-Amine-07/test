@@ -260,7 +260,7 @@ public class SirenServiceImpl implements SirenService {
                     delete(sirenDTO.getInstanceID());
                     return null; // Return nothing for deletion
                 }
-                throw new AnnuaireException("NOT FOUND ", "SIREN", "notfound", Status.NOT_FOUND);
+                throw new AnnuaireException("SIREN NOT FOUND ", "SIREN", "notfound", Status.NOT_FOUND);
             default:
                 throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
         }
