@@ -191,12 +191,11 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 }
                 annuaireCodeRoutageResponse = ppfResponse.getBody();
             } else {
-                annuaireCodeRoutageResponse =
-                    new AnnuaireCodeRoutageResponse(
-                        routingCodeRepository.findMaxInstanceID() + 1,
-                        annuaireCodeRoutageRequest.getSiret(),
-                        annuaireCodeRoutageRequest.getIdentifiantRoutage()
-                    );
+                annuaireCodeRoutageResponse = new AnnuaireCodeRoutageResponse(
+                    routingCodeRepository.findMaxInstanceID() + 1,
+                    annuaireCodeRoutageRequest.getSiret(),
+                    annuaireCodeRoutageRequest.getIdentifiantRoutage()
+                );
             }
             RoutingCodeDTO codeRoutageCodeDTO = annuaireRoutingCodeMapper.AnnuaireCodeRoutageRequestToDto(annuaireCodeRoutageRequest);
             codeRoutageCodeDTO.setInstanceID(annuaireCodeRoutageResponse.getIdInstance());
@@ -537,10 +536,9 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 );
             }
         } else {
-            RoutingCode existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
-                identifiantRoutage,
-                siret
-            ).orElse(null);
+            RoutingCode existingRoutingCode = routingCodeRepository
+                .findRoutingCodeByRoutingCodeIDAndSiret(identifiantRoutage, siret)
+                .orElse(null);
             if (Objects.nonNull(existingRoutingCode) && !existingRoutingCode.getInstanceID().equals(routingCodeId)) {
                 throw new AnnuaireException(
                     "Un autre Routing code existe déjà avec le même SIRET et Identifiant-Routage.",
@@ -553,25 +551,19 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private void checkExisitingRoutingCodeWithInstanceID(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
-        RoutingCodeDTO existingRoutingCodeDto = this.findOne(requestFlux14RoutingCodeDTO.getIdInstance())
-            .orElseThrow(() -> new AnnuaireException(
-                "Instance id non trouvée",
-                ENTITY_NAME,
-                "RoutingCodeNotFound",
-                Status.NOT_FOUND
-            ));
-
-        if (
-            !existingRoutingCodeDto.getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage()) &&
-                !existingRoutingCodeDto.getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
-        ) {
-            throw new AnnuaireException(
-                "Instance id est déjà lié à un autre code Routage",
-                ENTITY_NAME,
-                "RoutingCodeAlreadyExists",
-                Status.UNPROCESSABLE_ENTITY
-            );
-        }
+        this.findOne(requestFlux14RoutingCodeDTO.getIdInstance()).ifPresent(existing -> {
+                if (
+                    !existing.getRoutingCodeID().equals(requestFlux14RoutingCodeDTO.getIdentifiantRoutage()) &&
+                    !existing.getFkRoutingCodeSiret().getSiret().equals(requestFlux14RoutingCodeDTO.getSiret())
+                ) {
+                    throw new AnnuaireException(
+                        "Instance id est déja lié a une autre code Routage",
+                        ENTITY_NAME,
+                        "RoutingCodeAlreadyExists",
+                        Status.UNPROCESSABLE_ENTITY
+                    );
+                }
+            });
     }
 
     @Override
@@ -635,8 +627,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
-        this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID())
-            .ifPresentOrElse(
+        this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID()).ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
                 () -> {
                     throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);

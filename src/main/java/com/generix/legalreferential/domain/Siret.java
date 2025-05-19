@@ -54,39 +54,32 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @Column(name = "denomination", length = 100, nullable = false)
     private String denomination;
 
-    @NotNull
     @Size(max = 255)
-    @Column(name = "address_line_1", length = 255, nullable = false)
+    @Column(name = "address_line_1", length = 255)
     private String addressLine1;
 
-    @NotNull
     @Size(max = 255)
-    @Column(name = "address_line_2", length = 255, nullable = false)
+    @Column(name = "address_line_2", length = 255)
     private String addressLine2;
 
-    @NotNull
     @Size(max = 255)
-    @Column(name = "address_line_3", length = 255, nullable = false)
+    @Column(name = "address_line_3", length = 255)
     private String addressLine3;
 
-    @NotNull
     @Size(max = 255)
-    @Column(name = "address_city", length = 255, nullable = false)
+    @Column(name = "address_city", length = 255)
     private String addressCity;
 
-    @NotNull
     @Size(max = 255)
-    @Column(name = "address_country_subdivision", length = 255, nullable = false)
+    @Column(name = "address_country_subdivision", length = 255)
     private String addressCountrySubdivision;
 
-    @NotNull
     @Size(max = 10)
-    @Column(name = "address_country_code", length = 10, nullable = false)
+    @Column(name = "address_country_code", length = 10)
     private String addressCountryCode;
 
-    @NotNull
     @Size(max = 2)
-    @Column(name = "address_country_label", length = 2, nullable = false)
+    @Column(name = "address_country_label", length = 2)
     private String addressCountryLabel;
 
     @Column(name = "b_2_g_moa")
@@ -111,9 +104,8 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @Column(name = "diffusible")
     private Boolean diffusible;
 
-    @NotNull
     @Size(min = 2, max = 10)
-    @Column(name = "address_postal_code", length = 10, nullable = false)
+    @Column(name = "address_postal_code", length = 10)
     private String addressPostalCode;
 
     @OneToMany(mappedBy = "fkRoutingCodeSiret", cascade = CascadeType.REMOVE, orphanRemoval = true)

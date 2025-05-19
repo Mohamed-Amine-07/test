@@ -5,6 +5,7 @@ import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -37,6 +38,7 @@ public class RequestFlux14SiretDTO implements Serializable {
     @Size(max = 100)
     private String denomination;
 
+    @Valid
     private AnnuaireAdresseDTO adresse;
 
     private AnnuaireDonneesB2gDTO donneesB2gComplementaires;
