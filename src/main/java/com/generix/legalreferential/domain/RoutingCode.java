@@ -62,8 +62,8 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     private String administrativeStatus;
 
     @NotNull
-    @Column(name = "legal_engagement_management", nullable = false)
-    private Boolean legalEngagementManagement;
+    @Column(name = "legal_engagement_management")
+    private Boolean legalEngagementManagement = false;
 
     @Size(max = 255)
     @Column(name = "address_line_1", length = 255, nullable = false)

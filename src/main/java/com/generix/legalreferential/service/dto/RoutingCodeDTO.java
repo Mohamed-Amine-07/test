@@ -35,7 +35,7 @@ public class RoutingCodeDTO implements Serializable {
     private String administrativeStatus;
 
     @NotNull
-    private Boolean legalEngagementManagement;
+    private Boolean legalEngagementManagement = false;
 
     @NotNull
     @Size(max = 255)

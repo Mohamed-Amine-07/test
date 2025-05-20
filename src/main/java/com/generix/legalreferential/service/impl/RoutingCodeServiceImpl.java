@@ -104,6 +104,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     @Override
     public RoutingCodeDTO save(RoutingCodeDTO routingCodeDTO) {
         log.debug("Request to save RoutingCode : {}", routingCodeDTO);
+
+        // Set default value for legalEngagementManagement if not present
+        if (routingCodeDTO.getLegalEngagementManagement() == null) {
+            routingCodeDTO.setLegalEngagementManagement(false);
+        }
+
         RoutingCode routingCode = routingCodeMapper.toEntity(routingCodeDTO);
         routingCode = routingCodeRepository.save(routingCode);
         return routingCodeMapper.toDto(routingCode);
@@ -580,6 +586,11 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         RoutingCodeDTO routingCodeDTO = requestRoutingCodeMapper.toRoutingCodeDTO(requestFlux14RoutingCodeDTO);
         routingCodeDTO.setRoutingCodeType(TYPE_IDENTIFIANT_ROUTAGE_CODE);
 
+        // Set default value for legalEngagementManagement if not present
+        if (routingCodeDTO.getLegalEngagementManagement() == null) {
+            routingCodeDTO.setLegalEngagementManagement(false);
+        }
+
         switch (requestFlux14RoutingCodeDTO.getMotif()) {
             case C:
             case P:
@@ -645,7 +656,9 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         updatedTarget.setRoutingCodeLabel(target.getRoutingCodeLabel());
         updatedTarget.setRoutingCodeType(target.getRoutingCodeType());
         updatedTarget.setAdministrativeStatus(target.getAdministrativeStatus());
-        updatedTarget.setLegalEngagementManagement(target.getLegalEngagementManagement());
+        updatedTarget.setLegalEngagementManagement(
+            target.getLegalEngagementManagement() != null ? target.getLegalEngagementManagement() : false
+        );
         updatedTarget.setAddressLine1(target.getAddressLine1());
         updatedTarget.setAddressLine2(target.getAddressLine2());
         updatedTarget.setAddressLine3(target.getAddressLine3());
@@ -663,9 +676,14 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         if (source.getRoutingCodeLabel() != null) updatedTarget.setRoutingCodeLabel(source.getRoutingCodeLabel());
         if (source.getRoutingCodeType() != null) updatedTarget.setRoutingCodeType(source.getRoutingCodeType());
         if (source.getAdministrativeStatus() != null) updatedTarget.setAdministrativeStatus(source.getAdministrativeStatus());
-        if (source.getLegalEngagementManagement() != null) updatedTarget.setLegalEngagementManagement(
-            source.getLegalEngagementManagement()
+
+        // Handle legalEngagementManagement specifically - use source value if present, otherwise keep target value or default to false
+        updatedTarget.setLegalEngagementManagement(
+            source.getLegalEngagementManagement() != null
+                ? source.getLegalEngagementManagement()
+                : (updatedTarget.getLegalEngagementManagement() != null ? updatedTarget.getLegalEngagementManagement() : false)
         );
+
         if (source.getAddressLine1() != null) updatedTarget.setAddressLine1(source.getAddressLine1());
         if (source.getAddressLine2() != null) updatedTarget.setAddressLine2(source.getAddressLine2());
         if (source.getAddressLine3() != null) updatedTarget.setAddressLine3(source.getAddressLine3());
