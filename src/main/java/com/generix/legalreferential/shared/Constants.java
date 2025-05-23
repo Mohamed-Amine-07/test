@@ -77,5 +77,13 @@ public final class Constants {
         "Url d'accès au service de syncho de l'annuaire",
         List.of("com.generix.legalreferential.web.rest.servicesynchro", "com.generix.legalreferential.web.rest.version")
     );
+    public static final String SIRET_PATH = "fkRoutingCodeSiret.siret";
+    public static final String ROUTING_CODE_TYPE = "routingCodeType";
+    public static final String ROUTING_CODE_LABEL = "routingCodeLabel";
+    public static final String LEGAL_ENGAGEMENT_MANAGEMENT = "legalEngagementManagement";
+    public static final String ADMINISTRATIVE_STATUS = "administrativeStatus";
+    public static final String ADDRESS_LINE = "addressLine1";
+
+
     private Constants() {}
 }

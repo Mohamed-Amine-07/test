@@ -18,7 +18,7 @@ import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
@@ -428,7 +428,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;
-                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp().name())));
+                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp())));
             }
         }
         Sort sort = Sort.by(orders);
@@ -478,16 +478,31 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
     }
 
-    private String mapRequestFieldToEntityPath(String requestField) {
+    private String mapRequestFieldToEntityPath(RequestTrisChampRoutingCode requestField) {
+        if (requestField == null) return null;
+
         switch (requestField) {
-            case IDENTIFIANT_ROUTAGE:
-                return ROUTING_CODE_ID;
-            case SIREN:
-                return SIREN_ROOT;
-            default:
-                return null;
+        case identifiantRoutage:
+            return ROUTING_CODE_ID;
+        case siren:
+            return SIREN_ROOT;
+        case siret:
+            return SIRET_PATH;
+        case typeIdentifiantRoutage:
+            return ROUTING_CODE_TYPE;
+        case libelleCodeRoutage:
+            return ROUTING_CODE_LABEL;
+        case gestionEngagementJuridique:
+            return LEGAL_ENGAGEMENT_MANAGEMENT;
+        case etatAdministratif:
+            return ADMINISTRATIVE_STATUS;
+        case adresse:
+            return ADDRESS_LINE;
+        default:
+            return null;
         }
     }
+
 
     public void validateRequestRoutingcode(
         String siret,
