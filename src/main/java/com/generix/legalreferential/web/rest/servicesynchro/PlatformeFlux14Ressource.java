@@ -63,8 +63,8 @@ public class PlatformeFlux14Ressource {
                     "  \"raisonSociale\": \"Raison sociale plateforme\",\n" +
                     "  \"appellationCommerciale\": \"string\",\n" +
                     "  \"contactPlateforme\": \"string\",\n" +
-                    "  \"dateDebutImmatriculation\": \"20250101\",\n" +
-                    "  \"dateFinImmatriculation\": \"20250101\"\n" +
+                    "  \"dateDebutImmatriculation\": \"2025-01-01\",\n" +
+                    "  \"dateFinImmatriculation\": \"2025-01-01\"\n" +
                     "}"
                 )
             )

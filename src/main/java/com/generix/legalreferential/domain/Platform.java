@@ -53,7 +53,7 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "platform_matricule", length = 100, nullable = false)
     private String platformMatricule;
 
-    @NotNull
+
     @Size(max = 100)
     @Column(name = "platform_siren", length = 100, nullable = false)
     private String platformSiren;

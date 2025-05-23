@@ -30,13 +30,12 @@ public class EnumValidator implements ConstraintValidator<ValidEnum, Object> {
         }
 
         if (valueToValidate == null) {
-            return true; // Let @NotNull handle null checks if needed
+            return true;
         }
 
         boolean valid = allowedValues.contains(valueToValidate);
 
         if (!valid) {
-            // Override default error message to include allowed values
             context.disableDefaultConstraintViolation();
             context.buildConstraintViolationWithTemplate(
                 String.format("Invalid value '%s'. Allowed values: %s", valueToValidate, allowedValues)

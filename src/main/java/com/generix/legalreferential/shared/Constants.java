@@ -50,7 +50,7 @@ public final class Constants {
     public static final String SIREN_IN_SIRET = "fkSiretSiren.siren";
     public static final String DENOMINATION = "denomination";
     public static final String ESTABLISHMENT_TYPE = "establishmentType";
-    public static final String ADRESSE = "addressLine1"; // or concatenate with line2/3/city/postal code depending on logic
+    public static final String ADRESSE = "addressLine1";
     public static final String DIFFUSIBLE = "diffusible";
     public static final String B2G_MOA = "b2gMoa";
     public static final String B2G_MOA_ONLY = "b2gMoaOnly";
