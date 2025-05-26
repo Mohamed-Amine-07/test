@@ -1,9 +1,15 @@
 package com.generix.legalreferential.service.impl;
 
+import static com.generix.legalreferential.shared.Constants.ADDRESS_LINE;
+import static com.generix.legalreferential.shared.Constants.ADMINISTRATIVE_STATUS;
 import static com.generix.legalreferential.shared.Constants.IDENTIFIANT_ROUTAGE;
+import static com.generix.legalreferential.shared.Constants.LEGAL_ENGAGEMENT_MANAGEMENT;
 import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_ID;
+import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_LABEL;
+import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_TYPE;
 import static com.generix.legalreferential.shared.Constants.SIREN;
 import static com.generix.legalreferential.shared.Constants.SIREN_ROOT;
+import static com.generix.legalreferential.shared.Constants.SIRET_PATH;
 import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
 import com.fasterxml.jackson.databind.JsonNode;

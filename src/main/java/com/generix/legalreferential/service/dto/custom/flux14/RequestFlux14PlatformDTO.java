@@ -29,10 +29,8 @@ public class RequestFlux14PlatformDTO {
     private String typePlateforme;
 
     @NotNull
-    @Pattern(
-        regexp = "^(?!0000$)(?!9999$)\\d{4}$",
-        message = "matricule plateforme must contain exactly 4 digits, excluding 0000 and 9999"
-    )    private String matriculePlateforme;
+    @Pattern(regexp = "\\d{4}", message = "matricule plateforme must contain exactly 4 digits")
+    private String matriculePlateforme;
 
     private String sirenPlateforme;
 
