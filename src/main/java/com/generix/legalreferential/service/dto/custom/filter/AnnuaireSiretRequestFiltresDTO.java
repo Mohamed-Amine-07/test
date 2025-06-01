@@ -1,6 +1,8 @@
 package com.generix.legalreferential.service.dto.custom.filter;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.validation.Valid;
+
 import java.io.Serializable;
 import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -9,7 +11,7 @@ public class AnnuaireSiretRequestFiltresDTO implements Serializable {
 
     private static final long serialVersionUID = -7443068009479900256L;
 
-
+    @Valid
     private FilterSiretRequestDTO filtres;
 
     private List<RequestSiretTrisDTO> tris;

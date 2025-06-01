@@ -1,5 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.filter;
 
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.service.dto.validation.ValidEnum;
+import jakarta.validation.Valid;
+
 import java.io.Serializable;
 
 public class FilterSirenRequestDTO implements Serializable {
@@ -7,7 +11,11 @@ public class FilterSirenRequestDTO implements Serializable {
 
     private FilterRequestDTO siren;
     private FilterRequestDTO raisonSociale;
+    @Valid
+    @ValidEnum(enumClass = TypeEntiteDestinataire.class)
     private FilterRequestDTO typeEntite;
+    @Valid
+    @ValidEnum(enumClass = Statut.class)
     private FilterRequestDTO etatAdministratif ;
 
 

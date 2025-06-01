@@ -12,7 +12,7 @@ import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestSiretTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
@@ -38,6 +38,20 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
+
+import static com.generix.legalreferential.shared.Constants.ADRESSE;
+import static com.generix.legalreferential.shared.Constants.B2G_LEGAL_ENGAGEMENT;
+import static com.generix.legalreferential.shared.Constants.B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
+import static com.generix.legalreferential.shared.Constants.B2G_MOA;
+import static com.generix.legalreferential.shared.Constants.B2G_MOA_ONLY;
+import static com.generix.legalreferential.shared.Constants.B2G_PAYMENT_STATUS;
+import static com.generix.legalreferential.shared.Constants.B2G_SERVICE_CODE;
+import static com.generix.legalreferential.shared.Constants.DENOMINATION;
+import static com.generix.legalreferential.shared.Constants.DIFFUSIBLE;
+import static com.generix.legalreferential.shared.Constants.ESTABLISHMENT_TYPE;
+import static com.generix.legalreferential.shared.Constants.SIREN_IN_SIRET;
+import static com.generix.legalreferential.shared.Constants.SIRET;
+import static com.generix.legalreferential.shared.Constants.STATUS;
 
 /**
  * Service Implementation for managing {@link Siret}.
@@ -191,7 +205,7 @@ public class SiretServiceImpl implements SiretService {
                 Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;
-                orders.add(new Sort.Order(direction, tri.getChamp().name()));
+                orders.add(new Sort.Order(direction, mapRequestFieldToEntityField(tri.getChamp())));
             }
         }
         Sort sort = Sort.by(orders);
@@ -218,6 +232,43 @@ public class SiretServiceImpl implements SiretService {
         response.setNombre_total_resultats((long) results.size());
         return response;
     }
+    public static String mapRequestFieldToEntityField(RequestTrisSiretChamp champ) {
+        if (champ == null) {
+            return null;
+        }
+
+        switch (champ) {
+        case siret:
+            return SIRET;
+        case siren:
+            return SIREN_IN_SIRET;
+        case denomination:
+            return DENOMINATION;
+        case typeEtablissement:
+            return ESTABLISHMENT_TYPE;
+        case adresse:
+            return ADRESSE;
+        case diffusible:
+            return DIFFUSIBLE;
+        case etatAdministratif:
+            return STATUS;
+        case moa:
+            return B2G_MOA;
+        case moaUniquement:
+            return B2G_MOA_ONLY;
+        case gestionStatutMiseEnPaiement:
+            return B2G_PAYMENT_STATUS;
+        case gestionEngagementJuridique:
+            return B2G_LEGAL_ENGAGEMENT;
+        case gestionEngagementJuridiqueOuService:
+            return B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
+        case gestionCodeService:
+            return B2G_SERVICE_CODE;
+        default:
+            return null;
+        }
+    }
+
 
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {

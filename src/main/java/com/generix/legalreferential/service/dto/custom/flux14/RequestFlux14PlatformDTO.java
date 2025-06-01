@@ -6,6 +6,8 @@ import com.generix.legalreferential.domain.enumeration.Statut;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
+
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -30,7 +32,6 @@ public class RequestFlux14PlatformDTO {
     @Pattern(regexp = "\\d{4}", message = "matricule plateforme must contain exactly 4 digits")
     private String matriculePlateforme;
 
-    @NotNull
     private String sirenPlateforme;
 
     @NotNull
@@ -44,11 +45,11 @@ public class RequestFlux14PlatformDTO {
     @NotNull
     private String contactPlateforme;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyyMMdd")
-    private LocalDate dateDebutImmatriculation;
+    @DateFormatConstraint
+    private String dateDebutImmatriculation;
 
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyyMMdd")
-    private LocalDate dateFinImmatriculation;
+    @DateFormatConstraint
+    private String dateFinImmatriculation;
 
     public Long getIdInstance() {
         return idInstance;
@@ -122,19 +123,19 @@ public class RequestFlux14PlatformDTO {
         this.contactPlateforme = contactPlateforme;
     }
 
-    public LocalDate getDateDebutImmatriculation() {
+    public String getDateDebutImmatriculation() {
         return dateDebutImmatriculation;
     }
 
-    public void setDateDebutImmatriculation(LocalDate dateDebutImmatriculation) {
+    public void setDateDebutImmatriculation(String dateDebutImmatriculation) {
         this.dateDebutImmatriculation = dateDebutImmatriculation;
     }
 
-    public LocalDate getDateFinImmatriculation() {
+    public String getDateFinImmatriculation() {
         return dateFinImmatriculation;
     }
 
-    public void setDateFinImmatriculation(LocalDate dateFinImmatriculation) {
+    public void setDateFinImmatriculation(String dateFinImmatriculation) {
         this.dateFinImmatriculation = dateFinImmatriculation;
     }
 

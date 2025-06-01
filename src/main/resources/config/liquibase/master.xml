@@ -84,4 +84,5 @@
   <include file="/config/liquibase/changelog/20250306133312_update_routing_code_constraints.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250325133000_update_siret_address_nullable.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250307024910_added_column_to_entity_Tracking.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250522150912_change_siren_platform_null.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
