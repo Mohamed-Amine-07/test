@@ -72,11 +72,9 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "platform_contact_or_url", length = 255, nullable = false)
     private String platformContactOrUrl;
 
-    //    @NotNull
     @Column(name = "registration_begin_date")
     private LocalDate registrationBeginDate;
 
-    //    @NotNull
     @Column(name = "registration_end_date")
     private LocalDate registrationEndDate;
 
