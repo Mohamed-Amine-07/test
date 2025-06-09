@@ -38,6 +38,8 @@ spring:
   jackson:
     serialization:
       indent-output: true
+    deserialization:
+      fail-on-unknown-properties: true
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:postgresql://localhost:5432/postgres
@@ -118,7 +120,7 @@ application:
   code: 'CCCCCC'
   ppf:
     base-url: https://legalref-api.test.apps.generix.biz/
-    enabled: true
+    enabled: false
   piste:
     base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
     scope: openid
