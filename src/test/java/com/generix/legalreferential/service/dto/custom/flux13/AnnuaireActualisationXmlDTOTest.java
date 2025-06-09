@@ -71,7 +71,6 @@ class AnnuaireActualisationXmlDTOTest {
         adresse.setSubDivisionPays("Bretagne");
         adresse.setLocalite("Grenoble");
         adresse.setCodePays("FR");
-        adresse.setLibellePays("France");
         code.setAdresse(adresse);
 
         return code;

@@ -218,7 +218,6 @@ public class AnnuaireAddressLineMapper {
         annuaireAdresseDTO.setSubDivisionPays(routingCode.getAddressCountrySubdivision());
         annuaireAdresseDTO.setLocalite(routingCode.getAddressCity());
         annuaireAdresseDTO.setCodePays(routingCode.getAddressCountryCode());
-        annuaireAdresseDTO.setLibellePays(routingCode.getAddressCountryLabel());
         return annuaireAdresseDTO;
     }
 
