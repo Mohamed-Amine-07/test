@@ -314,7 +314,7 @@ public class AnnuaireRoutingCodeResource {
         }
     }
 
-    @PutMapping("/code-routage/{id-instance}")
+    @PutMapping("/{id-instance}")
     @Operation(summary = "Modifier un code-routage pour une Entité", description = "Mettre à jour un code-routage privé.")
     @ApiResponses(
         value = {
@@ -454,7 +454,7 @@ public class AnnuaireRoutingCodeResource {
         return ResponseEntity.ok(updatedCodeRoutage);
     }
 
-    @PatchMapping("/code-routage/{id-instance}")
+    @PatchMapping("/{id-instance}")
     @Operation(summary = "Modifier un code-routage pour une Entité", description = "Mettre à jour un code-routage privé.")
     @ApiResponses(
         value = {

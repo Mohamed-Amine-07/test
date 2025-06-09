@@ -33,6 +33,8 @@ public final class Constants {
 
     public static final String COMPANY_NAME = "companyName";
     public static final String ENTITY_TYPE = "entityType";
+    public static final String RAISON_SOCIALE = "raisonSociale";
+    public static final String TYPE_ENTITY = "typeEntite";
 
     public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "0224";
     public static final String TYPE_IDENTIFIANT_SIREN = "0002";
@@ -43,6 +45,20 @@ public final class Constants {
     public static final String LEGALREF_CUSTOMER = "LEGALREF_CUSTOMER";
 
     public static final String REQUEST_ID_HEADER_PARAM_NAME = "Request-Id";
+
+
+    public static final String SIREN_IN_SIRET = "fkSiretSiren.siren";
+    public static final String DENOMINATION = "denomination";
+    public static final String ESTABLISHMENT_TYPE = "establishmentType";
+    public static final String ADRESSE = "addressLine1";
+    public static final String DIFFUSIBLE = "diffusible";
+    public static final String B2G_MOA = "b2gMoa";
+    public static final String B2G_MOA_ONLY = "b2gMoaOnly";
+    public static final String B2G_PAYMENT_STATUS = "b2gPaymentStatusManagement";
+    public static final String B2G_LEGAL_ENGAGEMENT = "b2gLegalEngagementManagement";
+    public static final String B2G_LEGAL_OR_SERVICE_ENGAGEMENT = "b2gLegalOrServiceEngagementManagement";
+    public static final String B2G_SERVICE_CODE = "b2gServiceCodeManagement";
+
     public static final OpenApiGroup DEFAULT_GROUP = new OpenApiGroup(
         "springdocDefault",
         "B2B-GIS-Legal_Referential",
@@ -61,5 +77,13 @@ public final class Constants {
         "Url d'accès au service de syncho de l'annuaire",
         List.of("com.generix.legalreferential.web.rest.servicesynchro", "com.generix.legalreferential.web.rest.version")
     );
+    public static final String SIRET_PATH = "fkRoutingCodeSiret.siret";
+    public static final String ROUTING_CODE_TYPE = "routingCodeType";
+    public static final String ROUTING_CODE_LABEL = "routingCodeLabel";
+    public static final String LEGAL_ENGAGEMENT_MANAGEMENT = "legalEngagementManagement";
+    public static final String ADMINISTRATIVE_STATUS = "administrativeStatus";
+    public static final String ADDRESS_LINE = "addressLine1";
+
+
     private Constants() {}
 }

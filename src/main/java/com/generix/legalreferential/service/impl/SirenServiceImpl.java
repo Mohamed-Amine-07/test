@@ -1,7 +1,11 @@
 package com.generix.legalreferential.service.impl;
 
+import static com.generix.legalreferential.shared.Constants.COMPANY_NAME;
+import static com.generix.legalreferential.shared.Constants.ENTITY_TYPE;
 import static com.generix.legalreferential.shared.Constants.ETAT_ADMINISTRATIF;
+import static com.generix.legalreferential.shared.Constants.RAISON_SOCIALE;
 import static com.generix.legalreferential.shared.Constants.STATUS;
+import static com.generix.legalreferential.shared.Constants.TYPE_ENTITY;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Siren;
@@ -161,6 +165,10 @@ public class SirenServiceImpl implements SirenService {
         switch (requestField) {
             case ETAT_ADMINISTRATIF:
                 return STATUS;
+        case RAISON_SOCIALE:
+            return COMPANY_NAME;
+        case TYPE_ENTITY:
+            return ENTITY_TYPE;
             default:
                 return requestField;
         }

@@ -53,7 +53,6 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "platform_matricule", length = 100, nullable = false)
     private String platformMatricule;
 
-    @NotNull
     @Size(max = 100)
     @Column(name = "platform_siren", length = 100, nullable = false)
     private String platformSiren;
@@ -73,12 +72,10 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "platform_contact_or_url", length = 255, nullable = false)
     private String platformContactOrUrl;
 
-    @NotNull
-    @Column(name = "registration_begin_date", nullable = false)
+    @Column(name = "registration_begin_date")
     private LocalDate registrationBeginDate;
 
-    @NotNull
-    @Column(name = "registration_end_date", nullable = false)
+    @Column(name = "registration_end_date")
     private LocalDate registrationEndDate;
 
     @OneToMany(mappedBy = "fkAddressLinePlatform", cascade = CascadeType.ALL, orphanRemoval = true)

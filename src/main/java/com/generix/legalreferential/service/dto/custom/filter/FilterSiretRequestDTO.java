@@ -1,6 +1,10 @@
 package com.generix.legalreferential.service.dto.custom.filter;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.service.dto.validation.ValidEnum;
+import jakarta.validation.Valid;
+
 import java.io.Serializable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -10,12 +14,17 @@ public class FilterSiretRequestDTO implements Serializable {
 
     private FilterRequestDTO siret;
     private FilterRequestDTO siren;
+
+    @Valid
+    @ValidEnum(enumClass = EstablishmentType.class)
     private FilterRequestDTO typeEtablissement;
     private FilterRequestDTO denomination;
     private FilterRequestDTO lignesAdresse;
     private FilterRequestDTO codePostal;
     private FilterRequestDTO subDivisionPays;
     private FilterRequestDTO localite;
+    @Valid
+    @ValidEnum(enumClass = Statut.class)
     private FilterRequestDTO etatAdministratif;
 
     public FilterRequestDTO getSiret() {

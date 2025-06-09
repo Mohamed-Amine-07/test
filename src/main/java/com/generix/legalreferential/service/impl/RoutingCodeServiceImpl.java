@@ -1,9 +1,15 @@
 package com.generix.legalreferential.service.impl;
 
+import static com.generix.legalreferential.shared.Constants.ADDRESS_LINE;
+import static com.generix.legalreferential.shared.Constants.ADMINISTRATIVE_STATUS;
 import static com.generix.legalreferential.shared.Constants.IDENTIFIANT_ROUTAGE;
+import static com.generix.legalreferential.shared.Constants.LEGAL_ENGAGEMENT_MANAGEMENT;
 import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_ID;
+import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_LABEL;
+import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_TYPE;
 import static com.generix.legalreferential.shared.Constants.SIREN;
 import static com.generix.legalreferential.shared.Constants.SIREN_ROOT;
+import static com.generix.legalreferential.shared.Constants.SIRET_PATH;
 import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -18,7 +24,7 @@ import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
@@ -383,9 +389,6 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         } catch (FeignException e) {
             log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
             throw extractDetailsFromFeignException(e);
-        } catch (Exception e) {
-            log.error("Unexpected error while partially updating Annuaire Code Routage: {}", e.getMessage(), e);
-            throw new AnnuaireException("Unable to partially update Annuaire", ENTITY_NAME, "serviceError", Status.BAD_GATEWAY);
         }
     }
 
@@ -423,7 +426,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 Sort.Direction direction = RequestTrisOrdre.ascendant.name().equals(tri.getOrdre().name())
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;
-                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp().name())));
+                orders.add(new Sort.Order(direction, mapRequestFieldToEntityPath(tri.getChamp())));
             }
         }
         Sort sort = Sort.by(orders);
@@ -473,16 +476,31 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
     }
 
-    private String mapRequestFieldToEntityPath(String requestField) {
+    private String mapRequestFieldToEntityPath(RequestTrisChampRoutingCode requestField) {
+        if (requestField == null) return null;
+
         switch (requestField) {
-            case IDENTIFIANT_ROUTAGE:
-                return ROUTING_CODE_ID;
-            case SIREN:
-                return SIREN_ROOT;
-            default:
-                return null;
+        case identifiantRoutage:
+            return ROUTING_CODE_ID;
+        case siren:
+            return SIREN_ROOT;
+        case siret:
+            return SIRET_PATH;
+        case typeIdentifiantRoutage:
+            return ROUTING_CODE_TYPE;
+        case libelleCodeRoutage:
+            return ROUTING_CODE_LABEL;
+        case gestionEngagementJuridique:
+            return LEGAL_ENGAGEMENT_MANAGEMENT;
+        case etatAdministratif:
+            return ADMINISTRATIVE_STATUS;
+        case adresse:
+            return ADDRESS_LINE;
+        default:
+            return null;
         }
     }
+
 
     public void validateRequestRoutingcode(
         String siret,

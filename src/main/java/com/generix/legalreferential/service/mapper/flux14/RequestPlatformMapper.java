@@ -19,8 +19,8 @@ public interface RequestPlatformMapper {
     @Mapping(source = "platformCompanyName", target = "raisonSociale")
     @Mapping(source = "platformCommercialName", target = "appellationCommerciale")
     @Mapping(source = "platformContactOrUrl", target = "contactPlateforme")
-    @Mapping(source = "registrationBeginDate", target = "dateDebutImmatriculation", dateFormat = "yyyyMMdd")
-    @Mapping(source = "registrationEndDate", target = "dateFinImmatriculation", dateFormat = "yyyyMMdd")
+    @Mapping(source = "registrationBeginDate", target = "dateDebutImmatriculation", dateFormat = "yyyy-MM-dd")
+    @Mapping(source = "registrationEndDate", target = "dateFinImmatriculation", dateFormat = "yyyy-MM-dd")
     RequestFlux14PlatformDTO toPlatformDTO(Platform entity);
 
     @Mapping(source = "idInstance", target = "instanceID")
@@ -31,8 +31,8 @@ public interface RequestPlatformMapper {
     @Mapping(source = "raisonSociale", target = "platformCompanyName")
     @Mapping(source = "appellationCommerciale", target = "platformCommercialName")
     @Mapping(source = "contactPlateforme", target = "platformContactOrUrl")
-    @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
-    @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
+    @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyy-MM-dd")
+    @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyy-MM-dd")
     Platform toPlatform(RequestFlux14PlatformDTO dto);
 
     @Mapping(source = "idInstance", target = "instanceID")
@@ -43,7 +43,7 @@ public interface RequestPlatformMapper {
     @Mapping(source = "raisonSociale", target = "platformCompanyName")
     @Mapping(source = "appellationCommerciale", target = "platformCommercialName")
     @Mapping(source = "contactPlateforme", target = "platformContactOrUrl")
-    @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyyMMdd")
-    @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyyMMdd")
+    @Mapping(source = "dateDebutImmatriculation", target = "registrationBeginDate", dateFormat = "yyyy-MM-dd")
+    @Mapping(source = "dateFinImmatriculation", target = "registrationEndDate", dateFormat = "yyyy-MM-dd")
     PlatformDTO getPlatformDto(RequestFlux14PlatformDTO dto);
 }
