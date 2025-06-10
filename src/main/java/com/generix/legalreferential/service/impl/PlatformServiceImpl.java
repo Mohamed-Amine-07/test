@@ -157,15 +157,16 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     public void checkExistingPlatform(PlatformDTO platformDTO) {
-        Optional<PlatformDTO> existingPlatformDto = this.findByMatricule(platformDTO.getPlatformMatricule());
         save(platformDTO);
-        if (existingPlatformDto.isPresent() && !existingPlatformDto.get().getInstanceID().equals(platformDTO.getInstanceID())) {
-            updateRelatedAddressLinesWithPlatform(existingPlatformDto.get().getInstanceID(), platformDTO);
-            Platform existingPlatform = this.platformMapper.toEntity(existingPlatformDto.get());
-            existingPlatform.setPkAddressLines(null);
-            platformRepository.save(existingPlatform);
-            delete(existingPlatform.getInstanceID());
-        }
+        this.findByMatricule(platformDTO.getPlatformMatricule())
+            .filter(existingDto -> !existingDto.getInstanceID().equals(platformDTO.getInstanceID()))
+            .ifPresent(existingDto -> {
+                updateRelatedAddressLinesWithPlatform(existingDto.getInstanceID(), platformDTO);
+                Platform existingPlatform = this.platformMapper.toEntity(existingDto);
+                existingPlatform.setPkAddressLines(null);
+                platformRepository.save(existingPlatform);
+                delete(existingPlatform.getInstanceID());
+            });
     }
 
     private RequestFlux14PlatformDTO handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
