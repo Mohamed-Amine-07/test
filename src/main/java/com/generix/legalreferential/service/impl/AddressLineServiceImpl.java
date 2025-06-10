@@ -585,8 +585,9 @@ public class AddressLineServiceImpl implements AddressLineService {
         List<String> champs,
         List<String> inclure
     ) {
-        return this.addressLineRepository.findByIdentifiantAdressage(identifiantAdressage, dateObservation)
-            .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO);
+        return Optional.ofNullable(this.addressLineRepository.findByIdentifiantAdressage(identifiantAdressage, dateObservation)
+            .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO).
+            orElseThrow(() -> new AnnuaireException("Address line not found", ENTITY_NAME, "AddressLinenotFound", Status.NOT_FOUND)));
     }
 
     @Override

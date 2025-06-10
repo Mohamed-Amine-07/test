@@ -286,14 +286,6 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         } catch (FeignException e) {
             log.error("Feign error while calling PPF API: {}", e.getMessage(), e);
             throw extractDetailsFromFeignException(e);
-        } catch (Exception e) {
-            log.error("Unexpected error while updating Annuaire Code Routage: {}", e.getMessage(), e);
-            throw new AnnuaireException(
-                "Unable to update Annuaire Code Routage due to an unexpected error",
-                ENTITY_NAME,
-                "serviceError",
-                Status.BAD_GATEWAY
-            );
         }
     }
 

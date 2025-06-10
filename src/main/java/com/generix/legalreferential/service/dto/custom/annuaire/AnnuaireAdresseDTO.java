@@ -33,9 +33,6 @@ public class AnnuaireAdresseDTO implements Serializable {
     @Pattern(regexp = Patterns.CODE_PAYS, message = "Le code doit être FR, NC, WF ou PF.")
     private String codePays;
 
-    @Size(max = 255, message = "localite doit contenir maximum 255 caractères")
-    private String libellePays;
-
     public AnnuaireAdresseDTO() {}
 
     public String getLigneAdresse1() {
@@ -94,43 +91,16 @@ public class AnnuaireAdresseDTO implements Serializable {
         this.codePays = codePays;
     }
 
-    public String getLibellePays() {
-        return this.libellePays;
-    }
-
-    public void setLibellePays(String libellePays) {
-        this.libellePays = libellePays;
-    }
-
     @Override
     public String toString() {
-        return (
-            "AnnuaireAdresseDTO{" +
-            "ligneAdresse1='" +
-            this.ligneAdresse1 +
-            '\'' +
-            ", ligneAdresse2='" +
-            this.ligneAdresse2 +
-            '\'' +
-            ", ligneAdresse3='" +
-            this.ligneAdresse3 +
-            '\'' +
-            ", codePostal='" +
-            this.codePostal +
-            '\'' +
-            ", subDivisionPays='" +
-            this.subDivisionPays +
-            '\'' +
-            ", localite='" +
-            this.localite +
-            '\'' +
-            ", codePays='" +
-            this.codePays +
-            '\'' +
-            ", libellePays='" +
-            this.libellePays +
-            '\'' +
-            '}'
-        );
+        return "AnnuaireAdresseDTO{" +
+            "ligneAdresse1='" + ligneAdresse1 + '\'' +
+            ", ligneAdresse2='" + ligneAdresse2 + '\'' +
+            ", ligneAdresse3='" + ligneAdresse3 + '\'' +
+            ", codePostal='" + codePostal + '\'' +
+            ", subDivisionPays='" + subDivisionPays + '\'' +
+            ", localite='" + localite + '\'' +
+            ", codePays='" + codePays + '\'' +
+            '}';
     }
 }
