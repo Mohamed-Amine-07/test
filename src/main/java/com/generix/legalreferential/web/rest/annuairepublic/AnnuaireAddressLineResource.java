@@ -374,7 +374,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.QUERY,
             array = @ArraySchema(schema = @Schema(type = "string"))
         ) List<String> rattachements,
-        @RequestBody AnnuaireAdressLineRequestBody createAdresseLineRequest,
+        @RequestBody @Valid AnnuaireAdressLineRequestBody createAdresseLineRequest,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
             in = ParameterIn.HEADER,
             name = "Request-Id",
