@@ -971,7 +971,7 @@ public class AnnuaireAddressLineResource {
             in = ParameterIn.PATH,
             schema = @Schema(type = "integer", format = "int64")
         ) Long idInstance,
-        @RequestBody AnnuaireAdressLinePutRequestBody updateBody,
+        @RequestBody @Valid AnnuaireAdressLinePutRequestBody updateBody,
         @RequestHeader(name = "Request-Id", value = "Request-Id", required = false) @Parameter(
             in = ParameterIn.HEADER,
             name = "Request-Id",
