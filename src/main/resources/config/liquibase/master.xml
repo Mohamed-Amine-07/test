@@ -86,4 +86,5 @@
   <include file="/config/liquibase/changelog/20250307024910_added_column_to_entity_Tracking.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250522150912_change_siren_platform_null.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250604150912_remove_constraints_from_platform.xml" relativeToChangelogFile="false"/>
+  <include file="config/liquibase/changelog/20250127000000_increase_field_lengths.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
