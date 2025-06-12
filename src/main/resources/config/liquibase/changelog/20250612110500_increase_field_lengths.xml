@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Increase field lengths for client_id, owner, and origin_insert to 200 characters
+        to avoid having long lines in the application.
+    -->
+
+    <changeSet id="20250612110500-1" author="Mansour">
+        <comment>Increase client_id, owner, and origin_insert field lengths to 200 characters in siren table</comment>
+
+        <modifyDataType tableName="siren" columnName="client_id" newDataType="varchar(200)"/>
+        <modifyDataType tableName="siren" columnName="owner" newDataType="varchar(200)"/>
+        <modifyDataType tableName="siren" columnName="origin_insert" newDataType="varchar(200)"/>
+    </changeSet>
+
+    <changeSet id="20250127000000-2" author="Mansour">
+        <comment>Increase client_id, owner, and origin_insert field lengths to 200 characters in siret table</comment>
+
+        <modifyDataType tableName="siret" columnName="client_id" newDataType="varchar(200)"/>
+        <modifyDataType tableName="siret" columnName="owner" newDataType="varchar(200)"/>
+        <modifyDataType tableName="siret" columnName="origin_insert" newDataType="varchar(200)"/>
+    </changeSet>
+
+    <changeSet id="20250127000000-3" author="Mansour">
+        <comment>Increase client_id, owner, and origin_insert field lengths to 200 characters in routing_code table</comment>
+
+        <modifyDataType tableName="routing_code" columnName="client_id" newDataType="varchar(200)"/>
+        <modifyDataType tableName="routing_code" columnName="owner" newDataType="varchar(200)"/>
+        <modifyDataType tableName="routing_code" columnName="origin_insert" newDataType="varchar(200)"/>
+    </changeSet>
+
+    <changeSet id="20250127000000-4" author="Mansour">
+        <comment>Increase client_id, owner, and origin_insert field lengths to 200 characters in address_line table</comment>
+
+        <modifyDataType tableName="address_line" columnName="client_id" newDataType="varchar(200)"/>
+        <modifyDataType tableName="address_line" columnName="owner" newDataType="varchar(200)"/>
+        <modifyDataType tableName="address_line" columnName="origin_insert" newDataType="varchar(200)"/>
+    </changeSet>
+
+    <changeSet id="20250127000000-5" author="Mansour">
+        <comment>Increase client_id, owner, and origin_insert field lengths to 200 characters in platform table</comment>
+
+        <modifyDataType tableName="platform" columnName="client_id" newDataType="varchar(200)"/>
+        <modifyDataType tableName="platform" columnName="owner" newDataType="varchar(200)"/>
+        <modifyDataType tableName="platform" columnName="origin_insert" newDataType="varchar(200)"/>
+    </changeSet>
+
+</databaseChangeLog>
