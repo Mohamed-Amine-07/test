@@ -145,7 +145,9 @@ public class PlatformServiceImpl implements PlatformService {
         switch (motif) {
             case C:
             case P:
-                return handleCreateOrUpdatePlatform(platformDTO);
+                requestFlux14PlatformDTO = handleCreateOrUpdatePlatform(platformDTO);
+                requestFlux14PlatformDTO.setMotif(motif);
+                return requestFlux14PlatformDTO;
             case S:
                 handlePlatformDeletion(platformDTO);
                 return null;
@@ -154,35 +156,27 @@ public class PlatformServiceImpl implements PlatformService {
         }
     }
 
+    public void checkExistingPlatform(PlatformDTO platformDTO) {
+        save(platformDTO);
+        this.findByMatricule(platformDTO.getPlatformMatricule())
+            .filter(existingDto -> !existingDto.getInstanceID().equals(platformDTO.getInstanceID()))
+            .ifPresent(existingDto -> {
+                updateRelatedAddressLinesWithPlatform(existingDto.getInstanceID(), platformDTO);
+                Platform existingPlatform = this.platformMapper.toEntity(existingDto);
+                existingPlatform.setPkAddressLines(null);
+                platformRepository.save(existingPlatform);
+                delete(existingPlatform.getInstanceID());
+            });
+    }
+
     private RequestFlux14PlatformDTO handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
-        PlatformDTO existingPlatformOpt = this.findByMatricule(platformDTO.getPlatformMatricule()).orElse(null);
-
-        Platform updatedPlatform;
-        if (Objects.nonNull(existingPlatformOpt)) {
-            PlatformDTO existing = existingPlatformOpt;
-
-            // Convert DTO to entity
-            Platform updatedPlatformEntity = platformMapper.toEntity(platformDTO);
-            // Save updated platform
-            updatedPlatform = platformRepository.save(updatedPlatformEntity);
-            // Update related address lines
-            updateRelatedAddressLinesWithPlatform(existing.getInstanceID(), updatedPlatformEntity);
-            // Clear address lines and delete existing platform
-            Platform existingPlatform = platformMapper.toEntity(existing);
-            existingPlatform.setPkAddressLines(null);
-            platformRepository.save(existingPlatform); // Saving the cleared entity
-            platformRepository.deleteById(existing.getInstanceID());
-        } else {
-            // Create new platform
-            updatedPlatform = platformRepository.save(platformMapper.toEntity(platformDTO));
-        }
-
-        return requestPlatformMapper.toPlatformDTO(updatedPlatform);
+        checkExistingPlatform(platformDTO);
+        Platform savedPlatform = platformMapper.toEntity(platformDTO);
+        return requestPlatformMapper.toPlatformDTO(savedPlatform);
     }
 
     private void handlePlatformDeletion(PlatformDTO platformDTO) {
-        this.findByMatricule(platformDTO.getPlatformMatricule())
-            .ifPresentOrElse(
+        this.findByMatricule(platformDTO.getPlatformMatricule()).ifPresentOrElse(
                 existing -> {
                     delete(existing.getInstanceID());
                     log.info("Platform deleted successfully with ID: {}", existing.getInstanceID());
@@ -193,9 +187,10 @@ public class PlatformServiceImpl implements PlatformService {
             );
     }
 
-    private void updateRelatedAddressLinesWithPlatform(Long instanceID, Platform updatedPlatform) {
+    private void updateRelatedAddressLinesWithPlatform(Long instanceID, PlatformDTO platformDTO) {
+        Platform platform = this.platformMapper.toEntity(platformDTO);
         List<AddressLine> addressLines = addressLineRepository.findByFkAddressLinePlatformInstanceID(instanceID);
-        addressLines.forEach(addressLine -> addressLine.setFkAddressLinePlatform(updatedPlatform));
+        addressLines.forEach(addressLine -> addressLine.setFkAddressLinePlatform(platform));
         addressLineRepository.saveAll(addressLines);
     }
 }

@@ -29,11 +29,11 @@ public class SiretSpecification {
                     predicates,
                     root,
                     criteriaBuilder,
-                    "lignesAdresse",
+                    "addressLine1",
                     searchRequest.getFiltres().getLignesAdresse(),
                     String.class
                 );
-                addPredicate(predicates, root, criteriaBuilder, "codePostal", searchRequest.getFiltres().getCodePostal(), String.class);
+                addPredicate(predicates, root, criteriaBuilder, "addressPostalCode", searchRequest.getFiltres().getCodePostal(), String.class);
                 addPredicate(
                     predicates,
                     root,
@@ -42,7 +42,7 @@ public class SiretSpecification {
                     searchRequest.getFiltres().getSubDivisionPays(),
                     String.class
                 );
-                addPredicate(predicates, root, criteriaBuilder, "localite", searchRequest.getFiltres().getLocalite(), String.class);
+                addPredicate(predicates, root, criteriaBuilder, "addressCity", searchRequest.getFiltres().getLocalite(), String.class);
                 addPredicate(
                     predicates,
                     root,

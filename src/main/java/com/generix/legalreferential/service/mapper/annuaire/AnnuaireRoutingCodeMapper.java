@@ -41,7 +41,6 @@ public class AnnuaireRoutingCodeMapper {
             routingCode.setAddressLine2(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2());
             routingCode.setAddressLine3(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3());
             routingCode.setAddressCountryCode(annuaireCodeRoutageRequest.getAdresse().getCodePays());
-            routingCode.setAddressCountryLabel(annuaireCodeRoutageRequest.getAdresse().getLibellePays());
             routingCode.setAddressPostalCode(annuaireCodeRoutageRequest.getAdresse().getCodePostal());
             routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage());
             routingCode.setAddressCountrySubdivision(annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays());
@@ -79,9 +78,6 @@ public class AnnuaireRoutingCodeMapper {
                 }
                 if (annuaireCodeRoutageUpdateRequest.getAdresse().getCodePays() != null) {
                     routingCode.setAddressCountryCode(annuaireCodeRoutageUpdateRequest.getAdresse().getCodePays());
-                }
-                if (annuaireCodeRoutageUpdateRequest.getAdresse().getLibellePays() != null) {
-                    routingCode.setAddressCountryLabel(annuaireCodeRoutageUpdateRequest.getAdresse().getLibellePays());
                 }
                 if (annuaireCodeRoutageUpdateRequest.getAdresse().getCodePostal() != null) {
                     routingCode.setAddressPostalCode(annuaireCodeRoutageUpdateRequest.getAdresse().getCodePostal());
@@ -124,7 +120,6 @@ public class AnnuaireRoutingCodeMapper {
         annuaireAdresseDTO.setLigneAdresse2(routingCode.getAddressLine2());
         annuaireAdresseDTO.setLigneAdresse3(routingCode.getAddressLine3());
         annuaireAdresseDTO.setCodePays(routingCode.getAddressCountryCode());
-        annuaireAdresseDTO.setLibellePays(routingCode.getAddressCountryLabel());
         annuaireAdresseDTO.setCodePostal(routingCode.getAddressPostalCode());
         annuaireAdresseDTO.setLocalite(routingCode.getAddressCity());
         annuaireAdresseDTO.setSubDivisionPays(routingCode.getAddressCountrySubdivision());
@@ -214,11 +209,6 @@ public class AnnuaireRoutingCodeMapper {
             annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getCodePays() != null
                 ? annuaireCodeRoutageRequest.getAdresse().getCodePays()
                 : existingRoutingCode.getAddressCountryCode()
-        );
-        routingCode.setAddressCountryLabel(
-            annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getLibellePays() != null
-                ? annuaireCodeRoutageRequest.getAdresse().getLibellePays()
-                : existingRoutingCode.getAddressCountryLabel()
         );
         routingCode.setAddressPostalCode(
             annuaireCodeRoutageRequest.getAdresse() != null && annuaireCodeRoutageRequest.getAdresse().getCodePostal() != null

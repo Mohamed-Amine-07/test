@@ -61,6 +61,7 @@ class PlatformeFlux14RessourceIT {
 
     @Autowired
     private SirenRepository sirenRepository;
+
     private Platform platform;
 
     private RequestFlux14PlatformDTO requestFlux14PlatformDTO;
@@ -119,7 +120,6 @@ class PlatformeFlux14RessourceIT {
         sirenRepository.saveAndFlush(existingSiren);
         platform = createEntity();
         requestFlux14PlatformDTO = createDTO();
-
     }
 
     private Siren createExistingSiren() {
@@ -229,6 +229,30 @@ class PlatformeFlux14RessourceIT {
     void updatePlatformFromPpfWithInvalidMotif() throws Exception {
         // Set an invalid motif
         String invalidJsonPayload = "{" + "\"idInstance\": 1," + "\"platformID\": \"AAAAAAAAAA\"," + "\"motif\": \"INVALID\"" + "}";
+        restPlatformMockMvc
+            .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(invalidJsonPayload))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @Transactional
+    void updatePlatformFromPpfWithInvalidTypePlateforme() throws Exception {
+        // Test with invalid platform type "PBF" (should be PPF, PDP, CPRO, or NA)
+        String invalidJsonPayload =
+            "{\n" +
+            "  \"idInstance\": 300300300220,\n" +
+            "  \"motif\": \"C\",\n" +
+            "  \"statut\": \"A\",\n" +
+            "  \"typePlateforme\": \"PBF\",\n" +
+            "  \"matriculePlateforme\": \"9999\",\n" +
+            "  \"sirenPlateforme\": \"700000003\",\n" +
+            "  \"raisonSociale\": \"Raison sociale plateforme\",\n" +
+            "  \"appellationCommerciale\": \"string\",\n" +
+            "  \"contactPlateforme\": \"string\",\n" +
+            "  \"dateDebutImmatriculation\": \"2025-01-01\",\n" +
+            "  \"dateFinImmatriculation\": \"2025-01-01\"\n" +
+            "}";
+
         restPlatformMockMvc
             .perform(put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(invalidJsonPayload))
             .andExpect(status().isBadRequest());

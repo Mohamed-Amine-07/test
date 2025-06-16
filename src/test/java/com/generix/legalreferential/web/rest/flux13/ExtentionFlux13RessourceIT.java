@@ -115,7 +115,6 @@ class ExtentionFlux13RessourceIT {
         annuaireAdresseDTO.setSubDivisionPays("Bretagne");
         annuaireAdresseDTO.setLocalite("Grenoble");
         annuaireAdresseDTO.setCodePays("FR");
-        annuaireAdresseDTO.setLibellePays("France");
         codeRoutageRequestDTO.setAdresse(annuaireAdresseDTO);
         return codeRoutageRequestDTO;
     }

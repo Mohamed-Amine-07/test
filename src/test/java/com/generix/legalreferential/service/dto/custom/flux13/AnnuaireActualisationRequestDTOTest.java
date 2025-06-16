@@ -81,7 +81,6 @@ class AnnuaireActualisationRequestDTOTest {
         annuaireAdresseDTO.setSubDivisionPays("Bretagne");
         annuaireAdresseDTO.setLocalite("Grenoble");
         annuaireAdresseDTO.setCodePays("FR");
-        annuaireAdresseDTO.setLibellePays("France");
         codeRoutageRequestDTO.setAdresse(annuaireAdresseDTO);
         return codeRoutageRequestDTO;
     }

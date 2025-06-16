@@ -155,7 +155,6 @@ public class AnnuaireSiretMapper {
         annuaireAdresseDTO.setSubDivisionPays(siret.getAddressCountrySubdivision());
         annuaireAdresseDTO.setLocalite(siret.getAddressCity());
         annuaireAdresseDTO.setCodePays(siret.getAddressCountryCode());
-        annuaireAdresseDTO.setLibellePays(siret.getAddressCountryLabel());
 
         annuaireSiretDTO.setAdresse(annuaireAdresseDTO);
 
@@ -214,7 +213,6 @@ public class AnnuaireSiretMapper {
         annuaireAdresseDTO.setSubDivisionPays(siret.getAddressCountrySubdivision());
         annuaireAdresseDTO.setLocalite(siret.getAddressCity());
         annuaireAdresseDTO.setCodePays(siret.getAddressCountryCode());
-        annuaireAdresseDTO.setLibellePays(siret.getAddressCountryLabel());
 
         annuaireSiretDTO.setAdresse(annuaireAdresseDTO);
 
@@ -255,7 +253,6 @@ public class AnnuaireSiretMapper {
         annuaireAdresseDTO.setSubDivisionPays(siret.getAddressCountrySubdivision());
         annuaireAdresseDTO.setLocalite(siret.getAddressCity());
         annuaireAdresseDTO.setCodePays(siret.getAddressCountryCode());
-        annuaireAdresseDTO.setLibellePays(siret.getAddressCountryLabel());
 
         annuaireSiretWithoutSiren.setAdresse(annuaireAdresseDTO);
 
