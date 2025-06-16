@@ -167,7 +167,7 @@ spring:
         registration:
           oidc:
             client-id: legalref_client
-            scope:  openid, profile, email # last one for refresh tokens
+            scope: openid, profile, email # last one for refresh tokens
   task:
     execution:
       thread-name-prefix: legal-referential-task-
@@ -185,7 +185,11 @@ spring:
   output:
     ansi:
       console-available: true
-
+  jackson:
+    serialization:
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: true
 server:
   servlet:
     session:
