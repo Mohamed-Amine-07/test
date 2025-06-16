@@ -18,7 +18,6 @@ import tech.jhipster.config.JHipsterProperties;
  * Configures the console and Logstash log appenders from the app properties
  */
 @Configuration
-@Profile("!liquibase-only")
 public class LoggingConfiguration {
 
     public LoggingConfiguration(
