@@ -120,7 +120,7 @@ application:
   code: 'CCCCCC'
   ppf:
     base-url: https://legalref-api.test.apps.generix.biz/
-    enabled: false
+    enabled: true
   piste:
     base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
     scope: openid
