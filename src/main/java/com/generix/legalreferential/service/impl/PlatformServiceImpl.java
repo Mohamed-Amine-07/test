@@ -140,6 +140,14 @@ public class PlatformServiceImpl implements PlatformService {
         validatePlatformPayload(requestFlux14PlatformDTO.getSirenPlateforme());
         checkExisitingPlatformWithInstanceID(requestFlux14PlatformDTO);
         PlatformDTO platformDTO = requestPlatformMapper.getPlatformDto(requestFlux14PlatformDTO);
+        if (platformDTO.getPlatformType() == null || platformDTO.getPlatformType().trim().isEmpty()) {
+            throw new AnnuaireException(
+                "typePlateforme must not be null or empty",
+                "Platform",
+                "typePlateformeMustNotBeEmpty",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
         Motif motif = requestFlux14PlatformDTO.getMotif();
 
         switch (motif) {
@@ -157,16 +165,15 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     public void checkExistingPlatform(PlatformDTO platformDTO) {
-        this.findByMatricule(platformDTO.getPlatformMatricule())
-            .filter(existingDto -> !existingDto.getInstanceID().equals(platformDTO.getInstanceID()))
-            .ifPresent(existingDto -> {
-                save(platformDTO);
-                updateRelatedAddressLinesWithPlatform(existingDto.getInstanceID(), platformDTO);
-                Platform existingPlatform = this.platformMapper.toEntity(existingDto);
-                existingPlatform.setPkAddressLines(null);
-                platformRepository.save(existingPlatform);
-                delete(existingPlatform.getInstanceID());
-            });
+        Optional<PlatformDTO> existingPlatformDto = this.findByMatricule(platformDTO.getPlatformMatricule());
+        save(platformDTO);
+        if (existingPlatformDto.isPresent() && !existingPlatformDto.get().getInstanceID().equals(platformDTO.getInstanceID())) {
+            updateRelatedAddressLinesWithPlatform(existingPlatformDto.get().getInstanceID(), platformDTO);
+            Platform existingPlatform = this.platformMapper.toEntity(existingPlatformDto.get());
+            existingPlatform.setPkAddressLines(null);
+            platformRepository.save(existingPlatform);
+            delete(existingPlatform.getInstanceID());
+        }
     }
 
     private RequestFlux14PlatformDTO handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
