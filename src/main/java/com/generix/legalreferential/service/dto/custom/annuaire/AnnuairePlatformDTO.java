@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 
@@ -15,7 +14,7 @@ public class AnnuairePlatformDTO implements Serializable {
     private String nomCommercialPlateforme;
     private String raisonSocialePlateforme;
     private Statut statutPlateforme;
-    private PlatformType typePlateforme;
+    private String typePlateforme;
 
     public AnnuairePlatformDTO() {}
 
@@ -25,7 +24,7 @@ public class AnnuairePlatformDTO implements Serializable {
         String nomCommercialPlateforme,
         String raisonSocialePlateforme,
         Statut statutPlateforme,
-        PlatformType typePlateforme
+        String typePlateforme
     ) {
         this.contactOuUrlPlateforme = contactOuUrlPlateforme;
         this.matriculePlateforme = matriculePlateforme;
@@ -75,11 +74,11 @@ public class AnnuairePlatformDTO implements Serializable {
         this.statutPlateforme = statutPlateforme;
     }
 
-    public PlatformType getTypePlateforme() {
+    public String getTypePlateforme() {
         return this.typePlateforme;
     }
 
-    public void setTypePlateforme(PlatformType typePlateforme) {
+    public void setTypePlateforme(String typePlateforme) {
         this.typePlateforme = typePlateforme;
     }
 }

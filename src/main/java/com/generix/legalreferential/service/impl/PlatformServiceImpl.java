@@ -157,10 +157,10 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     public void checkExistingPlatform(PlatformDTO platformDTO) {
-        save(platformDTO);
         this.findByMatricule(platformDTO.getPlatformMatricule())
             .filter(existingDto -> !existingDto.getInstanceID().equals(platformDTO.getInstanceID()))
             .ifPresent(existingDto -> {
+                save(platformDTO);
                 updateRelatedAddressLinesWithPlatform(existingDto.getInstanceID(), platformDTO);
                 Platform existingPlatform = this.platformMapper.toEntity(existingDto);
                 existingPlatform.setPkAddressLines(null);

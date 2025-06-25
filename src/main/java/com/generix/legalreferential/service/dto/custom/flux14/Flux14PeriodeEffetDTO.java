@@ -11,13 +11,10 @@ public class Flux14PeriodeEffetDTO implements Serializable {
     private static final long serialVersionUID = 1570828984716527492L;
 
     @NotNull
-    @DateFormatConstraint
     private String dateDebutEffet;
 
-    @DateFormatConstraint
     private String dateFinEffet;
 
-    @DateFormatConstraint
     private String datefinEffective;
 
     public Flux14PeriodeEffetDTO() {}
