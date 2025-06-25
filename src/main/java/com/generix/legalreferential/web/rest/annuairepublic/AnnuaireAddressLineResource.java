@@ -396,7 +396,8 @@ public class AnnuaireAddressLineResource {
             createAdresseLineRequest.getInformationAdressage().getSuffixeAdressage(),
             createAdresseLineRequest.getPeriodeEffet().getDateDebutEffet(),
             createAdresseLineRequest.getPeriodeEffet().getDateFinEffet(),
-            Boolean.TRUE
+            Boolean.TRUE,
+            Boolean.FALSE
         );
         AnnuaireAddressLineRequestResponse createdAnnuaireAdressLine = addressLineService.createAnnuaireAddresseLine(
             createAdresseLineRequest,

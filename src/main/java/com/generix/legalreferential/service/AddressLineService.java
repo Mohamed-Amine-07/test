@@ -47,7 +47,8 @@ public interface AddressLineService {
         String suffixe,
         String dateDebutEffet,
         String dateFinEffet,
-        Boolean isForAdd
+        Boolean isForAdd,
+        Boolean flux14Request
     );
 
     boolean isUniqueForPeriod(
@@ -136,7 +137,5 @@ public interface AddressLineService {
 
     List<String> getUserRoles();
 
-
     public SearchAnnuaireAddressLineResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request);
-
 }
