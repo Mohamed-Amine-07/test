@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.criteria;
 
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import java.io.Serializable;
 import java.util.Objects;
@@ -27,7 +26,7 @@ public class PlatformCriteria implements Serializable, Criteria {
     /**
      * Class for filtering PlatformType
      */
-    public static class PlatformTypeFilter extends Filter<PlatformType> {
+    public static class PlatformTypeFilter extends Filter<String> {
 
         private static final long serialVersionUID = 6353750652191955202L;
 

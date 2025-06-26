@@ -1,6 +1,5 @@
 package com.generix.legalreferential.service.dto;
 
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -21,7 +20,7 @@ public class PlatformDTO implements Serializable {
     private String platformID;
 
     @NotNull
-    private PlatformType platformType;
+    private String platformType;
 
     @NotNull
     private Statut platformStatus;
@@ -68,11 +67,11 @@ public class PlatformDTO implements Serializable {
         this.platformID = platformID;
     }
 
-    public PlatformType getPlatformType() {
+    public String getPlatformType() {
         return this.platformType;
     }
 
-    public void setPlatformType(PlatformType platformType) {
+    public void setPlatformType(String platformType) {
         this.platformType = platformType;
     }
 

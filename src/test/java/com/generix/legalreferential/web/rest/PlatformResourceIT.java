@@ -16,7 +16,6 @@ import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.repository.SirenRepository;
@@ -53,8 +52,8 @@ public class PlatformResourceIT {
     private static final String DEFAULT_PLATFORM_ID = "AAAAAAAAAA";
     private static final String UPDATED_PLATFORM_ID = "BBBBBBBBBB";
 
-    private static final PlatformType DEFAULT_PLATFORM_TYPE = PlatformType.PPF;
-    private static final PlatformType UPDATED_PLATFORM_TYPE = PlatformType.PDP;
+    private static final String DEFAULT_PLATFORM_TYPE = "PPF";
+    private static final String UPDATED_PLATFORM_TYPE = "PDP";
 
     private static final Statut DEFAULT_PLATFORM_STATUS = Statut.A;
     private static final Statut UPDATED_PLATFORM_STATUS = Statut.I;
@@ -190,8 +189,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isCreated());
+            ).andExpect(status().isCreated());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -223,8 +221,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -246,8 +243,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -268,8 +264,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -290,8 +285,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -312,8 +306,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -334,8 +327,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -356,8 +348,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -378,8 +369,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -400,8 +390,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Platform> platformList = this.platformRepository.findAll();
         assertThat(platformList).hasSize(databaseSizeBeforeTest);
@@ -1185,8 +1174,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isOk());
+            ).andExpect(status().isOk());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1218,8 +1206,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1241,8 +1228,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1264,8 +1250,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isMethodNotAllowed());
+            ).andExpect(status().isMethodNotAllowed());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1295,8 +1280,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedPlatform))
-            )
-            .andExpect(status().isOk());
+            ).andExpect(status().isOk());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1341,8 +1325,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedPlatform))
-            )
-            .andExpect(status().isOk());
+            ).andExpect(status().isOk());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1374,8 +1357,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1397,8 +1379,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1420,8 +1401,7 @@ public class PlatformResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(platformDTO))
-            )
-            .andExpect(status().isMethodNotAllowed());
+            ).andExpect(status().isMethodNotAllowed());
 
         // Validate the Platform in the database
         List<Platform> platformList = this.platformRepository.findAll();
@@ -1439,8 +1419,7 @@ public class PlatformResourceIT {
         // Delete the platform
         this.restPlatformMockMvc.perform(
                 delete(ENTITY_API_URL_ID, this.platform.getInstanceID()).with(csrf()).accept(MediaType.APPLICATION_JSON)
-            )
-            .andExpect(status().isNoContent());
+            ).andExpect(status().isNoContent());
 
         // Validate the database contains one less item
         List<Platform> platformList = this.platformRepository.findAll();

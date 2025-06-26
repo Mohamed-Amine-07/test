@@ -1,10 +1,8 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
-import com.generix.legalreferential.service.dto.validation.ValidEnum;
+import com.generix.legalreferential.service.dto.validation.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -25,7 +23,6 @@ public class RequestFlux14PlatformDTO {
     private Statut statut;
 
     @NotNull
-    @ValidEnum(enumClass = PlatformType.class)
     private String typePlateforme;
 
     @NotNull
@@ -45,10 +42,10 @@ public class RequestFlux14PlatformDTO {
     @NotNull
     private String contactPlateforme;
 
-    @DateFormatConstraint
+    @DateFormatConstraintFlux14
     private String dateDebutImmatriculation;
 
-    @DateFormatConstraint
+    @DateFormatConstraintFlux14
     private String dateFinImmatriculation;
 
     public Long getIdInstance() {

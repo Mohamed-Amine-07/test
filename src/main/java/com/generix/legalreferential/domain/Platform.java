@@ -1,7 +1,6 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -39,9 +38,8 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     private String platformID;
 
     @NotNull
-    @Enumerated(EnumType.STRING)
     @Column(name = "platform_type", nullable = false)
-    private PlatformType platformType;
+    private String platformType;
 
     @NotNull
     @Column(name = "platform_status", length = 100, nullable = false)
@@ -115,16 +113,16 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
         this.platformID = platformID;
     }
 
-    public PlatformType getPlatformType() {
+    public String getPlatformType() {
         return this.platformType;
     }
 
-    public Platform platformType(PlatformType platformType) {
+    public Platform platformType(String platformType) {
         this.setPlatformType(platformType);
         return this;
     }
 
-    public void setPlatformType(PlatformType platformType) {
+    public void setPlatformType(String platformType) {
         this.platformType = platformType;
     }
 

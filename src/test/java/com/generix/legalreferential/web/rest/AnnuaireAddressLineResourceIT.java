@@ -49,10 +49,13 @@ public class AnnuaireAddressLineResourceIT {
 
     @Mock
     private RoutingCodeService routingCodeService;
+
     @Mock
     private AddressLineMapper addressLineMapper;
+
     @Mock
     private AddressLineRepository addressLineRepository;
+
     private static final String DATE_PATTERN = "yyyy-MM-dd";
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
@@ -64,38 +67,36 @@ public class AnnuaireAddressLineResourceIT {
 
     @Test
     void whenSirenIsMissing() {
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    null,
-                    "12345678901234",
-                    "R123",
-                    "P123",
-                    null,
-                    "2024-01-01",
-                    "2024-12-31",
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                null,
+                "12345678901234",
+                "R123",
+                "P123",
+                null,
+                "2024-01-01",
+                "2024-12-31",
+                true,
+                false
+            )
         );
         assertEquals("sirenIsMandatory", exception.getTitle());
     }
 
     @Test
     void whenMatriculePlateformeIsMissing() {
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    "123456789",
-                    "12345678901234",
-                    "R123",
-                    null,
-                    "Suffixe",
-                    "2024-01-01",
-                    "2024-12-31",
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                "123456789",
+                "12345678901234",
+                "R123",
+                null,
+                "Suffixe",
+                "2024-01-01",
+                "2024-12-31",
+                true,
+                false
+            )
         );
         assertEquals("matriculePlateformeIsMandatory", exception.getTitle());
     }
@@ -110,19 +111,18 @@ public class AnnuaireAddressLineResourceIT {
         String dateDebutEffet = LocalDate.now().plusDays(1).format(formatter);
         String dateFinEffet = LocalDate.now().plusMonths(1).format(formatter);
 
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    "123456789",
-                    "12345678901234",
-                    "R123",
-                    "MP123",
-                    null,
-                    dateDebutEffet,
-                    dateFinEffet,
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                "123456789",
+                "12345678901234",
+                "R123",
+                "MP123",
+                null,
+                dateDebutEffet,
+                dateFinEffet,
+                true,
+                false
+            )
         );
         assertEquals("sirenNotFound", exception.getTitle());
     }
@@ -134,19 +134,18 @@ public class AnnuaireAddressLineResourceIT {
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.of(mockSirenDTO));
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
 
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    "123456789",
-                    "12345678901234",
-                    "R123",
-                    "MP123",
-                    "Suffixe",
-                    "2039-01-01",
-                    "2040-12-31",
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                "123456789",
+                "12345678901234",
+                "R123",
+                "MP123",
+                "Suffixe",
+                "2039-01-01",
+                "2040-12-31",
+                true,
+                false
+            )
         );
         assertEquals("suffixeSiretExclusivity", exception.getTitle());
     }
@@ -168,19 +167,18 @@ public class AnnuaireAddressLineResourceIT {
         when(siretService.findLatestActiveSiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
 
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    "123456789",
-                    null,
-                    "R123",
-                    "MP123",
-                    null,
-                    "2024-01-01",
-                    "2024-12-31",
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                "123456789",
+                null,
+                "R123",
+                "MP123",
+                null,
+                "2024-01-01",
+                "2024-12-31",
+                true,
+                false
+            )
         );
         assertEquals("routingCodeWithoutSiret", exception.getTitle());
     }
@@ -201,19 +199,18 @@ public class AnnuaireAddressLineResourceIT {
         when(platformService.findByMatricule("MP123")).thenReturn(Optional.of(mockPlatform));
         when(siretService.findLatestActiveSiret("12345678901234")).thenReturn(Optional.of(mocksiretDTO));
         when(routingCodeService.findByRoutingCodeID("R123")).thenReturn(Optional.of(mockroutingCodeDTO));
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    "123456789",
-                    "12345678901234",
-                    "R123",
-                    "MP123",
-                    null,
-                    "2024-12-31",
-                    "2024-01-01",
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                "123456789",
+                "12345678901234",
+                "R123",
+                "MP123",
+                null,
+                "2024-12-31",
+                "2024-01-01",
+                true,
+                false
+            )
         );
         assertEquals("dateDebutGreaterorEqualsThenToday", exception.getTitle());
     }
@@ -254,37 +251,26 @@ public class AnnuaireAddressLineResourceIT {
                 eq(dateFinEffetLocalDate),
                 eq("MP123")
             )
-        )
-            .thenReturn(mockInstanceIds);
-
+        ).thenReturn(mockInstanceIds);
 
         assertFalse(
-            addressLineServiceImpl.isUniqueForPeriod(
-                "123456789",
-                null,
-                null,
-                null,
-                dateDebutEffetLocalDate,
-                dateFinEffetLocalDate,
-                "MP123"
-            )
+            addressLineServiceImpl.isUniqueForPeriod("123456789", null, null, null, dateDebutEffetLocalDate, dateFinEffetLocalDate, "MP123")
         );
 
         DateTimeFormatter formatter = DateTimeFormatter.ISO_LOCAL_DATE;
 
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () ->
-                addressLineServiceImpl.validateRequestForAdresseLine(
-                    "123456789",
-                    null,
-                    null,
-                    "MP123",
-                    null,
-                    dateDebutEffet,
-                    dateFinEffet,
-                    true
-                )
+        var exception = assertThrows(AnnuaireException.class, () ->
+            addressLineServiceImpl.validateRequestForAdresseLine(
+                "123456789",
+                null,
+                null,
+                "MP123",
+                null,
+                dateDebutEffet,
+                dateFinEffet,
+                true,
+                false
+            )
         );
         assertEquals("notUniqueAddressLine", exception.getTitle());
     }
@@ -310,14 +296,12 @@ public class AnnuaireAddressLineResourceIT {
         when(addressLineRepository.findById(idInstance)).thenReturn(Optional.empty());
 
         var exception = assertThrows(
-            AnnuaireException.class,  // Expecting EntityNotFoundException
+            AnnuaireException.class, // Expecting EntityNotFoundException
             () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance)
         );
 
         assertEquals("AddressLinenotFound: Annuaire Adresse Line not found for id-instance: " + idInstance, exception.getMessage());
     }
-
-
 
     @Test
     void whenDeletingAddressLineWithPastOrTodayEffectDate() {
@@ -328,14 +312,8 @@ public class AnnuaireAddressLineResourceIT {
 
         when(addressLineRepository.findById(idInstance)).thenReturn(Optional.of(mockAddressLine));
 
-        var exception = assertThrows(
-            AnnuaireException.class,
-            () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance)
-        );
+        var exception = assertThrows(AnnuaireException.class, () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance));
 
-        assertEquals(
-            "Suppression_impossible: Impossible de supprimer une ligne d'adresse déjà commencée",
-            exception.getMessage()
-        );
+        assertEquals("Suppression_impossible: Impossible de supprimer une ligne d'adresse déjà commencée", exception.getMessage());
     }
 }

@@ -140,6 +140,14 @@ public class PlatformServiceImpl implements PlatformService {
         validatePlatformPayload(requestFlux14PlatformDTO.getSirenPlateforme());
         checkExisitingPlatformWithInstanceID(requestFlux14PlatformDTO);
         PlatformDTO platformDTO = requestPlatformMapper.getPlatformDto(requestFlux14PlatformDTO);
+        if (platformDTO.getPlatformType() == null || platformDTO.getPlatformType().trim().isEmpty()) {
+            throw new AnnuaireException(
+                "typePlateforme must not be null or empty",
+                "Platform",
+                "typePlateformeMustNotBeEmpty",
+                Status.UNPROCESSABLE_ENTITY
+            );
+        }
         Motif motif = requestFlux14PlatformDTO.getMotif();
 
         switch (motif) {
@@ -157,15 +165,18 @@ public class PlatformServiceImpl implements PlatformService {
     }
 
     public void checkExistingPlatform(PlatformDTO platformDTO) {
+        Optional<PlatformDTO> existingOpt = findByMatricule(platformDTO.getPlatformMatricule());
+
         save(platformDTO);
-        this.findByMatricule(platformDTO.getPlatformMatricule())
-            .filter(existingDto -> !existingDto.getInstanceID().equals(platformDTO.getInstanceID()))
-            .ifPresent(existingDto -> {
-                updateRelatedAddressLinesWithPlatform(existingDto.getInstanceID(), platformDTO);
-                Platform existingPlatform = this.platformMapper.toEntity(existingDto);
-                existingPlatform.setPkAddressLines(null);
-                platformRepository.save(existingPlatform);
-                delete(existingPlatform.getInstanceID());
+
+        existingOpt
+            .filter(existing -> !Objects.equals(existing.getInstanceID(), platformDTO.getInstanceID()))
+            .ifPresent(existing -> {
+                updateRelatedAddressLinesWithPlatform(existing.getInstanceID(), platformDTO);
+                Platform existingPlatformEntity = platformMapper.toEntity(existing);
+                existingPlatformEntity.setPkAddressLines(null);
+                platformRepository.save(existingPlatformEntity);
+                delete(existing.getInstanceID());
             });
     }
 
