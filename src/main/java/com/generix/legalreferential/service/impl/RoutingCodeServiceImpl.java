@@ -480,27 +480,26 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         if (requestField == null) return null;
 
         switch (requestField) {
-        case identifiantRoutage:
-            return ROUTING_CODE_ID;
-        case siren:
-            return SIREN_ROOT;
-        case siret:
-            return SIRET_PATH;
-        case typeIdentifiantRoutage:
-            return ROUTING_CODE_TYPE;
-        case libelleCodeRoutage:
-            return ROUTING_CODE_LABEL;
-        case gestionEngagementJuridique:
-            return LEGAL_ENGAGEMENT_MANAGEMENT;
-        case etatAdministratif:
-            return ADMINISTRATIVE_STATUS;
-        case adresse:
-            return ADDRESS_LINE;
-        default:
-            return null;
+            case identifiantRoutage:
+                return ROUTING_CODE_ID;
+            case siren:
+                return SIREN_ROOT;
+            case siret:
+                return SIRET_PATH;
+            case typeIdentifiantRoutage:
+                return ROUTING_CODE_TYPE;
+            case libelleCodeRoutage:
+                return ROUTING_CODE_LABEL;
+            case gestionEngagementJuridique:
+                return LEGAL_ENGAGEMENT_MANAGEMENT;
+            case etatAdministratif:
+                return ADMINISTRATIVE_STATUS;
+            case adresse:
+                return ADDRESS_LINE;
+            default:
+                return null;
         }
     }
-
 
     public void validateRequestRoutingcode(
         String siret,
@@ -648,7 +647,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
-        this.findByRoutingCodeID(routingCodeDTO.getRoutingCodeID()).ifPresentOrElse(
+        this.findByRoutingCodeIDAndSiret(
+                routingCodeDTO.getRoutingCodeID(),
+                routingCodeDTO.getFkRoutingCodeSiret().getSiret()
+            ).ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
                 () -> {
                     throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);
