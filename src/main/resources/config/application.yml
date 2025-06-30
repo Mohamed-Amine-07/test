@@ -91,9 +91,17 @@ management:
       logback: true
       process: true
       system: true
+      # Métriques spécifiques pour le monitoring
+      hikaricp: true
+      jdbc: true
+      executor: true
     distribution:
       percentiles-histogram:
         all: true
+        # Métriques spécifiques pour les pools
+        hikaricp.connections: true
+        executor.pool.size: true
+        http.server.requests: true
       percentiles:
         all: 0, 0.5, 0.75, 0.95, 0.99, 1.0
     data:
@@ -122,6 +130,36 @@ spring:
         #- tls
   jmx:
     enabled: false
+  devtools:
+    restart:
+      enabled: false
+    livereload:
+      enabled: false
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      poolName: Hikari
+      auto-commit: false
+      schema: public
+      # Pool de connexions optimisé pour haute charge
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      leak-detection-threshold: 60000
+      # Optimisations PostgreSQL
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+        useLocalSessionState: true
+        rewriteBatchedStatements: true
+        cacheResultSetMetadata: true
+        cacheServerConfiguration: true
+        elideSetAutoCommits: true
+        maintainTimeStats: false
   data:
     jpa:
       repositories:
@@ -172,13 +210,16 @@ spring:
     execution:
       thread-name-prefix: legal-referential-task-
       pool:
-        core-size: 2
-        max-size: 50
-        queue-capacity: 10000
+        # Thread pool optimisé pour haute charge
+        core-size: 20
+        max-size: 100
+        queue-capacity: 5000
+        keep-alive: 60s
+        allow-core-thread-timeout: true
     scheduling:
       thread-name-prefix: legal-referential-scheduling-
       pool:
-        size: 2
+        size: 10
   thymeleaf:
     cache: true
     mode: HTML
@@ -195,6 +236,16 @@ server:
     session:
       cookie:
         http-only: true
+  # Configuration Tomcat optimisée pour haute charge
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+    max-connections: 8192
+    accept-count: 100
+    connection-timeout: 20000
+    max-http-form-post-size: 2MB
+    max-swallow-size: 2MB
 
 springdoc:
   show-actuator: true
