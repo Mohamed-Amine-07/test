@@ -3,7 +3,6 @@ pipeline {
 
     tools {
         maven 'Maven3.6.3'
-        jdk 'JDK17'
     }
     stages {
         stage('Checkout') {

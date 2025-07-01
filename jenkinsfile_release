@@ -1,5 +1,10 @@
 pipeline {
-    agent any
+    agent {
+        docker {
+            image 'maven:3.8.6-openjdk-17'
+            args '-v /var/run/docker.sock:/var/run/docker.sock -v /root/.m2:/root/.m2'
+        }
+    }
 
     parameters {
         choice(name: 'DEPLOY_TYPE', choices: ['snapshot', 'qualif', 'release'], description: 'Deployment Type')
@@ -41,10 +46,7 @@ pipeline {
             when {
                 expression { params.DEPLOY_TYPE != 'release' }
             }
-            tools {
-                maven 'Maven3.6.3'
-                jdk 'JDK17'
-            }
+
             steps {
                 sh 'mvn clean package -DskipTests=true'
             }
@@ -54,10 +56,7 @@ pipeline {
             when {
                 expression { params.DEPLOY_TYPE != 'release' }
             }
-            tools {
-                maven 'Maven3.6.3'
-                jdk 'JDK17'
-            }
+
             steps {
                 script {
                     try {
@@ -73,10 +72,7 @@ pipeline {
             when {
                 expression { params.DEPLOY_TYPE == 'qualif' }
             }
-            tools {
-                maven 'Maven3.6.3'
-                jdk 'JDK17'
-            }
+
             steps {
                 script {
                     def versionParts = params.VERSION.split('\\.')
@@ -107,10 +103,7 @@ pipeline {
         }
 
         stage('Deploy to Nexus') {
-            tools {
-                maven 'Maven3.6.3'
-                jdk 'JDK17'
-            }
+
             steps {
                 script {
                     def nexusBase = 'https://nexus.chassagne-repo.generixgroup.com/content/repositories'
