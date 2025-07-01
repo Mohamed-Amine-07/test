@@ -21,7 +21,7 @@ pipeline {
             steps {
                 script {
                     // Force Maven to use Java 17 by setting JAVA_HOME explicitly
-                    sh '''
+                    sh '''#!/bin/bash
                         echo "=== Searching for Java 17 ==="
 
                         # Try to find Java 17 in common locations
@@ -80,7 +80,7 @@ pipeline {
                     }
 
                     // Verify the environment
-                    sh '''
+                    sh '''#!/bin/bash
                         echo "=== Final Environment Verification ==="
                         echo "JAVA_HOME: $JAVA_HOME"
                         echo "PATH: $PATH"
@@ -139,7 +139,7 @@ pipeline {
                 expression { params.DEPLOY_TYPE != 'release' }
             }
             steps {
-                sh '''
+                sh '''#!/bin/bash
                     echo "Building with JAVA_HOME: $JAVA_HOME"
                     mvn clean package -DskipTests=true -Denforcer.skip=true
                 '''
@@ -153,7 +153,7 @@ pipeline {
             steps {
                 script {
                     try {
-                        sh '''
+                        sh '''#!/bin/bash
                             echo "Running tests with JAVA_HOME: $JAVA_HOME"
                             mvn test -Denforcer.skip=true
                         '''
