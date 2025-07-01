@@ -20,73 +20,86 @@ pipeline {
         stage('Setup Environment') {
             steps {
                 script {
-                    // Create a script to find and use Java 17
-                    writeFile file: 'setup-java17.sh', text: '''#!/bin/bash
-# Script to find and set Java 17
-echo "=== Searching for Java 17 ==="
+                    // Force Maven to use Java 17 by setting JAVA_HOME explicitly
+                    sh '''
+                        echo "=== Searching for Java 17 ==="
 
-# Common Java 17 installation paths
-JAVA17_PATHS=(
-    "/usr/lib/jvm/java-17-openjdk"
-    "/usr/lib/jvm/java-17-openjdk-amd64"
-    "/usr/lib/jvm/temurin-17-jdk"
-    "/opt/java/openjdk-17"
-    "/usr/java/jdk-17"
-    "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
-)
+                        # Try to find Java 17 in common locations
+                        JAVA17_PATHS=(
+                            "/usr/lib/jvm/java-17-openjdk"
+                            "/usr/lib/jvm/java-17-openjdk-amd64"
+                            "/usr/lib/jvm/temurin-17-jdk"
+                            "/opt/java/openjdk-17"
+                            "/usr/java/jdk-17"
+                            "/usr/lib/jvm/java-1.17.0-openjdk"
+                            "/usr/lib/jvm/java-1.17.0-openjdk-amd64"
+                        )
 
-JAVA17_FOUND=""
-for path in "${JAVA17_PATHS[@]}"; do
-    if [ -d "$path" ] && [ -x "$path/bin/java" ]; then
-        echo "✅ Found Java 17 at: $path"
-        JAVA17_FOUND="$path"
-        break
-    fi
-done
+                        JAVA17_HOME=""
+                        for path in "${JAVA17_PATHS[@]}"; do
+                            if [ -d "$path" ] && [ -x "$path/bin/java" ]; then
+                                echo "✅ Found Java 17 at: $path"
+                                JAVA17_HOME="$path"
+                                break
+                            fi
+                        done
 
-if [ -n "$JAVA17_FOUND" ]; then
-    export JAVA_HOME="$JAVA17_FOUND"
-    export PATH="$JAVA_HOME/bin:$PATH"
-    echo "JAVA_HOME=$JAVA17_FOUND" > java17.env
-    echo "PATH=$JAVA_HOME/bin:$PATH" >> java17.env
-else
-    echo "⚠️  Java 17 not found in common locations, using system default"
-    echo "JAVA_HOME=${JAVA_HOME:-}" > java17.env
-    echo "PATH=$PATH" >> java17.env
-fi
+                        if [ -z "$JAVA17_HOME" ]; then
+                            echo "❌ Java 17 not found in standard locations!"
+                            echo "Available JVM installations:"
+                            ls -la /usr/lib/jvm/ 2>/dev/null || echo "No /usr/lib/jvm directory"
+                            ls -la /opt/java/ 2>/dev/null || echo "No /opt/java directory"
+                            echo "Current Java version:"
+                            java -version
+                            echo "⚠️  Proceeding with system default Java - build may fail"
+                        else
+                            echo "Setting JAVA_HOME to: $JAVA17_HOME"
+                            echo "export JAVA_HOME=$JAVA17_HOME" > java17.env
+                            echo "export PATH=$JAVA17_HOME/bin:$PATH" >> java17.env
+                        fi
+                    '''
 
-echo "=== Environment Verification ==="
-echo "Current JAVA_HOME: $JAVA_HOME"
-echo "Java Version:"
-java -version
-echo "Maven Version:"
-mvn -version
-echo "Git Version:"
-git --version
-echo "=== Checking Java Version Compatibility ==="
-if java -version 2>&1 | grep -q "version \\"17"; then
-    echo "✅ Java 17 detected - build should succeed"
-else
-    echo "❌ Java 17 NOT detected - build may fail with Spring Boot 3.3.5"
-    echo "Available Java versions on system:"
-    find /usr/lib/jvm /opt -name "java" -type f -executable 2>/dev/null | head -10 || echo "No additional Java installations found"
-fi
-echo "=== End Environment Verification ==="
-'''
+                    // Try to read and apply Java 17 environment if found
+                    if (fileExists('java17.env')) {
+                        def envContent = readFile('java17.env')
+                        echo "Found Java 17 environment configuration:"
+                        echo envContent
 
-                    sh 'chmod +x setup-java17.sh'
-                    sh './setup-java17.sh'
-
-                    // Read the environment file and set variables for the pipeline
-                    def envVars = readFile('java17.env').split('\n')
-                    for (String envVar : envVars) {
-                        if (envVar.trim()) {
-                            def parts = envVar.split('=', 2)
-                            if (parts.length == 2) {
-                                env."${parts[0]}" = parts[1]
+                        // Extract JAVA_HOME and PATH
+                        def lines = envContent.split('\n')
+                        for (String line : lines) {
+                            if (line.startsWith('export JAVA_HOME=')) {
+                                env.JAVA_HOME = line.substring('export JAVA_HOME='.length())
+                                echo "Set JAVA_HOME to: ${env.JAVA_HOME}"
+                            }
+                            if (line.startsWith('export PATH=')) {
+                                env.PATH = line.substring('export PATH='.length())
+                                echo "Updated PATH to: ${env.PATH}"
                             }
                         }
                     }
+
+                    // Verify the environment
+                    sh '''
+                        echo "=== Final Environment Verification ==="
+                        echo "JAVA_HOME: $JAVA_HOME"
+                        echo "PATH: $PATH"
+                        echo "Java Version:"
+                        java -version
+                        echo "Maven Version:"
+                        mvn -version
+                        echo "Git Version:"
+                        git --version
+
+                        # Check if we have Java 17
+                        if java -version 2>&1 | grep -q "version \\"17"; then
+                            echo "✅ SUCCESS: Java 17 is active - Spring Boot 3.3.5 should work"
+                        else
+                            echo "❌ WARNING: Java 17 not detected - build will likely fail"
+                            echo "Maven will use this Java version for compilation and plugins"
+                        fi
+                        echo "=== End Environment Verification ==="
+                    '''
                 }
             }
         }
@@ -126,7 +139,10 @@ echo "=== End Environment Verification ==="
                 expression { params.DEPLOY_TYPE != 'release' }
             }
             steps {
-                sh 'mvn clean package -DskipTests=true -Denforcer.skip=true'
+                sh '''
+                    echo "Building with JAVA_HOME: $JAVA_HOME"
+                    mvn clean package -DskipTests=true -Denforcer.skip=true
+                '''
             }
         }
 
@@ -137,7 +153,10 @@ echo "=== End Environment Verification ==="
             steps {
                 script {
                     try {
-                        sh 'mvn test -Denforcer.skip=true'
+                        sh '''
+                            echo "Running tests with JAVA_HOME: $JAVA_HOME"
+                            mvn test -Denforcer.skip=true
+                        '''
                     } catch (err) {
                         echo "Tests failed, but continuing. Error: ${err}"
                     }
