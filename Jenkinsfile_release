@@ -1,7 +1,7 @@
 pipeline {
     agent {
         docker {
-            image 'maven:3.8.8-openjdk-17'
+            image 'maven:3.8.5-openjdk-17'
             args '-v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.m2:/root/.m2'
         }
     }
@@ -29,7 +29,7 @@ pipeline {
                 '''
             }
         }
-        
+
         stage('Initialize') {
             steps {
                 script {
@@ -175,7 +175,7 @@ pipeline {
                                     mv "${sourcePath}" "target/${artifactFileName}"
                                 """
                                 echo "📦 Downloaded artifact from ${sourceRepo}"
-                                
+
                                 sh '''
                                     rm -f ../settings.xml
                                     cp settings.xml ../settings.xml
@@ -246,7 +246,13 @@ pipeline {
 
     post {
         always {
-            cleanWs()
+            script {
+                try {
+                    cleanWs()
+                } catch (Exception e) {
+                    echo "Warning: Could not clean workspace: ${e.getMessage()}"
+                }
+            }
         }
         success {
             echo "✅ Pipeline completed successfully!"
