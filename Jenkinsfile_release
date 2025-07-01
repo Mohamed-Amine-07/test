@@ -1,9 +1,9 @@
 pipeline {
-    agent {
-        docker {
-            image 'maven:3.8.5-openjdk-17'
-            args '-v /var/run/docker.sock:/var/run/docker.sock -v $HOME/.m2:/root/.m2'
-        }
+    agent any
+
+    tools {
+        maven 'Maven3.6.3'  // Use Jenkins configured Maven tool (same as other Jenkinsfiles)
+        // JDK 17 should be available by default or configure in Jenkins
     }
 
     parameters {
@@ -15,9 +15,6 @@ pipeline {
         stage('Setup Environment') {
             steps {
                 sh '''
-                    echo "=== Installing Git and other dependencies ==="
-                    apt-get update
-                    apt-get install -y git wget
                     echo "=== Environment Verification ==="
                     echo "Java Version:"
                     java -version
@@ -246,13 +243,7 @@ pipeline {
 
     post {
         always {
-            script {
-                try {
-                    cleanWs()
-                } catch (Exception e) {
-                    echo "Warning: Could not clean workspace: ${e.getMessage()}"
-                }
-            }
+            cleanWs()
         }
         success {
             echo "✅ Pipeline completed successfully!"
