@@ -3,7 +3,12 @@ pipeline {
 
     tools {
         maven 'Maven3.6.3'  // Use Jenkins configured Maven tool (same as other Jenkinsfiles)
-        jdk 'JDK17'         // Explicitly use JDK 17 (required for Spring Boot 3.3.5)
+        // JDK 17 should be the default - if not, configure JDK17 in Jenkins Global Tool Configuration
+    }
+
+    environment {
+        // Will be set dynamically in Setup Environment stage
+        JAVA_HOME_BACKUP = "${env.JAVA_HOME ?: ''}"
     }
 
     parameters {
@@ -14,19 +19,75 @@ pipeline {
     stages {
         stage('Setup Environment') {
             steps {
-                sh '''
-                    echo "=== Environment Verification ==="
-                    echo "Java Version:"
-                    java -version
-                    echo "JAVA_HOME: $JAVA_HOME"
-                    echo "Maven Version:"
-                    mvn -version
-                    echo "Git Version:"
-                    git --version
-                    echo "=== Checking Java Version Compatibility ==="
-                    java -version 2>&1 | grep -q "version \"17" && echo "✅ Java 17 detected" || echo "❌ Java 17 NOT detected - this may cause build issues"
-                    echo "=== End Environment Verification ==="
-                '''
+                script {
+                    // Create a script to find and use Java 17
+                    writeFile file: 'setup-java17.sh', text: '''#!/bin/bash
+# Script to find and set Java 17
+echo "=== Searching for Java 17 ==="
+
+# Common Java 17 installation paths
+JAVA17_PATHS=(
+    "/usr/lib/jvm/java-17-openjdk"
+    "/usr/lib/jvm/java-17-openjdk-amd64"
+    "/usr/lib/jvm/temurin-17-jdk"
+    "/opt/java/openjdk-17"
+    "/usr/java/jdk-17"
+    "/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home"
+)
+
+JAVA17_FOUND=""
+for path in "${JAVA17_PATHS[@]}"; do
+    if [ -d "$path" ] && [ -x "$path/bin/java" ]; then
+        echo "✅ Found Java 17 at: $path"
+        JAVA17_FOUND="$path"
+        break
+    fi
+done
+
+if [ -n "$JAVA17_FOUND" ]; then
+    export JAVA_HOME="$JAVA17_FOUND"
+    export PATH="$JAVA_HOME/bin:$PATH"
+    echo "JAVA_HOME=$JAVA17_FOUND" > java17.env
+    echo "PATH=$JAVA_HOME/bin:$PATH" >> java17.env
+else
+    echo "⚠️  Java 17 not found in common locations, using system default"
+    echo "JAVA_HOME=${JAVA_HOME:-}" > java17.env
+    echo "PATH=$PATH" >> java17.env
+fi
+
+echo "=== Environment Verification ==="
+echo "Current JAVA_HOME: $JAVA_HOME"
+echo "Java Version:"
+java -version
+echo "Maven Version:"
+mvn -version
+echo "Git Version:"
+git --version
+echo "=== Checking Java Version Compatibility ==="
+if java -version 2>&1 | grep -q "version \\"17"; then
+    echo "✅ Java 17 detected - build should succeed"
+else
+    echo "❌ Java 17 NOT detected - build may fail with Spring Boot 3.3.5"
+    echo "Available Java versions on system:"
+    find /usr/lib/jvm /opt -name "java" -type f -executable 2>/dev/null | head -10 || echo "No additional Java installations found"
+fi
+echo "=== End Environment Verification ==="
+'''
+
+                    sh 'chmod +x setup-java17.sh'
+                    sh './setup-java17.sh'
+
+                    // Read the environment file and set variables for the pipeline
+                    def envVars = readFile('java17.env').split('\n')
+                    for (String envVar : envVars) {
+                        if (envVar.trim()) {
+                            def parts = envVar.split('=', 2)
+                            if (parts.length == 2) {
+                                env."${parts[0]}" = parts[1]
+                            }
+                        }
+                    }
+                }
             }
         }
 
