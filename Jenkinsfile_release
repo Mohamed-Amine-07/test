@@ -197,7 +197,7 @@ pipeline {
                                 withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a',
                                                     usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_PASSWORD')]){                              
                                 sh """
-                                    git remote set-url origin 'http://\$GIT_USERNAME:\$GIT_PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential'
+                                    git remote set-url origin 'http://${GIT_USERNAME}:${GIT_PASSWORD}@git.chassagne-scm.generixgroup.com/generix/legal-referential'
                                     git tag -a ${artId}-${ver} -m 'Release Version ${ver}'
                                     git push origin ${artId}-${ver}
                                 """
