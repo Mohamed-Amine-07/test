@@ -237,7 +237,9 @@ public class AnnuaireAddressLineMapper {
         InformationAdressageDTO informationAnnuaire = annuaireAdressLineRequestBody.getInformationAdressage();
         if (informationAnnuaire.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
-                routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
+                routingCodeService
+                    .findByRoutingCodeIDAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
+                    .orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
             addressLineDTO.setFkAddressLineSiret(siretService.findLatestActiveSiret(informationAnnuaire.getSiret()).orElse(null));
