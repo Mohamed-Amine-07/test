@@ -124,6 +124,7 @@ pipeline {
                             def jarFile = "target/${artifactId}-${pomVersion}.${packaging}"
 
                             echo "Deploying ${jarFile} to ${repositoryUrl} as ${deployVersion}"
+                            echo "ls -l target/*"
 
                             sh """
                                 test -f ${jarFile} || { echo "JAR not found"; exit 1; }
