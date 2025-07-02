@@ -178,7 +178,7 @@ pipeline {
                                         -Dversion="${ver}" \\
                                         -Dpackaging="${pkg}" \\
                                         -Dfile="target/${artifactFileName}" \\
-                                        -DrepositoryId="nexus" \\
+                                        -DrepositoryId="snapshotsForLegalref" \\
                                         -Durl="${nexusBaseUrl}/${targetRepo}" \\
                                         -Denforcer.skip=true
                                 """
