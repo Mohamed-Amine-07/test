@@ -704,12 +704,14 @@
                                 <goal>build-info</goal>
                             </goals>
                         </execution>
+                        <!--
                         <execution>
                             <id>repackage</id>
                             <goals>
                                 <goal>repackage</goal>
                             </goals>
                         </execution>
+                        -->
                     </executions>
                     <configuration>
                         <mainClass>${start-class}</mainClass>
