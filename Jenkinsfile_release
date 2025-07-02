@@ -137,7 +137,7 @@ pipeline {
                                 -Dversion="${deployVersion}" \
                                 -Dpackaging="${packaging}" \
                                 -Dfile="${jarFile}" \
-                                -DrepositoryId="nexus" \
+                                -DrepositoryId="snapshotsForLegalref" \
                                 -Durl="${repositoryUrl}" 
 
                             """
