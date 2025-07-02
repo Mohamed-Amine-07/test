@@ -131,17 +131,15 @@ pipeline {
                                 sed -i s/%USER%/\$USERNAME/g ../settings.xml
                                 sed -i s/%PASSWORD%/\$PASSWORD/g ../settings.xml
 
-                                mvn deploy:deploy-file -s ../settings.xml \\
-                                    -DgroupId="${groupId}" \\
-                                    -DartifactId="${artifactId}" \\
-                                    -Dversion="${deployVersion}" \\
-                                    -Dpackaging="${packaging}" \\
-                                    -Dfile="${jarFile}" \\
-                                    -DrepositoryId="nexus" \\
-                                    -Durl="${repositoryUrl}" \\
-                                    -Dmaven.wagon.http.ssl.insecure=true \\
-                                    -Dmaven.wagon.http.ssl.allowall=true \\
-                                    -Denforcer.skip=true
+                                mvn --settings ../settings.xml -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true deploy:deploy-file \
+                                -DgroupId="${groupId}" \
+                                -DartifactId="${artifactId}" \
+                                -Dversion="${deployVersion}" \
+                                -Dpackaging="${packaging}" \
+                                -Dfile="${jarFile}" \
+                                -DrepositoryId="nexus" \
+                                -Durl="${repositoryUrl}" 
+
                             """
                         }
                     } else {
