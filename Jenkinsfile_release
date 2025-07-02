@@ -120,7 +120,16 @@ pipeline {
                                 : "${nexusBase}/legalrefToQualif"
 
                             def pomVersion = sh(script: "mvn help:evaluate -Dexpression=project.version -q -DforceStdout -Denforcer.skip=true", returnStdout: true).trim()
-                            def deployVersion = (params.DEPLOY_TYPE == 'snapshot' && params.VERSION) ? "${params.VERSION}-SNAPSHOT" : params.VERSION ?: pomVersion
+
+                            def deployVersion
+                            if (params.DEPLOY_TYPE == 'snapshot' && params.VERSION) {
+                                deployVersion = "${params.VERSION}-SNAPSHOT"
+                            } else if (params.DEPLOY_TYPE == 'qualif' && params.VERSION) {
+                                deployVersion = params.VERSION
+                            } else {
+                                deployVersion = pomVersion
+                            }
+
                             def jarFile = "target/${artifactId}-${pomVersion}.${packaging}"
 
                             echo "Deploying ${jarFile} to ${repositoryUrl} as ${deployVersion}"
