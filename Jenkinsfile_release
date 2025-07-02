@@ -2,13 +2,8 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven3.6.3'  // Use Jenkins configured Maven tool (same as other Jenkinsfiles)
-        // JDK 17 should be the default - if not, configure JDK17 in Jenkins Global Tool Configuration
-    }
-
-    environment {
-        // Will be set dynamically in Setup Environment stage
-        JAVA_HOME_BACKUP = "${env.JAVA_HOME ?: ''}"
+        maven 'Maven3.6.3'  
+        jdk 'AdoptOpenJDK 17.0.13'
     }
 
     parameters {
@@ -17,93 +12,6 @@ pipeline {
     }
 
     stages {
-        stage('Setup Environment') {
-            steps {
-                script {
-                    // Force Maven to use Java 17 by setting JAVA_HOME explicitly
-                    sh '''#!/bin/bash
-                        echo "=== Searching for Java 17 ==="
-
-                        # Try to find Java 17 in common locations
-                        JAVA17_PATHS=(
-                            "/usr/lib/jvm/java-17-openjdk"
-                            "/usr/lib/jvm/java-17-openjdk-amd64"
-                            "/usr/lib/jvm/temurin-17-jdk"
-                            "/opt/java/openjdk-17"
-                            "/usr/java/jdk-17"
-                            "/usr/lib/jvm/java-1.17.0-openjdk"
-                            "/usr/lib/jvm/java-1.17.0-openjdk-amd64"
-                        )
-
-                        JAVA17_HOME=""
-                        for path in "${JAVA17_PATHS[@]}"; do
-                            if [ -d "$path" ] && [ -x "$path/bin/java" ]; then
-                                echo "✅ Found Java 17 at: $path"
-                                JAVA17_HOME="$path"
-                                break
-                            fi
-                        done
-
-                        if [ -z "$JAVA17_HOME" ]; then
-                            echo "❌ Java 17 not found in standard locations!"
-                            echo "Available JVM installations:"
-                            ls -la /usr/lib/jvm/ 2>/dev/null || echo "No /usr/lib/jvm directory"
-                            ls -la /opt/java/ 2>/dev/null || echo "No /opt/java directory"
-                            echo "Current Java version:"
-                            java -version
-                            echo "⚠️  Proceeding with system default Java - build may fail"
-                        else
-                            echo "Setting JAVA_HOME to: $JAVA17_HOME"
-                            echo "export JAVA_HOME=$JAVA17_HOME" > java17.env
-                            echo "export PATH=$JAVA17_HOME/bin:$PATH" >> java17.env
-                        fi
-                    '''
-
-                    // Try to read and apply Java 17 environment if found
-                    if (fileExists('java17.env')) {
-                        def envContent = readFile('java17.env')
-                        echo "Found Java 17 environment configuration:"
-                        echo envContent
-
-                        // Extract JAVA_HOME and PATH
-                        def lines = envContent.split('\n')
-                        for (String line : lines) {
-                            if (line.startsWith('export JAVA_HOME=')) {
-                                env.JAVA_HOME = line.substring('export JAVA_HOME='.length())
-                                echo "Set JAVA_HOME to: ${env.JAVA_HOME}"
-                            }
-                            if (line.startsWith('export PATH=')) {
-                                env.PATH = line.substring('export PATH='.length())
-                                echo "Updated PATH to: ${env.PATH}"
-                            }
-                        }
-                    }
-
-                    // Verify the environment
-                    sh '''#!/bin/bash
-                        echo "=== Final Environment Verification ==="
-                        echo "JAVA_HOME: $JAVA_HOME"
-                        echo "PATH: $PATH"
-                        echo "Java Version:"
-                        java -version
-                        echo "Maven Version:"
-                        mvn -version
-                        echo "Git Version:"
-                        git --version
-
-                        # Check if we have Java 17
-                        if java -version 2>&1 | grep -q "version \\"17"; then
-                            echo "✅ SUCCESS: Java 17 is active - Spring Boot 3.3.5 should work"
-                        else
-                            echo "❌ WARNING: Java 17 not detected - build will likely fail"
-                            echo "Maven will use this Java version for compilation and plugins"
-                        fi
-                        echo "=== End Environment Verification ==="
-                    '''
-                }
-            }
-        }
-
         stage('Initialize') {
             steps {
                 script {
@@ -139,8 +47,7 @@ pipeline {
                 expression { params.DEPLOY_TYPE != 'release' }
             }
             steps {
-                sh '''#!/bin/bash
-                    echo "Building with JAVA_HOME: $JAVA_HOME"
+                sh '''
                     mvn clean package -DskipTests=true -Denforcer.skip=true
                 '''
             }
@@ -153,8 +60,7 @@ pipeline {
             steps {
                 script {
                     try {
-                        sh '''#!/bin/bash
-                            echo "Running tests with JAVA_HOME: $JAVA_HOME"
+                        sh '''
                             mvn test -Denforcer.skip=true
                         '''
                     } catch (err) {
@@ -214,10 +120,20 @@ pipeline {
                                 : "${nexusBase}/legalrefToQualif"
 
                             def pomVersion = sh(script: "mvn help:evaluate -Dexpression=project.version -q -DforceStdout -Denforcer.skip=true", returnStdout: true).trim()
-                            def deployVersion = (params.DEPLOY_TYPE == 'snapshot' && params.VERSION) ? "${params.VERSION}-SNAPSHOT" : params.VERSION ?: pomVersion
+
+                            def deployVersion
+                            if (params.DEPLOY_TYPE == 'snapshot' && params.VERSION) {
+                                deployVersion = "${params.VERSION}-SNAPSHOT"
+                            } else if (params.DEPLOY_TYPE == 'qualif' && params.VERSION) {
+                                deployVersion = params.VERSION
+                            } else {
+                                deployVersion = pomVersion
+                            }
+
                             def jarFile = "target/${artifactId}-${pomVersion}.${packaging}"
 
                             echo "Deploying ${jarFile} to ${repositoryUrl} as ${deployVersion}"
+                            sh 'echo "📦 Contenu du dossier target/:" && ls -lh target/'
 
                             sh """
                                 test -f ${jarFile} || { echo "JAR not found"; exit 1; }
@@ -225,17 +141,15 @@ pipeline {
                                 sed -i s/%USER%/\$USERNAME/g ../settings.xml
                                 sed -i s/%PASSWORD%/\$PASSWORD/g ../settings.xml
 
-                                mvn deploy:deploy-file -s ../settings.xml \\
-                                    -DgroupId="${groupId}" \\
-                                    -DartifactId="${artifactId}" \\
-                                    -Dversion="${deployVersion}" \\
-                                    -Dpackaging="${packaging}" \\
-                                    -Dfile="${jarFile}" \\
-                                    -DrepositoryId="nexus" \\
-                                    -Durl="${repositoryUrl}" \\
-                                    -Dmaven.wagon.http.ssl.insecure=true \\
-                                    -Dmaven.wagon.http.ssl.allowall=true \\
-                                    -Denforcer.skip=true
+                                mvn --settings ../settings.xml -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true deploy:deploy-file \
+                                -DgroupId="${groupId}" \
+                                -DartifactId="${artifactId}" \
+                                -Dversion="${deployVersion}" \
+                                -Dpackaging="${packaging}" \
+                                -Dfile="${jarFile}" \
+                                -DrepositoryId="snapshotsForLegalref" \
+                                -Durl="${repositoryUrl}" 
+
                             """
                         }
                     } else {
@@ -274,15 +188,16 @@ pipeline {
                                         -Dversion="${ver}" \\
                                         -Dpackaging="${pkg}" \\
                                         -Dfile="target/${artifactFileName}" \\
-                                        -DrepositoryId="nexus" \\
+                                        -DrepositoryId="snapshotsForLegalref" \\
                                         -Durl="${nexusBaseUrl}/${targetRepo}" \\
                                         -Denforcer.skip=true
                                 """
                             }
 
-                            withCredentials([usernamePassword(credentialsId:'1ff6869d-4818-45ff-bbab-1c94a304cf3a', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                                withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a',
+                                                    usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_PASSWORD')]){                              
                                 sh """
-                                    git remote set-url origin 'http://\$USERNAME:\$PASSWORD@git.chassagne-scm.generixgroup.com/generix/legal-referential'
+                                    git remote set-url origin 'http://${GIT_USERNAME}:${GIT_PASSWORD}@git.chassagne-scm.generixgroup.com/generix/legal-referential'
                                     git tag -a ${artId}-${ver} -m 'Release Version ${ver}'
                                     git push origin ${artId}-${ver}
                                 """
