@@ -417,7 +417,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             // 10.3. check routingCode if exist and well related to siret in DB
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
                 Long fkRoutingCodeSiret = routingCodeService
-                    .findByRoutingCodeID(routingCodeValue)
+                    .findByRoutingCodeIDAndSiret(routingCodeValue, siretValue)
                     .orElseThrow(() ->
                         new AnnuaireException("Code de routage non trouvé", ENTITY_NAME, "routingCodeNotFound", Status.UNPROCESSABLE_ENTITY)
                     )

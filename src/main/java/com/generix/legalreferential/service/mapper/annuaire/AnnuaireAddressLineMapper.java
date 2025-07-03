@@ -87,11 +87,8 @@ public class AnnuaireAddressLineMapper {
     public AnnuaireAddressLineDTO addressLineToAnnuaireAddressLineDTOWithFields(AddressLine addressLine, List<String> fieldsToReturn) {
         AnnuaireAddressLineDTO addressLineDTO = this.elaborateAnnuaireAddressLineDTO(addressLine);
         processFieldsToNull(addressLineDTO, fieldsToReturn, AddressLineDtoFields.values(), null);
-        processFieldsToNull(
-            addressLineDTO.getCodeRoutage(),
-            fieldsToReturn,
-            AnnuaireCodeRoutageFields.values(),
-            () -> addressLineDTO.setCodeRoutage(null)
+        processFieldsToNull(addressLineDTO.getCodeRoutage(), fieldsToReturn, AnnuaireCodeRoutageFields.values(), () ->
+            addressLineDTO.setCodeRoutage(null)
         );
         processFieldsToNull(
             addressLineDTO.getEtablissement(),
@@ -108,11 +105,8 @@ public class AnnuaireAddressLineMapper {
             () -> addressLineDTO.setUniteLegale(null),
             SIREN
         );
-        processFieldsToNull(
-            addressLineDTO.getPlateforme(),
-            fieldsToReturn,
-            AnnuairePlatformFields.values(),
-            () -> addressLineDTO.setPlateforme(null)
+        processFieldsToNull(addressLineDTO.getPlateforme(), fieldsToReturn, AnnuairePlatformFields.values(), () ->
+            addressLineDTO.setPlateforme(null)
         );
         return addressLineDTO;
     }
@@ -124,8 +118,7 @@ public class AnnuaireAddressLineMapper {
         Runnable nullSetter,
         String... mandatoryFields
     ) {
-        List<String> fieldsToBeNull = Arrays
-            .stream(fieldEnum)
+        List<String> fieldsToBeNull = Arrays.stream(fieldEnum)
             .map(Enum::name)
             .filter(field -> !fieldsToReturn.contains(field))
             .collect(Collectors.toList());
@@ -244,7 +237,9 @@ public class AnnuaireAddressLineMapper {
         InformationAdressageDTO informationAnnuaire = annuaireAdressLineRequestBody.getInformationAdressage();
         if (informationAnnuaire.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
-                routingCodeService.findByRoutingCodeID(informationAnnuaire.getIdentifiantRoutage()).orElse(null)
+                routingCodeService
+                    .findByRoutingCodeIDAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
+                    .orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
             addressLineDTO.setFkAddressLineSiret(siretService.findLatestActiveSiret(informationAnnuaire.getSiret()).orElse(null));
@@ -291,7 +286,12 @@ public class AnnuaireAddressLineMapper {
         Flux14InformationAdressageDTO informationAdressageFlux14DTO = requestFlux14AdresseLigneDTO.getInformationsAdressage();
         if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
-                routingCodeService.findByRoutingCodeID(informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire()).orElse(null)
+                routingCodeService
+                    .findByRoutingCodeIDAndSiret(
+                        informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire(),
+                        informationAdressageFlux14DTO.getSiretDestinataire()
+                    )
+                    .orElse(null)
             );
         } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiret(
