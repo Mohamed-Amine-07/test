@@ -1,5 +1,19 @@
 package com.generix.legalreferential.service.impl;
 
+import static com.generix.legalreferential.shared.Constants.ADRESSE;
+import static com.generix.legalreferential.shared.Constants.B2G_LEGAL_ENGAGEMENT;
+import static com.generix.legalreferential.shared.Constants.B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
+import static com.generix.legalreferential.shared.Constants.B2G_MOA;
+import static com.generix.legalreferential.shared.Constants.B2G_MOA_ONLY;
+import static com.generix.legalreferential.shared.Constants.B2G_PAYMENT_STATUS;
+import static com.generix.legalreferential.shared.Constants.B2G_SERVICE_CODE;
+import static com.generix.legalreferential.shared.Constants.DENOMINATION;
+import static com.generix.legalreferential.shared.Constants.DIFFUSIBLE;
+import static com.generix.legalreferential.shared.Constants.ESTABLISHMENT_TYPE;
+import static com.generix.legalreferential.shared.Constants.SIREN_IN_SIRET;
+import static com.generix.legalreferential.shared.Constants.SIRET;
+import static com.generix.legalreferential.shared.Constants.STATUS;
+
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
@@ -24,9 +38,7 @@ import com.generix.legalreferential.service.mapper.SiretMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSiretMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestSiretMapper;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,20 +50,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
-
-import static com.generix.legalreferential.shared.Constants.ADRESSE;
-import static com.generix.legalreferential.shared.Constants.B2G_LEGAL_ENGAGEMENT;
-import static com.generix.legalreferential.shared.Constants.B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
-import static com.generix.legalreferential.shared.Constants.B2G_MOA;
-import static com.generix.legalreferential.shared.Constants.B2G_MOA_ONLY;
-import static com.generix.legalreferential.shared.Constants.B2G_PAYMENT_STATUS;
-import static com.generix.legalreferential.shared.Constants.B2G_SERVICE_CODE;
-import static com.generix.legalreferential.shared.Constants.DENOMINATION;
-import static com.generix.legalreferential.shared.Constants.DIFFUSIBLE;
-import static com.generix.legalreferential.shared.Constants.ESTABLISHMENT_TYPE;
-import static com.generix.legalreferential.shared.Constants.SIREN_IN_SIRET;
-import static com.generix.legalreferential.shared.Constants.SIRET;
-import static com.generix.legalreferential.shared.Constants.STATUS;
 
 /**
  * Service Implementation for managing {@link Siret}.
@@ -232,43 +230,43 @@ public class SiretServiceImpl implements SiretService {
         response.setNombre_total_resultats((long) results.size());
         return response;
     }
+
     public static String mapRequestFieldToEntityField(RequestTrisSiretChamp champ) {
         if (champ == null) {
             return null;
         }
 
         switch (champ) {
-        case siret:
-            return SIRET;
-        case siren:
-            return SIREN_IN_SIRET;
-        case denomination:
-            return DENOMINATION;
-        case typeEtablissement:
-            return ESTABLISHMENT_TYPE;
-        case adresse:
-            return ADRESSE;
-        case diffusible:
-            return DIFFUSIBLE;
-        case etatAdministratif:
-            return STATUS;
-        case moa:
-            return B2G_MOA;
-        case moaUniquement:
-            return B2G_MOA_ONLY;
-        case gestionStatutMiseEnPaiement:
-            return B2G_PAYMENT_STATUS;
-        case gestionEngagementJuridique:
-            return B2G_LEGAL_ENGAGEMENT;
-        case gestionEngagementJuridiqueOuService:
-            return B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
-        case gestionCodeService:
-            return B2G_SERVICE_CODE;
-        default:
-            return null;
+            case siret:
+                return SIRET;
+            case siren:
+                return SIREN_IN_SIRET;
+            case denomination:
+                return DENOMINATION;
+            case typeEtablissement:
+                return ESTABLISHMENT_TYPE;
+            case adresse:
+                return ADRESSE;
+            case diffusible:
+                return DIFFUSIBLE;
+            case etatAdministratif:
+                return STATUS;
+            case moa:
+                return B2G_MOA;
+            case moaUniquement:
+                return B2G_MOA_ONLY;
+            case gestionStatutMiseEnPaiement:
+                return B2G_PAYMENT_STATUS;
+            case gestionEngagementJuridique:
+                return B2G_LEGAL_ENGAGEMENT;
+            case gestionEngagementJuridiqueOuService:
+                return B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
+            case gestionCodeService:
+                return B2G_SERVICE_CODE;
+            default:
+                return null;
         }
     }
-
 
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {
@@ -294,17 +292,23 @@ public class SiretServiceImpl implements SiretService {
     }
 
     public void checkExistingSiret(SiretDTO siretDTO) {
-        Optional<SiretDTO> existingSiretDto = findBySiret(siretDTO.getSiret());
-        save(siretDTO);
+        Optional<SiretDTO> existingSiretOpt = findBySiret(siretDTO.getSiret());
 
-        existingSiretDto.ifPresent(existing -> {
-            updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
-            Siret existingSiret = siretMapper.toEntity(existing);
-            existingSiret.setPkAddressLines(null);
-            existingSiret.setPkRoutingCodes(null);
-            siretRepository.save(existingSiret);
-            delete(existingSiret.getInstanceID());
-        });
+        if (existingSiretOpt.isPresent()) {
+            SiretDTO existing = existingSiretOpt.get();
+            boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
+
+            if (isSameInstance) {
+                save(siretDTO);
+                updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
+            } else {
+                SiretDTO savedNew = save(siretDTO);
+                updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), savedNew);
+                delete(existing.getInstanceID());
+            }
+        } else {
+            save(siretDTO);
+        }
     }
 
     private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO) {
