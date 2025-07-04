@@ -627,20 +627,17 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
-        Optional<RoutingCodeDTO> existingRoutingCodeOpt =
-            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret());
-
-        if (existingRoutingCodeOpt.isPresent()) {
-            RoutingCodeDTO existing = existingRoutingCodeOpt.get();
-            boolean isSameInstance = Objects.equals(existing.getInstanceID(), routingCodeDTO.getInstanceID());
-
-            return isSameInstance
-                ? updateExistingRoutingCode(routingCodeDTO, existing, siretDTO)
-                : replaceRoutingCode(routingCodeDTO, existing, siretDTO);
-        } else {
-            routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
-            return save(routingCodeDTO);
-        }
+        return this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret())
+            .map(existing -> {
+                boolean isSameInstance = Objects.equals(existing.getInstanceID(), routingCodeDTO.getInstanceID());
+                return isSameInstance
+                    ? updateExistingRoutingCode(routingCodeDTO, existing, siretDTO)
+                    : replaceRoutingCode(routingCodeDTO, existing, siretDTO);
+            })
+            .orElseGet(() -> {
+                routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
+                return save(routingCodeDTO);
+            });
     }
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {

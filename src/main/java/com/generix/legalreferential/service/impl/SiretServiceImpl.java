@@ -292,23 +292,23 @@ public class SiretServiceImpl implements SiretService {
     }
 
     public void checkExistingSiret(SiretDTO siretDTO) {
-        Optional<SiretDTO> existingSiretOpt = findBySiret(siretDTO.getSiret());
-
-        if (existingSiretOpt.isPresent()) {
-            SiretDTO existing = existingSiretOpt.get();
-            boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
-
-            if (isSameInstance) {
+        findBySiret(siretDTO.getSiret())
+            .map(existing -> {
+                boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
+                if (isSameInstance) {
+                    save(siretDTO);
+                    updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
+                } else {
+                    SiretDTO savedNew = save(siretDTO);
+                    updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), savedNew);
+                    delete(existing.getInstanceID());
+                }
+                return null;
+            })
+            .orElseGet(() -> {
                 save(siretDTO);
-                updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
-            } else {
-                SiretDTO savedNew = save(siretDTO);
-                updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), savedNew);
-                delete(existing.getInstanceID());
-            }
-        } else {
-            save(siretDTO);
-        }
+                return null;
+            });
     }
 
     private void checkExisitingSiretWithInstanceID(RequestFlux14SiretDTO requestFlux14SiretDTO) {
