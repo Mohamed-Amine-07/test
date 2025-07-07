@@ -91,7 +91,13 @@ pipeline {
                             fi
                             mvn versions:set -DnewVersion=${params.VERSION} -DgenerateBackupFiles=false -Denforcer.skip=true
                             if git diff --quiet; then
-                                echo "No changes"
+                                if git ls-remote --heads origin "qualif/${branchVersion}" | grep -q "refs/heads/qualif/${branchVersion}"; then
+                                    echo "No changes"
+                                else
+                                    echo "Branch does not exist. Creating it..."
+                                    git checkout -b "qualif/${branchVersion}"
+                                    git push origin "qualif/${branchVersion}"
+                                fi
                             else
                                 git add pom.xml
                                 git commit -m "Update version to ${params.VERSION}"
