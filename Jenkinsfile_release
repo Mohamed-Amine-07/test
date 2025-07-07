@@ -92,7 +92,7 @@ pipeline {
                             mvn versions:set -DnewVersion=${params.VERSION} -DgenerateBackupFiles=false -Denforcer.skip=true
                             if git diff --quiet; then
                                 if git ls-remote --heads origin "qualif/${branchVersion}" | grep -q "refs/heads/qualif/${branchVersion}"; then
-                                    echo "No changes"
+                                    echo "No changes .."
                                 else
                                     echo "Branch does not exist. Creating it..."
                                     git checkout -b "qualif/${branchVersion}"
