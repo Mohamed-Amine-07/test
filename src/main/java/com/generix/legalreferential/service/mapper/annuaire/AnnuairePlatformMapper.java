@@ -23,9 +23,9 @@ public class AnnuairePlatformMapper {
         annuairePlatformDTO.setNomCommercialPlateforme(platform.getPlatformCommercialName());
         annuairePlatformDTO.setRaisonSocialePlateforme(platform.getPlatformCommercialName());
         annuairePlatformDTO.setStatutPlateforme(platform.getPlatformStatus());
-        String platformType = platform.getPlatformType().equals(PlatformType.NA.name()) ||
-            platform.getPlatformType().equals(PlatformType.AP.name()) ||
-            platform.getPlatformType().equals(PlatformType.CPRO.name())
+        String platformType = PlatformType.NA.name().equals(platform.getPlatformType()) ||
+            PlatformType.AP.name().equals(platform.getPlatformType()) ||
+            PlatformType.CPRO.name().equals(platform.getPlatformType())
             ? PlatformType.PPF.name()
             : platform.getPlatformType();
         annuairePlatformDTO.setTypePlateforme(platformType);
