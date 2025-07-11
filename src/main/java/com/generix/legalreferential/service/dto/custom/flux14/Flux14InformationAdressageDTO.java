@@ -23,17 +23,9 @@ public class Flux14InformationAdressageDTO implements Serializable {
     private String siretDestinataire;
 
     @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
-    @Pattern(
-        regexp = Patterns.REGEX_ALPHANUMERIC_EXTENDED,
-        message = "identifiantRoutage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
-    )
     private String identifiantRoutageDestinataire;
 
     @Size(max = 100, message = "suffixeAdressage doit contenir maximum 100 caractères")
-    @Pattern(
-        regexp = Patterns.REGEX_ALPHANUMERIC_EXTENDED,
-        message = "suffixeAdressage ne peut contenir que des chiffres, des lettres non accentuées (majuscules et minuscules), des espaces, des tirets (-) et des underscores (_)."
-    )
     private String suffixe;
 
     public Flux14InformationAdressageDTO() {}
