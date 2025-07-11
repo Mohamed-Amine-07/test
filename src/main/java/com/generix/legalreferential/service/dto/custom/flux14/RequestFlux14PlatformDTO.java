@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.validation.*;
@@ -26,9 +27,10 @@ public class RequestFlux14PlatformDTO {
     private String typePlateforme;
 
     @NotNull
-    @Pattern(regexp = "\\d{4}", message = "matricule plateforme must contain exactly 4 digits")
+    @Pattern(regexp = "\\d{4}", message = "matriculePlateforme doit être composé exactement de 4 chiffres")
     private String matriculePlateforme;
 
+    @Pattern(regexp = Patterns.SIREN, message = "siren doit contenir exactement 9 chiffres")
     private String sirenPlateforme;
 
     @NotNull
@@ -36,10 +38,11 @@ public class RequestFlux14PlatformDTO {
     private String raisonSociale;
 
     @NotNull
-    @Size(min = 1, max = 99)
+    @Size(min = 1, max = 100)
     private String appellationCommerciale;
 
     @NotNull
+    @Size(min = 1, max = 100)
     private String contactPlateforme;
 
     @DateFormatConstraintFlux14
