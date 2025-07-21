@@ -1,8 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import java.io.Serializable;
@@ -20,7 +19,7 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
     private Long idInstance;
     private Motif motif;
 
-    private Statut statut;
+    private StatutFlux14 statut;
 
     @Pattern(regexp = Patterns.SIRET, message = "siret doit contenir exactement 14 chiffres")
     private String siret;
@@ -62,11 +61,11 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
         this.motif = motif;
     }
 
-    public Statut getStatut() {
+    public StatutFlux14 getStatut() {
         return statut;
     }
 
-    public void setStatut(Statut statut) {
+    public void setStatut(StatutFlux14 statut) {
         this.statut = statut;
     }
 
