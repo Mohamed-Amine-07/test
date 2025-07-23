@@ -2,36 +2,25 @@ package com.generix.legalreferential.service.impl;
 
 import static com.generix.legalreferential.shared.Constants.ADDRESS_LINE;
 import static com.generix.legalreferential.shared.Constants.ADMINISTRATIVE_STATUS;
-import static com.generix.legalreferential.shared.Constants.IDENTIFIANT_ROUTAGE;
 import static com.generix.legalreferential.shared.Constants.LEGAL_ENGAGEMENT_MANAGEMENT;
 import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_ID;
 import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_LABEL;
 import static com.generix.legalreferential.shared.Constants.ROUTING_CODE_TYPE;
-import static com.generix.legalreferential.shared.Constants.SIREN;
 import static com.generix.legalreferential.shared.Constants.SIREN_ROOT;
 import static com.generix.legalreferential.shared.Constants.SIRET_PATH;
 import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.repository.RoutingCodeRepository;
-import com.generix.legalreferential.service.RoutingCodeService;
-import com.generix.legalreferential.service.SiretService;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
+import com.fasterxml.jackson.databind.*;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.repository.*;
+import com.generix.legalreferential.service.*;
+import com.generix.legalreferential.service.dto.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.RequestRoutingCodeTrisDTO;
+import com.generix.legalreferential.service.dto.custom.filter.*;
 import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireCodeRoutageResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireRoutingCodeResponse;
+import com.generix.legalreferential.service.dto.custom.request.*;
+import com.generix.legalreferential.service.dto.custom.response.*;
 import com.generix.legalreferential.service.dto.custom.specification.RoutingCodeSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.feignclient.Interfaces.PPFInterfaceRoutingCode;
@@ -43,19 +32,12 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -643,7 +625,25 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             updatedRoutingCodeDTO = routingCodeDTO;
         }
         updatedRoutingCodeDTO.setFkRoutingCodeSiret(siretDTO);
+        validateRequiredFields(updatedRoutingCodeDTO);
+
         return save(updatedRoutingCodeDTO);
+    }
+
+    private void validateRequiredFields(RoutingCodeDTO dto) {
+        List<String> missingFields = new ArrayList<>();
+
+        if (dto.getRoutingCodeID() == null) missingFields.add("identifiantRoutage");
+        if (dto.getStatus() == null) missingFields.add("statut");
+        if (dto.getRoutingCodeLabel() == null) missingFields.add("libelleCodeRoutage");
+        if (!missingFields.isEmpty()) {
+            throw new AnnuaireException(
+                "Missing required fields: " + String.join(", ", missingFields),
+                ENTITY_NAME,
+                "MissingFields",
+                Status.BAD_REQUEST
+            );
+        }
     }
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
