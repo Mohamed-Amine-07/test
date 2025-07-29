@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.service.dto.validation.AlphanumericExtendedConstraint;
 import com.generix.legalreferential.service.dto.validation.MatriculePlatformConstraint;
+import com.generix.legalreferential.service.dto.validation.NotBlankIfPresent;
 import com.generix.legalreferential.service.dto.validation.OnlyDigitsConstraint;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
@@ -21,13 +22,15 @@ public class InformationAdressageDTO implements Serializable {
     @OnlyDigitsConstraint(fieldName = "siret", length = 14)
     private String siret;
 
+    @NotBlankIfPresent(fieldName = "identifiantRoutage")
     @AlphanumericExtendedConstraint(fieldName = "identifiantRoutage", maxLength = 100)
     private String identifiantRoutage;
 
+    @NotBlankIfPresent(fieldName = "suffixeAdressage")
     @AlphanumericExtendedConstraint(fieldName = "suffixeAdressage", maxLength = 100)
     private String suffixeAdressage;
 
-    @MatriculePlatformConstraint(fieldName = "matriculePlateforme")
+    @MatriculePlatformConstraint
     @NotNull(message = "matriculePlateforme ne doit pas être null")
     private String matriculePlateforme;
 
