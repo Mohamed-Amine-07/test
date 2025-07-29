@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.annuaire;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.generix.legalreferential.config.Patterns;
 import jakarta.validation.constraints.Pattern;
@@ -7,6 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AnnuaireAdresseDTO implements Serializable {
 
     private static final long serialVersionUID = 4991097065818259035L;
@@ -93,14 +95,30 @@ public class AnnuaireAdresseDTO implements Serializable {
 
     @Override
     public String toString() {
-        return "AnnuaireAdresseDTO{" +
-            "ligneAdresse1='" + ligneAdresse1 + '\'' +
-            ", ligneAdresse2='" + ligneAdresse2 + '\'' +
-            ", ligneAdresse3='" + ligneAdresse3 + '\'' +
-            ", codePostal='" + codePostal + '\'' +
-            ", subDivisionPays='" + subDivisionPays + '\'' +
-            ", localite='" + localite + '\'' +
-            ", codePays='" + codePays + '\'' +
-            '}';
+        return (
+            "AnnuaireAdresseDTO{" +
+            "ligneAdresse1='" +
+            ligneAdresse1 +
+            '\'' +
+            ", ligneAdresse2='" +
+            ligneAdresse2 +
+            '\'' +
+            ", ligneAdresse3='" +
+            ligneAdresse3 +
+            '\'' +
+            ", codePostal='" +
+            codePostal +
+            '\'' +
+            ", subDivisionPays='" +
+            subDivisionPays +
+            '\'' +
+            ", localite='" +
+            localite +
+            '\'' +
+            ", codePays='" +
+            codePays +
+            '\'' +
+            '}'
+        );
     }
 }
