@@ -1,10 +1,7 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
-import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Pattern;
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -20,17 +17,15 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
     private Long idInstance;
     private Motif motif;
 
-    private Statut statut;
+    private StatutFlux14 statut;
 
-    @Pattern(regexp = Patterns.SIRET, message = "siret doit contenir exactement 14 chiffres")
     private String siret;
 
     private String identifiantRoutage;
 
     private String libelleCodeRoutage;
 
-    @Valid
-    private Flux14AdresseDTO adresse;
+    private AnnuaireAdresseDTO adresse;
 
     private Boolean gestionEngagementJuridique;
 
@@ -62,11 +57,11 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
         this.motif = motif;
     }
 
-    public Statut getStatut() {
+    public StatutFlux14 getStatut() {
         return statut;
     }
 
-    public void setStatut(Statut statut) {
+    public void setStatut(StatutFlux14 statut) {
         this.statut = statut;
     }
 
@@ -94,11 +89,11 @@ public class RequestFlux14RoutingCodeDTO implements Serializable {
         this.libelleCodeRoutage = libelleCodeRoutage;
     }
 
-    public Flux14AdresseDTO getAdresse() {
+    public AnnuaireAdresseDTO getAdresse() {
         return adresse;
     }
 
-    public void setAdresse(Flux14AdresseDTO adresse) {
+    public void setAdresse(AnnuaireAdresseDTO adresse) {
         this.adresse = adresse;
     }
 

@@ -62,7 +62,7 @@ public class RoutingCodeDTO implements Serializable {
     private String addressCountrySubdivision;
 
     @NotNull
-    @Size(max = 2)
+    @Size(max = 10)
     private String addressCountryCode;
 
     //@NotNull
