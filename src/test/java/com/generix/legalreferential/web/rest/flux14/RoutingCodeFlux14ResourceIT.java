@@ -8,8 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.RoutingCode;
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.*;
 import com.generix.legalreferential.repository.RoutingCodeRepository;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -40,6 +39,8 @@ class RoutingCodeFlux14ResourceIT {
     private static final String DEFAULT_ROUTING_CODE_LABEL = "Routing Label";
     private static final String DEFAULT_ROUTING_CODE_ID = "AAAAAAAAAA";
     private static final Statut DEFAULT_STATUS = Statut.A;
+    private static final StatutFlux14 DEFAULT_STATUS_Flux14 = StatutFlux14.A;
+
     private static final Motif DEFAULT_MOTIF = Motif.C;
 
     private static final String DEFAULT_ISSUER = "https://auth.staging.apps.generix.biz/auth/realms/legalreferential2";
@@ -73,7 +74,7 @@ class RoutingCodeFlux14ResourceIT {
         requestDTO.setLibelleCodeRoutage(DEFAULT_ROUTING_CODE_LABEL);
         requestDTO.setSiret(SiretFlux14ResourceIT.DEFAULT_SIRET);
         requestDTO.setMotif(DEFAULT_MOTIF);
-        requestDTO.setStatut(DEFAULT_STATUS);
+        requestDTO.setStatut(DEFAULT_STATUS_Flux14);
         return requestDTO;
     }
 

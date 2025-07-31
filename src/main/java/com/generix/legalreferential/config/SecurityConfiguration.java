@@ -54,7 +54,6 @@ public class SecurityConfiguration {
                 // prettier-ignore
                 authz
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                    .requestMatchers("/", "/index.html").permitAll()
                     .requestMatchers("/i18n/**").permitAll()
                     .requestMatchers("/swagger-ui/**").permitAll()
                     .requestMatchers("/api/authenticate").permitAll()
@@ -83,12 +82,7 @@ public class SecurityConfiguration {
 
     @Bean
     public TokenValidatorFilter tokenValidatorFilter() {
-        return new TokenValidatorFilter(
-            new JwtAuthenticationEntryPoint(),
-            urlBaseKeycloak,
-            delayCachetoken,
-            delayCacheCertsKeys
-        );
+        return new TokenValidatorFilter(new JwtAuthenticationEntryPoint(), urlBaseKeycloak, delayCachetoken, delayCacheCertsKeys);
     }
 
     @Bean

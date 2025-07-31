@@ -605,7 +605,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             case P:
                 return handleCreateOrUpdateRoutingCode(routingCodeDTO, siretDTO);
             case S:
-                handleRoutingCodeDeletion(routingCodeDTO);
+                handleRoutingCodeDeletion(routingCodeDTO, siret);
                 return null;
             default:
                 throw new AnnuaireException("Invalid Motif", "RoutingCode", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
@@ -643,17 +643,32 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             updatedRoutingCodeDTO = routingCodeDTO;
         }
         updatedRoutingCodeDTO.setFkRoutingCodeSiret(siretDTO);
+        validateRequiredFields(updatedRoutingCodeDTO);
+
         return save(updatedRoutingCodeDTO);
     }
 
-    private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
-        this.findByRoutingCodeIDAndSiret(
-                routingCodeDTO.getRoutingCodeID(),
-                routingCodeDTO.getFkRoutingCodeSiret().getSiret()
-            ).ifPresentOrElse(
+    private void validateRequiredFields(RoutingCodeDTO dto) {
+        List<String> missingFields = new ArrayList<>();
+
+        if (dto.getRoutingCodeID() == null) missingFields.add("identifiantRoutage");
+        if (dto.getStatus() == null) missingFields.add("statut");
+        if (dto.getRoutingCodeLabel() == null) missingFields.add("libelleCodeRoutage");
+        if (!missingFields.isEmpty()) {
+            throw new AnnuaireException(
+                "Missing required fields: " + String.join(", ", missingFields),
+                ENTITY_NAME,
+                "MissingFields",
+                Status.BAD_REQUEST
+            );
+        }
+    }
+
+    private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO, String siret) {
+        this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siret).ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
                 () -> {
-                    throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);
+                    throw new AnnuaireException("NOT FOUND RoutingCode", "RoutingCode", "notFoundRoutingCode", Status.NOT_FOUND);
                 }
             );
     }
