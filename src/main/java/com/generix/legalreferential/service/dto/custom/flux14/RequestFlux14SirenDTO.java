@@ -1,5 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import jakarta.validation.constraints.NotNull;
@@ -19,7 +20,7 @@ public class RequestFlux14SirenDTO implements Serializable {
     private Long idInstance;
 
     @NotNull
-    @Pattern(regexp = "\\d{9}", message = "Siren must contain exactly 9 digits")
+    @Pattern(regexp = Patterns.SIREN, message = "siren doit contenir exactement 9 chiffres")
     private String siren;
 
     @NotNull

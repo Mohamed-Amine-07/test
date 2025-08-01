@@ -57,7 +57,7 @@ public class Patterns {
      * Exemple de valeurs valides : "1234", "5678"
      * Exemple de valeurs non valides : "9999", "0000", "12", "12345", "abcd"
      */
-    public static final String REGEX_MATRICULE_PLATEFORME = "^\\d{4}$";
+    public static final String REGEX_MATRICULE_PLATEFORME = "^(?!0000$)(?!9999$)\\d{4}$";
 
     /**
      * Format de date utilisé pour valider les dates au format "yyyy-MM-dd".

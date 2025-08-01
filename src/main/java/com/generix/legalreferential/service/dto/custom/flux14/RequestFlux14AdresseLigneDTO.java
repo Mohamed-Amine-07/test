@@ -1,13 +1,13 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -35,10 +35,7 @@ public class RequestFlux14AdresseLigneDTO implements Serializable {
     @Valid
     private Flux14InformationAdressageDTO informationsAdressage;
 
-    @Pattern(
-        regexp = Patterns.REGEX_MATRICULE_PLATEFORME,
-        message = "matriculePlateforme doit être composé exactement de 4 chiffres et ne peut pas avoir la valeur 9999 ou 0000."
-    )
+    @Pattern(regexp = "^\\d{4}$", message = "matriculePlateforme doit être composé exactement de 4 chiffres")
     @NotNull(message = "matriculePlateforme ne doit pas être null")
     private String matriculePlateforme;
 
