@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
 import com.generix.legalreferential.domain.Platform;
+import com.generix.legalreferential.domain.enumeration.PlatformType;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuairePlatformDTO;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,12 @@ public class AnnuairePlatformMapper {
         annuairePlatformDTO.setNomCommercialPlateforme(platform.getPlatformCommercialName());
         annuairePlatformDTO.setRaisonSocialePlateforme(platform.getPlatformCommercialName());
         annuairePlatformDTO.setStatutPlateforme(platform.getPlatformStatus());
-        annuairePlatformDTO.setTypePlateforme(platform.getPlatformType());
+        String platformType = PlatformType.NA.name().equals(platform.getPlatformType()) ||
+            PlatformType.AP.name().equals(platform.getPlatformType()) ||
+            PlatformType.CPRO.name().equals(platform.getPlatformType())
+            ? PlatformType.PPF.name()
+            : platform.getPlatformType();
+        annuairePlatformDTO.setTypePlateforme(platformType);
         return annuairePlatformDTO;
     }
 }
