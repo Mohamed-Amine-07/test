@@ -31,29 +31,40 @@ public class AnnuaireRoutingCodeMapper {
     }
 
     public RoutingCodeDTO AnnuaireCodeRoutageRequestToDto(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest) {
-        if (null != annuaireCodeRoutageRequest) {
-            RoutingCodeDTO routingCode = new RoutingCodeDTO();
-
-            routingCode.setRoutingCodeID(annuaireCodeRoutageRequest.getIdentifiantRoutage());
-            routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif());
-            routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage());
-            routingCode.setAddressLine1(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1());
-            routingCode.setAddressLine2(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2());
-            routingCode.setAddressLine3(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3());
-            routingCode.setAddressCountryCode(annuaireCodeRoutageRequest.getAdresse().getCodePays());
-            routingCode.setAddressPostalCode(annuaireCodeRoutageRequest.getAdresse().getCodePostal());
-            routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage());
-            routingCode.setAddressCountrySubdivision(annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays());
-            routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse().getLocalite());
-            routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
-            routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
-            routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null));
-
-            return routingCode;
-        } else {
+        if (annuaireCodeRoutageRequest == null) {
             return null;
         }
+
+        RoutingCodeDTO routingCode = new RoutingCodeDTO();
+
+        routingCode.setRoutingCodeID(annuaireCodeRoutageRequest.getIdentifiantRoutage());
+        routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif());
+        routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage());
+        routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage());
+        routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
+
+        if (annuaireCodeRoutageRequest.getEtatAdministratif() != null) {
+            routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
+        }
+
+        routingCode.setFkRoutingCodeSiret(
+            siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null)
+        );
+
+        AnnuaireAdresseDTO adresse = annuaireCodeRoutageRequest.getAdresse();
+        if (adresse != null) {
+            routingCode.setAddressLine1(adresse.getLigneAdresse1());
+            routingCode.setAddressLine2(adresse.getLigneAdresse2());
+            routingCode.setAddressLine3(adresse.getLigneAdresse3());
+            routingCode.setAddressCountryCode(adresse.getCodePays());
+            routingCode.setAddressPostalCode(adresse.getCodePostal());
+            routingCode.setAddressCountrySubdivision(adresse.getSubDivisionPays());
+            routingCode.setAddressCity(adresse.getLocalite());
+        }
+
+        return routingCode;
     }
+
 
     public RoutingCodeDTO AnnuaireCodeRoutageUpdateRequestToDto(
         RoutingCode existingRoutingCode,
