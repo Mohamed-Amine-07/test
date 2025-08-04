@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <changeSet id="20250708093615" author="sofiene">
+    <modifyDataType
+      tableName="siret"
+      columnName="diffusible"
+      newDataType="varchar(5)"/>
+
+    <update tableName="siret">
+      <column name="diffusible" value="P"/>
+      <where>diffusible = 'false'</where>
+    </update>
+
+    <update tableName="siret">
+      <column name="diffusible" value="O"/>
+      <where>diffusible = 'true'</where>
+    </update>
+
+    <modifyDataType
+      tableName="siret"
+      columnName="diffusible"
+      newDataType="varchar(1)"/>
+  </changeSet>
+
+</databaseChangeLog>

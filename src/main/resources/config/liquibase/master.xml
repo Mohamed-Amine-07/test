@@ -88,4 +88,5 @@
   <include file="/config/liquibase/changelog/20250604150912_remove_constraints_from_platform.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250612110500_increase_field_lengths.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250625142800_change_platforme_type_to_string.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250708093615_update_diffusible_column_type.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
