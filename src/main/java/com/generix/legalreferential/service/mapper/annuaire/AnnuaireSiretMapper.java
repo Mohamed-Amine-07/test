@@ -1,11 +1,8 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSirenWithOutSirenDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithSirenDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSiretWithoutSiren;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
+import com.generix.legalreferential.service.dto.custom.annuaire.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireMoaFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFields;
 import com.generix.legalreferential.service.dto.custom.enumeration.SirenInclureInSiret;
@@ -16,12 +13,30 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AnnuaireSiretMapper {
 
+    private final Logger log = LoggerFactory.getLogger(AnnuaireSiretMapper.class);
+
     private static final String TECHNICAL_ERROR = "Technical error; contact your system administrator";
+
+    private StatutDiffusion mapDiffusibleForApi(Siret siret) {
+        StatutDiffusion original = siret.getDiffusible();
+
+        if (original == StatutDiffusion.M) {
+            log.info(
+                "Transformation de 'diffusible' : valeur en base = 'M', valeur retournée via API = 'P' (idInstance = {})",
+                siret.getInstanceID()
+            );
+            return StatutDiffusion.P;
+        }
+
+        return original;
+    }
 
     public AnnuaireSiretResponse siretToAnnuaireSiretDTO(Siret siret) {
         if (null != siret) {
@@ -41,18 +56,15 @@ public class AnnuaireSiretMapper {
 
     public AnnuaireSiretResponse siretToAnnuaireSiretDTO(Siret siret, List<String> fieldToReturn) {
         AnnuaireSiretResponse siretDTO = this.siretToAnnuaireSiretDTO(siret);
-        List<String> lstfieldsToBeNull = Arrays
-            .stream(AnnuaireSiretFields.values())
+        List<String> lstfieldsToBeNull = Arrays.stream(AnnuaireSiretFields.values())
             .map(Object::toString)
             .filter(el -> !fieldToReturn.contains(el))
             .collect(Collectors.toList());
         setNullFieldsSiret(siretDTO, lstfieldsToBeNull);
-        lstfieldsToBeNull =
-            Arrays
-                .stream(AnnuaireMoaFields.values())
-                .map(Object::toString)
-                .filter(el -> !fieldToReturn.contains(el))
-                .collect(Collectors.toList());
+        lstfieldsToBeNull = Arrays.stream(AnnuaireMoaFields.values())
+            .map(Object::toString)
+            .filter(el -> !fieldToReturn.contains(el))
+            .collect(Collectors.toList());
 
         if (lstfieldsToBeNull.size() == AnnuaireMoaFields.values().length) {
             siretDTO.setDonneesB2gComplementaires(null);
@@ -68,18 +80,15 @@ public class AnnuaireSiretMapper {
             return null;
         } else {
             AnnuaireSiretWithSirenDTO siretWithSirenDTO = this.elaborateAnnuaireSiretWithSirenDTOWithHistorisation(siret);
-            List<String> lstfieldsToBeNull = Arrays
-                .stream(AnnuaireSiretFields.values())
+            List<String> lstfieldsToBeNull = Arrays.stream(AnnuaireSiretFields.values())
                 .map(Object::toString)
                 .filter(el -> !fieldToReturn.contains(el))
                 .collect(Collectors.toList());
             setNullFieldsSiret(siretWithSirenDTO, lstfieldsToBeNull);
-            lstfieldsToBeNull =
-                Arrays
-                    .stream(AnnuaireMoaFields.values())
-                    .map(Object::toString)
-                    .filter(el -> !fieldToReturn.contains(el))
-                    .collect(Collectors.toList());
+            lstfieldsToBeNull = Arrays.stream(AnnuaireMoaFields.values())
+                .map(Object::toString)
+                .filter(el -> !fieldToReturn.contains(el))
+                .collect(Collectors.toList());
 
             if (lstfieldsToBeNull.size() == AnnuaireMoaFields.values().length) {
                 siretWithSirenDTO.setDonneesB2gComplementaires(null);
@@ -91,12 +100,10 @@ public class AnnuaireSiretMapper {
                 inclure = new ArrayList<>();
             }
             List<String> finalInclure = inclure;
-            lstfieldsToBeNull =
-                Arrays
-                    .stream(SirenInclureInSiret.values())
-                    .map(Object::toString)
-                    .filter(el -> !finalInclure.contains(el))
-                    .collect(Collectors.toList());
+            lstfieldsToBeNull = Arrays.stream(SirenInclureInSiret.values())
+                .map(Object::toString)
+                .filter(el -> !finalInclure.contains(el))
+                .collect(Collectors.toList());
             if (lstfieldsToBeNull.size() == SirenInclureInSiret.values().length) {
                 siretWithSirenDTO.setUniteLegale(null);
             }
@@ -144,7 +151,7 @@ public class AnnuaireSiretMapper {
         annuaireSiretDTO.setSiren(siret.getFkSiretSiren().getSiren());
         annuaireSiretDTO.setDenomination(siret.getDenomination());
         annuaireSiretDTO.setTypeEtablissement(siret.getEstablishmentType());
-        annuaireSiretDTO.setDiffusible(Boolean.TRUE.equals(siret.getDiffusible()) ? "1" : "0");
+        annuaireSiretDTO.setDiffusible(this.mapDiffusibleForApi(siret));
         annuaireSiretDTO.setEtatAdministratif(siret.getStatus());
 
         AnnuaireAdresseDTO annuaireAdresseDTO = new AnnuaireAdresseDTO();
@@ -176,23 +183,20 @@ public class AnnuaireSiretMapper {
 
     public AnnuaireSiretResponse elaborateAnnuaireSiretDTOWithoutHistorisation(Siret siret) {
         if (null != siret) {
-            AnnuaireSiretResponse annuaireSiretDTO =
-                elaborateAnnuaireSiretDTO(siret);
+            AnnuaireSiretResponse annuaireSiretDTO = elaborateAnnuaireSiretDTO(siret);
             annuaireSiretDTO.setHistorisation(null);
             return annuaireSiretDTO;
-        }
-
-        else {
+        } else {
             return null;
         }
     }
+
     public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTOWithHistorisation(Siret siret) {
-        AnnuaireSiretWithSirenDTO  annuaireSiretDTO =
-            elaborateAnnuaireSiretWithSirenDTO(siret);
+        AnnuaireSiretWithSirenDTO annuaireSiretDTO = elaborateAnnuaireSiretWithSirenDTO(siret);
         HistorisationResponse historisation = new HistorisationResponse();
         historisation.setIdInstance(siret.getInstanceID());
         annuaireSiretDTO.setHistorisation(historisation);
-    return annuaireSiretDTO;
+        return annuaireSiretDTO;
     }
 
     public AnnuaireSiretWithSirenDTO elaborateAnnuaireSiretWithSirenDTO(Siret siret) {
@@ -202,7 +206,7 @@ public class AnnuaireSiretMapper {
         annuaireSiretDTO.setSiren(siret.getFkSiretSiren().getSiren());
         annuaireSiretDTO.setDenomination(siret.getDenomination());
         annuaireSiretDTO.setTypeEtablissement(siret.getEstablishmentType());
-        annuaireSiretDTO.setDiffusible(Boolean.TRUE.equals(siret.getDiffusible()) ? "1" : "0");
+        annuaireSiretDTO.setDiffusible(mapDiffusibleForApi(siret));
         annuaireSiretDTO.setEtatAdministratif(siret.getStatus());
 
         AnnuaireAdresseDTO annuaireAdresseDTO = new AnnuaireAdresseDTO();
@@ -234,7 +238,6 @@ public class AnnuaireSiretMapper {
         return annuaireSiretDTO;
     }
 
-
     AnnuaireSiretWithoutSiren elaborateAnnuaireSiretWithoutSirenDTO(Siret siret) {
         AnnuaireSiretWithoutSiren annuaireSiretWithoutSiren = new AnnuaireSiretWithoutSiren();
 
@@ -242,7 +245,7 @@ public class AnnuaireSiretMapper {
         annuaireSiretWithoutSiren.setSiren(siret.getFkSiretSiren().getSiren());
         annuaireSiretWithoutSiren.setDenomination(siret.getDenomination());
         annuaireSiretWithoutSiren.setEstablishmentType(siret.getEstablishmentType());
-        annuaireSiretWithoutSiren.setDiffusible(Boolean.TRUE.equals(siret.getDiffusible()) ? "1" : "0");
+        annuaireSiretWithoutSiren.setDiffusible(mapDiffusibleForApi(siret));
         annuaireSiretWithoutSiren.setEtatAdministratif(siret.getStatus());
 
         AnnuaireAdresseDTO annuaireAdresseDTO = new AnnuaireAdresseDTO();

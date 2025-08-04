@@ -2,6 +2,8 @@ package com.generix.legalreferential.service.criteria;
 
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.core.annotations.ParameterObject;
@@ -28,6 +30,7 @@ public class SiretCriteria implements Serializable, Criteria {
      */
     public static class StatutFilter extends Filter<Statut> {
 
+        @Serial
         private static final long serialVersionUID = 2718190215318347954L;
 
         public StatutFilter() {}
@@ -47,6 +50,7 @@ public class SiretCriteria implements Serializable, Criteria {
      */
     public static class EstablishmentTypeFilter extends Filter<EstablishmentType> {
 
+        @Serial
         private static final long serialVersionUID = 1479308521440440058L;
 
         public EstablishmentTypeFilter() {}
@@ -61,6 +65,27 @@ public class SiretCriteria implements Serializable, Criteria {
         }
     }
 
+    /**
+     * Class for filtering StatutDiffusion
+     */
+    public static class StatutDiffusionFilter extends Filter<StatutDiffusion> {
+
+        @Serial
+        private static final long serialVersionUID = 5048571428719778721L;
+
+        public StatutDiffusionFilter() {}
+
+        public StatutDiffusionFilter(StatutDiffusionFilter filter) {
+            super(filter);
+        }
+
+        @Override
+        public StatutDiffusionFilter copy() {
+            return new StatutDiffusionFilter(this);
+        }
+    }
+
+    @Serial
     private static final long serialVersionUID = 6162135599268699923L;
 
     private LongFilter instanceID;
@@ -99,7 +124,7 @@ public class SiretCriteria implements Serializable, Criteria {
 
     private BooleanFilter b2gServiceCodeManagement;
 
-    private BooleanFilter diffusible;
+    private StatutDiffusionFilter diffusible;
 
     private StringFilter addressPostalCode;
 
@@ -130,8 +155,9 @@ public class SiretCriteria implements Serializable, Criteria {
         this.b2gMoaOnly = other.b2gMoaOnly == null ? null : other.b2gMoaOnly.copy();
         this.b2gPaymentStatusManagement = other.b2gPaymentStatusManagement == null ? null : other.b2gPaymentStatusManagement.copy();
         this.b2gLegalEngagementManagement = other.b2gLegalEngagementManagement == null ? null : other.b2gLegalEngagementManagement.copy();
-        this.b2gLegalOrServiceEngagementManagement =
-            other.b2gLegalOrServiceEngagementManagement == null ? null : other.b2gLegalOrServiceEngagementManagement.copy();
+        this.b2gLegalOrServiceEngagementManagement = other.b2gLegalOrServiceEngagementManagement == null
+            ? null
+            : other.b2gLegalOrServiceEngagementManagement.copy();
         this.b2gServiceCodeManagement = other.b2gServiceCodeManagement == null ? null : other.b2gServiceCodeManagement.copy();
         this.diffusible = other.diffusible == null ? null : other.diffusible.copy();
         this.addressPostalCode = other.addressPostalCode == null ? null : other.addressPostalCode.copy();
@@ -416,18 +442,18 @@ public class SiretCriteria implements Serializable, Criteria {
         this.b2gServiceCodeManagement = b2gServiceCodeManagement;
     }
 
-    public BooleanFilter getDiffusible() {
+    public StatutDiffusionFilter getDiffusible() {
         return this.diffusible;
     }
 
-    public BooleanFilter diffusible() {
+    public StatutDiffusionFilter diffusible() {
         if (this.diffusible == null) {
-            this.diffusible = new BooleanFilter();
+            this.diffusible = new StatutDiffusionFilter();
         }
         return this.diffusible;
     }
 
-    public void setDiffusible(BooleanFilter diffusible) {
+    public void setDiffusible(StatutDiffusionFilter diffusible) {
         this.diffusible = diffusible;
     }
 

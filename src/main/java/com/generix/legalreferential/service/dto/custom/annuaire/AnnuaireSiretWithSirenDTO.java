@@ -2,6 +2,7 @@ package com.generix.legalreferential.service.dto.custom.annuaire;
 
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -31,7 +32,7 @@ public class AnnuaireSiretWithSirenDTO extends AnnuaireSiretResponse implements 
 
     @NotNull
     @Size(max = 1)
-    private String diffusible;
+    private StatutDiffusion diffusible;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -50,7 +51,7 @@ public class AnnuaireSiretWithSirenDTO extends AnnuaireSiretResponse implements 
         String siren,
         String denomination,
         EstablishmentType establishmentType,
-        String diffusible,
+        StatutDiffusion diffusible,
         Statut etatAdministratif,
         AnnuaireAdresseDTO adresse,
         AnnuaireDonneesB2gDTO donneesB2gComplementaires,
@@ -108,12 +109,12 @@ public class AnnuaireSiretWithSirenDTO extends AnnuaireSiretResponse implements 
     }
 
     @Override
-    public String getDiffusible() {
+    public StatutDiffusion getDiffusible() {
         return this.diffusible;
     }
 
     @Override
-    public void setDiffusible(String diffusible) {
+    public void setDiffusible(StatutDiffusion diffusible) {
         this.diffusible = diffusible;
     }
 

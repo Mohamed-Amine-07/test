@@ -2,6 +2,7 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
@@ -64,7 +65,7 @@ public class SiretDTO implements Serializable {
     private Boolean b2gServiceCodeManagement;
 
     //@NotNull
-    private Boolean diffusible;
+    private StatutDiffusion diffusible;
 
     @Size(min = 2, max = 5)
     private String addressPostalCode;
@@ -215,11 +216,11 @@ public class SiretDTO implements Serializable {
         this.b2gServiceCodeManagement = b2gServiceCodeManagement;
     }
 
-    public Boolean getDiffusible() {
+    public StatutDiffusion getDiffusible() {
         return this.diffusible;
     }
 
-    public void setDiffusible(Boolean diffusible) {
+    public void setDiffusible(StatutDiffusion diffusible) {
         this.diffusible = diffusible;
     }
 

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
 import jakarta.persistence.EnumType;
@@ -35,7 +36,7 @@ public class AnnuaireSiretResponse implements Serializable {
 
     //@NotNull
     @Size(max = 1)
-    private String diffusible;
+    private StatutDiffusion diffusible;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -79,11 +80,11 @@ public class AnnuaireSiretResponse implements Serializable {
         this.typeEtablissement = typeEtablissement;
     }
 
-    public String getDiffusible() {
+    public StatutDiffusion getDiffusible() {
         return this.diffusible;
     }
 
-    public void setDiffusible(String diffusible) {
+    public void setDiffusible(StatutDiffusion diffusible) {
         this.diffusible = diffusible;
     }
 
