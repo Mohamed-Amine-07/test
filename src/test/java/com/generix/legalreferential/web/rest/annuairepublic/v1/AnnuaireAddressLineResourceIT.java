@@ -69,7 +69,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("sirenIsMandatory", exception.getTitle());
+        assertEquals("SIREN_IS_MANDATORY", exception.getTitle());
     }
 
     @Test
@@ -87,7 +87,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("matriculePlateformeIsMandatory", exception.getTitle());
+        assertEquals("PLATFORM_MATRICULE_IS_MANDATORY", exception.getTitle());
     }
 
     @Test
@@ -113,7 +113,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("sirenNotFound", exception.getTitle());
+        assertEquals("SIREN_NOT_FOUND", exception.getTitle());
     }
 
     @Test
@@ -136,7 +136,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("suffixeSiretExclusivity", exception.getTitle());
+        assertEquals("SUFFIXE_SIRET_MUTUALLY_EXCLUSIVE", exception.getTitle());
     }
 
     @Test
@@ -169,7 +169,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("routingCodeWithoutSiret", exception.getTitle());
+        assertEquals("ROUTING_CODE_WITHOUT_SIRET", exception.getTitle());
     }
 
     @Test
@@ -201,7 +201,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("dateDebutGreaterorEqualsThenToday", exception.getTitle());
+        assertEquals("INVALID_EFFECT_PERIOD", exception.getTitle());
     }
 
     @Test
@@ -261,7 +261,7 @@ public class AnnuaireAddressLineResourceIT {
                 false
             )
         );
-        assertEquals("notUniqueAddressLine", exception.getTitle());
+        assertEquals("ADDRESS_LINE_NOT_UNIQUE", exception.getTitle());
     }
 
     @Test
@@ -289,7 +289,7 @@ public class AnnuaireAddressLineResourceIT {
             () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance)
         );
 
-        assertEquals("AddressLinenotFound: Annuaire Adresse Line not found for id-instance: " + idInstance, exception.getMessage());
+        assertEquals("ADDRESS_LINE_NOT_FOUND", exception.getTitle());
     }
 
     @Test
@@ -303,6 +303,6 @@ public class AnnuaireAddressLineResourceIT {
 
         var exception = assertThrows(AnnuaireException.class, () -> addressLineServiceImpl.deleteAnnuaireAddresseLine("FR", idInstance));
 
-        assertEquals("Suppression_impossible: Impossible de supprimer une ligne d'adresse déjà commencée", exception.getMessage());
+        assertEquals("DELETION_NOT_ALLOWED_ALREADY_EFFECTIVE", exception.getTitle());
     }
 }

@@ -31,327 +31,453 @@ import org.springframework.web.context.request.NativeWebRequest;
 @Tag(
     name = "Siren",
     description = "Entreprise par numéro de Siren",
-    extensions = @Extension(
-        name = "x-order",
-        properties = @ExtensionProperty(name = "position", value = "1")
-    )
+    extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "1"))
 )
 @RequestMapping("/ppf/annuaire-public/v2/siren")
 public interface SirenApi {
+    default Optional<NativeWebRequest> getRequest() {
+        return Optional.empty();
+    }
 
-  default Optional<NativeWebRequest> getRequest() {
-    return Optional.empty();
-  }
+    /**
+     * POST /siren/recherche : Rechercher un siren (unité légale)
+     * Recherche multi-critères d’entreprises.
+     *
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param searchSiren  (optional)
+     * @return Retourne une entreprise ou plusieurs. (status code 200)
+     *         or Requête traitée avec succès mais pas d&#39;information à renvoyer. (status code 204)
+     *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "sirenRecherchePost",
+        summary = "Rechercher un siren (unité légale)",
+        tags = { "Siren" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne une entreprise ou plusieurs.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenRecherchePost200Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "204",
+                description = "Requête traitée avec succès mais pas d'information à renvoyer.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenRecherchePost200Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = @ExampleObject(
+                        value = "{ \"type\": \"/chemin/url-de-reference\", \"titre\": \"Le titre de l’erreur\", \"statut\": 599, \"detail\": \"La description de l’erreur\", \"instance\": \"/chemin/url-de-reference#instance-du-contexte\" }"
+                    )
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @RequestMapping(method = RequestMethod.POST, value = "/recherche", produces = "application/json", consumes = "application/json")
+    default ResponseEntity<SirenRecherchePost200Response> sirenRecherchePost(
+        @Parameter(description = "Indique la langue dans laquelle la ressource est demandée.") @RequestHeader(
+            value = "Accept-Language",
+            required = false,
+            defaultValue = "fr"
+        ) String acceptLanguage,
+        @Parameter(description = "") @Valid @RequestBody(required = false) SearchSiren searchSiren
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"nombre_total_resultats\" : 1500, \"resultats\" : [ { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }, { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } ], \"recherche\" : { \"champs\" : [ \"siren\", \"raisonSociale\", \"typeEntite\", \"etatAdministratif\", \"creePar\", \"masque\", \"idInstance\" ], \"ignorer\" : 20, \"filtres\" : { \"typeEntite\" : { \"op\" : \"strict\", \"valeur\" : \"Publique\" }, \"siren\" : { \"op\" : \"contient\", \"valeur\" : \"702042755\" }, \"historisation\" : { \"modeAudit\" : { \"op\" : \"strict\", \"valeur\" : true }, \"dateObservation\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"dateFinRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-02-01T00:00:00.000+00:00\" }, \"dateDebutRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"creePar\" : { \"op\" : \"contient\", \"valeur\" : \"duponta\" } }, \"raisonSociale\" : { \"op\" : \"contient\", \"valeur\" : \"Boulangerie Pascale\" }, \"etatAdministratif\" : { \"op\" : \"strict\", \"valeur\" : \"A\" } }, \"limite\" : 50, \"tris\" : [ { \"champ\" : \"siren\", \"ordre\" : \"ascendant\" }, { \"champ\" : \"etatAdministratif\", \"ordre\" : \"descendant\" } ] } }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-  /**
-   * POST /siren/recherche : Rechercher un siren (unité légale)
-   * Recherche multi-critères d’entreprises.
-   *
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param searchSiren  (optional)
-   * @return Retourne une entreprise ou plusieurs. (status code 200)
-   *         or Requête traitée avec succès mais pas d&#39;information à renvoyer. (status code 204)
-   *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "sirenRecherchePost",
-      summary = "Rechercher un siren (unité légale)",
-      tags = {"Siren"},
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = {"fr", "en"}
-              )
-          )
-      },
-      responses = {
-          @ApiResponse(
-              responseCode = "200",
-              description = "Retourne une entreprise ou plusieurs.",
-              content = @Content(
-                  mediaType = "application/json",
-                  schema = @Schema(implementation = SirenRecherchePost200Response.class)
-              )
-          ),
-          @ApiResponse(responseCode = "204", description = "Requête traitée avec succès mais pas d'information à renvoyer.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "206", description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.", content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenRecherchePost200Response.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(
-                  mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = @ExampleObject(
-                      value = "{ \"type\": \"/chemin/url-de-reference\", \"titre\": \"Le titre de l’erreur\", \"statut\": 599, \"detail\": \"La description de l’erreur\", \"instance\": \"/chemin/url-de-reference#instance-du-contexte\" }"
-                  )
-              )
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @RequestMapping(method = RequestMethod.POST, value = "/recherche", produces = "application/json", consumes = "application/json")
-  default ResponseEntity<SirenRecherchePost200Response> sirenRecherchePost(
-      @Parameter(description = "Indique la langue dans laquelle la ressource est demandée.")
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @Parameter(description = "")
-      @Valid @RequestBody(required = false) SearchSiren searchSiren
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"nombre_total_resultats\" : 1500, \"resultats\" : [ { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }, { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } ], \"recherche\" : { \"champs\" : [ \"siren\", \"raisonSociale\", \"typeEntite\", \"etatAdministratif\", \"creePar\", \"masque\", \"idInstance\" ], \"ignorer\" : 20, \"filtres\" : { \"typeEntite\" : { \"op\" : \"strict\", \"valeur\" : \"Publique\" }, \"siren\" : { \"op\" : \"contient\", \"valeur\" : \"702042755\" }, \"historisation\" : { \"modeAudit\" : { \"op\" : \"strict\", \"valeur\" : true }, \"dateObservation\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"dateFinRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-02-01T00:00:00.000+00:00\" }, \"dateDebutRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"creePar\" : { \"op\" : \"contient\", \"valeur\" : \"duponta\" } }, \"raisonSociale\" : { \"op\" : \"contient\", \"valeur\" : \"Boulangerie Pascale\" }, \"etatAdministratif\" : { \"op\" : \"strict\", \"valeur\" : \"A\" } }, \"limite\" : 50, \"tris\" : [ { \"champ\" : \"siren\", \"ordre\" : \"ascendant\" }, { \"champ\" : \"etatAdministratif\", \"ordre\" : \"descendant\" } ] } }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-  }
+    /**
+     * GET /siren/code-insee:{siren} : Consulter un siren (unité légale) par SIREN
+     * Retourne le détail d’une entreprise (unité légale) identifiée par le SIREN passé en paramètre.
+     *
+     * @param siren Correspond au numéro SIREN d’une unité légale. (required)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param dateObservation Lorsque la date d&#39;observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu&#39;elle ne l&#39;est pas, ce sont les informations en vigueur à la date courante. (optional)
+     * @param champs Champs de la ressource Siren. (optional)
+     * @return Retourne une entreprise. (status code 200)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "sirenCodeInseesirenGet",
+        summary = "Consulter un siren (unité légale) par SIREN",
+        tags = { "Siren" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne une entreprise.",
+                content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = UniteLegalePayloadHisto.class),
+                    examples = @ExampleObject(
+                        value = "{ \"siren\": \"702042755\", \"raisonSociale\": \"Boulangerie Pascale\", \"etatAdministratif\": \"A\", \"diffusible\": \"O\" }"
+                    )
+                )
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = @ExampleObject(
+                        value = "{ \"type\": \"/chemin/url-de-reference\", \"titre\": \"Le titre de l’erreur\", \"statut\": 599, \"detail\": \"La description de l’erreur\", \"instance\": \"/chemin/url-de-reference#instance-du-contexte\" }"
+                    )
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @RequestMapping(method = RequestMethod.GET, value = "/code-insee:{siren}", produces = "application/json")
+    default ResponseEntity<UniteLegalePayloadHisto> sirenCodeInseesirenGet(
+        @Pattern(regexp = "^\\d{9}$") @Size(max = 9) @Parameter(
+            description = "Correspond au numéro SIREN d’une unité légale.",
+            required = true
+        ) @PathVariable("siren") String siren,
+        @Parameter(description = "Indique la langue dans laquelle la ressource est demandée.") @RequestHeader(
+            value = "Accept-Language",
+            required = false,
+            defaultValue = "fr"
+        ) String acceptLanguage,
+        @Parameter(
+            description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées."
+        ) @Valid @RequestParam(value = "dateObservation", required = false) @DateTimeFormat(
+            iso = DateTimeFormat.ISO.DATE
+        ) Date dateObservation,
+        @Parameter(description = "Champs de la ressource Siren.") @Valid @RequestParam(value = "champs", required = false) List<
+            ChampSiren
+        > champs
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-  /**
-   * GET /siren/code-insee:{siren} : Consulter un siren (unité légale) par SIREN
-   * Retourne le détail d’une entreprise (unité légale) identifiée par le SIREN passé en paramètre.
-   *
-   * @param siren Correspond au numéro SIREN d’une unité légale. (required)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param dateObservation Lorsque la date d&#39;observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu&#39;elle ne l&#39;est pas, ce sont les informations en vigueur à la date courante. (optional)
-   * @param champs Champs de la ressource Siren. (optional)
-   * @return Retourne une entreprise. (status code 200)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "sirenCodeInseesirenGet",
-      summary = "Consulter un siren (unité légale) par SIREN",
-      tags = {"Siren"},
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = {"fr", "en"}
-              )
-          )
-      },
-      responses = {
-          @ApiResponse(
-              responseCode = "200",
-              description = "Retourne une entreprise.",
-              content = @Content(
-                  mediaType = "application/json",
-                  schema = @Schema(implementation = UniteLegalePayloadHisto.class),
-                  examples = @ExampleObject(
-                      value = "{ \"siren\": \"702042755\", \"raisonSociale\": \"Boulangerie Pascale\", \"etatAdministratif\": \"A\", \"diffusible\": \"O\" }"
-                  )
-              )
-          ),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(
-                  mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = @ExampleObject(
-                      value = "{ \"type\": \"/chemin/url-de-reference\", \"titre\": \"Le titre de l’erreur\", \"statut\": 599, \"detail\": \"La description de l’erreur\", \"instance\": \"/chemin/url-de-reference#instance-du-contexte\" }"
-                  )
-              )
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @RequestMapping(method = RequestMethod.GET, value = "/code-insee:{siren}", produces = "application/json")
-  default ResponseEntity<UniteLegalePayloadHisto> sirenCodeInseesirenGet(
-      @Pattern(regexp = "^\\d{9}$") @Size(max = 9)
-      @Parameter(description = "Correspond au numéro SIREN d’une unité légale.", required = true)
-      @PathVariable("siren") String siren,
-      @Parameter(description = "Indique la langue dans laquelle la ressource est demandée.")
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @Parameter(description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées.")
-      @Valid @RequestParam(value = "dateObservation", required = false)
-      @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateObservation,
-      @Parameter(description = "Champs de la ressource Siren.")
-      @Valid @RequestParam(value = "champs", required = false) List<ChampSiren> champs
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-  }
-
-  /**
-   * GET /siren/id-instance:{id-instance} : Consulter un siren (unité légale) par id-instance
-   * Retourne le détail d’une entreprise (unité légale) identifiée par l&#39;id-instance passé en paramètre.
-   *
-   * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param champs Champs de la ressource Siren. (optional)
-   * @return Retourne un code routage. (status code 200)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "sirenIdInstanceidInstanceGet",
-      summary = "Consulter un siren (unité légale) par id-instance",
-      tags = {"Siren"},
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = {"fr", "en"}
-              )
-          )
-      },
-      responses = {
-          @ApiResponse(
-              responseCode = "200",
-              description = "Retourne une entreprise.",
-              content = @Content(
-                  mediaType = "application/json",
-                  schema = @Schema(implementation = UniteLegalePayloadHisto.class)
-              )
-          ),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(
-                  mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = @ExampleObject(
-                      value = "{ \"type\": \"/chemin/url-de-reference\", \"titre\": \"Le titre de l’erreur\", \"statut\": 599, \"detail\": \"La description de l’erreur\", \"instance\": \"/chemin/url-de-reference#instance-du-contexte\" }"
-                  )
-              )
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @RequestMapping(method = RequestMethod.GET, value = "/id-instance:{id-instance}", produces = "application/json")
-  default ResponseEntity<UniteLegalePayloadHisto> sirenIdInstanceidInstanceGet(
-      @Parameter(description = "Correspond a l'id instance d’une unité légale.", required = true)
-      @PathVariable("id-instance") Integer idInstance,
-      @Parameter(description = "Indique la langue dans laquelle la ressource est demandée.")
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @Parameter(description = "Champs de la ressource Siren.")
-      @Valid @RequestParam(value = "champs", required = false) List<ChampSiren> champs
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType: MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-  }
+    /**
+     * GET /siren/id-instance:{id-instance} : Consulter un siren (unité légale) par id-instance
+     * Retourne le détail d’une entreprise (unité légale) identifiée par l&#39;id-instance passé en paramètre.
+     *
+     * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param champs Champs de la ressource Siren. (optional)
+     * @return Retourne un code routage. (status code 200)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "sirenIdInstanceidInstanceGet",
+        summary = "Consulter un siren (unité légale) par id-instance",
+        tags = { "Siren" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne une entreprise.",
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = UniteLegalePayloadHisto.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = @ExampleObject(
+                        value = "{ \"type\": \"/chemin/url-de-reference\", \"titre\": \"Le titre de l’erreur\", \"statut\": 599, \"detail\": \"La description de l’erreur\", \"instance\": \"/chemin/url-de-reference#instance-du-contexte\" }"
+                    )
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @RequestMapping(method = RequestMethod.GET, value = "/id-instance:{id-instance}", produces = "application/json")
+    default ResponseEntity<UniteLegalePayloadHisto> sirenIdInstanceidInstanceGet(
+        @Parameter(description = "Correspond a l'id instance d’une unité légale.", required = true) @PathVariable(
+            "id-instance"
+        ) Integer idInstance,
+        @Parameter(description = "Indique la langue dans laquelle la ressource est demandée.") @RequestHeader(
+            value = "Accept-Language",
+            required = false,
+            defaultValue = "fr"
+        ) String acceptLanguage,
+        @Parameter(description = "Champs de la ressource Siren.") @Valid @RequestParam(value = "champs", required = false) List<
+            ChampSiren
+        > champs
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 }

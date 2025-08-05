@@ -162,9 +162,12 @@ class LigneAnnuaireApiIntegrationIT {
     void ligneAnnuaireIdInstanceidInstanceGet_OK() throws Exception {
         mockMvc
             .perform(
-                get("/ppf/annuaire-public/v2/ligne-annuaire/id-instance:{id}", addressLine.getInstanceID())
-                    .param("champs", "siren", "identifiantAdressage", "matriculePlateforme")
-                    .with(user("admin").authorities(() -> "LEGALREF_READ_GRANTED"))
+                get("/ppf/annuaire-public/v2/ligne-annuaire/id-instance:{id}", addressLine.getInstanceID()).param(
+                    "champs",
+                    "siren",
+                    "identifiantAdressage",
+                    "matriculePlateforme"
+                )
             )
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.matriculePlateforme").value("0145"))
@@ -175,10 +178,7 @@ class LigneAnnuaireApiIntegrationIT {
     @Test
     @Transactional
     void ligneAnnuaireIdInstanceidInstanceGet_NotFound() throws Exception {
-        mockMvc
-            .perform(get("/ppf/annuaire-public/v2/ligne-annuaire/id-instance:{id}", 999999L))
-            .andExpect(status().isNotFound())
-            .andExpect(header().exists("Content-Language"));
+        mockMvc.perform(get("/ppf/annuaire-public/v2/ligne-annuaire/id-instance:{id}", 999999L)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -200,8 +200,7 @@ class LigneAnnuaireApiIntegrationIT {
     void ligneAnnuaireCodeidentifiantAdressageGet_NotFound() throws Exception {
         mockMvc
             .perform(get("/ppf/annuaire-public/v2/ligne-annuaire/code:{id}", "CODE-INEXISTANT").param("dateObservation", "2023-06-01"))
-            .andExpect(status().isNotFound())
-            .andExpect(header().exists("Content-Language"));
+            .andExpect(status().isNotFound());
     }
 
     @Test
@@ -274,15 +273,14 @@ class LigneAnnuaireApiIntegrationIT {
                     UUID.randomUUID()
                 )
             )
-            .andExpect(status().isNoContent())
-            .andExpect(header().exists("Content-Language"));
+            .andExpect(status().isNoContent());
     }
 
     @Test
     @Transactional
     void ligneAnnuaireIdInstanceidInstanceDelete_BadRequest_LigneCommencee() throws Exception {
         AddressLine addressLine2 = new AddressLine()
-            .instanceID(300L)
+            .instanceID(301L)
             .addressLineID("ADDR-777")
             .nature(Nature.D)
             .effectBeginDate(LocalDate.now().minusDays(5))
@@ -304,10 +302,8 @@ class LigneAnnuaireApiIntegrationIT {
                 )
             )
             .andExpect(status().isBadRequest())
-            .andExpect(header().exists("Content-Language"))
-            .andExpect(jsonPath("$.type").value("/ppf/annuaire-public/v2/ligne-annuaire/id-instance"))
-            .andExpect(jsonPath("$.titre").value("Bad Request"))
-            .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("Suppression_impossible")));
+            .andExpect(jsonPath("$.titre").value("DELETION_IMPOSSIBLE"))
+            .andExpect(jsonPath("$.detail").value("Impossible de supprimer une ligne d'adresse dont l'effet a déjà commencé."));
     }
 
     @Test

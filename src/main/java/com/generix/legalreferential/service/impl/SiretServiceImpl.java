@@ -45,7 +45,7 @@ import org.zalando.problem.Status;
 @Transactional
 public class SiretServiceImpl implements SiretService {
 
-    private static final String ENTITY_NAME = "AnnuaireSiret";
+    private static final String ENTITY_NAME = "siret";
 
     private final Logger log = LoggerFactory.getLogger(SiretServiceImpl.class);
 
@@ -95,7 +95,12 @@ public class SiretServiceImpl implements SiretService {
         this.log.debug("Request to get by Siret : {}", siret);
         return this.siretMapper.toDto(
                 this.siretRepository.findBySiret(siret).orElseThrow(() ->
-                        new AnnuaireException("SIRET non trouvé", "Routing Code", "siret", Status.UNPROCESSABLE_ENTITY)
+                        new AnnuaireException(
+                            String.format("Le Siret avec le numéro '%s' n'a pas été trouvé.", siret),
+                            ENTITY_NAME,
+                            "SIRET_NOT_FOUND",
+                            Status.NOT_FOUND
+                        )
                     )
             );
     }
@@ -152,11 +157,19 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public Optional<AnnuaireSiretResponse> findByIdInstance(Long instanceID, List<String> champs) {
         this.log.debug("Request to get Siret by idInstance : {},[{}]", instanceID, champs);
-        if (champs != null && !champs.isEmpty()) {
-            return this.siretRepository.findById(instanceID).map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs));
-        } else {
-            return this.siretRepository.findById(instanceID).map(el -> this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el));
-        }
+        return Optional.of(
+            this.siretRepository.findById(instanceID)
+                .map(el -> {
+                    if (champs != null && !champs.isEmpty()) {
+                        return this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs);
+                    } else {
+                        return this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el);
+                    }
+                })
+                .orElseThrow(() ->
+                    new AnnuaireException("Siret non trouvé pour l'idInstance donné.", ENTITY_NAME, "SIRET_NOT_FOUND", Status.NOT_FOUND)
+                )
+        );
     }
 
     @Override
@@ -167,21 +180,35 @@ public class SiretServiceImpl implements SiretService {
         List<String> inclure
     ) {
         this.log.debug("Request to get Siret by codeInsee : {}, {}, [{}], [{}]", codeInsee, dateObservation, champs, inclure);
-        if (champs != null && !champs.isEmpty()) {
-            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation).map(el ->
-                    this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs, inclure)
-                );
-        } else {
-            return this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation).map(el ->
-                    this.annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(el)
-                );
-        }
+        return Optional.of(
+            this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation)
+                .map(el -> {
+                    if (champs != null && !champs.isEmpty()) {
+                        return this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs, inclure);
+                    } else {
+                        return this.annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(el);
+                    }
+                })
+                .orElseThrow(() ->
+                    new AnnuaireException(
+                        "Siret non trouvé pour le codeInsee et la date donnés.",
+                        ENTITY_NAME,
+                        "SIRET_NOT_FOUND",
+                        Status.NOT_FOUND
+                    )
+                )
+        );
     }
 
     @Override
     public SearchAnnuaireSiretResponse searchByCriteria(AnnuaireSiretRequestFiltresDTO searchRequest) {
         if (searchRequest == null) {
-            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "La requête de recherche ne peut pas être nulle",
+                ENTITY_NAME,
+                "REQUEST_CANNOT_BE_NULL",
+                Status.BAD_REQUEST
+            );
         }
         List<Siret> results;
         List<Sort.Order> orders = new ArrayList<>();
@@ -283,7 +310,7 @@ public class SiretServiceImpl implements SiretService {
             .map(existing -> {
                 boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
                 if (isSameInstance) {
-        save(siretDTO);
+                    save(siretDTO);
                     save(siretDTO);
                     updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
                 } else {
@@ -304,9 +331,9 @@ public class SiretServiceImpl implements SiretService {
             .filter(existing -> !existing.getSiret().equals(requestFlux14SiretDTO.getSiret()))
             .ifPresent(conflict -> {
                 throw new AnnuaireException(
-                    "Instance id est déjà lié à un autre siret",
-                    "SIRET",
-                    "SiretAlreadyExists",
+                    String.format("L'id d'instance '%s' est déjà lié à un autre siret", requestFlux14SiretDTO.getIdInstance()),
+                    ENTITY_NAME,
+                    "SIRET_ALREADY_EXISTS",
                     Status.UNPROCESSABLE_ENTITY
                 );
             });
@@ -327,20 +354,37 @@ public class SiretServiceImpl implements SiretService {
                 handleDeletion(siretDTO);
                 return null;
             default:
-                throw new AnnuaireException("Invalid Motif", "SIRET", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+                throw new AnnuaireException(
+                    String.format("Le motif '%s' fourni est invalide.", requestFlux14SiretDTO.getMotif()),
+                    ENTITY_NAME,
+                    "INVALID_MOTIF",
+                    Status.UNPROCESSABLE_ENTITY
+                );
         }
     }
 
     private void validateSiretRequest(RequestFlux14SiretDTO request) {
         if (request.getSiret() == null) {
-            throw new AnnuaireException("NOT FOUND", "Siret", "notnull", Status.NOT_FOUND);
+            throw new AnnuaireException(
+                "Le Siret ne peut pas être nul dans la requête",
+                ENTITY_NAME,
+                "SIRET_CANNOT_BE_NULL",
+                Status.BAD_REQUEST
+            );
         }
     }
 
     private SirenDTO getValidatedSiren(String siren) {
         return sirenService
             .findLatestActiveSiren(siren)
-            .orElseThrow(() -> new AnnuaireException("Siren not found", "Siren", "notfound", Status.NOT_FOUND));
+            .orElseThrow(() ->
+                new AnnuaireException(
+                    String.format("Le Siren avec le code '%s' n'a pas été trouvé.", siren),
+                    "siren",
+                    "SIREN_NOT_FOUND",
+                    Status.NOT_FOUND
+                )
+            );
     }
 
     private SiretDTO handleCreateOrUpdate(SiretDTO siretDTO, SirenDTO sirenDTO) {
@@ -362,7 +406,12 @@ public class SiretServiceImpl implements SiretService {
         findBySiret(siretDTO.getSiret()).ifPresentOrElse(
             existing -> delete(existing.getInstanceID()),
             () -> {
-                throw new AnnuaireException("NOT FOUND", "SIRET", "notfound", Status.NOT_FOUND);
+                throw new AnnuaireException(
+                    String.format("Le Siret avec le numéro '%s' n'a pas été trouvé pour la suppression.", siretDTO.getSiret()),
+                    ENTITY_NAME,
+                    "SIRET_NOT_FOUND",
+                    Status.NOT_FOUND
+                );
             }
         );
     }
@@ -433,7 +482,12 @@ public class SiretServiceImpl implements SiretService {
      */
     public static String extractSiren(String siret) {
         if (siret == null || siret.length() != 14 || !siret.matches("\\d{14}")) {
-            throw new AnnuaireException("NOT FOUND", "Siret", "Invalid SIRET: must be a 14-digit numeric string.", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "SIRET invalide : doit être une chaîne numérique de 14 chiffres.",
+                ENTITY_NAME,
+                "INVALID_SIRET_FORMAT",
+                Status.BAD_REQUEST
+            );
         }
         return siret.substring(0, 9);
     }

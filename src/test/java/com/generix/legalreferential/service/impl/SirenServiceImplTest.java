@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import com.generix.legalreferential.dtov2.enumeration.Motif;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.generix.legalreferential.domain.Siren;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.repository.*;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SirenDTO;
@@ -111,7 +111,7 @@ public class SirenServiceImplTest {
         when(sirenRepository.findById(1L)).thenReturn(Optional.empty()); // cas "not found"
 
         AnnuaireException ex = assertThrows(AnnuaireException.class, () -> sirenService.updateSirenFromFlux14(request));
-        assertTrue(ex.getMessage().contains("SIREN NOT FOUND"));
+        assertEquals("SIREN_NOT_FOUND", ex.getTitle());
     }
 
     @Test

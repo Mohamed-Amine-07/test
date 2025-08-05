@@ -2,13 +2,16 @@ package com.generix.legalreferential.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
-import com.generix.legalreferential.service.error.*;
+import com.generix.legalreferential.dtov2.response.Erreur;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.web.rest.errors.ProblemDetailWithCauseCustom.ProblemDetailWithCauseCustomBuilder;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.*;
 import java.net.URI;
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.*;
@@ -21,14 +24,13 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.*;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.zalando.problem.Status;
 import tech.jhipster.config.JHipsterConstants;
 import tech.jhipster.web.util.HeaderUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Controller advice to translate the server side exceptions to client-friendly json structures.
@@ -53,27 +55,22 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         this.env = env;
     }
 
-    @Override
-    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        log.error("HTTP message not readable exception", ex);
+    @ExceptionHandler(AnnuaireException.class)
+    public ResponseEntity<Erreur> handleAnnuaireException(AnnuaireException ex, NativeWebRequest request) {
+        Erreur erreur = new Erreur()
+            .type(ex.getType() != null ? ex.getType().toString() : getRequestUriWithoutPathParamValue(request).toString())
+            .titre(ex.getTitle())
+            .statut(ex.getStatus() != null ? ex.getStatus().getStatusCode() : Status.INTERNAL_SERVER_ERROR.getStatusCode())
+            .detail(ex.getDetail())
+            .instance(ex.getInstance() != null ? ex.getInstance().toString() : getRequestUriWithoutPathParamValue(request).toString());
 
-        NativeWebRequest nativeRequest = (NativeWebRequest) request;
-        ProblemDetailWithCauseCustom pdCause = wrapAndCustomizeProblem(ex, nativeRequest);
-
+        HttpHeaders headers = new HttpHeaders();
         String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
-
-        if (headers == null) {
-            headers = new HttpHeaders();
-        }
         headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
 
-        return handleExceptionInternal(
-            ex,
-            pdCause,
-            headers,
-            HttpStatusCode.valueOf(pdCause.getStatut()),
-            request
-        );
+        HttpStatus status = ex.getStatus() != null ? HttpStatus.valueOf(ex.getStatus().getStatusCode()) : HttpStatus.INTERNAL_SERVER_ERROR;
+
+        return new ResponseEntity<>(erreur, headers, status);
     }
 
     @ExceptionHandler
@@ -88,15 +85,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         }
         headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
 
-        return handleExceptionInternal(
-            (Exception) ex,
-            pdCause,
-            headers,
-            HttpStatusCode.valueOf(pdCause.getStatut()),
-            request
-        );
+        return handleExceptionInternal((Exception) ex, pdCause, headers, HttpStatusCode.valueOf(pdCause.getStatut()), request);
     }
-
 
     @Nullable
     @Override
@@ -139,12 +129,6 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             problem.setDetail(getCustomizedErrorDetails(err));
         }
 
-        Map<String, Object> problemProperties = problem.getProperties();
-        if (
-            (err instanceof MethodArgumentNotValidException fieldException) &&
-                (problemProperties == null || !problemProperties.containsKey(FIELD_ERRORS_KEY))
-        ) problem.setProperty(FIELD_ERRORS_KEY, getFieldErrors(fieldException));
-
         problem.setCause(buildCause(err.getCause(), request).orElse(null));
 
         return problem;
@@ -152,21 +136,6 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     private String extractTitle(Throwable err, int statusCode) {
         return getCustomizedTitle(err) != null ? getCustomizedTitle(err) : extractTitleForResponseStatus(err, statusCode);
-    }
-
-    private List<FieldErrorVM> getFieldErrors(MethodArgumentNotValidException ex) {
-        return ex
-            .getBindingResult()
-            .getFieldErrors()
-            .stream()
-            .map(f ->
-                new FieldErrorVM(
-                    f.getObjectName().replaceFirst("DTO$", ""),
-                    f.getField(),
-                    StringUtils.isNotBlank(f.getDefaultMessage()) ? f.getDefaultMessage() : f.getCode()
-                )
-            )
-            .toList();
     }
 
     private String extractTitleForResponseStatus(Throwable err, int statusCode) {
@@ -197,26 +166,30 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return candidate == null && type.getCause() != null ? resolveResponseStatus(type.getCause()) : candidate;
     }
 
-    private URI getMappedType(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
-        if (err instanceof HttpMessageNotReadableException) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
-        return ErrorConstants.DEFAULT_TYPE;
-    }
-
-    private String getMappedMessageKey(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException) {
-            return ErrorConstants.ERR_VALIDATION;
-        } else if (err instanceof HttpMessageNotReadableException) {
-            return ErrorConstants.ERR_VALIDATION;
-        } else if (err instanceof ConcurrencyFailureException || err.getCause() instanceof ConcurrencyFailureException) {
-            return ErrorConstants.ERR_CONCURRENCY_FAILURE;
-        }
-        return null;
-    }
-
     private String getCustomizedTitle(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException) return "Method argument not valid";
-        if (err instanceof HttpMessageNotReadableException) return "Invalid request format";
+        if (err instanceof MethodArgumentNotValidException ex) {
+            return ex
+                .getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .findFirst()
+                .map(fieldError -> {
+                    String fieldName = fieldError.getField();
+                    if (fieldName.contains(".")) {
+                        fieldName = fieldName.substring(fieldName.lastIndexOf('.') + 1);
+                    }
+                    fieldName = fieldName.toUpperCase();
+                    String validationCode = "INVALID"; // Default validation code
+                    if (fieldError.getCodes() != null && fieldError.getCodes().length > 0) {
+                        String[] codeParts = fieldError.getCodes()[0].split("\\.");
+                        if (codeParts.length > 0) {
+                            validationCode = codeParts[0].toUpperCase();
+                        }
+                    }
+                    return fieldName + "_" + validationCode;
+                })
+                .orElse("VALIDATION_ERROR");
+        }
         return null;
     }
 
@@ -225,7 +198,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (err instanceof MethodArgumentNotValidException ex) {
             List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
             if (!fieldErrors.isEmpty()) {
-                return fieldErrors.get(0).getDefaultMessage();
+                return fieldErrors.get(0).getField() + " " + fieldErrors.get(0).getDefaultMessage();
             }
             return "Validation error";
         }
@@ -347,7 +320,9 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
         if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
         if (err instanceof ValidationException) return HttpStatus.BAD_REQUEST;
-        if (err instanceof AnnuaireException && null != ((AnnuaireException) err).getStatus()) return HttpStatus.valueOf(((AnnuaireException) err).getStatus().getStatusCode());
+        if (err instanceof AnnuaireException && null != ((AnnuaireException) err).getStatus()) return HttpStatus.valueOf(
+            ((AnnuaireException) err).getStatus().getStatusCode()
+        );
         return null;
     }
 
@@ -359,12 +334,12 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     private HttpHeaders buildHeaders(Throwable err) {
         return err instanceof BadRequestAlertException badRequestAlertException
             ? HeaderUtil.createFailureAlert(
-            applicationName,
-            true,
-            badRequestAlertException.getEntityName(),
-            badRequestAlertException.getErrorKey(),
-            badRequestAlertException.getMessage()
-        )
+                applicationName,
+                true,
+                badRequestAlertException.getEntityName(),
+                badRequestAlertException.getErrorKey(),
+                badRequestAlertException.getMessage()
+            )
             : null;
     }
 
@@ -395,6 +370,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             "com.generix.legalreferential"
         );
     }
+
     private URI getRequestUriWithoutPathParamValue(NativeWebRequest webRequest) {
         HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
         if (request == null) {
