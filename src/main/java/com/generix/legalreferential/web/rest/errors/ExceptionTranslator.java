@@ -10,14 +10,12 @@ import jakarta.validation.ValidationException;
 import java.net.URI;
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.*;
 import org.springframework.http.*;
-import org.springframework.http.converter.HttpMessageConversionException;
-import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.converter.*;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -26,7 +24,6 @@ import org.springframework.web.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.*;
-import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.zalando.problem.Status;
 import tech.jhipster.config.JHipsterConstants;
@@ -198,7 +195,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (err instanceof MethodArgumentNotValidException ex) {
             List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
             if (!fieldErrors.isEmpty()) {
-                return fieldErrors.get(0).getDefaultMessage();
+                return fieldErrors.get(0).getField() + " " + fieldErrors.get(0).getDefaultMessage();
             }
             return "Validation error";
         }
