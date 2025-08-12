@@ -4,9 +4,11 @@ import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROU
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Statut;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
+import com.generix.legalreferential.service.dto.validation.NotBlankIfPresent;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -22,6 +24,7 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
     @NotNull(message = "natureEtablissement ne doit pas être null")
     private NatureEtablissement natureEtablissement;
 
+    @NotBlankIfPresent(fieldName = "identifiantRoutage")
     @NotNull(message = "identifiantRoutage ne doit pas être null")
     @Size(max = 100, message = "identifiantRoutage doit contenir maximum 100 caractères")
     @Pattern(
@@ -31,12 +34,13 @@ public class AnnuaireCodeRoutageRequest implements Serializable {
     private String identifiantRoutage;
 
     @NotNull(message = "siret ne doit pas être null")
-    @Pattern(regexp = "\\d{14}", message = "siret doit contenir exactement 14 chiffres")
+    @Pattern(regexp = Patterns.SIRET, message = "siret doit contenir exactement 14 chiffres")
     private String siret;
 
     @Pattern(regexp = TYPE_IDENTIFIANT_ROUTAGE_CODE, message = "typeIdentifiantRoutage doit être toujours " + TYPE_IDENTIFIANT_ROUTAGE_CODE)
     private String typeIdentifiantRoutage;
 
+    @NotBlankIfPresent(fieldName = "libelleCodeRoutage")
     @NotNull(message = "libelleCodeRoutage ne doit pas être null")
     @Size(max = 100, message = "libelleCodeRoutage doit contenir maximum 100 caractères.")
     private String libelleCodeRoutage;

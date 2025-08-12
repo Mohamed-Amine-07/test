@@ -1,9 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.flux14;
 
+import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Motif;
 import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -27,8 +27,7 @@ public class RequestFlux14SiretDTO implements Serializable {
     private Statut statut;
 
     @NotNull
-    @Size(min = 14, max = 14) // Ensure exactly 9 characters
-    @Pattern(regexp = "\\d{14}", message = "Siren must contain exactly 14 digits")
+    @Pattern(regexp = Patterns.SIRET, message = "siret doit contenir exactement 14 chiffres")
     private String siret;
 
     @NotNull
@@ -39,9 +38,9 @@ public class RequestFlux14SiretDTO implements Serializable {
     private String denomination;
 
     @Valid
-    private AnnuaireAdresseDTO adresse;
+    private Flux14AdresseDTO adresse;
 
-    private AnnuaireDonneesB2gDTO donneesB2gComplementaires;
+    private Flux14DonneesB2gDTO donneesB2gComplementaires;
 
     public Long getIdInstance() {
         return idInstance;
@@ -91,19 +90,19 @@ public class RequestFlux14SiretDTO implements Serializable {
         this.denomination = denomination;
     }
 
-    public AnnuaireAdresseDTO getAdresse() {
+    public Flux14AdresseDTO getAdresse() {
         return adresse;
     }
 
-    public void setAdresse(AnnuaireAdresseDTO adresse) {
+    public void setAdresse(Flux14AdresseDTO adresse) {
         this.adresse = adresse;
     }
 
-    public AnnuaireDonneesB2gDTO getDonneesB2gComplementaires() {
+    public Flux14DonneesB2gDTO getDonneesB2gComplementaires() {
         return donneesB2gComplementaires;
     }
 
-    public void setDonneesB2gComplementaires(AnnuaireDonneesB2gDTO donneesB2gComplementaires) {
+    public void setDonneesB2gComplementaires(Flux14DonneesB2gDTO donneesB2gComplementaires) {
         this.donneesB2gComplementaires = donneesB2gComplementaires;
     }
 

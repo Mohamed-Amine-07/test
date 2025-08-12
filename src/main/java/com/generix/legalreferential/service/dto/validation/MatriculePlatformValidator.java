@@ -9,12 +9,10 @@ import jakarta.validation.ConstraintValidatorContext;
 public class MatriculePlatformValidator implements ConstraintValidator<MatriculePlatformConstraint, String> {
 
     private String fieldName;
-    private String message;
 
     @Override
     public void initialize(MatriculePlatformConstraint constraintAnnotation) {
         this.fieldName = constraintAnnotation.fieldName();
-        this.message = constraintAnnotation.message();
     }
 
     @Override
@@ -24,14 +22,15 @@ public class MatriculePlatformValidator implements ConstraintValidator<Matricule
         }
 
         if (!value.matches(Patterns.REGEX_MATRICULE_PLATEFORME)) {
-            formatMessage("% doit être composé exactement de 4 chiffres et ne peut pas avoir la valeur 9999 ou 0000.", fieldName);
-            return false;
+            String message = format(
+                "%s doit être composé exactement de 4 chiffres et ne peut pas avoir la valeur 9999 ou 0000.",
+                fieldName
+            );
+            context.disableDefaultConstraintViolation();
+            context.buildConstraintViolationWithTemplate(message).addConstraintViolation();
+            return false; // Format invalide
         }
 
         return true;
-    }
-
-    private String formatMessage(String defaultMessage, Object... args) {
-        return message.trim().isEmpty() ? format(defaultMessage, args) : message;
     }
 }

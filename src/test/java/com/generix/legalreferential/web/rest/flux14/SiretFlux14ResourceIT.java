@@ -7,10 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.EstablishmentType;
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
+import com.generix.legalreferential.domain.enumeration.*;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
@@ -77,7 +74,7 @@ class SiretFlux14ResourceIT {
 
     private static final Boolean DEFAULT_B_2_G_SERVICE_CODE_MANAGEMENT = false;
 
-    private static final Boolean DEFAULT_DIFFUSIBLE = false;
+    private static final StatutDiffusion DEFAULT_DIFFUSIBLE = StatutDiffusion.P;
 
     private static final String DEFAULT_ADDRESS_POSTAL_CODE = "AAAAA";
 
@@ -170,7 +167,11 @@ class SiretFlux14ResourceIT {
         requestDTO.setMotif(Motif.P);
         // Perform the request
         restMockMvc
-            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(
+                put("/ppf/service-synchro/v1/siret")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestDTO))
+            )
             .andExpect(status().isOk());
 
         // Validate the Siret in the database
@@ -190,7 +191,11 @@ class SiretFlux14ResourceIT {
 
         // Perform the request
         restMockMvc
-            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(
+                put("/ppf/service-synchro/v1/siret")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestDTO))
+            )
             .andExpect(status().isBadRequest());
     }
 
@@ -202,7 +207,11 @@ class SiretFlux14ResourceIT {
         requestDTO.setMotif(Motif.S);
         // Perform the request
         restMockMvc
-            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(requestDTO)))
+            .perform(
+                put("/ppf/service-synchro/v1/siret")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(requestDTO))
+            )
             .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
     }
 
@@ -214,7 +223,11 @@ class SiretFlux14ResourceIT {
         RequestFlux14SiretDTO validRequestDTO = createValidRequestDTO();
         validRequestDTO.setMotif(Motif.S);
         restMockMvc
-            .perform(put("/ppf/service-synchro/v1/siret").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validRequestDTO)))
+            .perform(
+                put("/ppf/service-synchro/v1/siret")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(validRequestDTO))
+            )
             .andExpect(status().isNotFound()); // Assuming deletion alert is triggered if not found
     }
 

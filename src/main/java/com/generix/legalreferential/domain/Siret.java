@@ -3,6 +3,7 @@ package com.generix.legalreferential.domain;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -100,9 +101,9 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
     @Column(name = "b_2_g_service_code_management")
     private Boolean b2gServiceCodeManagement;
 
-    //@NotNull
+    @Enumerated(EnumType.STRING)
     @Column(name = "diffusible")
-    private Boolean diffusible;
+    private StatutDiffusion diffusible;
 
     @Size(min = 2, max = 10)
     @Column(name = "address_postal_code", length = 10)
@@ -362,16 +363,16 @@ public class Siret extends AbstractAuditingEntity implements Serializable {
         this.b2gServiceCodeManagement = b2gServiceCodeManagement;
     }
 
-    public Boolean getDiffusible() {
+    public StatutDiffusion getDiffusible() {
         return this.diffusible;
     }
 
-    public Siret diffusible(Boolean diffusible) {
+    public Siret diffusible(StatutDiffusion diffusible) {
         this.setDiffusible(diffusible);
         return this;
     }
 
-    public void setDiffusible(Boolean diffusible) {
+    public void setDiffusible(StatutDiffusion diffusible) {
         this.diffusible = diffusible;
     }
 

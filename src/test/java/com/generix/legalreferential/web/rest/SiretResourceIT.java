@@ -3,14 +3,8 @@ package com.generix.legalreferential.web.rest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.AddressLine;
@@ -19,6 +13,7 @@ import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.Siret;
 import com.generix.legalreferential.domain.enumeration.EstablishmentType;
 import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
 import com.generix.legalreferential.repository.SiretRepository;
 import com.generix.legalreferential.security.SecurityUtils;
 import com.generix.legalreferential.service.dto.SiretDTO;
@@ -103,8 +98,8 @@ class SiretResourceIT {
     private static final Boolean DEFAULT_B_2_G_SERVICE_CODE_MANAGEMENT = false;
     private static final Boolean UPDATED_B_2_G_SERVICE_CODE_MANAGEMENT = true;
 
-    private static final Boolean DEFAULT_DIFFUSIBLE = false;
-    private static final Boolean UPDATED_DIFFUSIBLE = true;
+    private static final StatutDiffusion DEFAULT_DIFFUSIBLE = StatutDiffusion.O;
+    private static final StatutDiffusion UPDATED_DIFFUSIBLE = StatutDiffusion.P;
 
     private static final String DEFAULT_ADDRESS_POSTAL_CODE = "AAAAA";
     private static final String UPDATED_ADDRESS_POSTAL_CODE = "BBBBB";
@@ -237,8 +232,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isCreated());
+            ).andExpect(status().isCreated());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -280,8 +274,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -303,8 +296,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -325,8 +317,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -347,8 +338,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -369,8 +359,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -391,8 +380,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -413,8 +401,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -435,8 +422,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -457,8 +443,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -479,8 +464,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -501,8 +485,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -523,8 +506,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -545,8 +527,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         List<Siret> siretList = this.siretRepository.findAll();
         assertThat(siretList).hasSize(databaseSizeBeforeTest);
@@ -581,11 +562,12 @@ class SiretResourceIT {
                 jsonPath("$.[*].b2gLegalEngagementManagement").value(hasItem(DEFAULT_B_2_G_LEGAL_ENGAGEMENT_MANAGEMENT.booleanValue()))
             )
             .andExpect(
-                jsonPath("$.[*].b2gLegalOrServiceEngagementManagement")
-                    .value(hasItem(DEFAULT_B_2_G_LEGAL_OR_SERVICE_ENGAGEMENT_MANAGEMENT.booleanValue()))
+                jsonPath("$.[*].b2gLegalOrServiceEngagementManagement").value(
+                    hasItem(DEFAULT_B_2_G_LEGAL_OR_SERVICE_ENGAGEMENT_MANAGEMENT.booleanValue())
+                )
             )
             .andExpect(jsonPath("$.[*].b2gServiceCodeManagement").value(hasItem(DEFAULT_B_2_G_SERVICE_CODE_MANAGEMENT.booleanValue())))
-            .andExpect(jsonPath("$.[*].diffusible").value(hasItem(DEFAULT_DIFFUSIBLE.booleanValue())))
+            .andExpect(jsonPath("$.[*].diffusible").value(hasItem(DEFAULT_DIFFUSIBLE.toString())))
             .andExpect(jsonPath("$.[*].addressPostalCode").value(hasItem(DEFAULT_ADDRESS_POSTAL_CODE)));
     }
 
@@ -616,11 +598,12 @@ class SiretResourceIT {
             .andExpect(jsonPath("$.b2gPaymentStatusManagement").value(DEFAULT_B_2_G_PAYMENT_STATUS_MANAGEMENT.booleanValue()))
             .andExpect(jsonPath("$.b2gLegalEngagementManagement").value(DEFAULT_B_2_G_LEGAL_ENGAGEMENT_MANAGEMENT.booleanValue()))
             .andExpect(
-                jsonPath("$.b2gLegalOrServiceEngagementManagement")
-                    .value(DEFAULT_B_2_G_LEGAL_OR_SERVICE_ENGAGEMENT_MANAGEMENT.booleanValue())
+                jsonPath("$.b2gLegalOrServiceEngagementManagement").value(
+                    DEFAULT_B_2_G_LEGAL_OR_SERVICE_ENGAGEMENT_MANAGEMENT.booleanValue()
+                )
             )
             .andExpect(jsonPath("$.b2gServiceCodeManagement").value(DEFAULT_B_2_G_SERVICE_CODE_MANAGEMENT.booleanValue()))
-            .andExpect(jsonPath("$.diffusible").value(DEFAULT_DIFFUSIBLE.booleanValue()))
+            .andExpect(jsonPath("$.diffusible").value(DEFAULT_DIFFUSIBLE.toString()))
             .andExpect(jsonPath("$.addressPostalCode").value(DEFAULT_ADDRESS_POSTAL_CODE));
     }
 
@@ -1764,11 +1747,12 @@ class SiretResourceIT {
                 jsonPath("$.[*].b2gLegalEngagementManagement").value(hasItem(DEFAULT_B_2_G_LEGAL_ENGAGEMENT_MANAGEMENT.booleanValue()))
             )
             .andExpect(
-                jsonPath("$.[*].b2gLegalOrServiceEngagementManagement")
-                    .value(hasItem(DEFAULT_B_2_G_LEGAL_OR_SERVICE_ENGAGEMENT_MANAGEMENT.booleanValue()))
+                jsonPath("$.[*].b2gLegalOrServiceEngagementManagement").value(
+                    hasItem(DEFAULT_B_2_G_LEGAL_OR_SERVICE_ENGAGEMENT_MANAGEMENT.booleanValue())
+                )
             )
             .andExpect(jsonPath("$.[*].b2gServiceCodeManagement").value(hasItem(DEFAULT_B_2_G_SERVICE_CODE_MANAGEMENT.booleanValue())))
-            .andExpect(jsonPath("$.[*].diffusible").value(hasItem(DEFAULT_DIFFUSIBLE.booleanValue())))
+            .andExpect(jsonPath("$.[*].diffusible").value(hasItem(DEFAULT_DIFFUSIBLE.toString())))
             .andExpect(jsonPath("$.[*].addressPostalCode").value(hasItem(DEFAULT_ADDRESS_POSTAL_CODE)));
 
         // Check, that the count call also returns 1
@@ -1841,8 +1825,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isOk());
+            ).andExpect(status().isOk());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -1884,8 +1867,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -1907,8 +1889,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -1930,8 +1911,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isMethodNotAllowed());
+            ).andExpect(status().isMethodNotAllowed());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -1964,8 +1944,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedSiret))
-            )
-            .andExpect(status().isOk());
+            ).andExpect(status().isOk());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -2030,8 +2009,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(partialUpdatedSiret))
-            )
-            .andExpect(status().isOk());
+            ).andExpect(status().isOk());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -2073,8 +2051,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -2096,8 +2073,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isBadRequest());
+            ).andExpect(status().isBadRequest());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -2119,8 +2095,7 @@ class SiretResourceIT {
                     .with(csrf())
                     .contentType("application/merge-patch+json")
                     .content(TestUtil.convertObjectToJsonBytes(siretDTO))
-            )
-            .andExpect(status().isMethodNotAllowed());
+            ).andExpect(status().isMethodNotAllowed());
 
         // Validate the Siret in the database
         List<Siret> siretList = this.siretRepository.findAll();
@@ -2136,8 +2111,9 @@ class SiretResourceIT {
         int databaseSizeBeforeDelete = this.siretRepository.findAll().size();
 
         // Delete the siret
-        this.restSiretMockMvc.perform(delete(ENTITY_API_URL_ID, this.siret.getInstanceID()).with(csrf()).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNoContent());
+        this.restSiretMockMvc.perform(
+                delete(ENTITY_API_URL_ID, this.siret.getInstanceID()).with(csrf()).accept(MediaType.APPLICATION_JSON)
+            ).andExpect(status().isNoContent());
 
         // Validate the database contains one less item
         List<Siret> siretList = this.siretRepository.findAll();

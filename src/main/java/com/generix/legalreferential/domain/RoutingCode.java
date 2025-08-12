@@ -89,13 +89,13 @@ public class RoutingCode extends AbstractAuditingEntity implements Serializable 
     @Column(name = "address_country_subdivision", length = 255, nullable = false)
     private String addressCountrySubdivision;
 
-    @Size(max = 10)
-    @Column(name = "address_country_code", length = 10, nullable = false)
+    @Size(max = 2)
+    @Column(name = "address_country_code", length = 2, nullable = false)
     private String addressCountryCode;
 
     //@NotNull
     //@Size(min = 0, max = 2, message = "The size must be between 0 and 2")
-    @Column(name = "address_country_label", length = 2, nullable = false)
+    @Column(name = "address_country_label", length = 10, nullable = false)
     private String addressCountryLabel;
 
     @OneToMany(mappedBy = "fkAddressLineRoutingCode", cascade = CascadeType.REMOVE, orphanRemoval = true)
