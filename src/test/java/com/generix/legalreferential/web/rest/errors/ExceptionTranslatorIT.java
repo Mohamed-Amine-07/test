@@ -34,7 +34,7 @@ class ExceptionTranslatorIT {
             .andExpect(status().isBadRequest())
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.titre").value("TEST_NOTNULL"))
-            .andExpect(jsonPath("$.detail").value("test must not be null"));
+            .andExpect(jsonPath("$.detail").value("must not be null"));
     }
 
     @Test
