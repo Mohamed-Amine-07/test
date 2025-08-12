@@ -200,28 +200,6 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             return "Validation error";
         }
 
-        // Gérer les erreurs de parsing JSON (valeurs d'énumération invalides, format incorrect, etc.)
-        if (err instanceof HttpMessageNotReadableException ex) {
-            String message = ex.getMessage();
-            if (message != null) {
-                // Extraire le détail de l'erreur Jackson
-                if (message.contains("Cannot deserialize value")) {
-                    // Erreur d'énumération invalide
-                    if (message.contains("not one of the values accepted for Enum class")) {
-                        return extractEnumValidationError(message);
-                    }
-                    return "Invalid value in request body";
-                } else if (message.contains("Cannot construct instance")) {
-                    // Erreur de construction d'instance (énumération invalide)
-                    return extractInstanceConstructionError(message);
-                } else if (message.contains("Unrecognized field")) {
-                    return "Unknown field in request: " + extractUnrecognizedField(message);
-                }
-                return "Invalid JSON format: " + message.split(":")[0];
-            }
-            return "Invalid request format";
-        }
-
         Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (err instanceof HttpMessageConversionException) return "Unable to convert http message";
@@ -229,86 +207,6 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             if (containsPackageName(err.getMessage())) return "Unexpected runtime exception";
         }
         return err.getCause() != null ? err.getCause().getMessage() : err.getMessage();
-    }
-
-    /**
-     * Extract enum validation error details from Jackson error message
-     */
-    private String extractEnumValidationError(String message) {
-        try {
-            // Extract field name and invalid value
-            if (message.contains("from String \"")) {
-                String invalidValue = message.substring(message.indexOf("from String \"") + 13);
-                invalidValue = invalidValue.substring(0, invalidValue.indexOf("\""));
-
-                if (message.contains("for field ")) {
-                    String fieldName = message.substring(message.indexOf("for field ") + 10);
-                    fieldName = fieldName.substring(0, fieldName.indexOf(" "));
-                    return String.format("Invalid value '%s' for field '%s'", invalidValue, fieldName);
-                }
-                return String.format("Invalid enum value: '%s'", invalidValue);
-            }
-            return "Invalid enumeration value";
-        } catch (Exception e) {
-            return "Invalid enumeration value";
-        }
-    }
-
-    /**
-     * Extract instance construction error details (for enum validation errors)
-     */
-    private String extractInstanceConstructionError(String message) {
-        try {
-            // Message format: "Cannot construct instance of `com.generix.legalreferential.dtov2.flux14v2.Statut`, problem: Unexpected value 'Z'"
-            if (message.contains("problem: Unexpected value")) {
-                String invalidValue = message.substring(message.indexOf("Unexpected value '") + 18);
-                invalidValue = invalidValue.substring(0, invalidValue.indexOf("'"));
-
-                // Extract field name from class name
-                String className = message.substring(message.indexOf("instance of `") + 13);
-                className = className.substring(0, className.indexOf("`"));
-                String fieldName = className.substring(className.lastIndexOf(".") + 1).toLowerCase();
-
-                return String.format("Invalid value '%s' for field '%s'", invalidValue, fieldName);
-            } else if (message.contains("problem:")) {
-                String problem = message.substring(message.indexOf("problem:") + 8);
-                return problem.split("\n")[0].trim();
-            }
-            return message.split(":")[1].trim();
-        } catch (Exception e) {
-            return "Invalid enum value";
-        }
-    }
-
-    /**
-     * Extract construction error details
-     */
-    private String extractConstructionError(String message) {
-        try {
-            if (message.contains("problem:")) {
-                String problem = message.substring(message.indexOf("problem:") + 8);
-                return problem.split("\n")[0].trim();
-            }
-            return message.split(":")[1].trim();
-        } catch (Exception e) {
-            return "construction error";
-        }
-    }
-
-    /**
-     * Extract unrecognized field name
-     */
-    private String extractUnrecognizedField(String message) {
-        try {
-            if (message.contains("\"") && message.indexOf("\"") != message.lastIndexOf("\"")) {
-                String fieldName = message.substring(message.indexOf("\"") + 1);
-                fieldName = fieldName.substring(0, fieldName.indexOf("\""));
-                return fieldName;
-            }
-            return "unknown field";
-        } catch (Exception e) {
-            return "unknown field";
-        }
     }
 
     private HttpStatus getMappedStatus(Throwable err) {
@@ -321,11 +219,6 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             ((AnnuaireException) err).getStatus().getStatusCode()
         );
         return null;
-    }
-
-    private URI getPathValue(NativeWebRequest request) {
-        if (request == null) return URI.create("about:blank");
-        return URI.create(extractURI(request));
     }
 
     private HttpHeaders buildHeaders(Throwable err) {
