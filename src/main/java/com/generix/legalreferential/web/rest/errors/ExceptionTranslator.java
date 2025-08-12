@@ -195,7 +195,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         if (err instanceof MethodArgumentNotValidException ex) {
             List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
             if (!fieldErrors.isEmpty()) {
-                return fieldErrors.get(0).getField() + " " + fieldErrors.get(0).getDefaultMessage();
+                return fieldErrors.get(0).getDefaultMessage();
             }
             return "Validation error";
         }
