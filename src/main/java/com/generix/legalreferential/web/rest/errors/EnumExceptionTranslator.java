@@ -41,7 +41,11 @@ public class EnumExceptionTranslator {
             allowedValues
         );
 
-        String title = fieldPath.replaceAll("\\[\\d+\\]", "").replace('.', '_').toUpperCase() + "_INVALID_FORMAT";
+        String fieldName = fieldPath;
+        if (fieldName.contains(".")) {
+            fieldName = fieldName.substring(fieldName.lastIndexOf('.') + 1);
+        }
+        String title = fieldName.replaceAll("\\[\\d+\\]", "").toUpperCase() + "_INVALID_FORMAT";
 
         Erreur erreur = new Erreur()
             .type(DEFAULT_PROBLEM_URL)
