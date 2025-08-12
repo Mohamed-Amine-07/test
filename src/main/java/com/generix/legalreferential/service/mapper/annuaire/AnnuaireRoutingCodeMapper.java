@@ -47,9 +47,7 @@ public class AnnuaireRoutingCodeMapper {
             routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
         }
 
-        routingCode.setFkRoutingCodeSiret(
-            siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null)
-        );
+        routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null));
 
         AnnuaireAdresseDTO adresse = annuaireCodeRoutageRequest.getAdresse();
         if (adresse != null) {
@@ -64,7 +62,6 @@ public class AnnuaireRoutingCodeMapper {
 
         return routingCode;
     }
-
 
     public RoutingCodeDTO AnnuaireCodeRoutageUpdateRequestToDto(
         RoutingCode existingRoutingCode,
@@ -151,8 +148,7 @@ public class AnnuaireRoutingCodeMapper {
         Runnable nullSetter,
         String... mandatoryFields
     ) {
-        List<String> fieldsToBeNull = Arrays
-            .stream(fieldEnum)
+        List<String> fieldsToBeNull = Arrays.stream(fieldEnum)
             .map(Enum::name)
             .filter(field -> !fieldsToReturn.contains(field))
             .collect(Collectors.toList());

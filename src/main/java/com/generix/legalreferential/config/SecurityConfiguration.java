@@ -83,12 +83,7 @@ public class SecurityConfiguration {
 
     @Bean
     public TokenValidatorFilter tokenValidatorFilter() {
-        return new TokenValidatorFilter(
-            new JwtAuthenticationEntryPoint(),
-            urlBaseKeycloak,
-            delayCachetoken,
-            delayCacheCertsKeys
-        );
+        return new TokenValidatorFilter(new JwtAuthenticationEntryPoint(), urlBaseKeycloak, delayCachetoken, delayCacheCertsKeys);
     }
 
     @Bean
