@@ -2,6 +2,9 @@ package com.generix.legalreferential.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.generix.legalreferential.dtov2.response.Erreur;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.web.rest.errors.ProblemDetailWithCauseCustom.ProblemDetailWithCauseCustomBuilder;
@@ -50,6 +53,68 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     public ExceptionTranslator(Environment env) {
         this.env = env;
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+        HttpMessageNotReadableException ex,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        String detail = "Erreur de format dans la requête JSON";
+        String title = "JSON_INVALID_FORMAT";
+        String type = "/problem/invalid-format";
+
+        Throwable cause = ex.getCause();
+        if (cause instanceof JsonProcessingException jsonEx) {
+            if (jsonEx instanceof UnrecognizedPropertyException unrecognizedEx) {
+                String fieldName = unrecognizedEx.getPropertyName();
+                Collection<Object> knownProperties = unrecognizedEx.getKnownPropertyIds();
+
+                detail = String.format("Le champ '%s' n'est pas reconnu. Les champs autorisés sont : %s", fieldName, knownProperties);
+                title = fieldName.toUpperCase() + "_UNKNOWN_FIELD";
+            } else if (jsonEx instanceof JsonMappingException mappingEx) {
+                String path = getJsonPath(mappingEx);
+                if (path != null && !path.isEmpty()) {
+                    detail = String.format("Erreur de format JSON au niveau du champ '%s': %s", path, mappingEx.getOriginalMessage());
+                    title = path.toUpperCase() + "_INVALID_FORMAT";
+                }
+            }
+        }
+
+        Erreur erreur = new Erreur()
+            .type(type)
+            .titre(title)
+            .statut(HttpStatus.BAD_REQUEST.value())
+            .detail(detail)
+            .instance(getRequestUriWithoutPathParamValue((NativeWebRequest) request).toString());
+
+        headers.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
+
+        return new ResponseEntity<>(erreur, headers, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Extracts the JSON path from a JsonMappingException.
+     */
+    private String getJsonPath(JsonMappingException ex) {
+        if (ex.getPath() == null || ex.getPath().isEmpty()) {
+            return null;
+        }
+
+        StringBuilder path = new StringBuilder();
+        for (JsonMappingException.Reference ref : ex.getPath()) {
+            if (path.length() > 0) {
+                path.append(".");
+            }
+            if (ref.getFieldName() != null) {
+                path.append(ref.getFieldName());
+            } else if (ref.getIndex() >= 0) {
+                path.append("[").append(ref.getIndex()).append("]");
+            }
+        }
+        return path.toString();
     }
 
     @ExceptionHandler(AnnuaireException.class)
