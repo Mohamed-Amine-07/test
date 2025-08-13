@@ -4,7 +4,6 @@ import com.fasterxml.jackson.datatype.hibernate6.Hibernate6Module;
 import com.fasterxml.jackson.datatype.hibernate6.Hibernate6Module.Feature;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.generix.legalreferential.config.jackson.WrapperObjectModule;
 import org.openapitools.jackson.nullable.JsonNullableModule;
 import org.springframework.context.annotation.*;
 
@@ -36,13 +35,5 @@ public class JacksonConfiguration {
     @Bean
     public JsonNullableModule jsonNullableModule() {
         return new JsonNullableModule();
-    }
-
-    /**
-     * Support for wrapper objects to accept both simple and wrapper JSON formats
-     */
-    @Bean
-    public WrapperObjectModule wrapperObjectModule() {
-        return new WrapperObjectModule();
     }
 }
