@@ -77,7 +77,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             } else if (jsonEx instanceof JsonMappingException mappingEx) {
                 String path = getJsonPath(mappingEx);
                 if (path != null && !path.isEmpty()) {
-                    detail = String.format("Erreur de format JSON au niveau du champ '%s': %s", path, mappingEx.getOriginalMessage());
+                    detail = String.format("Erreur de format JSON au niveau du champ '%s'", path);
                     title = path.toUpperCase() + "_INVALID_FORMAT";
                 }
             }
