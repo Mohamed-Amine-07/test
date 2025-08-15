@@ -1,20 +1,19 @@
 package com.generix.legalreferential.service.common;
 
-import static com.generix.legalreferential.shared.Constants.*;
+import static com.generix.legalreferential.shared.Constants.DEFAULT_IGNORER;
+import static com.generix.legalreferential.shared.Constants.DEFAULT_LIMITE;
+import static com.generix.legalreferential.shared.Constants.DEFAULT_TRI_CHAMP;
+import static com.generix.legalreferential.shared.Constants.DEFAULT_TRI_ORDER;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
-import com.generix.legalreferential.dtov2.enumeration.Ordre;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import jakarta.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
-import java.lang.reflect.Field;
-import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.*;
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -137,7 +136,7 @@ public final class UtilsService {
 
         // 0. Vérifier request
         if (isObjectEmpty(searchRequest)) {
-            throw new AnnuaireException("La requête de recherche ne peut pas être nulle", "REQUEST_NULL", Status.BAD_REQUEST);
+            throw new AnnuaireException("La requête de recherche ne peut pas être nulle", "REQUEST_CANNOT_BE_NULL", Status.BAD_REQUEST);
         }
 
         // Copy all fields
