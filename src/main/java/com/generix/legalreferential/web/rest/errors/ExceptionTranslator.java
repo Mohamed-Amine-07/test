@@ -22,9 +22,7 @@ import org.springframework.http.converter.*;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.*;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.*;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -180,7 +178,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         problem.setType(getRequestUriWithoutPathParamValue(request));
 
         // higher precedence to Custom/ResponseStatus types
-        String title = extractTitle(err, problem.getStatut());
+        String title = extractTitleForResponseStatus(err, problem.getStatut());
         String problemTitle = problem.getTitre();
         if (problemTitle == null || !problemTitle.equals(title)) {
             problem.setTitre(title);
@@ -196,18 +194,9 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    private String extractTitle(Throwable err, int statusCode) {
-        return getCustomizedTitle(err) != null ? getCustomizedTitle(err) : extractTitleForResponseStatus(err, statusCode);
-    }
-
     private String extractTitleForResponseStatus(Throwable err, int statusCode) {
         ResponseStatus specialStatus = extractResponseStatus(err);
         return specialStatus == null ? HttpStatus.valueOf(statusCode).getReasonPhrase() : specialStatus.reason();
-    }
-
-    private String extractURI(NativeWebRequest request) {
-        HttpServletRequest nativeRequest = request.getNativeRequest(HttpServletRequest.class);
-        return nativeRequest != null ? nativeRequest.getRequestURI() : StringUtils.EMPTY;
     }
 
     private HttpStatus toStatus(final Throwable throwable) {
@@ -228,43 +217,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return candidate == null && type.getCause() != null ? resolveResponseStatus(type.getCause()) : candidate;
     }
 
-    private String getCustomizedTitle(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException ex) {
-            return ex
-                .getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .findFirst()
-                .map(fieldError -> {
-                    String fieldName = fieldError.getField();
-                    if (fieldName.contains(".")) {
-                        fieldName = fieldName.substring(fieldName.lastIndexOf('.') + 1);
-                    }
-                    fieldName = fieldName.toUpperCase();
-                    String validationCode = "INVALID"; // Default validation code
-                    if (fieldError.getCodes() != null && fieldError.getCodes().length > 0) {
-                        String[] codeParts = fieldError.getCodes()[0].split("\\.");
-                        if (codeParts.length > 0) {
-                            validationCode = codeParts[0].toUpperCase();
-                        }
-                    }
-                    return fieldName + "_" + validationCode;
-                })
-                .orElse("VALIDATION_ERROR");
-        }
-        return null;
-    }
-
     private String getCustomizedErrorDetails(Throwable err) {
-        // Gérer les erreurs de validation
-        if (err instanceof MethodArgumentNotValidException ex) {
-            List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
-            if (!fieldErrors.isEmpty()) {
-                return fieldErrors.get(0).getDefaultMessage();
-            }
-            return "Validation error";
-        }
-
         Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (err instanceof HttpMessageConversionException) return "Unable to convert http message";
