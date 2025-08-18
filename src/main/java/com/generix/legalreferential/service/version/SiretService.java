@@ -1,6 +1,7 @@
 package com.generix.legalreferential.service.version;
 
 import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireSiretWithSirenDTO;
 import com.generix.legalreferential.service.dto.custom.filter.v1.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SiretDTO;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
@@ -80,7 +81,7 @@ public interface SiretService {
      * @param inclure         list of object to be set
      * @return the entity
      */
-    Optional<AnnuaireSiretResponse> findByCodeInseeAndEnvigueur(
+    Optional<AnnuaireSiretWithSirenDTO> findByCodeInseeAndEnvigueur(
         String codeInsee,
         LocalDate dateObservation,
         List<String> champs,

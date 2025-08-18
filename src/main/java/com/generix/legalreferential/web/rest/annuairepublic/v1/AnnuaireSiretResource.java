@@ -267,7 +267,7 @@ public class AnnuaireSiretResource {
         }
     )
     @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
-    public ResponseEntity<AnnuaireSiretResponse> getSirenByCodeInsee(
+    public ResponseEntity<AnnuaireSiretWithSirenDTO> getSirenByCodeInsee(
         @Parameter(description = "Correspond au numéro SIRET d’un établissement.<br>Example : 70204275500240") @PathVariable String siret,
         @Parameter(
             description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante. " +
@@ -315,7 +315,7 @@ public class AnnuaireSiretResource {
             }
         }
 
-        Optional<AnnuaireSiretResponse> siretDTO =
+        Optional<AnnuaireSiretWithSirenDTO> siretDTO =
             this.siretService.findByCodeInseeAndEnvigueur(siret, dateObservation, champs, inclure);
         return ResponseUtil.wrapOrNotFound(siretDTO);
     }
