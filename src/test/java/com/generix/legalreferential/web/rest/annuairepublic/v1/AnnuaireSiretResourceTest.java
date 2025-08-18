@@ -12,6 +12,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireSiretWithSirenDTO;
 import com.generix.legalreferential.service.dto.custom.filter.v1.AnnuaireSiretRequestFiltresDTO;
 import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireSearchResponse;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
@@ -98,12 +99,12 @@ class AnnuaireSiretResourceTest {
     List<String> champs = Arrays.asList("siret");
     List<String> inclure = Arrays.asList("siren");
 
-    AnnuaireSiretResponse response = new AnnuaireSiretResponse();
+    AnnuaireSiretWithSirenDTO response = new AnnuaireSiretWithSirenDTO();
     response.setSiret(siret);
 
     when(siretService.findByCodeInseeAndEnvigueur(siret, dateObservation, champs, inclure)).thenReturn(Optional.of(response));
 
-    ResponseEntity<AnnuaireSiretResponse> result = annuaireSiretResource.getSirenByCodeInsee(siret, dateObservation, champs, inclure, null);
+    ResponseEntity<AnnuaireSiretWithSirenDTO> result = annuaireSiretResource.getSirenByCodeInsee(siret, dateObservation, champs, inclure, null);
 
     assertThat(result.getStatusCodeValue()).isEqualTo(200);
     assertThat(result.getBody()).isEqualTo(response);
