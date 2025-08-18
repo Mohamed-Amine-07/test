@@ -1,21 +1,12 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v2;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.*;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.repository.*;
 import jakarta.transaction.Transactional;
-import java.time.*;
 import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +14,14 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.*;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @IntegrationTest
 @AutoConfigureMockMvc

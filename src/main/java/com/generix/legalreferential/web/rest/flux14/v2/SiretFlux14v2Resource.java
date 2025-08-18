@@ -27,7 +27,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/ppf/service-synchro/v2")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 public class SiretFlux14v2Resource {
 
     private static final Logger log = LoggerFactory.getLogger(SiretFlux14v2Resource.class);

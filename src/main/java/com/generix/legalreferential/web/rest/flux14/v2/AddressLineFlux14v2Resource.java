@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/ppf/service-synchro/v2")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 public class AddressLineFlux14v2Resource implements AddressLineApi {
 
     private static final Logger log = LoggerFactory.getLogger(AddressLineFlux14v2Resource.class);

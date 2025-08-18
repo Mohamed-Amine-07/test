@@ -62,7 +62,7 @@ public interface AddressLineApi {
     )
     @RequestMapping(
         method = RequestMethod.PUT,
-        value = "/v1/ligne-adressage",
+        value = "/ligne-adressage",
         consumes = { "application/json" }
     )
     ResponseEntity<Void> putLigneAdressage(
