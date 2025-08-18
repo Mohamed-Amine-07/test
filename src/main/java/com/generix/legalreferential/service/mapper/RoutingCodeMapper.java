@@ -1,13 +1,8 @@
 package com.generix.legalreferential.service.mapper;
 
-import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.service.dto.*;
+import org.mapstruct.*;
 
 /**
  * Mapper for the entity {@link RoutingCode} and its DTO {@link RoutingCodeDTO}.
@@ -18,7 +13,8 @@ public interface RoutingCodeMapper extends EntityMapper<RoutingCodeDTO, RoutingC
     @Mapping(target = "fkRoutingCodeSiret", source = "fkRoutingCodeSiret", qualifiedByName = "siretId")
     RoutingCodeDTO toDto(RoutingCode s);
 
-
+    @Override
+    RoutingCode toEntity(RoutingCodeDTO dto);
 
     @Named("siretId")
     @BeanMapping(ignoreByDefault = true)

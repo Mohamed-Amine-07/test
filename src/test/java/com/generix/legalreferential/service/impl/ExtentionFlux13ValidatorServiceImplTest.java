@@ -1,31 +1,21 @@
 package com.generix.legalreferential.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import com.generix.legalreferential.domain.enumeration.Operation;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.*;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.service.dto.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
+import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.service.version.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.zalando.problem.Status;
 
@@ -61,7 +51,7 @@ class ExtentionFlux13ValidatorServiceImplTest {
     @BeforeEach
     void setUp() {
         dto = new AnnuaireActualisationRequestDTO();
-        CodeRoutageRequestDTO codeRoutage = new CodeRoutageRequestDTO();
+        CodeRoutageCreateRequestDTO codeRoutage = new CodeRoutageCreateRequestDTO();
         ligneAnnuaire = new LigneAnnuaireRequestDTO();
         infoAdressage = new InformationAdressageDTO();
         periodeEffet = new PeriodeEffetDTO();
@@ -93,7 +83,7 @@ class ExtentionFlux13ValidatorServiceImplTest {
         ligneAnnuaire.setPeriodeEffet(periodeEffet);
         ligneAnnuaire.setOperation(Operation.Creation);
 
-        List<CodeRoutageRequestDTO> codesRoutage = new ArrayList<>();
+        List<CodeRoutageCreateRequestDTO> codesRoutage = new ArrayList<>();
         codesRoutage.add(codeRoutage);
         List<LigneAnnuaireRequestDTO> lignesAdressage = new ArrayList<>();
         lignesAdressage.add(ligneAnnuaire);
@@ -105,9 +95,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
     void validateCodeRoutageRequestDTO_SiretNotActive_ThrowsException() {
         when(siretService.findLatestActiveSiret(anyString())).thenReturn(Optional.empty());
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -121,14 +110,13 @@ class ExtentionFlux13ValidatorServiceImplTest {
     void validateCodeRoutageRequestDTO_DuplicateRoutingCode_ThrowsException() {
         when(siretService.findLatestActiveSiret(anyString())).thenReturn(Optional.of(siretDTO));
 
-        CodeRoutageRequestDTO duplicateCode = new CodeRoutageRequestDTO();
+        CodeRoutageCreateRequestDTO duplicateCode = new CodeRoutageCreateRequestDTO();
         duplicateCode.setSiret("12345678900012");
         duplicateCode.setIdentifiantRoutage("ROUTE123");
         dto.getCodesRoutage().add(duplicateCode);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(
@@ -144,9 +132,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         infoAdressage.setSuffixeAdressage("SUFFIX1");
         when(validatorService.isSiretAndSuffixeCoexist("12345678900012", "SUFFIX1")).thenReturn(true);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -163,9 +150,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         infoAdressage.setSiret("98765432100012");
         when(validatorService.isSiretStartsWithSiren("123456789", "98765432100012")).thenReturn(false);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -182,9 +168,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         infoAdressage.setSiret("");
         when(validatorService.isRoutingCodeExistWithoutSiret("", "ROUTE123")).thenReturn(true);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -201,9 +186,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
 
         when(validatorService.isDateRangeValidAndGreaterOrEqualToday(anyString(), anyString())).thenReturn(false);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -221,9 +205,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         when(validatorService.isDateRangeValidAndGreaterThenToday(anyString(), anyString())).thenReturn(false);
         ligneAnnuaire.setOperation(Operation.Annulation);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -252,9 +235,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         duplicateLigne.setOperation(Operation.Creation);
         dto.getLignesAdressage().add(duplicateLigne);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -272,9 +254,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
 
         when(validatorService.isPlatformPresent("PLATEFORME1")).thenReturn(false);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -293,9 +274,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
 
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.empty());
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -317,9 +297,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.of(sirenDTO));
         when(siretService.findLatestActiveSiret("12345678900012")).thenReturn(Optional.of(siretDTO));
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -340,9 +319,8 @@ class ExtentionFlux13ValidatorServiceImplTest {
         when(routingCodeService.findByRoutingCodeIDAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.empty());
         dto.setCodesRoutage(new ArrayList<>()); // Empty codesRoutage list
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -372,12 +350,10 @@ class ExtentionFlux13ValidatorServiceImplTest {
                 periodeEffet.getDateDebutEffet(),
                 periodeEffet.getDateFinEffet()
             )
-        )
-            .thenReturn(true);
+        ).thenReturn(true);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(Status.BAD_REQUEST, exception.getStatus());
@@ -404,12 +380,10 @@ class ExtentionFlux13ValidatorServiceImplTest {
                 infoAdressage.getIdentifiantRoutage(),
                 infoAdressage.getSuffixeAdressage()
             )
-        )
-            .thenReturn(Optional.empty());
+        ).thenReturn(Optional.empty());
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(
@@ -435,13 +409,11 @@ class ExtentionFlux13ValidatorServiceImplTest {
                 infoAdressage.getIdentifiantRoutage(),
                 infoAdressage.getSuffixeAdressage()
             )
-        )
-            .thenReturn(Optional.empty());
+        ).thenReturn(Optional.empty());
         when(validatorService.isDateRangeValidAndGreaterThenToday(anyString(), anyString())).thenReturn(true);
 
-        AnnuaireException exception = assertThrows(
-            AnnuaireException.class,
-            () -> validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
+            validatorServiceImpl.validateAnnuaireActualisationRequestDTO(dto)
         );
 
         Assertions.assertEquals(

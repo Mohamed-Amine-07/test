@@ -1,9 +1,8 @@
 package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SiretDTO;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SiretDTO;
+import org.mapstruct.*;
 
 /**
  * Mapper for mapping {@link RequestFlux14SiretDTO} to {@link SiretDTO}.

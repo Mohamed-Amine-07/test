@@ -1,10 +1,11 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.filter.v1.AnnuaireSiretRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireSearchResponse;
 import java.io.Serializable;
 import java.util.List;
 
-public class SearchAnnuaireSiretResponse implements Serializable {
+public class SearchAnnuaireSiretResponse implements IAnnuaireSearchResponse, Serializable {
 
     private static final long serialVersionUID = 255813131966242575L;
 

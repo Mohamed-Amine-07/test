@@ -1,18 +1,16 @@
 package com.generix.legalreferential.service.criteria;
 
-import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.web.rest.ressource.PlatformResource;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.core.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
-import tech.jhipster.service.filter.Filter;
-import tech.jhipster.service.filter.LocalDateFilter;
-import tech.jhipster.service.filter.LongFilter;
-import tech.jhipster.service.filter.StringFilter;
+import tech.jhipster.service.filter.*;
 
 /**
  * Criteria class for the {@link com.generix.legalreferential.domain.Platform} entity. This class is
- * used in {@link com.generix.legalreferential.web.rest.PlatformResource} to receive all the
+ * used in {@link PlatformResource} to receive all the
  * possible filtering options from the Http GET request parameters. For example the following could
  * be a valid request:
  * {@code /platforms?id.greaterThan=5&attr1.contains=something&attr2.specified=false} As Spring is

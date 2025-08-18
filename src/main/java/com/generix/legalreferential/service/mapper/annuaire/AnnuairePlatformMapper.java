@@ -2,7 +2,7 @@ package com.generix.legalreferential.service.mapper.annuaire;
 
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.domain.enumeration.PlatformType;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuairePlatformDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuairePlatformDTO;
 import org.springframework.stereotype.Service;
 
 @Service

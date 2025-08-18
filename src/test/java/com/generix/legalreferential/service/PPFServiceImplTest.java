@@ -7,10 +7,11 @@ import static org.mockito.Mockito.lenient;
 
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.request.v1.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
+import com.generix.legalreferential.service.version.PPFServiceImpl;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

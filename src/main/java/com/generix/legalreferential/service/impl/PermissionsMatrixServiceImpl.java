@@ -2,14 +2,12 @@ package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.PermissionsMatrix;
 import com.generix.legalreferential.repository.PermissionsMatrixRepository;
-import com.generix.legalreferential.service.PermissionsMatrixService;
 import com.generix.legalreferential.service.dto.PermissionsMatrixDTO;
 import com.generix.legalreferential.service.mapper.PermissionsMatrixMapper;
+import com.generix.legalreferential.service.version.PermissionsMatrixService;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.slf4j.*;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

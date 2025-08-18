@@ -2,12 +2,9 @@ package com.generix.legalreferential.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.tokenvalidator.check.error.TokenValidatorException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.HashMap;
-import java.util.Map;
+import jakarta.servlet.http.*;
+import java.io.*;
+import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;

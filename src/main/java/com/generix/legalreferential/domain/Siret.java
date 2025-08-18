@@ -1,25 +1,17 @@
 package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.generix.legalreferential.domain.enumeration.EstablishmentType;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.*;
 
 /**
  * A Siret.

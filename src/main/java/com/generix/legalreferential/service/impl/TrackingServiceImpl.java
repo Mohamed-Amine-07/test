@@ -2,17 +2,13 @@ package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.Tracking;
 import com.generix.legalreferential.repository.TrackingRepository;
-import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
 import com.generix.legalreferential.service.mapper.TrackingMapper;
+import com.generix.legalreferential.service.version.TrackingService;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import java.util.*;
+import org.slf4j.*;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

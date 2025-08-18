@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.dto;
 
-import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
-import com.generix.legalreferential.domain.enumeration.CheckStatus;
+import com.generix.legalreferential.domain.enumeration.*;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Objects;

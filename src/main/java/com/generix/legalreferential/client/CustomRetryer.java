@@ -1,7 +1,6 @@
 package com.generix.legalreferential.client;
 
-import feign.RetryableException;
-import feign.Retryer;
+import feign.*;
 
 public class CustomRetryer implements Retryer {
 

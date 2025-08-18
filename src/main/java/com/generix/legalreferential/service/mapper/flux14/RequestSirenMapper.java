@@ -2,11 +2,8 @@ package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.TypeEntiteDestinataireFlux14DTO;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.*;
+import org.mapstruct.*;
 
 /**
  * Mapper for mapping {@link RequestFlux14SirenDTO} to {@link SirenDTO}.

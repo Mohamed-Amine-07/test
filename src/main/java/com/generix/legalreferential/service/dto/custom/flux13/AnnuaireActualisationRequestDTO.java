@@ -13,16 +13,16 @@ public class AnnuaireActualisationRequestDTO implements Serializable {
     private static final long serialVersionUID = 1132679978809096537L;
 
     @Valid
-    private List<CodeRoutageRequestDTO> codesRoutage;
+    private List<CodeRoutageCreateRequestDTO> codesRoutage;
 
     @Valid
     private List<LigneAnnuaireRequestDTO> lignesAdressage;
 
-    public List<CodeRoutageRequestDTO> getCodesRoutage() {
+    public List<CodeRoutageCreateRequestDTO> getCodesRoutage() {
         return codesRoutage;
     }
 
-    public void setCodesRoutage(List<CodeRoutageRequestDTO> codesRoutage) {
+    public void setCodesRoutage(List<CodeRoutageCreateRequestDTO> codesRoutage) {
         this.codesRoutage = codesRoutage;
     }
 

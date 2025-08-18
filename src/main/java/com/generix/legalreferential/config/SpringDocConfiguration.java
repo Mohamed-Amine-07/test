@@ -2,8 +2,7 @@ package com.generix.legalreferential.config;
 
 import java.util.List;
 import org.springdoc.core.customizers.ServerBaseUrlCustomizer;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
 
 @Configuration
 public class SpringDocConfiguration {

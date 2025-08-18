@@ -1,8 +1,7 @@
 package com.generix.legalreferential.web.rest.errors;
 
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import org.springframework.http.ProblemDetail;
 
 

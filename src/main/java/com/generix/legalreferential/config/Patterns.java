@@ -84,5 +84,19 @@ public class Patterns {
      */
     public static final String DIGITS_ONLY_REGEX = "^\\d+$";
 
+    /**
+     * Expression régulière permettant de valider une chaîne contenant uniquement :
+     * - Des lettres (majuscules et minuscules) sans accents
+     * - Des chiffres (0-9)
+     * - Des espaces
+     * - Des tirets (-)
+     * - Des underscores (_)
+     * - Des slashs (/) (évolution v2)
+     * - Des arobase (@) (évolution v2)
+     *
+     * Utilisée notamment pour les identifiants comme l'identifiant de routage ou le suffixe d'adressage pour v2.
+     */
+    public static final String REGEX_ALPHANUMERIC_EXTENDED_V2 = "^[0-9A-Za-z \\-_]+$";
+
     public Patterns() {}
 }

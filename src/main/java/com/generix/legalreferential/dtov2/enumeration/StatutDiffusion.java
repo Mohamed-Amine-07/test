@@ -1,0 +1,41 @@
+package com.generix.legalreferential.dtov2.enumeration;
+
+import com.fasterxml.jackson.annotation.*;
+
+/**
+ * Correspond au status de diffusion de la structure (Oui; Partiellement diffusible; Refus de prospection).
+ */
+
+public enum StatutDiffusion {
+    O("O"),
+
+    P("P"),
+
+    M("M");
+
+    private String value;
+
+    StatutDiffusion(String value) {
+        this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static StatutDiffusion fromValue(String value) {
+        for (StatutDiffusion b : StatutDiffusion.values()) {
+            if (b.value.equals(value)) {
+                return b;
+            }
+        }
+        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+}

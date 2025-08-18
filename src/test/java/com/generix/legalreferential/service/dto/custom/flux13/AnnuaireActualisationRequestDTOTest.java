@@ -1,14 +1,14 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Operation;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAdresseDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.PeriodeEffetDTO;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -59,13 +59,13 @@ class AnnuaireActualisationRequestDTOTest {
     }
 
     /**
-     * Creates and returns a {@link CodeRoutageRequestDTO} with predefined valid data.
+     * Creates and returns a {@link CodeRoutageCreateRequestDTO} with predefined valid data.
      *
-     * @return a valid instance of {@link CodeRoutageRequestDTO}
+     * @return a valid instance of {@link CodeRoutageCreateRequestDTO}
      */
     @NotNull
-    private static CodeRoutageRequestDTO getCodeRoutageRequestDTO() {
-        CodeRoutageRequestDTO codeRoutageRequestDTO = new CodeRoutageRequestDTO();
+    private static CodeRoutageCreateRequestDTO getCodeRoutageRequestDTO() {
+        CodeRoutageCreateRequestDTO codeRoutageRequestDTO = new CodeRoutageCreateRequestDTO();
         codeRoutageRequestDTO.setNatureEtablissement(NatureEtablissement.Privée);
         codeRoutageRequestDTO.setIdentifiantRoutage("dcsc456sdcsdcs556");
         codeRoutageRequestDTO.setSiret("70204275500240");
@@ -88,14 +88,14 @@ class AnnuaireActualisationRequestDTOTest {
     /**
      * Tests the validation of a valid {@link AnnuaireActualisationRequestDTO}.
      * Ensures the DTO is valid when it contains correctly populated lists of
-     * {@link CodeRoutageRequestDTO} and {@link LigneAnnuaireRequestDTO}.
+     * {@link CodeRoutageCreateRequestDTO} and {@link LigneAnnuaireRequestDTO}.
      */
     @Test
     void testValidDTO() {
         AnnuaireActualisationRequestDTO dto = new AnnuaireActualisationRequestDTO();
 
-        List<CodeRoutageRequestDTO> validCodesRoutage = new ArrayList<>();
-        CodeRoutageRequestDTO codeRoutageRequestDTO = getCodeRoutageRequestDTO();
+        List<CodeRoutageCreateRequestDTO> validCodesRoutage = new ArrayList<>();
+        CodeRoutageCreateRequestDTO codeRoutageRequestDTO = getCodeRoutageRequestDTO();
         validCodesRoutage.add(codeRoutageRequestDTO);
 
         List<LigneAnnuaireRequestDTO> validLignesAdressage = new ArrayList<>();
@@ -111,7 +111,7 @@ class AnnuaireActualisationRequestDTOTest {
 
     /**
      * Tests the validation when invalid objects are present in the lists of
-     * {@link CodeRoutageRequestDTO} and {@link LigneAnnuaireRequestDTO}.
+     * {@link CodeRoutageCreateRequestDTO} and {@link LigneAnnuaireRequestDTO}.
      * Ensures that the DTO is invalid when the lists contain objects that do not
      * conform to the expected structure.
      */
@@ -119,8 +119,8 @@ class AnnuaireActualisationRequestDTOTest {
     void testInvalidObjectsInLists() {
         AnnuaireActualisationRequestDTO dto = new AnnuaireActualisationRequestDTO();
 
-        List<CodeRoutageRequestDTO> invalidCodesRoutage = new ArrayList<>();
-        CodeRoutageRequestDTO invalidCode = new CodeRoutageRequestDTO();
+        List<CodeRoutageCreateRequestDTO> invalidCodesRoutage = new ArrayList<>();
+        CodeRoutageCreateRequestDTO invalidCode = new CodeRoutageCreateRequestDTO();
         invalidCodesRoutage.add(invalidCode);
 
         List<LigneAnnuaireRequestDTO> invalidLignesAdressage = new ArrayList<>();
@@ -143,8 +143,8 @@ class AnnuaireActualisationRequestDTOTest {
     void testValidDTOWithNullLignesAdressage() {
         AnnuaireActualisationRequestDTO dto = new AnnuaireActualisationRequestDTO();
 
-        List<CodeRoutageRequestDTO> validCodesRoutage = new ArrayList<>();
-        CodeRoutageRequestDTO codeRoutageRequestDTO = getCodeRoutageRequestDTO();
+        List<CodeRoutageCreateRequestDTO> validCodesRoutage = new ArrayList<>();
+        CodeRoutageCreateRequestDTO codeRoutageRequestDTO = getCodeRoutageRequestDTO();
         validCodesRoutage.add(codeRoutageRequestDTO);
 
         dto.setCodesRoutage(validCodesRoutage);
@@ -155,8 +155,8 @@ class AnnuaireActualisationRequestDTOTest {
 
     /**
      * Tests the validation of a valid {@link AnnuaireActualisationRequestDTO}
-     * when the {@link CodeRoutageRequestDTO} list is null.
-     * Ensures the DTO is valid even if the {@link CodeRoutageRequestDTO} list is null.
+     * when the {@link CodeRoutageCreateRequestDTO} list is null.
+     * Ensures the DTO is valid even if the {@link CodeRoutageCreateRequestDTO} list is null.
      */
     @Test
     void testValidDTOWithNullCodesRoutage() {

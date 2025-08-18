@@ -3,20 +3,13 @@ package com.generix.legalreferential.domain;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.validation.AddressLineConstraint;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
-import java.time.Instant;
-import java.time.LocalDate;
+import java.time.*;
 import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
@@ -269,6 +262,11 @@ public class AddressLine extends AbstractAuditingEntity implements Serializable 
 
     public void setNature(Nature nature) {
         this.nature = nature;
+    }
+
+    public AddressLine nature(Nature nature) {
+        this.setNature(nature);
+        return this;
     }
 
     public Platform getFkAddressLinePlatform() {

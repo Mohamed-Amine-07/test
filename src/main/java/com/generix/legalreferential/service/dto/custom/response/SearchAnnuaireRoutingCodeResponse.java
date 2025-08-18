@@ -1,11 +1,12 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireRoutingCodeWithSirenAndSiret;
+import com.generix.legalreferential.service.dto.custom.filter.v1.AnnuaireRoutingCodeFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireResponse;
 import java.io.Serializable;
 import java.util.List;
 
-public class SearchAnnuaireRoutingCodeResponse implements Serializable {
+public class SearchAnnuaireRoutingCodeResponse implements IAnnuaireResponse, Serializable {
 
     private static final long serialVersionUID = 255813131966242575L;
 

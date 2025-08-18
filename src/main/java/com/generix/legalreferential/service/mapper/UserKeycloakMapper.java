@@ -1,9 +1,7 @@
 package com.generix.legalreferential.service.mapper;
 
 import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
-import com.generix.legalreferential.service.dto.custom.UserKeycloak;
-import com.generix.legalreferential.service.dto.custom.UserKeycloakDTO;
-import com.generix.legalreferential.service.dto.custom.UserKeycloakRoles;
+import com.generix.legalreferential.service.dto.custom.*;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 

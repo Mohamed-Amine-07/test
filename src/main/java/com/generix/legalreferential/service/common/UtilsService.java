@@ -1,18 +1,26 @@
 package com.generix.legalreferential.service.common;
 
+import static com.generix.legalreferential.shared.Constants.*;
+
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
+import com.generix.legalreferential.dtov2.enumeration.Ordre;
+import com.generix.legalreferential.service.error.AnnuaireException;
+import jakarta.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
+import java.lang.reflect.Field;
+import java.lang.reflect.ParameterizedType;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.context.request.*;
+import org.zalando.problem.Status;
 
 /**
  * A utility class that provides common utility methods.
@@ -115,12 +123,102 @@ public final class UtilsService {
      * @return a List of strings, where each string is a role assigned to the authenticated user
      */
     public static List<String> getUserRoles() {
-        return SecurityContextHolder
-            .getContext()
+        return SecurityContextHolder.getContext()
             .getAuthentication()
             .getAuthorities()
             .stream()
             .map(GrantedAuthority::getAuthority)
             .collect(Collectors.toList());
+    }
+
+    public static <T> T validateAndReturn(T searchRequest) throws Exception {
+        Class<?> clazz = searchRequest.getClass();
+        T newRequest = (T) clazz.getDeclaredConstructor().newInstance();
+
+        // 0. Vérifier request
+        if (isObjectEmpty(searchRequest)) {
+            throw new AnnuaireException("La requête de recherche ne peut pas être nulle", "REQUEST_NULL", Status.BAD_REQUEST);
+        }
+
+        // Copy all fields
+        for (Field field : clazz.getDeclaredFields()) {
+            field.setAccessible(true);
+            Object value = field.get(searchRequest);
+
+            switch (field.getName()) {
+                case "filtres":
+                    if (isObjectEmpty(value)) {
+                        throw new AnnuaireException("Vous devez renseigner au moins un filtre", "SEARCH_FILTERS_NULL", Status.BAD_REQUEST);
+                    }
+                    field.set(newRequest, value);
+                    break;
+                case "limite":
+                    field.set(newRequest, value != null ? value : DEFAULT_LIMITE);
+                    break;
+                case "ignorer":
+                    field.set(newRequest, value != null ? value : DEFAULT_IGNORER);
+                    break;
+                case "tris":
+                    List<?> trisList = (List<?>) value;
+                    if (CollectionUtils.isEmpty(trisList)) {
+                        ParameterizedType listType = (ParameterizedType) field.getGenericType();
+                        Class<?> triClass = (Class<?>) listType.getActualTypeArguments()[0];
+                        Object defaultTri = triClass.getDeclaredConstructor().newInstance();
+
+                        Field champField = triClass.getDeclaredField("champ");
+                        champField.setAccessible(true);
+                        Class<?> enumType = champField.getType();
+                        Object enumValue = Enum.valueOf((Class<Enum>) enumType, DEFAULT_TRI_CHAMP);
+                        champField.set(defaultTri, enumValue);
+
+                        Field ordreField = triClass.getDeclaredField("ordre");
+                        ordreField.setAccessible(true);
+                        Class<?> ordreEnumType = ordreField.getType();
+                        Object ordreEnumValue = Enum.valueOf((Class<Enum>) ordreEnumType, DEFAULT_TRI_ORDER);
+                        ordreField.set(defaultTri, ordreEnumValue);
+
+                        List<Object> newTris = new ArrayList<>();
+                        newTris.add(defaultTri);
+                        field.set(newRequest, newTris);
+                    } else {
+                        field.set(newRequest, trisList);
+                    }
+                    break;
+                case "champs":
+                    List<?> champsList = (List<?>) value;
+                    if (CollectionUtils.isEmpty(champsList)) {
+                        ParameterizedType listType = (ParameterizedType) field.getGenericType();
+                        Class<?> champClass = (Class<?>) listType.getActualTypeArguments()[0];
+                        Object[] enumConstants = champClass.getEnumConstants();
+                        if (enumConstants != null) {
+                            field.set(newRequest, Arrays.asList(enumConstants));
+                        } else {
+                            field.set(newRequest, new ArrayList<>());
+                        }
+                    } else {
+                        field.set(newRequest, champsList);
+                    }
+                    break;
+                default:
+                    field.set(newRequest, value);
+                    break;
+            }
+        }
+
+        return newRequest;
+    }
+
+    public static boolean isObjectEmpty(Object obj) throws IllegalAccessException {
+        if (obj == null) return true;
+
+        for (Field field : obj.getClass().getDeclaredFields()) {
+            field.setAccessible(true);
+            Object value = field.get(obj);
+            if (value != null) {
+                if (value instanceof String && !((String) value).isBlank()) return false;
+                if (!(value instanceof String)) return false;
+            }
+        }
+        return true;
     }
 }

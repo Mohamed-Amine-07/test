@@ -6,38 +6,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import com.generix.legalreferential.service.ExtentionFlux13Service;
-import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
-import com.generix.legalreferential.service.SftpService;
-import com.generix.legalreferential.service.SirenService;
-import com.generix.legalreferential.service.TrackingService;
-import com.generix.legalreferential.service.ValidatorService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.DemandeResponseDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.UpdateStatusRequestDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.ErrorConstants;
-import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
-import com.generix.legalreferential.service.mapper.flux13.DemandeResponseDtoMapper;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.Marshaller;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import com.generix.legalreferential.service.dto.custom.flux13.*;
+import com.generix.legalreferential.service.error.*;
+import com.generix.legalreferential.service.mapper.flux13.*;
+import com.generix.legalreferential.service.version.*;
+import jakarta.xml.bind.*;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.UUID;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import java.util.*;
+import org.slf4j.*;
+import org.springframework.beans.factory.annotation.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
@@ -74,7 +55,7 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
         SftpService sftpServiceConfiguration,
         ExtentionFlux13ValidatorService extentionFlux13ValidatorService,
         ValidatorService validatorService,
-        SirenService sirenService,
+        @Qualifier("sirenServiceImpl") SirenService sirenService,
         DemandeResponseDtoMapper demandeResponseDtoMapper
     ) {
         this.trackingService = trackingService;
@@ -145,13 +126,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     @Override
     public void updateStatus(UUID trackingRequestId, UpdateStatusRequestDTO updateStatusRequestDTO) {
-        TrackingDTO trackingDTO = trackingService.findOne(trackingRequestId)
-            .orElseThrow(() -> new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                "Il n'existe pas de requête avec cette idRequete: " + trackingRequestId,
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            ));
+        TrackingDTO trackingDTO = trackingService
+            .findOne(trackingRequestId)
+            .orElseThrow(() ->
+                new AnnuaireException(
+                    "Method argument not valid",
+                    Status.BAD_REQUEST,
+                    "Il n'existe pas de requête avec cette idRequete: " + trackingRequestId,
+                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                )
+            );
 
         trackingDTO.setRequestStatus(updateStatusRequestDTO.getStatut());
         trackingDTO.setUpdatedDate(LocalDateTime.now());
@@ -167,7 +151,6 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
                 ErrorConstants.DEFAULT_TYPE
             );
         }
-
     }
 
     /**
@@ -209,13 +192,16 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     @Override
     public DemandeResponseDTO getByEdiRequestId(UUID ediRequestId) {
-        TrackingDTO tracking = trackingService.findOne(ediRequestId)
-            .orElseThrow(() -> new AnnuaireException(
-                "Method argument not valid",
-                Status.BAD_REQUEST,
-                "Il n'existe pas de demande avec id-requete fourni: " + ediRequestId,
-                ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-            ));
+        TrackingDTO tracking = trackingService
+            .findOne(ediRequestId)
+            .orElseThrow(() ->
+                new AnnuaireException(
+                    "Method argument not valid",
+                    Status.BAD_REQUEST,
+                    "Il n'existe pas de demande avec id-requete fourni: " + ediRequestId,
+                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
+                )
+            );
 
         return demandeResponseDtoMapper.toDemandeResponseDTO(tracking);
     }
@@ -230,8 +216,9 @@ public class ExtentionFlux13ServiceImpl implements ExtentionFlux13Service {
      */
     private static File convertJsonToXmlFile(AnnuaireActualisationRequestDTO requestDTO, String filePath) throws Exception {
         // Mapper DTO vers classe JAXB avec MapStruct
-        AnnuaireActualisationXmlDTO annuaireActualisation = AnnuaireActualisationDtoXmlMapper.INSTANCE
-            .mapToAnnuaireActualisationXmlDTO(requestDTO);
+        AnnuaireActualisationXmlDTO annuaireActualisation = AnnuaireActualisationDtoXmlMapper.INSTANCE.mapToAnnuaireActualisationXmlDTO(
+            requestDTO
+        );
 
         // Créer le contexte JAXB
         JAXBContext jaxbContext = JAXBContext.newInstance(AnnuaireActualisationXmlDTO.class);

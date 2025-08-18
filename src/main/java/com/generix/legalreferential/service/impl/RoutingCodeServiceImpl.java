@@ -13,20 +13,22 @@ import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROU
 import com.fasterxml.jackson.databind.*;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.repository.*;
-import com.generix.legalreferential.service.*;
 import com.generix.legalreferential.service.dto.*;
-import com.generix.legalreferential.service.dto.custom.annuaire.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.common.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
-import com.generix.legalreferential.service.dto.custom.filter.*;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.custom.request.*;
+import com.generix.legalreferential.service.dto.custom.filter.v1.*;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14RoutingCodeDTO;
+import com.generix.legalreferential.service.dto.custom.request.common.*;
+import com.generix.legalreferential.service.dto.custom.request.v1.*;
 import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireResponse;
 import com.generix.legalreferential.service.dto.custom.specification.RoutingCodeSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.feignclient.Interfaces.PPFInterfaceRoutingCode;
+import com.generix.legalreferential.service.feignclient.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireRoutingCodeMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestRoutingCodeMapper;
+import com.generix.legalreferential.service.version.*;
 import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -36,7 +38,7 @@ import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import org.slf4j.*;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.*;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.ResponseEntity;
@@ -52,27 +54,25 @@ import org.zalando.problem.Status;
 public class RoutingCodeServiceImpl implements RoutingCodeService {
 
     private static final String ENTITY_NAME = "AnnuaireRoutingCode";
-
     private final Logger log = LoggerFactory.getLogger(RoutingCodeServiceImpl.class);
-    private final RoutingCodeRepository routingCodeRepository;
-    private final PPFInterfaceRoutingCode ppfInterfaceRoutingCode;
-    private final SiretService siretService;
-    private final ObjectMapper objectMapper;
-    private final AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper;
-    private final AddressLineRepository addressLineRepository;
 
-    private final RoutingCodeMapper routingCodeMapper;
+    protected final RoutingCodeRepository routingCodeRepository;
+    protected final PPFInterfaceRoutingCode ppfInterfaceRoutingCode;
+    protected final SiretService siretService;
+    protected final ObjectMapper objectMapper;
+    protected final AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper;
+
+    protected final AddressLineRepository addressLineRepository;
+    protected final RoutingCodeMapper routingCodeMapper;
+    protected final RequestRoutingCodeMapper requestRoutingCodeMapper;
 
     @Value("${application.ppf.enabled}")
-    private boolean ppfEnabled;
-
-    private final RequestRoutingCodeMapper requestRoutingCodeMapper;
+    protected boolean ppfEnabled;
 
     public RoutingCodeServiceImpl(
         RoutingCodeRepository routingCodeRepository,
-        AnnuaireRoutingCodeMapper annuaireCodeRoutageRequest,
         PPFInterfaceRoutingCode ppfInterfaceRoutingCode,
-        SiretService siretService,
+        @Qualifier("siretServiceImpl") SiretService siretService,
         ObjectMapper objectMapper,
         AnnuaireRoutingCodeMapper annuaireRoutingCodeMapper,
         AddressLineRepository addressLineRepository,
@@ -162,14 +162,30 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     @Transactional
     public AnnuaireCodeRoutageResponse createAnnuaireCodeRoutage(
         String language,
-        @Valid AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest
+        @Valid AnnuaireCodeRoutageCreateRequestCommon annuaireCodeRoutageCreateRequestCommon
     ) {
-        log.debug("Request to create AnnuaireCodeRoutage: {}", annuaireCodeRoutageRequest);
+        log.debug("Request to create AnnuaireCodeRoutage: {}", annuaireCodeRoutageCreateRequestCommon);
 
+        if (!(annuaireCodeRoutageCreateRequestCommon instanceof AnnuaireCodeRoutageCreateRequest annuaireCodeRoutageRequest)) {
+            throw new AnnuaireException(
+                "Internal server error: invalid request body for AnnuaireCodeRoutageRequest",
+                ENTITY_NAME,
+                "serviceError",
+                Status.BAD_REQUEST
+            );
+        }
+
+        return handleRoutingCodeCreationV1(language, annuaireCodeRoutageRequest);
+    }
+
+    public AnnuaireCodeRoutageResponse handleRoutingCodeCreationV1(
+        String language,
+        AnnuaireCodeRoutageCreateRequest annuaireCodeRoutageRequest
+    ) {
         try {
-            AnnuaireCodeRoutageResponse annuaireCodeRoutageResponse = null;
+            AnnuaireCodeRoutageResponse annuaireCodeRoutageResponse;
             if (ppfEnabled) {
-                ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.createCodeRoutage(
+                ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.createCodeRoutageV1(
                     language,
                     null,
                     annuaireCodeRoutageRequest
@@ -191,7 +207,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                     annuaireCodeRoutageRequest.getIdentifiantRoutage()
                 );
             }
-            RoutingCodeDTO codeRoutageCodeDTO = annuaireRoutingCodeMapper.AnnuaireCodeRoutageRequestToDto(annuaireCodeRoutageRequest);
+            RoutingCodeDTO codeRoutageCodeDTO = annuaireRoutingCodeMapper.annuaireCodeRoutageRequestToDto(annuaireCodeRoutageRequest);
             codeRoutageCodeDTO.setInstanceID(annuaireCodeRoutageResponse.getIdInstance());
             codeRoutageCodeDTO.setRoutingCodeID(annuaireCodeRoutageResponse.getIdentifiantRoutage());
             codeRoutageCodeDTO = save(codeRoutageCodeDTO);
@@ -215,7 +231,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         }
     }
 
-    private AnnuaireException extractDetailsFromFeignException(FeignException e) {
+    protected AnnuaireException extractDetailsFromFeignException(FeignException e) {
         try {
             String responseBody = e.contentUTF8();
             JsonNode jsonNode = objectMapper.readTree(responseBody);
@@ -231,7 +247,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public AnnuaireRoutingCodeDto getCodeRoutageByIdInstance(Long idInstance, List<String> champs) {
+    public AnnuaireRoutingCodeDTOCommon getCodeRoutageByIdInstance(Long idInstance, List<String> champs) {
         if (champs != null && !champs.isEmpty()) {
             return this.routingCodeRepository.findByInstanceID(idInstance)
                 .map(el -> this.annuaireRoutingCodeMapper.entitytoAnnuaireCodeRoutageRequestWithFields(el, champs))
@@ -248,10 +264,19 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public AnnuaireCodeRoutageResponse updateCodeRoutage(
         String language,
         Long idInstance,
-        @Valid AnnuaireCodeRoutageUpdateRequest updateBody,
+        @Valid AnnuaireCodeRoutageUpdateRequestCommon annuaireCodeRoutageUpdateRequestCommon,
         List<String> rattachements
     ) {
-        log.debug("Request to update Code routage: {}", updateBody);
+        log.debug("Request to update Code routage: {}", annuaireCodeRoutageUpdateRequestCommon);
+
+        if (!(annuaireCodeRoutageUpdateRequestCommon instanceof AnnuaireCodeRoutageUpdateRequest updateBody)) {
+            throw new AnnuaireException(
+                "Invalid request body for AnnuaireCodeRoutageUpdateRequest",
+                ENTITY_NAME,
+                "serviceError",
+                Status.BAD_REQUEST
+            );
+        }
 
         try {
             RoutingCodeDTO routingCodeDTO = findAndUpdateRoutingCode(idInstance, updateBody);
@@ -274,7 +299,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     private RoutingCodeDTO findAndUpdateRoutingCode(Long idInstance, AnnuaireCodeRoutageUpdateRequest updateBody) {
         return routingCodeRepository
             .findByInstanceID(idInstance)
-            .map(el -> annuaireRoutingCodeMapper.AnnuaireCodeRoutageUpdateRequestToDto(el, updateBody))
+            .map(el -> annuaireRoutingCodeMapper.annuaireCodeRoutageUpdateRequestToDto(el, updateBody))
             .orElseThrow(() -> new AnnuaireException("Routing code not found", ENTITY_NAME, "RoutingCodenotFound", Status.NOT_FOUND));
     }
 
@@ -285,10 +310,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             .orElseThrow(() -> new AnnuaireException("Routing code not found", ENTITY_NAME, "RoutingCodenotFound", Status.NOT_FOUND));
     }
 
-    private AnnuaireCodeRoutageResponse updateCodeRoutageInPPF(
+    protected AnnuaireCodeRoutageResponse updateCodeRoutageInPPF(
         String language,
         Long idInstance,
-        AnnuaireCodeRoutageUpdateRequest updateBody
+        AnnuaireCodeRoutageUpdateRequestCommon updateBody
     ) {
         ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.updatePutCodeRoutage(
             language,
@@ -303,10 +328,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return ppfResponse.getBody();
     }
 
-    private AnnuaireCodeRoutageResponse patchCodeRoutageInPPF(
+    protected AnnuaireCodeRoutageResponse patchCodeRoutageInPPF(
         String language,
         Long idInstance,
-        AnnuaireCodeRoutageUpdateRequest updateBody
+        AnnuaireCodeRoutageUpdateRequestCommon updateBody
     ) {
         ResponseEntity<AnnuaireCodeRoutageResponse> ppfResponse = ppfInterfaceRoutingCode.updatePatchCodeRoutage(
             language,
@@ -321,7 +346,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return ppfResponse.getBody();
     }
 
-    private AnnuaireCodeRoutageResponse generateMockResponse(RoutingCodeDTO routingCodeDTO) {
+    public AnnuaireCodeRoutageResponse generateMockResponse(RoutingCodeDTO routingCodeDTO) {
         AnnuaireCodeRoutageResponse response = new AnnuaireCodeRoutageResponse();
         response.setIdInstance(ThreadLocalRandom.current().nextLong(1000, 10000000));
         response.setIdentifiantRoutage(routingCodeDTO.getRoutingCodeID());
@@ -329,7 +354,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         return response;
     }
 
-    private void persistUpdatedRoutingCode(Long idInstance, RoutingCodeDTO routingCodeDTO, AnnuaireCodeRoutageResponse response) {
+    protected void persistUpdatedRoutingCode(Long idInstance, RoutingCodeDTO routingCodeDTO, AnnuaireCodeRoutageResponse response) {
         routingCodeDTO.setInstanceID(response.getIdInstance());
         save(routingCodeDTO);
         updateRelatedAddressLines(idInstance, routingCodeDTO);
@@ -352,10 +377,19 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public AnnuaireCodeRoutageResponse patchCodeRoutage(
         String language,
         Long idInstance,
-        @Valid AnnuaireCodeRoutageUpdateRequest updateBody,
+        @Valid AnnuaireCodeRoutageUpdateRequestCommon annuaireCodeRoutageUpdateRequestCommon,
         List<String> rattachements
     ) {
-        log.debug("Request to partially update Routing Code: {}", updateBody);
+        log.debug("Request to partially update Routing Code: {}", annuaireCodeRoutageUpdateRequestCommon);
+
+        if (!(annuaireCodeRoutageUpdateRequestCommon instanceof AnnuaireCodeRoutageUpdateRequest updateBody)) {
+            throw new AnnuaireException(
+                "Invalid request body for AnnuaireCodeRoutageUpdateRequest",
+                ENTITY_NAME,
+                "serviceError",
+                Status.BAD_REQUEST
+            );
+        }
 
         try {
             checkBodyForPatch(updateBody);
@@ -375,7 +409,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public Optional<AnnuaireRoutingCodeWithSirenAndSiret> findByIdentifiantRoutageAndSiret(
+    public Optional<AnnuaireRoutingCodeWithSirenAndSiretCommon> findByIdentifiantRoutageAndSiret(
         String siret,
         String identifiantRoutage,
         LocalDate dateObservation,
@@ -397,10 +431,19 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public SearchAnnuaireRoutingCodeResponse searchByCriteria(AnnuaireRoutingCodeFiltresDTO searchRequest) {
+    public IAnnuaireResponse searchByCriteria(AnnuaireRoutingCodeFiltresDTO searchRequest) {
+        log.debug("Request to searchByCriteria : {}", searchRequest);
+
+        SearchByCriteriaResult result = getSearchByCriteriaResult(searchRequest);
+
+        return buildSearchAnnuaireRoutingCodeResponsV1(searchRequest, result.resultsPage(), result.totalResults());
+    }
+
+    public SearchByCriteriaResult getSearchByCriteriaResult(AnnuaireRoutingCodeFiltresDTO searchRequest) {
         if (searchRequest == null) {
             throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
         }
+
         List<RoutingCode> results;
         List<Sort.Order> orders = new ArrayList<>();
         if (searchRequest.getTris() != null && !searchRequest.getTris().isEmpty()) {
@@ -420,6 +463,18 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         );
         Specification<RoutingCode> specification = RoutingCodeSpecification.buildSpecification(searchRequest);
         Page<RoutingCode> resultsPage = routingCodeRepository.findAll(specification, pageable);
+        long totalResults = routingCodeRepository.count(specification);
+        return new SearchByCriteriaResult(resultsPage, totalResults);
+    }
+
+    public record SearchByCriteriaResult(Page<RoutingCode> resultsPage, long totalResults) {}
+
+    private SearchAnnuaireRoutingCodeResponse buildSearchAnnuaireRoutingCodeResponsV1(
+        AnnuaireRoutingCodeFiltresDTO searchRequest,
+        Page<RoutingCode> resultsPage,
+        long nombreTotalRésultats
+    ) {
+        List<RoutingCode> results;
         if (resultsPage.isEmpty()) {
             SearchAnnuaireRoutingCodeResponse response = new SearchAnnuaireRoutingCodeResponse();
             response.setRecherche(searchRequest);
@@ -436,7 +491,6 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 )
                 .collect(Collectors.toList())
         );
-        long nombreTotalRésultats = routingCodeRepository.count(specification);
         response.setNombre_total_resultats(nombreTotalRésultats);
         return response;
     }
@@ -587,7 +641,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             case P:
                 return handleCreateOrUpdateRoutingCode(routingCodeDTO, siretDTO);
             case S:
-                handleRoutingCodeDeletion(routingCodeDTO);
+                handleRoutingCodeDeletion(routingCodeDTO, siretDTO.getSiret());
                 return null;
             default:
                 throw new AnnuaireException("Invalid Motif", "RoutingCode", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
@@ -618,33 +672,12 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             })
             .orElseGet(() -> {
                 routingCodeDTO.setFkRoutingCodeSiret(siretDTO);
-                validateRequiredFields(updatedRoutingCodeDTO);
-
                 return save(routingCodeDTO);
             });
     }
 
-    private void validateRequiredFields(RoutingCodeDTO dto) {
-        List<String> missingFields = new ArrayList<>();
-
-        if (dto.getRoutingCodeID() == null) missingFields.add("identifiantRoutage");
-        if (dto.getStatus() == null) missingFields.add("statut");
-        if (dto.getRoutingCodeLabel() == null) missingFields.add("libelleCodeRoutage");
-        if (!missingFields.isEmpty()) {
-            throw new AnnuaireException(
-                "Missing required fields: " + String.join(", ", missingFields),
-                ENTITY_NAME,
-                "MissingFields",
-                Status.BAD_REQUEST
-            );
-        }
-    }
-
-    private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO) {
-        this.findByRoutingCodeIDAndSiret(
-                routingCodeDTO.getRoutingCodeID(),
-                routingCodeDTO.getFkRoutingCodeSiret().getSiret()
-            ).ifPresentOrElse(
+    private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO, String siret) {
+        this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siret).ifPresentOrElse(
                 existing -> delete(existing.getInstanceID()),
                 () -> {
                     throw new AnnuaireException("NOT FOUND", "RoutingCode", "notfound", Status.NOT_FOUND);

@@ -1,18 +1,18 @@
 package com.generix.legalreferential.service.mapper.flux13;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.domain.enumeration.Operation;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAdresseDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageCreateRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageXmlDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.DateEffetXmlDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.IdentifiantXmlDTO;
@@ -49,7 +49,7 @@ class AnnuaireActualisationDtoXmlMapperTest {
 
     @Test
     void testMapToCodeRoutage() {
-        CodeRoutageRequestDTO requestDTO = new CodeRoutageRequestDTO();
+        CodeRoutageCreateRequestDTO requestDTO = new CodeRoutageCreateRequestDTO();
         requestDTO.setEtatAdministratif(Statut.F);
         requestDTO.setSiret("12345678901234");
         requestDTO.setIdentifiantRoutage("R001");
@@ -134,11 +134,11 @@ class AnnuaireActualisationDtoXmlMapperTest {
     void testMapToAnnuaireActualisation() {
         AnnuaireActualisationRequestDTO requestDTO = new AnnuaireActualisationRequestDTO();
 
-        CodeRoutageRequestDTO code1 = new CodeRoutageRequestDTO();
+        CodeRoutageCreateRequestDTO code1 = new CodeRoutageCreateRequestDTO();
         code1.setSiret("SIRET1");
         //code1.setEtatAdministratif(Statut.A);
 
-        CodeRoutageRequestDTO code2 = new CodeRoutageRequestDTO();
+        CodeRoutageCreateRequestDTO code2 = new CodeRoutageCreateRequestDTO();
         code2.setSiret("SIRET2");
 
         code2.setEtatAdministratif(Statut.A);

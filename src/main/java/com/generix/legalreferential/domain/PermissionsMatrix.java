@@ -1,21 +1,13 @@
 package com.generix.legalreferential.domain;
 
-import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
-import com.generix.legalreferential.domain.enumeration.CheckStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.SequenceGenerator;
+import com.generix.legalreferential.domain.enumeration.*;
 import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Objects;
 import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
+import org.hibernate.annotations.*;
 
 @Entity
 @Table(name = "permissions_matrix")

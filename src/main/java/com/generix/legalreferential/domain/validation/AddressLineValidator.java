@@ -1,8 +1,7 @@
 package com.generix.legalreferential.domain.validation;
 
 import com.generix.legalreferential.domain.AddressLine;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.*;
 
 public class AddressLineValidator implements ConstraintValidator<AddressLineConstraint, Object> {
 

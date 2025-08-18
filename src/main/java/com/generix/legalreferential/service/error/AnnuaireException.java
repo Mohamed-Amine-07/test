@@ -2,10 +2,8 @@ package com.generix.legalreferential.service.error;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
-import org.zalando.problem.AbstractThrowableProblem;
-import org.zalando.problem.Status;
+import org.springframework.web.context.request.*;
+import org.zalando.problem.*;
 
 public class AnnuaireException extends AbstractThrowableProblem {
 
@@ -14,6 +12,10 @@ public class AnnuaireException extends AbstractThrowableProblem {
     public AnnuaireException(String entityName, String errorKey) {}
 
     public AnnuaireException(String defaultMessage, String entityName, String errorKey, Status status) {
+        super(ErrorConstants.DEFAULT_TYPE, errorKey, status, defaultMessage, getCurrentRequestUri(), null);
+    }
+
+    public AnnuaireException(String defaultMessage, String errorKey, Status status) {
         super(ErrorConstants.DEFAULT_TYPE, errorKey, status, defaultMessage, getCurrentRequestUri(), null);
     }
 

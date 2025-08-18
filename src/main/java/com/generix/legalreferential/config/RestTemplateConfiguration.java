@@ -1,9 +1,7 @@
 package com.generix.legalreferential.config;
 
-import com.generix.legalreferential.service.KeycloakRestTemplate;
-import com.generix.legalreferential.service.RestTemplateTokenRequester;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import com.generix.legalreferential.service.version.*;
+import org.springframework.context.annotation.*;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 
 @Configuration

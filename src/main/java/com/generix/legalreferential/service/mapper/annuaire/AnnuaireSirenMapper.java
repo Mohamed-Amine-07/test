@@ -1,13 +1,11 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
 import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireSirenWithOutSirenDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireSirenWithOutSirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
+import com.generix.legalreferential.service.dto.custom.response.*;
 import java.lang.reflect.Field;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 

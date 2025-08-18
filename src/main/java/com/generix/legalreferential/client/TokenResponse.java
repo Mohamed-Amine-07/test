@@ -1,10 +1,8 @@
 package com.generix.legalreferential.client;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.*;
 import java.io.Serializable;
-import java.util.Calendar;
-import java.util.Date;
+import java.util.*;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TokenResponse implements Serializable {

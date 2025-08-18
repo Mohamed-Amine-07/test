@@ -12,25 +12,18 @@ import static org.testng.AssertJUnit.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
-import com.generix.legalreferential.service.ExtentionFlux13ValidatorService;
-import com.generix.legalreferential.service.SftpService;
-import com.generix.legalreferential.service.TrackingService;
 import com.generix.legalreferential.service.dto.TrackingDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationServiceResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.service.version.*;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import org.junit.Ignore;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Value;
 import org.zalando.problem.Status;
@@ -53,6 +46,7 @@ class ExtentionFlux13ServiceImplTest {
 
     @Mock
     private ExtentionFlux13ValidatorService extentionFlux13ValidatorService;
+
     private AnnuaireActualisationRequestDTO requestDTO;
     private TrackingDTO trackingDTO;
 
@@ -60,7 +54,12 @@ class ExtentionFlux13ServiceImplTest {
     void setUp() throws Exception {
         requestDTO = new AnnuaireActualisationRequestDTO(); // Mock request DTO
         String jsonPayload = new ObjectMapper().writeValueAsString(requestDTO);
-        trackingDTO = new TrackingDTO(LocalDateTime.now(), "12345678901234", jsonPayload.getBytes(StandardCharsets.UTF_8), Flux13RequestStatus.Pending);
+        trackingDTO = new TrackingDTO(
+            LocalDateTime.now(),
+            "12345678901234",
+            jsonPayload.getBytes(StandardCharsets.UTF_8),
+            Flux13RequestStatus.Pending
+        );
 
         // Mock Tracking Service Save
         lenient().when(trackingService.save(any(TrackingDTO.class))).thenReturn(trackingDTO);
@@ -117,9 +116,8 @@ class ExtentionFlux13ServiceImplTest {
         when(trackingService.save(any(TrackingDTO.class))).thenReturn(null);
 
         // Act & Assert
-        AnnuaireException thrown = assertThrows(
-            AnnuaireException.class,
-            () -> extentionFlux13Service.actualisationAnnuaire(requestDTO, "12345678901234")
+        AnnuaireException thrown = assertThrows(AnnuaireException.class, () ->
+            extentionFlux13Service.actualisationAnnuaire(requestDTO, "12345678901234")
         );
 
         assertEquals(Status.INTERNAL_SERVER_ERROR, thrown.getStatus());

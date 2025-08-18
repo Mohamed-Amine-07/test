@@ -3,13 +3,10 @@ package com.generix.legalreferential.service.mapper.flux13;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.service.dto.TrackingDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.DemandeResponseDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.*;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 
 /**
  * Mapper for the DTO {@link TrackingDTO} and  {@link DemandeResponseDtoMapper}.

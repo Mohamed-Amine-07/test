@@ -89,4 +89,5 @@
   <include file="/config/liquibase/changelog/20250612110500_increase_field_lengths.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250625142800_change_platforme_type_to_string.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250708093615_update_diffusible_column_type.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20250710151701_siren_add_diffusible_column.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

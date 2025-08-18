@@ -1,21 +1,14 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.service.AddressLineService;
-import com.generix.legalreferential.service.PlatformService;
-import com.generix.legalreferential.service.RoutingCodeService;
-import com.generix.legalreferential.service.SirenService;
-import com.generix.legalreferential.service.SiretService;
-import com.generix.legalreferential.service.ValidatorService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.validation.AlphanumericExtendedConstraint;
-import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
-import com.generix.legalreferential.service.dto.validation.MatriculePlatformConstraint;
-import com.generix.legalreferential.service.dto.validation.OnlyDigitsConstraint;
+import com.generix.legalreferential.service.dto.validation.v1.*;
+import com.generix.legalreferential.service.version.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -31,11 +24,11 @@ public class ValidatorServiceImpl implements ValidatorService {
     private final AddressLineService addressLineService;
 
     public ValidatorServiceImpl(
-        SirenService sirenService,
-        SiretService siretService,
+        @Qualifier("sirenServiceImpl") SirenService sirenService,
+        @Qualifier("siretServiceImpl") SiretService siretService,
         PlatformService platformService,
-        RoutingCodeService routingCodeService,
-        AddressLineService addressLineService
+        @Qualifier("routingCodeServiceImpl") RoutingCodeService routingCodeService,
+        @Qualifier("addressLineServiceImpl") AddressLineService addressLineService
     ) {
         this.sirenService = sirenService;
         this.siretService = siretService;
