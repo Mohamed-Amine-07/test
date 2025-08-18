@@ -1,12 +1,13 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.filter.v1.AnnuaireSirenRequestFiltresDTO;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireSearchResponse;
 import java.io.Serializable;
 import java.util.List;
 
-public class SearchAnnuaireSirenResponse implements Serializable {
+public class SearchAnnuaireSirenResponse implements IAnnuaireSearchResponse, Serializable {
 
-    private static final long serialVersionUID = 255813131966242575L;
+    private static final long serialVersionUID = 2502022337783364024L;
 
     private AnnuaireSirenRequestFiltresDTO recherche;
     private Long nombre_total_resultats;
@@ -14,7 +15,11 @@ public class SearchAnnuaireSirenResponse implements Serializable {
 
     public SearchAnnuaireSirenResponse() {}
 
-    public SearchAnnuaireSirenResponse(AnnuaireSirenRequestFiltresDTO recherche, Long nombre_total_resultats, List<AnnuaireSirenResponse> resultats) {
+    public SearchAnnuaireSirenResponse(
+        AnnuaireSirenRequestFiltresDTO recherche,
+        Long nombre_total_resultats,
+        List<AnnuaireSirenResponse> resultats
+    ) {
         this.recherche = recherche;
         this.nombre_total_resultats = nombre_total_resultats;
         this.resultats = resultats;

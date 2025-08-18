@@ -1,20 +1,14 @@
 package com.generix.legalreferential.service.mapper.annuaire;
 
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
-import com.generix.legalreferential.service.dto.custom.annuaire.*;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireMoaFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.SirenInclureInSiret;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireSiretResponse;
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.response.*;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -3,13 +3,10 @@ package com.generix.legalreferential.config;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 import com.generix.legalreferential.domain.enumeration.AuthoritiesConstants;
-import com.generix.legalreferential.security.jwt.JWTFilter;
-import com.generix.legalreferential.security.jwt.JwtAuthenticationEntryPoint;
-import com.generix.legalreferential.security.jwt.TokenProvider;
+import com.generix.legalreferential.security.jwt.*;
 import com.generix.tokenvalidator.check.config.TokenValidatorFilter;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -59,7 +56,7 @@ public class SecurityConfiguration {
                     .requestMatchers("/swagger-ui/**").permitAll()
                     .requestMatchers("/api/authenticate").permitAll()
                     .requestMatchers("/api/auth-info").permitAll()
-                    .requestMatchers("/v3/api-docs/**").authenticated()
+                    .requestMatchers("/v3/api-docs/**").permitAll()
                     .requestMatchers("/api/authserv/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
                     .requestMatchers("/api/admin/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
                     .requestMatchers("/api/**").authenticated()

@@ -1,16 +1,13 @@
 package com.generix.legalreferential.service.dto.custom.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.generix.legalreferential.domain.enumeration.EstablishmentType;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.domain.enumeration.StatutDiffusion;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireDonneesB2gDTO;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 
 @JsonInclude(Include.NON_NULL)

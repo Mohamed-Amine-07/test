@@ -1,13 +1,8 @@
 package com.generix.legalreferential.service.mapper;
 
-import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.service.dto.*;
+import org.mapstruct.*;
 
 /**
  * Mapper for the entity {@link Siret} and its DTO {@link SiretDTO}.

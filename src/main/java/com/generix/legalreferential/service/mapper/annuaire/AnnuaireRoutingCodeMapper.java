@@ -4,19 +4,16 @@ import static com.generix.legalreferential.shared.Constants.SIREN;
 import static com.generix.legalreferential.shared.Constants.SIRET;
 
 import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeDto;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireRoutingCodeWithSirenAndSiret;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageRequest;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireCodeRoutageUpdateRequest;
+import com.generix.legalreferential.service.dto.custom.request.v1.*;
 import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
+import com.generix.legalreferential.service.version.SiretService;
 import java.lang.reflect.Field;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,45 +22,36 @@ public class AnnuaireRoutingCodeMapper {
     private final SiretService siretService;
     private final AnnuaireSiretMapper annuaireSiretMapper;
 
-    public AnnuaireRoutingCodeMapper(SiretService siretService, AnnuaireSiretMapper annuaireSiretMapper) {
+    public AnnuaireRoutingCodeMapper( @Qualifier("siretServiceImpl") SiretService siretService, AnnuaireSiretMapper annuaireSiretMapper) {
         this.siretService = siretService;
         this.annuaireSiretMapper = annuaireSiretMapper;
     }
 
-    public RoutingCodeDTO AnnuaireCodeRoutageRequestToDto(AnnuaireCodeRoutageRequest annuaireCodeRoutageRequest) {
-        if (annuaireCodeRoutageRequest == null) {
+    public RoutingCodeDTO annuaireCodeRoutageRequestToDto(AnnuaireCodeRoutageCreateRequest annuaireCodeRoutageRequest) {
+        if (null != annuaireCodeRoutageRequest) {
+            RoutingCodeDTO routingCode = new RoutingCodeDTO();
+
+            routingCode.setRoutingCodeID(annuaireCodeRoutageRequest.getIdentifiantRoutage());
+            routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif());
+            routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage());
+            routingCode.setAddressLine1(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse1());
+            routingCode.setAddressLine2(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse2());
+            routingCode.setAddressLine3(annuaireCodeRoutageRequest.getAdresse().getLigneAdresse3());
+            routingCode.setAddressCountryCode(annuaireCodeRoutageRequest.getAdresse().getCodePays());
+            routingCode.setAddressPostalCode(annuaireCodeRoutageRequest.getAdresse().getCodePostal());
+            routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage());
+            routingCode.setAddressCountrySubdivision(annuaireCodeRoutageRequest.getAdresse().getSubDivisionPays());
+            routingCode.setAddressCity(annuaireCodeRoutageRequest.getAdresse().getLocalite());
+            routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
+            routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
+            routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null));
+
+            return routingCode;
+        } else {
             return null;
         }
-
-        RoutingCodeDTO routingCode = new RoutingCodeDTO();
-
-        routingCode.setRoutingCodeID(annuaireCodeRoutageRequest.getIdentifiantRoutage());
-        routingCode.setStatus(annuaireCodeRoutageRequest.getEtatAdministratif());
-        routingCode.setRoutingCodeLabel(annuaireCodeRoutageRequest.getLibelleCodeRoutage());
-        routingCode.setRoutingCodeType(annuaireCodeRoutageRequest.getTypeIdentifiantRoutage());
-        routingCode.setLegalEngagementManagement(annuaireCodeRoutageRequest.getGestionEngagementJuridique());
-
-        if (annuaireCodeRoutageRequest.getEtatAdministratif() != null) {
-            routingCode.setAdministrativeStatus(annuaireCodeRoutageRequest.getEtatAdministratif().name());
-        }
-
-        routingCode.setFkRoutingCodeSiret(siretService.findLatestActiveSiret(annuaireCodeRoutageRequest.getSiret()).orElse(null));
-
-        AnnuaireAdresseDTO adresse = annuaireCodeRoutageRequest.getAdresse();
-        if (adresse != null) {
-            routingCode.setAddressLine1(adresse.getLigneAdresse1());
-            routingCode.setAddressLine2(adresse.getLigneAdresse2());
-            routingCode.setAddressLine3(adresse.getLigneAdresse3());
-            routingCode.setAddressCountryCode(adresse.getCodePays());
-            routingCode.setAddressPostalCode(adresse.getCodePostal());
-            routingCode.setAddressCountrySubdivision(adresse.getSubDivisionPays());
-            routingCode.setAddressCity(adresse.getLocalite());
-        }
-
-        return routingCode;
     }
-
-    public RoutingCodeDTO AnnuaireCodeRoutageUpdateRequestToDto(
+    public RoutingCodeDTO annuaireCodeRoutageUpdateRequestToDto(
         RoutingCode existingRoutingCode,
         AnnuaireCodeRoutageUpdateRequest annuaireCodeRoutageUpdateRequest
     ) {

@@ -1,0 +1,55 @@
+package com.generix.legalreferential.web.rest.flux14.v2;
+
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
+import com.generix.legalreferential.dtov2.flux14v2.PlatformPutRequest;
+import com.generix.legalreferential.servicev2.flux14v2.PlatformFlux14v2Service;
+import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.stereotype.Component;
+
+/**
+ * REST controller for managing Platform in Flux14v2.
+ */
+@RestController
+@Component
+@RequestMapping("/ppf/service-synchro/v2")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
+@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@Validated
+public class PlatformFlux14v2Resource implements PlatformApi {
+
+    private static final Logger log = LoggerFactory.getLogger(PlatformFlux14v2Resource.class);
+    private static final String ENTITY_NAME = "legalReferentialPlatform";
+
+    @Value("${jhipster.clientApp.name}")
+    private String applicationName;
+
+    private final PlatformFlux14v2Service platformFlux14v2Service;
+
+    public PlatformFlux14v2Resource(PlatformFlux14v2Service platformFlux14v2Service) {
+        this.platformFlux14v2Service = platformFlux14v2Service;
+    }
+
+    @Override
+    public ResponseEntity<Void> putPlateforme(String requestId, @Valid PlatformPutRequest platformPutRequest) {
+        requestId = RequestIdAspect.getRequestId();
+        log.info("REST request to update Platform v2 with requestId {} : {}", requestId, platformPutRequest);
+
+        if (platformPutRequest.getIdInstance() == null) {
+            //TODO uniform the error for Flux14 (delete BadRequestAlertException)
+            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        }
+
+        platformFlux14v2Service.updatePlatform(platformPutRequest);
+        log.info("Successfully updated Platform v2 with requestId: {}", requestId);
+        return ResponseEntity.ok().build();
+    }
+}

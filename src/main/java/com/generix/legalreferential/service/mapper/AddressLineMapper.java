@@ -1,19 +1,8 @@
 package com.generix.legalreferential.service.mapper;
 
-import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.Platform;
-import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import org.mapstruct.BeanMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.service.dto.*;
+import org.mapstruct.*;
 
 /**
  * Mapper for the entity {@link AddressLine} and its DTO {@link AddressLineDTO}.

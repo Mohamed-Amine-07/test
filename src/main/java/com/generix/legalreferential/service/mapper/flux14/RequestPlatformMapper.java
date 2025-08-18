@@ -2,9 +2,8 @@ package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.domain.Platform;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14PlatformDTO;
+import org.mapstruct.*;
 
 /**
  * Mapper for the entity {@link Platform} and its DTO {@link PlatformDTO}.

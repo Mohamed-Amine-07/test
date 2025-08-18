@@ -2,50 +2,35 @@ package com.generix.legalreferential.service.impl;
 
 import static com.generix.legalreferential.shared.Constants.ORIGIN_INSERT_APP;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.*;
 import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
 import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.service.AddressLineService;
-import com.generix.legalreferential.service.PlatformService;
-import com.generix.legalreferential.service.RoutingCodeService;
-import com.generix.legalreferential.service.SirenService;
-import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.common.UtilsService;
-import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLinePutRequestBody;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
+import com.generix.legalreferential.service.dto.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.common.AnnuaireDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.dto.custom.request.v1.*;
 import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
-import com.generix.legalreferential.service.dto.validation.DateFormatConstraint;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireResponse;
+import com.generix.legalreferential.service.dto.validation.v1.DateFormatConstraint;
 import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.feignclient.Interfaces.PPFInterfaceLigneAnnuaire;
+import com.generix.legalreferential.service.feignclient.PPFInterfaceLigneAnnuaire;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
+import com.generix.legalreferential.service.version.*;
 import feign.FeignException;
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
+import jakarta.annotation.*;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.slf4j.*;
+import org.springframework.beans.factory.annotation.*;
+import org.springframework.data.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -61,32 +46,32 @@ import org.zalando.problem.Status;
 public class AddressLineServiceImpl implements AddressLineService {
 
     private final Logger log = LoggerFactory.getLogger(AddressLineServiceImpl.class);
-    private static final String DATE_PATTERN = "yyyy-MM-dd";
-    private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
-    private static final String ENTITY_NAME = "AnnuaireAddressLine";
+    protected static final String DATE_PATTERN = "yyyy-MM-dd";
+    protected static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
+    protected static final String ENTITY_NAME = "AnnuaireAddressLine";
 
-    private final AddressLineRepository addressLineRepository;
+    protected AddressLineRepository addressLineRepository;
 
-    private final LigneAnnuaireRepositoryCustomImpl ligneAnnuaireRepositoryCustom;
+    protected final LigneAnnuaireRepositoryCustomImpl ligneAnnuaireRepositoryCustom;
 
-    private final AddressLineMapper addressLineMapper;
+    protected final AddressLineMapper addressLineMapper;
 
-    private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
+    protected final AnnuaireAddressLineMapper annuaireAddressLineMapper;
 
-    private final PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire;
+    protected final PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire;
 
-    private SirenService sirenService;
+    protected SirenService sirenService;
 
-    private SiretService siretService;
+    protected SiretService siretService;
 
-    private RoutingCodeService routingCodeService;
+    protected RoutingCodeService routingCodeService;
 
-    private final ObjectMapper objectMapper;
+    protected final ObjectMapper objectMapper;
 
-    private PlatformService platformService;
+    protected PlatformService platformService;
 
     @Value("${application.ppf.enabled}")
-    private boolean ppfEnabled;
+    protected boolean ppfEnabled;
 
     public AddressLineServiceImpl(
         AddressLineRepository addressLineRepository,
@@ -94,9 +79,9 @@ public class AddressLineServiceImpl implements AddressLineService {
         AddressLineMapper addressLineMapper,
         AnnuaireAddressLineMapper annuaireAddressLineMapper,
         PPFInterfaceLigneAnnuaire ppfInterfaceLigneAnnuaire,
-        SirenService sirenService,
-        SiretService siretService,
-        RoutingCodeService routingCodeService,
+        @Qualifier("sirenServiceImpl") SirenService sirenService,
+        @Qualifier("siretServiceImpl") SiretService siretService,
+        @Qualifier("routingCodeServiceImpl") RoutingCodeService routingCodeService,
         ObjectMapper objectMapper,
         PlatformService platformService
     ) {
@@ -104,11 +89,11 @@ public class AddressLineServiceImpl implements AddressLineService {
         this.ligneAnnuaireRepositoryCustom = ligneAnnuaireRepositoryCustom;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapper = annuaireAddressLineMapper;
+        this.objectMapper = objectMapper;
         this.ppfInterfaceLigneAnnuaire = ppfInterfaceLigneAnnuaire;
         this.sirenService = sirenService;
         this.siretService = siretService;
         this.routingCodeService = routingCodeService;
-        this.objectMapper = objectMapper;
         this.platformService = platformService;
     }
 
@@ -577,7 +562,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     @Override
-    public Optional<AnnuaireAddressLineDTO> findByIdentifiantAdressage(
+    public Optional<AnnuaireDTO> findByIdentifiantAdressage(
         String identifiantAdressage,
         LocalDate dateObservation,
         List<String> champs,
@@ -591,7 +576,7 @@ public class AddressLineServiceImpl implements AddressLineService {
     }
 
     @Override
-    public AnnuaireAddressLineDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
+    public AnnuaireDTO getLigneAnnuaireAdresseLineByInstance(Long idInstance, List<String> champs) {
         if (champs != null && !champs.isEmpty()) {
             return this.addressLineRepository.findByInstanceID(idInstance)
                 .map(el -> this.annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(el, champs))
@@ -716,6 +701,17 @@ public class AddressLineServiceImpl implements AddressLineService {
         return annuaireAddressLineUpdateResponse;
     }
 
+    @Override
+    @Transactional
+    public AnnuaireAddressLineRequestResponse putAnnuaireAdresseLine(
+        Long idInstance,
+        AnnuaireAdressLinePutRequestBody updateBody,
+        List<String> rattachements,
+        String language
+    ) {
+        return patchAnnuaireAdresseLine(idInstance, updateBody, rattachements, language);
+    }
+
     /**
      * Finds an {@link AddressLineDTO} by the provided criteria including Siren, effect begin date, Siret, routing identifier,
      * and address suffix. The method delegates the search to the repository and then maps the result to a DTO.
@@ -754,7 +750,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             .collect(Collectors.toList());
     }
 
-    private AnnuaireException extractDetailsFromFeignException(FeignException e) {
+    public AnnuaireException extractDetailsFromFeignException(FeignException e) {
         try {
             String responseBody = e.contentUTF8();
             JsonNode jsonNode = objectMapper.readTree(responseBody);
@@ -769,7 +765,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
     }
 
-    public SearchAnnuaireAddressLineResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
+    public IAnnuaireResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
         return ligneAnnuaireRepositoryCustom.searchLigneAnnuaire(request);
     }
 }

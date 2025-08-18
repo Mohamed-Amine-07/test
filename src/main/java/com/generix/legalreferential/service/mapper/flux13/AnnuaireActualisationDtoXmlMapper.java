@@ -1,35 +1,19 @@
 package com.generix.legalreferential.service.mapper.flux13;
 
 import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_SIREN;
 import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_SIRET;
 
-import com.generix.legalreferential.domain.enumeration.Nature;
-import com.generix.legalreferential.domain.enumeration.Operation;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.BlocCodesRoutageXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.BlocLignesAnnuaireXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.DateEffetXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.ElementWithQualifiantXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.IdentifiantXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.InfoAdressageXmlDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireXmlDTO;
+import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
+import com.generix.legalreferential.service.dto.custom.flux13.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.Named;
+import org.mapstruct.*;
 import org.mapstruct.factory.Mappers;
 
 /**
@@ -43,7 +27,7 @@ public interface AnnuaireActualisationDtoXmlMapper {
 
     @Named("convertToStatut")
     default String convertToStatut(Statut etatAdministratif) {
-        if(etatAdministratif == null) {
+        if (etatAdministratif == null) {
             return null;
         }
         Map<Statut, Statut> statutMap = Map.of(Statut.F, Statut.I, Statut.C, Statut.I);
@@ -77,7 +61,7 @@ public interface AnnuaireActualisationDtoXmlMapper {
         }
     }
 
-    default CodeRoutageXmlDTO mapToCodeRoutageXmlDTO(CodeRoutageRequestDTO codeRoutageRequest) {
+    default CodeRoutageXmlDTO mapToCodeRoutageXmlDTO(CodeRoutageCreateRequestDTO codeRoutageRequest) {
         CodeRoutageXmlDTO codeRoutageXmlDTO = new CodeRoutageXmlDTO();
 
         codeRoutageXmlDTO.setStatut(convertToStatut(codeRoutageRequest.getEtatAdministratif()));
@@ -139,8 +123,7 @@ public interface AnnuaireActualisationDtoXmlMapper {
     default AnnuaireActualisationXmlDTO mapToAnnuaireActualisationXmlDTO(AnnuaireActualisationRequestDTO dto) {
         AnnuaireActualisationXmlDTO xmlDTO = new AnnuaireActualisationXmlDTO();
 
-        Optional
-            .ofNullable(dto.getCodesRoutage())
+        Optional.ofNullable(dto.getCodesRoutage())
             .filter(list -> !list.isEmpty())
             .ifPresent(codes ->
                 xmlDTO.setBlocCodesRoutage(
@@ -148,8 +131,7 @@ public interface AnnuaireActualisationDtoXmlMapper {
                 )
             );
 
-        Optional
-            .ofNullable(dto.getLignesAdressage())
+        Optional.ofNullable(dto.getLignesAdressage())
             .filter(list -> !list.isEmpty())
             .ifPresent(lignes ->
                 xmlDTO.setBlocLignesAnnuaire(

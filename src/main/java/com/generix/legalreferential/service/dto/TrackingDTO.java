@@ -2,8 +2,7 @@ package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
 import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.UUID;

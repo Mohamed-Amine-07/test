@@ -1,24 +1,18 @@
 package com.generix.legalreferential.service.impl;
 
-import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.Platform;
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.repository.PlatformRepository;
-import com.generix.legalreferential.service.PlatformService;
-import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.repository.*;
 import com.generix.legalreferential.service.dto.PlatformDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14PlatformDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14PlatformDTO;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.PlatformMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestPlatformMapper;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.generix.legalreferential.service.version.*;
+import java.util.*;
+import org.slf4j.*;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.zalando.problem.Status;
@@ -43,7 +37,7 @@ public class PlatformServiceImpl implements PlatformService {
     public PlatformServiceImpl(
         PlatformRepository platformRepository,
         PlatformMapper platformMapper,
-        SirenService sirenService,
+        @Qualifier("sirenServiceImpl") SirenService sirenService,
         AddressLineRepository addressLineRepository,
         RequestPlatformMapper platformFlux14Mapper
     ) {

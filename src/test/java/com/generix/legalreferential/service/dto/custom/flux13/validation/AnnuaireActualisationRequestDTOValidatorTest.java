@@ -1,17 +1,17 @@
 package com.generix.legalreferential.service.dto.custom.flux13.validation;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Operation;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAdresseDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.PeriodeEffetDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.AnnuaireActualisationRequestDTO;
-import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageRequestDTO;
+import com.generix.legalreferential.service.dto.custom.flux13.CodeRoutageCreateRequestDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
 import jakarta.validation.ConstraintValidatorContext;
 import java.util.Collections;
@@ -44,13 +44,13 @@ class AnnuaireActualisationRequestDTOValidatorTest {
     }
 
     /**
-     * Creates and returns a {@link CodeRoutageRequestDTO} with predefined valid data.
+     * Creates and returns a {@link CodeRoutageCreateRequestDTO} with predefined valid data.
      *
-     * @return a valid instance of {@link CodeRoutageRequestDTO}
+     * @return a valid instance of {@link CodeRoutageCreateRequestDTO}
      */
     @NotNull
-    private static CodeRoutageRequestDTO getCodeRoutageRequestDTO() {
-        CodeRoutageRequestDTO codeRoutageRequestDTO = new CodeRoutageRequestDTO();
+    private static CodeRoutageCreateRequestDTO getCodeRoutageRequestDTO() {
+        CodeRoutageCreateRequestDTO codeRoutageRequestDTO = new CodeRoutageCreateRequestDTO();
         codeRoutageRequestDTO.setNatureEtablissement(NatureEtablissement.Privée);
         codeRoutageRequestDTO.setIdentifiantRoutage("dcsc456sdcsdcs556");
         codeRoutageRequestDTO.setSiret("70204275500240");
@@ -79,7 +79,7 @@ class AnnuaireActualisationRequestDTOValidatorTest {
     @Test
     void testValidWithCodesRoutage() {
         AnnuaireActualisationRequestDTO dto = new AnnuaireActualisationRequestDTO();
-        CodeRoutageRequestDTO codeRoutageRequestDTO = getCodeRoutageRequestDTO();
+        CodeRoutageCreateRequestDTO codeRoutageRequestDTO = getCodeRoutageRequestDTO();
         dto.setCodesRoutage(List.of(codeRoutageRequestDTO));
         dto.setLignesAdressage(Collections.emptyList());
 

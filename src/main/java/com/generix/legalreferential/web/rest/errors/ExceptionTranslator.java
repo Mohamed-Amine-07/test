@@ -2,41 +2,33 @@ package com.generix.legalreferential.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.ErrorConstants;
+import com.generix.legalreferential.service.error.*;
 import com.generix.legalreferential.web.rest.errors.ProblemDetailWithCauseCustom.ProblemDetailWithCauseCustomBuilder;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.*;
 import java.net.URI;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
-import org.springframework.dao.ConcurrencyFailureException;
-import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ResponseEntity;
+import org.springframework.dao.*;
+import org.springframework.http.*;
 import org.springframework.http.converter.HttpMessageConversionException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
-import org.springframework.web.ErrorResponse;
-import org.springframework.web.ErrorResponseException;
+import org.springframework.web.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.*;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import tech.jhipster.config.JHipsterConstants;
 import tech.jhipster.web.util.HeaderUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Controller advice to translate the server side exceptions to client-friendly json structures.
@@ -50,6 +42,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     private static final String PATH_KEY = "path";
     private static final boolean CASUAL_CHAIN_ENABLED = false;
 
+    private static final Logger log = LoggerFactory.getLogger(ExceptionTranslator.class);
+
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
 
@@ -59,11 +53,50 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         this.env = env;
     }
 
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        log.error("HTTP message not readable exception", ex);
+
+        NativeWebRequest nativeRequest = (NativeWebRequest) request;
+        ProblemDetailWithCauseCustom pdCause = wrapAndCustomizeProblem(ex, nativeRequest);
+
+        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
+
+        if (headers == null) {
+            headers = new HttpHeaders();
+        }
+        headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
+
+        return handleExceptionInternal(
+            ex,
+            pdCause,
+            headers,
+            HttpStatusCode.valueOf(pdCause.getStatut()),
+            request
+        );
+    }
+
     @ExceptionHandler
     public ResponseEntity<Object> handleAnyException(Throwable ex, NativeWebRequest request) {
         ProblemDetailWithCauseCustom pdCause = wrapAndCustomizeProblem(ex, request);
-        return handleExceptionInternal((Exception) ex, pdCause, buildHeaders(ex), HttpStatusCode.valueOf(pdCause.getStatut()), request);
+
+        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
+
+        HttpHeaders headers = buildHeaders(ex);
+        if (headers == null) {
+            headers = new HttpHeaders();
+        }
+        headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
+
+        return handleExceptionInternal(
+            (Exception) ex,
+            pdCause,
+            headers,
+            HttpStatusCode.valueOf(pdCause.getStatut()),
+            request
+        );
     }
+
 
     @Nullable
     @Override
@@ -166,11 +199,14 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     private URI getMappedType(Throwable err) {
         if (err instanceof MethodArgumentNotValidException) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
+        if (err instanceof HttpMessageNotReadableException) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
         return ErrorConstants.DEFAULT_TYPE;
     }
 
     private String getMappedMessageKey(Throwable err) {
         if (err instanceof MethodArgumentNotValidException) {
+            return ErrorConstants.ERR_VALIDATION;
+        } else if (err instanceof HttpMessageNotReadableException) {
             return ErrorConstants.ERR_VALIDATION;
         } else if (err instanceof ConcurrencyFailureException || err.getCause() instanceof ConcurrencyFailureException) {
             return ErrorConstants.ERR_CONCURRENCY_FAILURE;
@@ -180,6 +216,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     private String getCustomizedTitle(Throwable err) {
         if (err instanceof MethodArgumentNotValidException) return "Method argument not valid";
+        if (err instanceof HttpMessageNotReadableException) return "Invalid request format";
         return null;
     }
 
@@ -193,6 +230,28 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             return "Validation error";
         }
 
+        // Gérer les erreurs de parsing JSON (valeurs d'énumération invalides, format incorrect, etc.)
+        if (err instanceof HttpMessageNotReadableException ex) {
+            String message = ex.getMessage();
+            if (message != null) {
+                // Extraire le détail de l'erreur Jackson
+                if (message.contains("Cannot deserialize value")) {
+                    // Erreur d'énumération invalide
+                    if (message.contains("not one of the values accepted for Enum class")) {
+                        return extractEnumValidationError(message);
+                    }
+                    return "Invalid value in request body";
+                } else if (message.contains("Cannot construct instance")) {
+                    // Erreur de construction d'instance (énumération invalide)
+                    return extractInstanceConstructionError(message);
+                } else if (message.contains("Unrecognized field")) {
+                    return "Unknown field in request: " + extractUnrecognizedField(message);
+                }
+                return "Invalid JSON format: " + message.split(":")[0];
+            }
+            return "Invalid request format";
+        }
+
         Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (err instanceof HttpMessageConversionException) return "Unable to convert http message";
@@ -202,11 +261,92 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return err.getCause() != null ? err.getCause().getMessage() : err.getMessage();
     }
 
+    /**
+     * Extract enum validation error details from Jackson error message
+     */
+    private String extractEnumValidationError(String message) {
+        try {
+            // Extract field name and invalid value
+            if (message.contains("from String \"")) {
+                String invalidValue = message.substring(message.indexOf("from String \"") + 13);
+                invalidValue = invalidValue.substring(0, invalidValue.indexOf("\""));
+
+                if (message.contains("for field ")) {
+                    String fieldName = message.substring(message.indexOf("for field ") + 10);
+                    fieldName = fieldName.substring(0, fieldName.indexOf(" "));
+                    return String.format("Invalid value '%s' for field '%s'", invalidValue, fieldName);
+                }
+                return String.format("Invalid enum value: '%s'", invalidValue);
+            }
+            return "Invalid enumeration value";
+        } catch (Exception e) {
+            return "Invalid enumeration value";
+        }
+    }
+
+    /**
+     * Extract instance construction error details (for enum validation errors)
+     */
+    private String extractInstanceConstructionError(String message) {
+        try {
+            // Message format: "Cannot construct instance of `com.generix.legalreferential.dtov2.flux14v2.Statut`, problem: Unexpected value 'Z'"
+            if (message.contains("problem: Unexpected value")) {
+                String invalidValue = message.substring(message.indexOf("Unexpected value '") + 18);
+                invalidValue = invalidValue.substring(0, invalidValue.indexOf("'"));
+
+                // Extract field name from class name
+                String className = message.substring(message.indexOf("instance of `") + 13);
+                className = className.substring(0, className.indexOf("`"));
+                String fieldName = className.substring(className.lastIndexOf(".") + 1).toLowerCase();
+
+                return String.format("Invalid value '%s' for field '%s'", invalidValue, fieldName);
+            } else if (message.contains("problem:")) {
+                String problem = message.substring(message.indexOf("problem:") + 8);
+                return problem.split("\n")[0].trim();
+            }
+            return message.split(":")[1].trim();
+        } catch (Exception e) {
+            return "Invalid enum value";
+        }
+    }
+
+    /**
+     * Extract construction error details
+     */
+    private String extractConstructionError(String message) {
+        try {
+            if (message.contains("problem:")) {
+                String problem = message.substring(message.indexOf("problem:") + 8);
+                return problem.split("\n")[0].trim();
+            }
+            return message.split(":")[1].trim();
+        } catch (Exception e) {
+            return "construction error";
+        }
+    }
+
+    /**
+     * Extract unrecognized field name
+     */
+    private String extractUnrecognizedField(String message) {
+        try {
+            if (message.contains("\"") && message.indexOf("\"") != message.lastIndexOf("\"")) {
+                String fieldName = message.substring(message.indexOf("\"") + 1);
+                fieldName = fieldName.substring(0, fieldName.indexOf("\""));
+                return fieldName;
+            }
+            return "unknown field";
+        } catch (Exception e) {
+            return "unknown field";
+        }
+    }
+
     private HttpStatus getMappedStatus(Throwable err) {
         // Where we disagree with Spring defaults
         if (err instanceof AccessDeniedException) return HttpStatus.FORBIDDEN;
         if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
         if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
+        if (err instanceof ValidationException) return HttpStatus.BAD_REQUEST;
         if (err instanceof AnnuaireException && null != ((AnnuaireException) err).getStatus()) return HttpStatus.valueOf(((AnnuaireException) err).getStatus().getStatusCode());
         return null;
     }

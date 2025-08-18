@@ -1,9 +1,10 @@
 package com.generix.legalreferential.service.mapper.flux14;
 
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14RoutingCodeDTO;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14RoutingCodeDTO;
+import org.mapstruct.*;
+import org.mapstruct.Named;
 
 /**
  * Mapper for mapping {@link RequestFlux14RoutingCodeDTO} to {@link RoutingCodeDTO}.
@@ -12,8 +13,7 @@ import org.mapstruct.Mapping;
 public interface RequestRoutingCodeMapper {
     @Mapping(source = "idInstance", target = "instanceID")
     @Mapping(source = "statut", target = "status")
-    //TODO change status to administrativeStatus
-    @Mapping(source = "statut", target = "administrativeStatus")
+    @Mapping(source = "statut", target = "administrativeStatus", qualifiedByName = "statutToString")
     @Mapping(source = "identifiantRoutage", target = "routingCodeID")
     @Mapping(source = "libelleCodeRoutage", target = "routingCodeLabel")
     @Mapping(source = "adresse.ligneAdresse1", target = "addressLine1")
@@ -25,4 +25,9 @@ public interface RequestRoutingCodeMapper {
     @Mapping(source = "adresse.codePays", target = "addressCountryCode")
     @Mapping(source = "gestionEngagementJuridique", target = "legalEngagementManagement")
     RoutingCodeDTO toRoutingCodeDTO(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO);
+
+    @Named("statutToString")
+    default String statutToString(Statut statut) {
+        return statut != null ? statut.toString() : null;
+    }
 }

@@ -1,8 +1,7 @@
 package com.generix.legalreferential.service.dto;
 
-import com.generix.legalreferential.domain.enumeration.Statut;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;

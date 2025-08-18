@@ -1,11 +1,9 @@
 package com.generix.legalreferential.service.dto;
 
 import com.generix.legalreferential.domain.enumeration.Nature;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
-import java.time.Instant;
-import java.time.LocalDate;
+import java.time.*;
 import java.util.Objects;
 import org.springframework.format.annotation.DateTimeFormat;
 

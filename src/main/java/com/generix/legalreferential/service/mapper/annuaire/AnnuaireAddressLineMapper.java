@@ -3,41 +3,23 @@ package com.generix.legalreferential.service.mapper.annuaire;
 import static com.generix.legalreferential.shared.Constants.SIREN;
 import static com.generix.legalreferential.shared.Constants.SIRET;
 
-import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
+import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.security.SecurityUtils;
-import com.generix.legalreferential.service.PlatformService;
-import com.generix.legalreferential.service.RoutingCodeService;
-import com.generix.legalreferential.service.SirenService;
-import com.generix.legalreferential.service.SiretService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireCodeRoutageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.AddressLineDtoFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireCodeRoutageFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuairePlatformFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSirenFields;
-import com.generix.legalreferential.service.dto.custom.enumeration.AnnuaireSiretFields;
-import com.generix.legalreferential.service.dto.custom.flux14.Flux14InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14AdresseLigneDTO;
-import com.generix.legalreferential.service.dto.custom.request.AnnuaireAdressLineRequestBody;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireAddressLineRequestResponse;
-import com.generix.legalreferential.service.dto.custom.response.HistorisationResponse;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.*;
+import com.generix.legalreferential.service.dto.custom.request.v1.AnnuaireAdressLineRequestBody;
+import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.version.*;
 import java.lang.reflect.Field;
-import java.time.Instant;
-import java.time.LocalDate;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -62,9 +44,9 @@ public class AnnuaireAddressLineMapper {
         AnnuaireSiretMapper annuaireSiretMapper,
         AnnuaireSirenMapper annuaireSirenMapper,
         AnnuairePlatformMapper annuairePlatformMapper,
-        SiretService siretService,
-        SirenService sirenService,
-        RoutingCodeService routingCodeService,
+        @Qualifier("siretServiceImpl") SiretService siretService,
+        @Qualifier("sirenServiceImpl") SirenService sirenService,
+        @Qualifier("routingCodeServiceImpl") RoutingCodeService routingCodeService,
         PlatformService platformService
     ) {
         this.annuaireSiretMapper = annuaireSiretMapper;

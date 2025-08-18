@@ -1,15 +1,11 @@
 package com.generix.legalreferential.service.criteria;
 
-import com.generix.legalreferential.web.rest.annuairepublic.AddressLineResource;
+import com.generix.legalreferential.web.rest.annuairepublic.v1.AddressLineResource;
 import java.io.Serializable;
 import java.util.Objects;
 import org.springdoc.core.annotations.ParameterObject;
 import tech.jhipster.service.Criteria;
-import tech.jhipster.service.filter.Filter;
-import tech.jhipster.service.filter.InstantFilter;
-import tech.jhipster.service.filter.LocalDateFilter;
-import tech.jhipster.service.filter.LongFilter;
-import tech.jhipster.service.filter.StringFilter;
+import tech.jhipster.service.filter.*;
 
 /**
  * Criteria class for the {@link com.generix.legalreferential.domain.AddressLine} entity. This class is used

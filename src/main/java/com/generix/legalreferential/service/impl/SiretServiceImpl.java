@@ -296,6 +296,7 @@ public class SiretServiceImpl implements SiretService {
             .map(existing -> {
                 boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
                 if (isSameInstance) {
+        save(siretDTO);
                     save(siretDTO);
                     updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
                 } else {

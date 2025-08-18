@@ -1,15 +1,9 @@
 package com.generix.legalreferential.service.dto.custom.specification;
 
 import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireRoutingCodeFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import java.util.ArrayList;
-import java.util.List;
+import com.generix.legalreferential.service.dto.custom.filter.v1.*;
+import jakarta.persistence.criteria.*;
+import java.util.*;
 import org.springframework.data.jpa.domain.Specification;
 
 public class RoutingCodeSpecification {

@@ -2,11 +2,8 @@ package com.generix.legalreferential.web.pageable;
 
 import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
 import java.io.Serializable;
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.apache.commons.lang3.builder.*;
+import org.springframework.data.domain.*;
 
 public class OffsetBasedPageRequest implements Pageable, Serializable {
 

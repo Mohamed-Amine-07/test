@@ -1,15 +1,15 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.generix.legalreferential.domain.enumeration.NatureEtablissement;
 import com.generix.legalreferential.domain.enumeration.Operation;
-import com.generix.legalreferential.domain.enumeration.Statut;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAdresseDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.annuaire.PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAdresseDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.PeriodeEffetDTO;
 import com.generix.legalreferential.service.mapper.flux13.AnnuaireActualisationDtoXmlMapper;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -53,8 +53,8 @@ class AnnuaireActualisationXmlDTOTest {
     }
 
     @NotNull
-    private static CodeRoutageRequestDTO getCodeRoutageRequestDTO() {
-        CodeRoutageRequestDTO code = new CodeRoutageRequestDTO();
+    private static CodeRoutageCreateRequestDTO getCodeRoutageRequestDTO() {
+        CodeRoutageCreateRequestDTO code = new CodeRoutageCreateRequestDTO();
         code.setNatureEtablissement(NatureEtablissement.Privée);
         code.setIdentifiantRoutage("dcsc456sdcsdcs556");
         code.setSiret("70204275500240");
@@ -102,9 +102,9 @@ class AnnuaireActualisationXmlDTOTest {
     void testUnmarshall() throws JAXBException {
         String xmlInput =
             "  <AnnuaireActualisation xmlns:ac=\"annuaire-common\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" +
-                "                <BlocCodesRoutage></BlocCodesRoutage>\n" +
-                "                <BlocLignesAnnuaire></BlocLignesAnnuaire>\n" +
-                "            </AnnuaireActualisation>";
+            "                <BlocCodesRoutage></BlocCodesRoutage>\n" +
+            "                <BlocLignesAnnuaire></BlocLignesAnnuaire>\n" +
+            "            </AnnuaireActualisation>";
 
         Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
         AnnuaireActualisationXmlDTO dto = (AnnuaireActualisationXmlDTO) unmarshaller.unmarshal(new StringReader(xmlInput));

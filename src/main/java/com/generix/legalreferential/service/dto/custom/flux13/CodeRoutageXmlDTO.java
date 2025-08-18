@@ -1,8 +1,6 @@
 package com.generix.legalreferential.service.dto.custom.flux13;
 
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.*;
 import java.io.Serializable;
 @XmlAccessorType(XmlAccessType.FIELD)
 public class CodeRoutageXmlDTO implements Serializable {

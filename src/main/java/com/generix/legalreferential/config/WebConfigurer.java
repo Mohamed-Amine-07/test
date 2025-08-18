@@ -2,15 +2,12 @@ package com.generix.legalreferential.config;
 
 import jakarta.servlet.ServletContext;
 import java.util.Arrays;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
 import org.springframework.core.env.Environment;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.cors.*;
 import org.springframework.web.filter.CorsFilter;
 import tech.jhipster.config.JHipsterProperties;
 
@@ -47,6 +44,9 @@ public class WebConfigurer implements ServletContextInitializer {
         if (!CollectionUtils.isEmpty(config.getAllowedOrigins()) || !CollectionUtils.isEmpty(config.getAllowedOriginPatterns())) {
             LOG.debug("Registering CORS filter");
             config.setAllowCredentials(true);
+            config.setExposedHeaders(Arrays.asList(
+                "X-Total-Count", "Link", "Content-Disposition", "Content-Language", "Request-Id"
+            ));
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
@@ -57,7 +57,7 @@ public class WebConfigurer implements ServletContextInitializer {
             CorsConfiguration configuration = new CorsConfiguration();
             //configuration.setAllowedOrigins(Arrays.asList("*")); // Add your front-end URL
             configuration.setAllowedOriginPatterns(Arrays.asList("http://*", "https://*")); // Add your front-end URL
-            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+            configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
             configuration.setAllowedHeaders(
                 Arrays.asList(
                     "Authorization",
@@ -73,7 +73,10 @@ public class WebConfigurer implements ServletContextInitializer {
                     "siren-demandeur"
                 )
             );
-            configuration.setExposedHeaders(Arrays.asList("Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"));
+            configuration.setExposedHeaders(Arrays.asList(
+                "X-Total-Count", "Link", "Content-Disposition", "Content-Language", "Request-Id",
+                "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"
+            ));
             configuration.setAllowCredentials(true);
             configuration.setMaxAge(3600L);
             source.registerCorsConfiguration("/v3/api-docs/**", configuration);

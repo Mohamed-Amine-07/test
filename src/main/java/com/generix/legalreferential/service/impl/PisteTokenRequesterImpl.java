@@ -2,18 +2,12 @@ package com.generix.legalreferential.service.impl;
 
 import static java.lang.String.format;
 
-import com.generix.legalreferential.client.PisteTokenRequester;
-import com.generix.legalreferential.client.TokenResponse;
+import com.generix.legalreferential.client.*;
 import java.util.Calendar;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
+import org.springframework.util.*;
 import org.springframework.web.client.RestTemplate;
 
 @Service

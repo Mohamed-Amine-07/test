@@ -35,17 +35,20 @@ public final class Constants {
     public static final String ENTITY_TYPE = "entityType";
     public static final String RAISON_SOCIALE = "raisonSociale";
     public static final String TYPE_ENTITY = "typeEntite";
-
+    public static final String DATEDEFINITION = "creationDate";
+    public static final String DATEDEBUTEFFET = "effectBeginDate";
+    public static final String MASQUE = "status";
+    public static final String ID_INSTANCE = "instanceID";
     public static final String TYPE_IDENTIFIANT_ROUTAGE_CODE = "0224";
     public static final String TYPE_IDENTIFIANT_SIREN = "0002";
     public static final String TYPE_IDENTIFIANT_SIRET = "0009";
 
-    public static final String OPENAPI_ORDER_EXTENTION = "x-order-property";
-    public static final String OPENAPI_ORDER_PROPERTY = "order";
+    public static final String OPENAPI_ORDER_EXTENTION = "x-order";
+    public static final String OPENAPI_ORDER_PROPERTY = "position";
+
     public static final String LEGALREF_CUSTOMER = "LEGALREF_CUSTOMER";
 
     public static final String REQUEST_ID_HEADER_PARAM_NAME = "Request-Id";
-
 
     public static final String SIREN_IN_SIRET = "fkSiretSiren.siren";
     public static final String DENOMINATION = "denomination";
@@ -63,10 +66,10 @@ public final class Constants {
         "springdocDefault",
         "B2B-GIS-Legal_Referential",
         "2.1.0-WORKING",
-        "/ppf/annuaire-public/**",
+        "/ppf/annuaire-public/v1/**",
         "/ppf/annuaire-public/v1",
         "Url d'accès au service d'annuaire",
-        List.of("com.generix.legalreferential.web.rest.annuairepublic", "com.generix.legalreferential.web.rest.version")
+        List.of("com.generix.legalreferential.web.rest.annuairepublic.v1", "com.generix.legalreferential.web.rest.version")
     );
     public static final OpenApiGroup FLUX14_GROUP = new OpenApiGroup(
         "flux14",
@@ -75,7 +78,25 @@ public final class Constants {
         "/ppf/service-synchro/**",
         "/ppf/service-synchro/v1",
         "Url d'accès au service de syncho de l'annuaire",
-        List.of("com.generix.legalreferential.web.rest.servicesynchro", "com.generix.legalreferential.web.rest.version")
+        List.of("com.generix.legalreferential.web.rest.flux14.v1", "com.generix.legalreferential.web.rest.version")
+    );
+    public static final OpenApiGroup ANNUAIRE_V2_GROUP = new OpenApiGroup(
+        "annuaire_public_v2",
+        "B2B-GIS-Legal_Referential",
+        "3.0.0-RC1",
+        "/ppf/annuaire-public/v2/**",
+        "/ppf/annuaire-public/v2",
+        "Url d'accès au service d'annuaire",
+        List.of("com.generix.legalreferential.web.rest.annuairepublic.v2", "com.generix.legalreferential.web.rest.version")
+    );
+    public static final OpenApiGroup FLUX14V2_GROUP = new OpenApiGroup(
+        "flux14v2",
+        "B2B-GIS-Legal_Referential_PPF_Synchronization_V2",
+        "2.0.0-RC1",
+        "/ppf/service-synchro/v2/**",
+        "/ppf/service-synchro/v2",
+        "Url d'accès au service de synchro de l'annuaire v2",
+        List.of("com.generix.legalreferential.web.rest.flux14.v2", "com.generix.legalreferential.web.rest.version")
     );
     public static final String SIRET_PATH = "fkRoutingCodeSiret.siret";
     public static final String ROUTING_CODE_TYPE = "routingCodeType";
@@ -84,6 +105,10 @@ public final class Constants {
     public static final String ADMINISTRATIVE_STATUS = "administrativeStatus";
     public static final String ADDRESS_LINE = "addressLine1";
 
+    public static final int DEFAULT_IGNORER = 0;
+    public static final int DEFAULT_LIMITE = 10;
+    public static final String DEFAULT_TRI_CHAMP = "IDINSTANCE";
+    public static final String DEFAULT_TRI_ORDER = "ASCENDANT";
 
     private Constants() {}
 }

@@ -1,30 +1,17 @@
 package com.generix.legalreferential.service.impl;
 
 import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.service.LigneAnnuaireRepositoryCustom;
-import com.generix.legalreferential.service.dto.custom.annuaire.AnnuaireAddressLineDTO;
-import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisChamp;
-import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
-import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
-import com.generix.legalreferential.service.dto.custom.filter.RequestTrisDTO;
-import com.generix.legalreferential.service.dto.custom.filter.SearchAnnuaireAddressLineRequestFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.request.SearchLigneAnnuaireRequest;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.dto.custom.enumeration.*;
+import com.generix.legalreferential.service.dto.custom.filter.v1.*;
+import com.generix.legalreferential.service.dto.custom.request.v1.SearchLigneAnnuaireRequest;
 import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireAddressLineResponse;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireSearchResponse;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Expression;
-import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
+import com.generix.legalreferential.service.version.LigneAnnuaireRepositoryCustom;
+import jakarta.persistence.*;
+import jakarta.persistence.criteria.*;
+import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
@@ -34,6 +21,7 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
 
     @PersistenceContext
     private EntityManager entityManager;
+
     private final AnnuaireAddressLineMapper annuaireAddressLineMapper;
 
     public LigneAnnuaireRepositoryCustomImpl(@Lazy AnnuaireAddressLineMapper annuaireAddressLineMapper) {
@@ -41,7 +29,8 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
     }
 
     @Override
-    public SearchAnnuaireAddressLineResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
+    public IAnnuaireSearchResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
+
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
         Root<AddressLine> countRoot = countQuery.from(AddressLine.class);
@@ -57,8 +46,6 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         Root<AddressLine> idRoot = idQuery.from(AddressLine.class);
         idQuery.select(idRoot.get("instanceID"));
         idQuery.where(buildPredicates(cb, idRoot, request.getFiltres()).toArray(new Predicate[0]));
-
-
 
         TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
         if (request.getIgnorer() != null) {
@@ -77,22 +64,27 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
         Root<AddressLine> root = query.from(AddressLine.class);
         query.select(root).where(root.get("instanceID").in(ids));
 
-
         List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
-        List<AnnuaireAddressLineDTO> resultats = addressLines.stream()
-            .map(addressLine -> (request.getChamps() != null && !request.getChamps().isEmpty())
-                ? annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(
-                addressLine,
-                request.getChamps().stream()
-                    .map(Enum::name)
-                    .collect(Collectors.toList()))
-                : annuaireAddressLineMapper.elaborateAnnuaireAddressLineDTO(addressLine))
+        List<AnnuaireAddressLineDTO> resultats = addressLines
+            .stream()
+            .map(addressLine ->
+                (request.getChamps() != null && !request.getChamps().isEmpty())
+                    ? annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(
+                        addressLine,
+                        request.getChamps().stream().map(Enum::name).collect(Collectors.toList())
+                    )
+                    : annuaireAddressLineMapper.elaborateAnnuaireAddressLineDTO(addressLine)
+            )
             .collect(Collectors.toList());
-        resultats = sortAddressLines(resultats,request.getTris());
+        resultats = sortAddressLines(resultats, request.getTris());
         return new SearchAnnuaireAddressLineResponse(request, totalResults, resultats);
     }
 
-    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<AddressLine> root, SearchAnnuaireAddressLineRequestFiltresDTO filters) {
+    private List<Predicate> buildPredicates(
+        CriteriaBuilder cb,
+        Root<AddressLine> root,
+        SearchAnnuaireAddressLineRequestFiltresDTO filters
+    ) {
         List<Predicate> predicates = new ArrayList<>();
 
         if (filters == null) {
@@ -103,30 +95,52 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
             addPredicate(predicates, cb, root, filters.getIdentifiantAdressage(), "addressLineID");
 
             if (filters.getSiren() != null) {
-                addPredicate(predicates, cb, root, filters.getSiren(),
-                    filters.getSiren().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiren.siren" : "addressLineID");
+                addPredicate(
+                    predicates,
+                    cb,
+                    root,
+                    filters.getSiren(),
+                    filters.getSiren().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiren.siren" : "addressLineID"
+                );
             }
 
             if (filters.getSiret() != null) {
-                addPredicate(predicates, cb, root, filters.getSiret(),
-                    filters.getSiret().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiret.siret" : "addressLineID");
+                addPredicate(
+                    predicates,
+                    cb,
+                    root,
+                    filters.getSiret(),
+                    filters.getSiret().getOp() == FilterRequestOperator.strict ? "fkAddressLineSiret.siret" : "addressLineID"
+                );
             }
 
             addPredicate(predicates, cb, root, filters.getSuffixeAdressage(), "addressSuffix");
 
             if (filters.getCodeRoutage() != null) {
-                addPredicate(predicates, cb, root, filters.getCodeRoutage(),
-                    filters.getCodeRoutage().getOp() == FilterRequestOperator.strict ? "fkAddressLineRoutingCode.routingCodeID" : "addressLineID");
+                addPredicate(
+                    predicates,
+                    cb,
+                    root,
+                    filters.getCodeRoutage(),
+                    filters.getCodeRoutage().getOp() == FilterRequestOperator.strict
+                        ? "fkAddressLineRoutingCode.routingCodeID"
+                        : "addressLineID"
+                );
             }
 
             addPredicate(predicates, cb, root, filters.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
         }
 
-
         return predicates;
     }
 
-    private void addPredicate(List<Predicate> predicates, CriteriaBuilder cb, Root<AddressLine> root, FilterRequestDTO filter, String fieldPath) {
+    private void addPredicate(
+        List<Predicate> predicates,
+        CriteriaBuilder cb,
+        Root<AddressLine> root,
+        FilterRequestDTO filter,
+        String fieldPath
+    ) {
         if (filter == null || filter.getValeur() == null) {
             return;
         }
@@ -227,20 +241,14 @@ public class LigneAnnuaireRepositoryCustomImpl implements LigneAnnuaireRepositor
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "effectEndDate":
-                    return Comparator.comparing(
-                        AnnuaireAddressLineDTO::getDateFinEffet,
-                        Comparator.nullsLast(Comparator.naturalOrder())
-                    );
+                    return Comparator.comparing(AnnuaireAddressLineDTO::getDateFinEffet, Comparator.nullsLast(Comparator.naturalOrder()));
                 case "effectiveEndDate":
                     return Comparator.comparing(
                         AnnuaireAddressLineDTO::getDateFinEffective,
                         Comparator.nullsLast(Comparator.naturalOrder())
                     );
                 case "effectBeginDate":
-                    return Comparator.comparing(
-                        AnnuaireAddressLineDTO::getDateDebutEffet,
-                        Comparator.nullsLast(Comparator.naturalOrder())
-                    );
+                    return Comparator.comparing(AnnuaireAddressLineDTO::getDateDebutEffet, Comparator.nullsLast(Comparator.naturalOrder()));
                 case "instanceID":
                     return Comparator.comparing(
                         al -> al.getHistorisation() != null ? al.getHistorisation().getIdInstance() : null,

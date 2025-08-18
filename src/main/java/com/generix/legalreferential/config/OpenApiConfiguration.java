@@ -1,32 +1,20 @@
 package com.generix.legalreferential.config;
 
-import com.generix.legalreferential.shared.Constants;
-import com.generix.legalreferential.shared.OpenApiGroup;
-import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.PathItem;
-import io.swagger.v3.oas.models.Paths;
+import com.generix.legalreferential.shared.*;
+import io.swagger.v3.oas.models.*;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springdoc.core.customizers.OpenApiCustomizer;
-import org.springdoc.core.customizers.OperationCustomizer;
+import org.slf4j.*;
+import org.springdoc.core.customizers.*;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.context.annotation.*;
+import org.springframework.web.context.request.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import tech.jhipster.config.JHipsterConstants;
 
@@ -69,6 +57,32 @@ public class OpenApiConfiguration {
         return createGroupedOpenApi(Constants.FLUX14_GROUP);
     }
 
+    @Bean
+    @ConditionalOnMissingBean(name = "AnnuaireV2GroupedOpenAPI")
+    public GroupedOpenApi apiFirstGroupedAnnuaireV2() {
+        return createGroupedOpenApi(Constants.ANNUAIRE_V2_GROUP);
+    }
+
+    /**
+     * Creates a {@link GroupedOpenApi} bean for the FLUX14V2 API group.
+     *
+     * @return A configured {@link GroupedOpenApi} instance for the FLUX14V2 group.
+     */
+    @Bean
+    @ConditionalOnMissingBean(name = "Flux14v2GroupedOpenAPI")
+    public GroupedOpenApi apiFirstGroupedFlux14v2(Flux14v2OpenApiCustomizer flux14v2Customizer) {
+        return GroupedOpenApi.builder()
+            .group(Constants.FLUX14V2_GROUP.getName())
+            .pathsToMatch(Constants.FLUX14V2_GROUP.getUrlPattern())
+            .packagesToScan(Constants.FLUX14V2_GROUP.getPackagesToScan().toArray(new String[0]))
+            .addOpenApiCustomizer(sortTagsAndOperations())
+            .addOpenApiCustomizer(this::stripBasePathFromPaths)
+            .addOpenApiCustomizer(setGroupInfos(Constants.FLUX14V2_GROUP))
+            .addOpenApiCustomizer(setGroupServer(Constants.FLUX14V2_GROUP))
+            .addOpenApiCustomizer(flux14v2Customizer)
+            .build();
+    }
+
     /**
      * Helper method to create a {@link GroupedOpenApi} instance for a given {@link OpenApiGroup}.
      *
@@ -76,8 +90,7 @@ public class OpenApiConfiguration {
      * @return A configured {@link GroupedOpenApi} instance.
      */
     private GroupedOpenApi createGroupedOpenApi(OpenApiGroup group) {
-        return GroupedOpenApi
-            .builder()
+        return GroupedOpenApi.builder()
             .group(group.getName())
             .pathsToMatch(group.getUrlPattern())
             .packagesToScan(group.getPackagesToScan().toArray(new String[0]))
@@ -87,6 +100,8 @@ public class OpenApiConfiguration {
             .addOpenApiCustomizer(setGroupServer(group))
             .build();
     }
+
+
 
     /**
      * Customizes the OpenAPI specification to include server information for a given group.
@@ -145,7 +160,12 @@ public class OpenApiConfiguration {
      * @param openApi The {@link OpenAPI} instance to customize.
      */
     private void stripBasePathFromPaths(OpenAPI openApi) {
-        List<String> basePaths = List.of(Constants.DEFAULT_GROUP.getUrl(), Constants.FLUX14_GROUP.getUrl());
+        List<String> basePaths = List.of(
+            Constants.DEFAULT_GROUP.getUrl(),
+            Constants.FLUX14_GROUP.getUrl(),
+            Constants.ANNUAIRE_V2_GROUP.getUrl(),
+            Constants.FLUX14V2_GROUP.getUrl()
+        );
 
         Paths paths = openApi.getPaths();
         Map<String, PathItem> updatedPaths = new HashMap<>();
@@ -188,6 +208,8 @@ public class OpenApiConfiguration {
             }
         };
     }
+
+
 
     /**
      * Retrieves the order of a tag from its extensions.

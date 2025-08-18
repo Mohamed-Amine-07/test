@@ -1,18 +1,12 @@
 package com.generix.legalreferential.service.dto.custom.specification;
 
 import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.EstablishmentType;
-import com.generix.legalreferential.domain.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.domain.enumeration.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.FilterRequestOperator;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSiretRequestFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.FilterRequestDTO;
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import java.util.ArrayList;
-import java.util.List;
+import com.generix.legalreferential.service.dto.custom.filter.v1.*;
+import jakarta.persistence.criteria.*;
+import java.util.*;
 import org.springframework.data.jpa.domain.Specification;
 
 public class SiretSpecification {
@@ -33,7 +27,14 @@ public class SiretSpecification {
                     searchRequest.getFiltres().getLignesAdresse(),
                     String.class
                 );
-                addPredicate(predicates, root, criteriaBuilder, "addressPostalCode", searchRequest.getFiltres().getCodePostal(), String.class);
+                addPredicate(
+                    predicates,
+                    root,
+                    criteriaBuilder,
+                    "addressPostalCode",
+                    searchRequest.getFiltres().getCodePostal(),
+                    String.class
+                );
                 addPredicate(
                     predicates,
                     root,

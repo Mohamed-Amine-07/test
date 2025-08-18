@@ -1,8 +1,7 @@
 package com.generix.legalreferential.domain.validation;
 
 import com.generix.legalreferential.config.Patterns;
-import jakarta.validation.ConstraintValidator;
-import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.*;
 
 /**
  * Ensures that the given string consists of exactly 9 numeric digits.

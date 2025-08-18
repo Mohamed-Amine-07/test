@@ -1,0 +1,44 @@
+package com.generix.legalreferential.dtov2.flux14v2;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+/**
+ * TypeEntite enum
+ */
+@Schema(description = "TypeEntite", enumAsRef = true)
+public enum TypeEntite {
+
+    P("P"),  // Publique
+    A("A");  // Assujettie
+
+    private String value;
+
+    TypeEntite(String value) {
+        this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static TypeEntite fromValue(String value) {
+        if (value == null) {
+            return null;
+        }
+        for (TypeEntite b : TypeEntite.values()) {
+            if (b.value.equals(value)) {
+                return b;
+            }
+        }
+        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+}

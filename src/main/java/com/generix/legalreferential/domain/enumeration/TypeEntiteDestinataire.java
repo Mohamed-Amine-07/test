@@ -1,7 +1,6 @@
 package com.generix.legalreferential.domain.enumeration;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * The TypeEntiteDestinataire enumeration.
@@ -25,6 +24,10 @@ public enum TypeEntiteDestinataire {
      */
     TypeEntiteDestinataire(final String text) {
         this.text = text;
+    }
+
+    public String getText() {
+        return text;
     }
 
     @Override

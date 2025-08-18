@@ -1,0 +1,110 @@
+package com.generix.legalreferential.dtov2.flux14v2;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+/**
+ * InformationsAdressage
+ */
+@Schema(description = "Informations d'adressage")
+public class InformationsAdressage {
+    
+    @NotNull
+    @Size(max = 125)
+    @Schema(description = "Identifiant d'adressage", required = true)
+    private String identifiantAdressage;
+    
+    @NotNull
+    @Valid
+    @Schema(description = "SIREN du destinataire", required = true)
+    private Siren sirenDestinataire;
+    
+    @Valid
+    @Schema(description = "SIRET du destinataire")
+    private Siren siretDestinataire;
+    
+    @Valid
+    @Schema(description = "Identifiant routage du destinataire")
+    private IdentifiantRoutage identifiantRoutageDestinataire;
+    
+    @Size(max = 100)
+    @Schema(description = "Suffixe")
+    private String suffixe;
+    
+    public InformationsAdressage() {}
+    
+    public String getIdentifiantAdressage() {
+        return identifiantAdressage;
+    }
+    
+    public void setIdentifiantAdressage(String identifiantAdressage) {
+        this.identifiantAdressage = identifiantAdressage;
+    }
+    
+    public Siren getSirenDestinataire() {
+        return sirenDestinataire;
+    }
+    
+    public void setSirenDestinataire(Siren sirenDestinataire) {
+        this.sirenDestinataire = sirenDestinataire;
+    }
+    
+    public Siren getSiretDestinataire() {
+        return siretDestinataire;
+    }
+    
+    public void setSiretDestinataire(Siren siretDestinataire) {
+        this.siretDestinataire = siretDestinataire;
+    }
+    
+    public IdentifiantRoutage getIdentifiantRoutageDestinataire() {
+        return identifiantRoutageDestinataire;
+    }
+    
+    public void setIdentifiantRoutageDestinataire(IdentifiantRoutage identifiantRoutageDestinataire) {
+        this.identifiantRoutageDestinataire = identifiantRoutageDestinataire;
+    }
+    
+    public String getSuffixe() {
+        return suffixe;
+    }
+    
+    public void setSuffixe(String suffixe) {
+        this.suffixe = suffixe;
+    }
+    
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        InformationsAdressage that = (InformationsAdressage) o;
+        return identifiantAdressage != null ? identifiantAdressage.equals(that.identifiantAdressage) : that.identifiantAdressage == null &&
+               sirenDestinataire != null ? sirenDestinataire.equals(that.sirenDestinataire) : that.sirenDestinataire == null &&
+               siretDestinataire != null ? siretDestinataire.equals(that.siretDestinataire) : that.siretDestinataire == null &&
+               identifiantRoutageDestinataire != null ? identifiantRoutageDestinataire.equals(that.identifiantRoutageDestinataire) : that.identifiantRoutageDestinataire == null &&
+               suffixe != null ? suffixe.equals(that.suffixe) : that.suffixe == null;
+    }
+    
+    @Override
+    public int hashCode() {
+        int result = identifiantAdressage != null ? identifiantAdressage.hashCode() : 0;
+        result = 31 * result + (sirenDestinataire != null ? sirenDestinataire.hashCode() : 0);
+        result = 31 * result + (siretDestinataire != null ? siretDestinataire.hashCode() : 0);
+        result = 31 * result + (identifiantRoutageDestinataire != null ? identifiantRoutageDestinataire.hashCode() : 0);
+        result = 31 * result + (suffixe != null ? suffixe.hashCode() : 0);
+        return result;
+    }
+    
+    @Override
+    public String toString() {
+        return "InformationsAdressage{" +
+                "identifiantAdressage='" + identifiantAdressage + '\'' +
+                ", sirenDestinataire=" + sirenDestinataire +
+                ", siretDestinataire=" + siretDestinataire +
+                ", identifiantRoutageDestinataire=" + identifiantRoutageDestinataire +
+                ", suffixe='" + suffixe + '\'' +
+                '}';
+    }
+}

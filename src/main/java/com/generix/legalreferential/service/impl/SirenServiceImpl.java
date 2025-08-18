@@ -1,44 +1,32 @@
 package com.generix.legalreferential.service.impl;
 
 import static com.generix.legalreferential.shared.Constants.COMPANY_NAME;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import static com.generix.legalreferential.shared.Constants.ENTITY_TYPE;
 import static com.generix.legalreferential.shared.Constants.ETAT_ADMINISTRATIF;
 import static com.generix.legalreferential.shared.Constants.RAISON_SOCIALE;
 import static com.generix.legalreferential.shared.Constants.STATUS;
 import static com.generix.legalreferential.shared.Constants.TYPE_ENTITY;
 
-import com.generix.legalreferential.domain.AddressLine;
-import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.domain.enumeration.Motif;
-import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.repository.SirenRepository;
-import com.generix.legalreferential.repository.SiretRepository;
-import com.generix.legalreferential.service.SirenService;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.repository.*;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
-import com.generix.legalreferential.service.dto.custom.filter.AnnuaireSirenRequestFiltresDTO;
-import com.generix.legalreferential.service.dto.custom.filter.RequestSirenTrisDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.RequestFlux14SirenDTO;
-import com.generix.legalreferential.service.dto.custom.response.AnnuaireSirenResponse;
-import com.generix.legalreferential.service.dto.custom.response.SearchAnnuaireSirenResponse;
+import com.generix.legalreferential.service.dto.custom.filter.v1.*;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SirenDTO;
+import com.generix.legalreferential.service.dto.custom.response.*;
+import com.generix.legalreferential.service.dto.custom.response.common.IAnnuaireSearchResponse;
 import com.generix.legalreferential.service.dto.custom.specification.SirenSpecification;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.mapper.SirenMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireSirenMapper;
 import com.generix.legalreferential.service.mapper.flux14.RequestSirenMapper;
+import com.generix.legalreferential.service.version.SirenService;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.slf4j.*;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,18 +40,18 @@ import org.zalando.problem.Status;
 public class SirenServiceImpl implements SirenService {
 
     private static final Logger log = LoggerFactory.getLogger(SirenServiceImpl.class);
-    private static final String ENTITY_NAME = "AnnuaireSiren";
+    protected static final String ENTITY_NAME = "AnnuaireSiren";
 
-    private final SirenRepository sirenRepository;
+    protected final SirenRepository sirenRepository;
 
-    private final SirenMapper sirenMapper;
+    protected final SirenMapper sirenMapper;
 
-    private final AnnuaireSirenMapper annuaireSirenMapper;
+    protected final AnnuaireSirenMapper annuaireSirenMapper;
 
-    private final RequestSirenMapper requestSirenMapper;
-    private final AddressLineRepository addressLineRepository;
+    protected final RequestSirenMapper requestSirenMapper;
+    protected final AddressLineRepository addressLineRepository;
 
-    private final SiretRepository siretRepository;
+    protected final SiretRepository siretRepository;
 
     public SirenServiceImpl(
         SirenRepository sirenRepository,
@@ -165,21 +153,38 @@ public class SirenServiceImpl implements SirenService {
         switch (requestField) {
             case ETAT_ADMINISTRATIF:
                 return STATUS;
-        case RAISON_SOCIALE:
-            return COMPANY_NAME;
-        case TYPE_ENTITY:
-            return ENTITY_TYPE;
+            case RAISON_SOCIALE:
+                return COMPANY_NAME;
+            case TYPE_ENTITY:
+                return ENTITY_TYPE;
             default:
                 return requestField;
         }
     }
 
     @Override
-    public SearchAnnuaireSirenResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
+    public IAnnuaireSearchResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
         if (annuaireSirenRequestFiltresDTO == null) {
             throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
         }
-        List<Siren> results;
+        Page<Siren> resultsPage = findSiren(annuaireSirenRequestFiltresDTO);
+
+        if (resultsPage.isEmpty()) {
+            SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
+            response.setRecherche(annuaireSirenRequestFiltresDTO);
+            response.setNombre_total_resultats((long) 0);
+            return response;
+        }
+
+        List<Siren> results = resultsPage.getContent();
+        SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
+        response.setRecherche(annuaireSirenRequestFiltresDTO);
+        response.setResultats(results.stream().map(annuaireSirenMapper::sirenToAnnuaireSirenDTO).collect(Collectors.toList()));
+        response.setNombre_total_resultats((long) results.size());
+        return response;
+    }
+
+    protected Page<Siren> findSiren(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
         List<Sort.Order> orders = new ArrayList<>();
         if (annuaireSirenRequestFiltresDTO.getTris() != null && !annuaireSirenRequestFiltresDTO.getTris().isEmpty()) {
             for (RequestSirenTrisDTO tri : annuaireSirenRequestFiltresDTO.getTris()) {
@@ -198,21 +203,8 @@ public class SirenServiceImpl implements SirenService {
             sort
         );
         Specification<Siren> specification = SirenSpecification.buildSpecification(annuaireSirenRequestFiltresDTO);
-        Page<Siren> resultsPage = sirenRepository.findAll(specification, pageable);
 
-        if (resultsPage.isEmpty()) {
-            SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
-            response.setRecherche(annuaireSirenRequestFiltresDTO);
-            response.setNombre_total_resultats((long) 0);
-            return response;
-        }
-
-        results = resultsPage.getContent();
-        SearchAnnuaireSirenResponse response = new SearchAnnuaireSirenResponse();
-        response.setRecherche(annuaireSirenRequestFiltresDTO);
-        response.setResultats(results.stream().map(annuaireSirenMapper::sirenToAnnuaireSirenDTO).collect(Collectors.toList()));
-        response.setNombre_total_resultats((long) results.size());
-        return response;
+        return sirenRepository.findAll(specification, pageable);
     }
 
     private void updateRelatedAddressLinesAndSiret(Long idInstance, SirenDTO sirenDTO) {
