@@ -20,7 +20,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/ppf/service-synchro/v2")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 public class SirenFlux14v2Resource implements SirenApi {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14v2Resource.class);

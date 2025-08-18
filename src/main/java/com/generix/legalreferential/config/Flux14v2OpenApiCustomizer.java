@@ -134,6 +134,26 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
             .format("date");
         schemas.put("FormatDate", formatDateSchema);
 
+        // Add Siren schema (from original contract)
+        Schema<?> sirenSchema = new StringSchema()
+            .description("Correspond au numéro SIREN.")
+            .example("702042755")
+            .pattern("^([0-9]{9})$")
+            .maxLength(9);
+        schemas.put("Siren", sirenSchema);
+
+        // Add MotifEtendu schema (from original contract)
+        Schema<?> motifEtenduSchema = new StringSchema()
+            .description("Motif étendu")
+            ._enum(java.util.Arrays.asList("C", "V", "P", "S", "N"));
+        schemas.put("MotifEtendu", motifEtenduSchema);
+
+        // Add NatureLigneAnnuaire schema (from original contract)
+        Schema<?> natureLigneAnnuaireSchema = new StringSchema()
+            .description("Nature de la ligne d'annuaire")
+            ._enum(java.util.Arrays.asList("D", "M"));
+        schemas.put("NatureLigneAnnuaire", natureLigneAnnuaireSchema);
+
         // Add detailed schema for PlatformPutRequest with proper descriptions
         addPlatformPutRequestSchema(schemas);
 
@@ -157,6 +177,24 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         Schema<?> platformSchema = schemas.get("PlatformPutRequest");
         if (platformSchema != null && platformSchema.getProperties() != null) {
             fixPlatformSchemaProperties(platformSchema.getProperties());
+        }
+
+        // Fix AddressLinePutRequest schema
+        Schema<?> addressLineSchema = schemas.get("AddressLinePutRequest");
+        if (addressLineSchema != null && addressLineSchema.getProperties() != null) {
+            fixAddressLineSchemaProperties(addressLineSchema.getProperties());
+        }
+
+        // Fix SirenPutRequest schema
+        Schema<?> sirenSchema = schemas.get("SirenPutRequest");
+        if (sirenSchema != null && sirenSchema.getProperties() != null) {
+            fixSirenSchemaProperties(sirenSchema.getProperties());
+        }
+
+        // Fix SiretPutRequest schema
+        Schema<?> siretSchema = schemas.get("SiretPutRequest");
+        if (siretSchema != null && siretSchema.getProperties() != null) {
+            fixSiretSchemaProperties(siretSchema.getProperties());
         }
     }
 
@@ -213,6 +251,48 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         }
         if (properties.containsKey("dateFinImmatriculation")) {
             properties.put("dateFinImmatriculation", new Schema<>().$ref("#/components/schemas/FormatDate"));
+        }
+    }
+
+    private void fixAddressLineSchemaProperties(Map<String, Schema> properties) {
+        // Replace wrapper object properties with schema references for address line
+        if (properties.containsKey("idInstance")) {
+            properties.put("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
+        }
+        if (properties.containsKey("matriculePlateforme")) {
+            properties.put("matriculePlateforme", new Schema<>().$ref("#/components/schemas/MatriculePlateforme"));
+        }
+        if (properties.containsKey("periodeEffet")) {
+            // Fix nested DatesEffet properties
+            Schema<?> periodeEffetSchema = properties.get("periodeEffet");
+            if (periodeEffetSchema != null && periodeEffetSchema.getProperties() != null) {
+                Map<String, Schema> periodeEffetProperties = periodeEffetSchema.getProperties();
+                if (periodeEffetProperties.containsKey("dateDebutEffet")) {
+                    periodeEffetProperties.put("dateDebutEffet", new Schema<>().$ref("#/components/schemas/FormatDate"));
+                }
+                if (periodeEffetProperties.containsKey("dateFinEffet")) {
+                    periodeEffetProperties.put("dateFinEffet", new Schema<>().$ref("#/components/schemas/FormatDate"));
+                }
+                if (periodeEffetProperties.containsKey("datefinEffective")) {
+                    periodeEffetProperties.put("datefinEffective", new Schema<>().$ref("#/components/schemas/FormatDate"));
+                }
+            }
+        }
+        if (properties.containsKey("informationsAdressage")) {
+            // Fix nested InformationsAdressage properties
+            Schema<?> informationsAdressageSchema = properties.get("informationsAdressage");
+            if (informationsAdressageSchema != null && informationsAdressageSchema.getProperties() != null) {
+                Map<String, Schema> informationsAdressageProperties = informationsAdressageSchema.getProperties();
+                if (informationsAdressageProperties.containsKey("sirenDestinataire")) {
+                    informationsAdressageProperties.put("sirenDestinataire", new Schema<>().$ref("#/components/schemas/Siren"));
+                }
+                if (informationsAdressageProperties.containsKey("siretDestinataire")) {
+                    informationsAdressageProperties.put("siretDestinataire", new Schema<>().$ref("#/components/schemas/Siret"));
+                }
+                if (informationsAdressageProperties.containsKey("identifiantRoutageDestinataire")) {
+                    informationsAdressageProperties.put("identifiantRoutageDestinataire", new Schema<>().$ref("#/components/schemas/IdentifiantRoutage"));
+                }
+            }
         }
     }
 
@@ -274,4 +354,29 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
 
 
 
+    private void fixSirenSchemaProperties(Map<String, Schema> properties) {
+        // Replace wrapper object properties with schema references for SIREN
+        if (properties.containsKey("idInstance")) {
+            properties.put("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
+        }
+        if (properties.containsKey("motif")) {
+            properties.put("motif", new Schema<>().$ref("#/components/schemas/Motif"));
+        }
+        if (properties.containsKey("siren")) {
+            properties.put("siren", new Schema<>().$ref("#/components/schemas/Siren"));
+        }
+    }
+
+    private void fixSiretSchemaProperties(Map<String, Schema> properties) {
+        // Replace wrapper object properties with schema references for SIRET
+        if (properties.containsKey("idInstance")) {
+            properties.put("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
+        }
+        if (properties.containsKey("motif")) {
+            properties.put("motif", new Schema<>().$ref("#/components/schemas/Motif"));
+        }
+        if (properties.containsKey("siret")) {
+            properties.put("siret", new Schema<>().$ref("#/components/schemas/Siret"));
+        }
+    }
 }

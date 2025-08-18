@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequestMapping("/ppf/service-synchro/v2")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 @Validated
 public class PlatformFlux14v2Resource implements PlatformApi {
 
