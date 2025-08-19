@@ -1,16 +1,17 @@
 package com.generix.legalreferential.servicev2.validation;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.generix.legalreferential.dtov2.request.CreateCodeRoutageBody;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.version.SiretService;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.zalando.problem.Status;
 
 class ExtentionFlux13RoutingCodeValidatorTest {
 
@@ -47,12 +48,14 @@ class ExtentionFlux13RoutingCodeValidatorTest {
 
         when(siretService.findLatestActiveSiret(siret)).thenReturn(Optional.empty());
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> {
-            validator.validate(code, 0, all);
-        });
+        validator.validate(code, 0, all);
 
         verify(siretService).findLatestActiveSiret(siret);
-        assert ex.getMessage().contains("siret");
+        boolean siretNotFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(f -> "SIRET_NOT_FOUND".equals(f.title()) && f.field().matches("codesRoutage\\[\\d+\\]\\.siret"));
+
+        assertTrue(siretNotFound);
     }
 
     @Test
@@ -66,11 +69,18 @@ class ExtentionFlux13RoutingCodeValidatorTest {
 
         when(siretService.findLatestActiveSiret(anyString())).thenReturn(Optional.of(mock(SiretDTO.class)));
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> {
-            validator.validate(code1, 0, all);
-        });
+        validator.validate(code1, 0, all);
 
-        assert ex.getMessage().contains("RoutingCode");
+        verify(siretService).findLatestActiveSiret(siret);
+        boolean siretNotFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "ROUTING_CODE_DUPLICATE_FOR_SIRET_AND_IDENTIFIANT_ROUTAGE".equals(f.title()) &&
+                    f.field().matches("codesRoutage\\[\\d+\\]")
+            );
+
+        assertTrue(siretNotFound);
     }
 
     private CreateCodeRoutageBody createCode(String siret, String identifiantRoutage) {

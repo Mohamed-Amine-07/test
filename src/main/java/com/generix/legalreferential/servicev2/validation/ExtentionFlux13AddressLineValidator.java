@@ -10,12 +10,11 @@ import com.generix.legalreferential.dtov2.enumeration.EtatAdministratifCodeRouta
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.version.AddressLineService;
 import com.generix.legalreferential.service.version.RoutingCodeService;
 import com.generix.legalreferential.service.version.SirenService;
 import com.generix.legalreferential.service.version.SiretService;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -26,7 +25,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
-import org.zalando.problem.Status;
 
 @Component
 public class ExtentionFlux13AddressLineValidator {
@@ -73,85 +71,10 @@ public class ExtentionFlux13AddressLineValidator {
         strategy.validate(obj, index, dto);
     }
 
-    private void validateSiretPresentAndActif(int index, CreateLigneAnnuaireBodyInformationAdressage info, SirenDTO sirenDTO) {
-        if (StringUtils.isNotBlank(info.getSiret())) {
-            SiretDTO siretDTO = siretService
-                .findLatestActiveSiret(info.getSiret())
-                .orElseThrow(() ->
-                    new AnnuaireException(
-                        "Method argument not valid",
-                        Status.BAD_REQUEST,
-                        String.format(
-                            "%s : %s",
-                            field(index, "informationAdressage.siret"),
-                            "Il n'existe pas de Siret actif avec la valeur siret donnée."
-                        ),
-                        ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                    )
-                );
-
-            if (!Objects.equals(siretDTO.getFkSiretSiren().getInstanceID(), sirenDTO.getInstanceID())) {
-                throwValidationException(field(index, "informationAdressage.siret"), "Le SIRET fourni ne correspond pas au SIREN indiqué.");
-            }
-        }
-    }
-
-    private SirenDTO validateSirenPresentAndActif(int index, CreateLigneAnnuaireBodyInformationAdressage info) {
-        SirenDTO sirenDTO = sirenService
-            .findLatestActiveSiren(info.getSiren())
-            .orElseThrow(() ->
-                new AnnuaireException(
-                    "Method argument not valid",
-                    Status.BAD_REQUEST,
-                    String.format(
-                        "%s : %s",
-                        field(index, "informationAdressage.siren"),
-                        "Il n'existe pas de Siren actif avec la valeur siren donnée."
-                    ),
-                    ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-                )
-            );
-        return sirenDTO;
-    }
-
-    private void validatePlatformPresent(int index, CreateLigneAnnuaireBodyInformationAdressage info) {
-        if (!validatorService.isPlatformPresent(info.getMatriculePlateforme())) {
-            throwValidationException(
-                field(index, "informationAdressage.matriculePlateforme"),
-                "Il n'existe pas de plateforme avec la valeur matriculePlateforme donnée."
-            );
-        }
-    }
-
-    private void validateGivenDatesRange(LigneAnnuaireEtendueBody obj, int index) {
-        switch (obj.getOperation()) {
-            case CREATION: {
-                // 4.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
-                if (
-                    !validatorService.isDateRangeValidAndGreaterOrEqualToday(getStartDateFormatted(obj), getEndDateIfPresentFormatted(obj))
-                ) {
-                    throwValidationException(
-                        field(index, "periodeEffet"),
-                        "En cas de création la période d'effet doit vérifier la condition Aujourd'hui <= dateDebutEffet < dateFinEffet."
-                    );
-                }
-                break;
-            }
-            case ANNULATION: {
-                // 4.2.1 On Creation Aujourd'hui  < dateFinEffet
-                if (!validatorService.isDateRangeValidAndGreaterThenToday(null, getEndDateIfPresentFormatted(obj))) {
-                    throwValidationException(
-                        field(index, "periodeEffet"),
-                        "En cas d'annulation la période d'effet doit vérifier la condition Aujourd'hui < dateDebutEffet."
-                    );
-                }
-            }
-        }
-    }
-
     private void validateSiretAndSuffixeCoexist(CreateLigneAnnuaireBodyInformationAdressage info, int index) {
         if (validatorService.isSiretAndSuffixeCoexist(info.getSiret(), info.getSuffixeAdressage())) {
-            throwValidationException(
+            Flux13AlertException.addAlert(
+                "ADDRESS_SUFFIX_NOT_ALLOWED_WITH_SIRET",
                 field(index, "informationAdressage"),
                 "Un Suffixe d'addressage ne peut être indiqué lorsque le champ Siret est renseigné"
             );
@@ -160,13 +83,48 @@ public class ExtentionFlux13AddressLineValidator {
 
     private void validateSiretStartsWithSiren(CreateLigneAnnuaireBodyInformationAdressage info, int index) {
         if (StringUtils.isNotBlank(info.getSiret()) && !validatorService.isSiretStartsWithSiren(info.getSiren(), info.getSiret())) {
-            throwValidationException(field(index, "informationAdressage.siret"), "Le numéro Siret doit commencer par le Siren spécifié.");
+            Flux13AlertException.addAlert(
+                "SIRET_DOES_NOT_START_WITH_SIREN",
+                field(index, "informationAdressage.siret"),
+                "Le numéro Siret doit commencer par le Siren spécifié."
+            );
         }
     }
 
     private void validateSiretRoutingCodeCoexist(CreateLigneAnnuaireBodyInformationAdressage info, int index) {
         if (validatorService.isRoutingCodeExistWithoutSiret(info.getSiret(), info.getIdentifiantRoutage())) {
-            throwValidationException(field(index, "informationAdressage"), "Le Code Routage ne doit pas exister sans un Siret.");
+            Flux13AlertException.addAlert(
+                "ROUTING_CODE_NOT_ALLOWED_WITHOUT_SIRET",
+                field(index, "informationAdressage"),
+                "Le Code Routage ne doit pas exister sans un Siret."
+            );
+        }
+    }
+
+    private void validateGivenDatesRange(LigneAnnuaireEtendueBody obj, int index) {
+        switch (obj.getOperation()) {
+            case CREATION -> {
+                // 4.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
+                if (
+                    !validatorService.isDateRangeValidAndGreaterOrEqualToday(getStartDateFormatted(obj), getEndDateIfPresentFormatted(obj))
+                ) {
+                    Flux13AlertException.addAlert(
+                        "INVALID_DATE_RANGE_CREATION",
+                        field(index, "periodeEffet"),
+                        "En cas de création la période d'effet doit vérifier la condition Aujourd'hui <= dateDebutEffet < dateFinEffet."
+                    );
+                }
+            }
+            case ANNULATION -> {
+                // 4.2.1 On Annulation Aujourd'hui < dateFinEffet
+                if (!validatorService.isDateRangeValidAndGreaterThenToday(null, getEndDateIfPresentFormatted(obj))) {
+                    Flux13AlertException.addAlert(
+                        "INVALID_DATE_RANGE_ANNULATION",
+                        field(index, "periodeEffet"),
+                        "En cas d'annulation la période d'effet doit vérifier la condition Aujourd'hui < dateDebutEffet."
+                    );
+                }
+            }
         }
     }
 
@@ -175,11 +133,58 @@ public class ExtentionFlux13AddressLineValidator {
             boolean isDuplicate = dto.getLignesAdressage().stream().filter(add -> compareTwoLigneAnnuaireRequestDTO(obj, add)).count() > 1;
 
             if (isDuplicate) {
-                throwValidationException(
+                Flux13AlertException.addAlert(
+                    "ADDRESS_LINE_DUPLICATE_IN_LIST",
                     field(index, ""),
                     "Il existe déjà un autre adresse line dans la liste fournie pour la période et la combinaison de celle-ci."
                 );
             }
+        }
+    }
+
+    private void validatePlatformPresent(int index, CreateLigneAnnuaireBodyInformationAdressage info) {
+        if (!validatorService.isPlatformPresent(info.getMatriculePlateforme())) {
+            Flux13AlertException.addAlert(
+                "PLATFORM_NOT_FOUND",
+                field(index, "informationAdressage.matriculePlateforme"),
+                "Il n'existe pas de plateforme avec la valeur matriculePlateforme donnée."
+            );
+        }
+    }
+
+    private SirenDTO validateSirenPresentAndActif(int index, CreateLigneAnnuaireBodyInformationAdressage info) {
+        Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(info.getSiren());
+        if (sirenDTOOptional.isEmpty()) {
+            Flux13AlertException.addAlert(
+                "SIREN_NOT_FOUND",
+                field(index, "informationAdressage.siren"),
+                "Il n'existe pas de Siren actif avec la valeur siren donnée."
+            );
+        }
+        return sirenDTOOptional.orElse(null);
+    }
+
+    private void validateSiretPresentAndActif(int index, CreateLigneAnnuaireBodyInformationAdressage info, SirenDTO sirenDTO) {
+        if (StringUtils.isNotBlank(info.getSiret())) {
+            siretService
+                .findLatestActiveSiret(info.getSiret())
+                .ifPresentOrElse(
+                    siretDTO -> {
+                        if (!Objects.equals(siretDTO.getFkSiretSiren().getInstanceID(), sirenDTO.getInstanceID())) {
+                            Flux13AlertException.addAlert(
+                                "SIRET_DOES_NOT_MATCH_SIREN",
+                                field(index, "informationAdressage.siret"),
+                                "Le SIRET fourni ne correspond pas au SIREN indiqué."
+                            );
+                        }
+                    },
+                    () ->
+                        Flux13AlertException.addAlert(
+                            "SIRET_NOT_FOUND",
+                            field(index, "informationAdressage.siret"),
+                            "Il n'existe pas de Siret actif avec la valeur siret donnée."
+                        )
+                );
         }
     }
 
@@ -204,7 +209,8 @@ public class ExtentionFlux13AddressLineValidator {
                 inDb -> {
                     boolean match = inDb.getFkRoutingCodeSiret().getSiret().equals(siret);
                     if (!match) {
-                        throwValidationException(
+                        Flux13AlertException.addAlert(
+                            "ROUTING_CODE_NOT_MATCHING_SIRET",
                             field(index, "informationAdressage.identifiantRoutage"),
                             "identifiantRoutage fourni ne correspond pas au Siret indiqué."
                         );
@@ -221,7 +227,8 @@ public class ExtentionFlux13AddressLineValidator {
                                 r.getEtatAdministratif() == EtatAdministratifCodeRoutage.A
                         );
                     if (!foundInDto) {
-                        throwValidationException(
+                        Flux13AlertException.addAlert(
+                            "ROUTING_CODE_NOT_FOUND_ACTIVE",
                             field(index, "informationAdressage.identifiantRoutage"),
                             "Il n'existe pas de RoutingCode actif ni dans la base ni dans la liste fournie."
                         );
@@ -324,15 +331,6 @@ public class ExtentionFlux13AddressLineValidator {
 
     private String field(int index, String field) {
         return String.format("lignesAdressage[%d]%s", index, StringUtils.isNotBlank(field) ? "." + field : "");
-    }
-
-    private static void throwValidationException(String field, String detail) {
-        throw new AnnuaireException(
-            "Method argument not valid",
-            Status.BAD_REQUEST,
-            format("%s : %s", field, detail),
-            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-        );
     }
 
     private static String getStartDateFormatted(LigneAnnuaireEtendueBody obj) {
