@@ -48,7 +48,7 @@ public class SirenPutRequest {
     private String typeEntite;
 
     @JsonProperty("diffusible")
-    @Schema(description = "Statut de diffusion", example = "O", required = false)
+    @Schema(description = "Statut de diffusion", example = "O", required = true)
     private String diffusible;
 
     public SirenPutRequest() {}
