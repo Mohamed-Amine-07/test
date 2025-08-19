@@ -1,6 +1,7 @@
 package com.generix.legalreferential.servicev2.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import static java.lang.String.format;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.config.Patterns;
 import com.generix.legalreferential.domain.enumeration.Flux13RequestStatus;
@@ -17,13 +18,7 @@ import com.generix.legalreferential.servicev2.IExtentionFlux13ServiceV2;
 import com.generix.legalreferential.servicev2.mapper.ExtentionFlux13MapperV2;
 import com.generix.legalreferential.servicev2.validation.IExtentionFlux13Validator;
 import com.generix.legalreferential.servicev2.validation.IGenericValidator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.zalando.problem.Status;
-
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -32,18 +27,23 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
-
-import static java.lang.String.format;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.zalando.problem.Status;
 
 @Service
 @Transactional
-public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2 {
+public class ExtentionFlux13ServiceImplV2 implements IExtentionFlux13ServiceV2 {
 
     @Value("${application.code}")
     private String applicationCode;
 
     private static final String FILE_NAME_PATH = "flux13_%s_%s_%s.xml";
-    private static final Logger logger = LoggerFactory.getLogger(ExtentionFlux13ServiceV2ImplV2.class);
+    private static final Logger logger = LoggerFactory.getLogger(ExtentionFlux13ServiceImplV2.class);
     private static final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
 
     private final ObjectMapper objectMapper;
@@ -53,7 +53,7 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
     private final IExtentionFlux13Validator extentionFlux13ValidatorService;
     private final SftpService sftpServiceConfiguration;
 
-    public ExtentionFlux13ServiceV2ImplV2(
+    public ExtentionFlux13ServiceImplV2(
         IGenericValidator validatorService,
         TrackingService trackingService,
         ExtentionFlux13MapperV2 extentionFlux13MapperV2,
@@ -83,7 +83,7 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
     public List<BatchImport> getBySirenAndDatesRange(String siren, String dateDebutStr, String dateFinStr) {
         if (!validatorService.isDateRangeValid(dateDebutStr, dateFinStr)) {
             throw new AnnuaireException(
-                "start_date_must_be_before_end_date",
+                "START_DATE_MUST_BE_BEFORE_END_DATE",
                 Status.BAD_REQUEST,
                 "La date de début doit être antérieure à la date de fin.",
                 ErrorConstants.CONSTRAINT_VIOLATION_TYPE
@@ -130,9 +130,9 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
             .findOne(idRequete)
             .orElseThrow(() ->
                 new AnnuaireException(
-                    "no_request_found_with_id_requete",
+                    "NO_REQUEST_FOUND_WITH_ID_REQUETE",
                     Status.BAD_REQUEST,
-                    "Il n'existe pas de requête avec cette idRequete: " + idRequete,
+                    "Il n'existe pas de requête avec cet idRequete: " + idRequete,
                     ErrorConstants.CONSTRAINT_VIOLATION_TYPE
                 )
             );
@@ -148,9 +148,9 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
         TrackingDTO savedDTO = trackingService.save(trackingDTO);
         if (savedDTO == null) {
             throw new AnnuaireException(
-                "problem_updating_request_status",
+                "PROBLEM_PROCESSING_REQUEST",
                 Status.INTERNAL_SERVER_ERROR,
-                "Il y a un problème lors de la mise à jour de la requête avec idRequete: " + idRequete,
+                "Impossible de traiter la demande en raison d'une erreur inattendue.",
                 ErrorConstants.DEFAULT_TYPE
             );
         }
@@ -177,8 +177,22 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
     public LignesAnnuaireEtCodesRoutageGet202Response actualisationAnnuaire(BatchImportContent batchImportContent, String sirenDemandeur) {
         extentionFlux13ValidatorService.validateAnnuaireActualisationRequestDTO(batchImportContent);
 
+        if (!CollectionUtils.isEmpty(Flux13AlertException.getAlerts())) {
+            throw new Flux13AlertException();
+        }
+
         LocalDateTime currentDate = LocalDateTime.now();
         TrackingDTO trackingDTO = createTracking(batchImportContent, sirenDemandeur, currentDate);
+
+        if (trackingDTO == null) {
+            logger.error("Probleme lors de la sauvegarde du tracking, trackingDTO est null");
+            throw new AnnuaireException(
+                "PROBLEM_PROCESSING_REQUEST",
+                Status.INTERNAL_SERVER_ERROR,
+                "Impossible de traiter la demande en raison d'une erreur inattendue.",
+                ErrorConstants.DEFAULT_TYPE
+            );
+        }
 
         File xmlFile = generateXmlFile(batchImportContent, trackingDTO, currentDate);
 
@@ -187,21 +201,21 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
         return new LignesAnnuaireEtCodesRoutageGet202Response(trackingDTO.getRequestId());
     }
 
-    private TrackingDTO createTracking(BatchImportContent content, String sirenDemandeur, LocalDateTime currentDate) {
+    public TrackingDTO createTracking(BatchImportContent content, String sirenDemandeur, LocalDateTime currentDate) {
         try {
             String jsonPayload = objectMapper.writeValueAsString(content);
             byte[] requestContent = jsonPayload.getBytes(StandardCharsets.UTF_8);
             TrackingDTO trackingDTO = new TrackingDTO(currentDate, sirenDemandeur, requestContent, Flux13RequestStatus.Pending);
 
-            TrackingDTO savedTracking = trackingService.save(trackingDTO);
-            if (savedTracking == null) {
-                throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to create Tracking Request due to an unexpected error");
-            }
-
-            return savedTracking;
-        } catch (JsonProcessingException e) {
-            logger.error("Failed to convert BatchImportContent to JSON", e);
-            throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to proceed request due to an unexpected error");
+            return trackingService.save(trackingDTO);
+        } catch (Exception e) {
+            logger.error("Failed to save tracking record", e);
+            throw new AnnuaireException(
+                "PROBLEM_PROCESSING_REQUEST",
+                Status.INTERNAL_SERVER_ERROR,
+                "Impossible de traiter la demande en raison d'une erreur inattendue.",
+                ErrorConstants.DEFAULT_TYPE
+            );
         }
     }
 
@@ -218,12 +232,22 @@ public class ExtentionFlux13ServiceV2ImplV2 implements IExtentionFlux13ServiceV2
             xmlFile = ExtentionFlux13XmlGenerator.convertBatchImportContentToXml(content, fileName);
         } catch (Exception e) {
             logger.error("Failed to convert BatchImportContent to XML", e);
-            throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to proceed request due to an unexpected error");
+            throw new AnnuaireException(
+                "PROBLEM_PROCESSING_REQUEST",
+                Status.INTERNAL_SERVER_ERROR,
+                "Impossible de traiter la demande en raison d'une erreur inattendue.",
+                ErrorConstants.DEFAULT_TYPE
+            );
         }
 
         if (!xmlFile.exists()) {
             logger.error("Failed to generate XML file : " + fileName);
-            throw new AnnuaireException(Status.INTERNAL_SERVER_ERROR, "Unable to proceed request due to an unexpected error");
+            throw new AnnuaireException(
+                "PROBLEM_PROCESSING_REQUEST",
+                Status.INTERNAL_SERVER_ERROR,
+                "Impossible de traiter la demande en raison d'une erreur inattendue.",
+                ErrorConstants.DEFAULT_TYPE
+            );
         }
         return xmlFile;
     }

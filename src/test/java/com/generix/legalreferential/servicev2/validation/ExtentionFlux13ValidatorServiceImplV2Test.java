@@ -30,9 +30,17 @@ class ExtentionFlux13ValidatorServiceImplV2Test {
     private ExtentionFlux13ValidatorImpl service;
 
     @Test
-    void testValidateAnnuaireActualisationRequestDTO_WithNullDto_ShouldDoNothing() {
-        service.validateAnnuaireActualisationRequestDTO(null);
-        verifyNoInteractions(routingCodeValidator, addressLineValidator);
+    void testValidateAnnuaireActualisationRequestDTO_WithNullDto_ShouldThrowException() {
+        AnnuaireException exception = assertThrows(AnnuaireException.class, () -> service.validateAnnuaireActualisationRequestDTO(null));
+        Assertions.assertNotNull(exception.getStatus());
+        Assertions.assertEquals(400, exception.getStatus().getStatusCode());
+        Assertions.assertTrue(
+            exception
+                .getMessage()
+                .contains(
+                    "Le corps de la requête doit contenir soit des lignes d’adressage avec des codes de routage, soit uniquement des codes de routage, soit uniquement des lignes d’adressage."
+                )
+        );
     }
 
     @Test

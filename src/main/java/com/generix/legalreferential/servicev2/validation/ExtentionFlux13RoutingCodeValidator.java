@@ -1,15 +1,12 @@
 package com.generix.legalreferential.servicev2.validation;
 
-import static java.lang.String.format;
-
 import com.generix.legalreferential.dtov2.request.CreateCodeRoutageBody;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.version.SiretService;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.util.List;
 import java.util.Objects;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.zalando.problem.Status;
 
 @Component
 public class ExtentionFlux13RoutingCodeValidator {
@@ -27,7 +24,11 @@ public class ExtentionFlux13RoutingCodeValidator {
 
     private void validateSiretExists(String siret, int index) {
         if (siretService.findLatestActiveSiret(siret).isEmpty()) {
-            throwValidationException("codesRoutage[" + index + "].siret", "Il n'existe pas de Siret actif avec la valeur siret donnée.");
+            Flux13AlertException.addAlert(
+                "SIRET_NOT_FOUND",
+                field(index, "siret"),
+                "Il n'existe pas de Siret actif avec la valeur siret donnée."
+            );
         }
     }
 
@@ -41,26 +42,15 @@ public class ExtentionFlux13RoutingCodeValidator {
             )
             .count();
         if (count > 1) {
-            throwValidationException(
-                "codesRoutage[" + index + "]",
+            Flux13AlertException.addAlert(
+                "ROUTING_CODE_DUPLICATE_FOR_SIRET_AND_IDENTIFIANT_ROUTAGE",
+                field(index, ""),
                 "Il existe déjà un autre RoutingCode dans la liste fourni avec le même siret et identifiantRoutage."
             );
         }
     }
 
-    /**
-     * Throws a validation exception with a specific field and detail message.
-     *
-     * @param field  The name of the field that caused the validation error.
-     * @param detail A detailed message describing the validation issue.
-     * @throws AnnuaireException Always thrown with the specified validation error details.
-     */
-    private static void throwValidationException(String field, String detail) {
-        throw new AnnuaireException(
-            "Method argument not valid",
-            Status.BAD_REQUEST,
-            format("%s : %s", field, detail),
-            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-        );
+    private String field(int index, String field) {
+        return String.format("codesRoutage[%d]%s", index, StringUtils.isNotBlank(field) ? "." + field : "");
     }
 }

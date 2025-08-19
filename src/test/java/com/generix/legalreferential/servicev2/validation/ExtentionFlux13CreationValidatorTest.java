@@ -1,6 +1,6 @@
 package com.generix.legalreferential.servicev2.validation;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 import com.generix.legalreferential.config.Patterns;
@@ -8,10 +8,9 @@ import com.generix.legalreferential.dtov2.annuaire.BatchImportContent;
 import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyInformationAdressage;
 import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyPeriodeEffet;
 import com.generix.legalreferential.dtov2.annuaire.LigneAnnuaireEtendueBody;
-import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -55,8 +54,7 @@ public class ExtentionFlux13CreationValidatorTest {
             validatorService.isAddressLineExists(anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString())
         ).thenReturn(true);
 
-        // Act + Assert
-        assertThrows(AnnuaireException.class, () -> validator.validate(body, 0, new BatchImportContent()));
+        validator.validate(body, 0, new BatchImportContent());
 
         verify(validatorService).isAddressLineExists(
             "123456789",
@@ -67,6 +65,16 @@ public class ExtentionFlux13CreationValidatorTest {
             LocalDate.now().format(formatter),
             LocalDate.now().plusDays(1).format(formatter)
         );
+
+        boolean siretNotFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "ADDRESS_LINE_NOT_UNIQUE_FOR_CREATION".equals(f.title()) &&
+                    f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage.identifiantRoutage")
+            );
+
+        assertTrue(siretNotFound);
     }
 
     @Test

@@ -35,11 +35,9 @@ public class ExtentionFlux13ValidatorImpl implements IExtentionFlux13Validator {
      */
     @Override
     public void validateAnnuaireActualisationRequestDTO(BatchImportContent dto) {
-        if (dto == null) return;
-
         if (dto == null || (CollectionUtils.isEmpty(dto.getCodesRoutage()) && CollectionUtils.isEmpty(dto.getLignesAdressage()))) {
             throw new AnnuaireException(
-                "request_body_invalid_format",
+                "REQUEST_BODY_INVALID_FORMAT",
                 Status.BAD_REQUEST,
                 "Le corps de la requête doit contenir soit des lignes d’adressage avec des codes de routage, soit uniquement des codes de routage, soit uniquement des lignes d’adressage.",
                 ErrorConstants.CONSTRAINT_VIOLATION_TYPE
