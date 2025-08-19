@@ -2,6 +2,7 @@ package com.generix.legalreferential.servicev2.flux14v2;
 
 import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.TypeEntiteDestinataireFlux14DTO;
 import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SirenDTO;
@@ -80,6 +81,11 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
             dto.setMotif(Motif.C); // Default to Create/Update if null
         }
 
+        // Map diffusible field (v2 feature) - IMPORTANT: This was missing!
+        if (request.getDiffusible() != null) {
+            dto.setDiffusible(mapDiffusible(request.getDiffusible()));
+        }
+
         return dto;
     }
 
@@ -95,6 +101,23 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
                 return TypeEntiteDestinataireFlux14DTO.A;
             default:
                 throw new IllegalArgumentException("Unknown typeEntite: " + typeEntite);
+        }
+    }
+
+    /**
+     * Maps String diffusible to StatutDiffusion
+     */
+    private StatutDiffusion mapDiffusible(String diffusible) {
+        if (diffusible == null) return null;
+        switch (diffusible.toUpperCase()) {
+            case "O":
+                return StatutDiffusion.O;
+            case "P":
+                return StatutDiffusion.P;
+            case "M":
+                return StatutDiffusion.M;
+            default:
+                throw new IllegalArgumentException("Unknown diffusible: " + diffusible);
         }
     }
 }

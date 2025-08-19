@@ -2,6 +2,7 @@ package com.generix.legalreferential.dtov2.flux14v2;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -14,6 +15,7 @@ public class SirenPutRequest {
 
     @JsonProperty("idInstance")
     @NotNull
+    @Max(value = 9999999999L, message = "idInstance ne peut pas dépasser 10 chiffres")
     @Schema(description = "Identifiant de l'instance", example = "120", required = true)
     private Integer idInstance;
 
@@ -46,8 +48,7 @@ public class SirenPutRequest {
     private String typeEntite;
 
     @JsonProperty("diffusible")
-    @NotNull
-    @Schema(description = "Statut de diffusion", example = "O", required = true)
+    @Schema(description = "Statut de diffusion", example = "O", required = false)
     private String diffusible;
 
     public SirenPutRequest() {}
