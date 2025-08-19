@@ -1,6 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
 import com.fasterxml.jackson.annotation.*;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import jakarta.annotation.Generated;
 
 /**
@@ -30,12 +31,12 @@ public enum NatureEtablissement {
     }
 
     @JsonCreator
-    public static NatureEtablissement fromValue(String value) {
+    public static NatureEtablissement fromValue(String value) throws InvalidFormatException {
         if (value == null) return null;
         return switch (value) {
             case "Privé", "Privée" -> PRIV_;
             case "Public" -> PUBLIC;
-            default -> throw new IllegalArgumentException("Valeur inconnu de NatureEtablissement: " + value);
+            default -> throw new InvalidFormatException(null, "Valeur inconnu de NatureEtablissement:", value, NatureEtablissement.class);
         };
     }
 }

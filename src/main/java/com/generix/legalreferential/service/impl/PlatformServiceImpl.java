@@ -109,7 +109,7 @@ public class PlatformServiceImpl implements PlatformService {
         if (sirenValue != null) {
             sirenService
                 .findLatestActiveSiren(sirenValue)
-                .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "sirenNotFound", Status.BAD_REQUEST));
+                .orElseThrow(() -> new AnnuaireException("siren non trouvé", "Siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST));
         }
     }
 
@@ -122,7 +122,7 @@ public class PlatformServiceImpl implements PlatformService {
             throw new AnnuaireException(
                 "Instance id est déja lié a une autre Platform",
                 "Platform",
-                "PlatformAlreadyExists",
+                "PLATFORM_ALREADY_EXISTS",
                 Status.UNPROCESSABLE_ENTITY
             );
         }
@@ -138,7 +138,7 @@ public class PlatformServiceImpl implements PlatformService {
             throw new AnnuaireException(
                 "typePlateforme must not be null or empty",
                 "Platform",
-                "typePlateformeMustNotBeEmpty",
+                "TYPE_PLATEFORME_MUST_NOT_BE_EMPTY",
                 Status.UNPROCESSABLE_ENTITY
             );
         }
@@ -154,7 +154,7 @@ public class PlatformServiceImpl implements PlatformService {
                 handlePlatformDeletion(platformDTO);
                 return null;
             default:
-                throw new AnnuaireException("Invalid Motif", "PLATFORM", "invalid_motif", Status.UNPROCESSABLE_ENTITY);
+                throw new AnnuaireException("Invalid Motif", "PLATFORM", "INVALID_MOTIF", Status.UNPROCESSABLE_ENTITY);
         }
     }
 
@@ -187,7 +187,7 @@ public class PlatformServiceImpl implements PlatformService {
                     log.info("Platform deleted successfully with ID: {}", existing.getInstanceID());
                 },
                 () -> {
-                    throw new AnnuaireException("Platform not found", "PLATFORM", "not_found", Status.NOT_FOUND);
+                    throw new AnnuaireException("Platform not found", "PLATFORM", "PLATFORM_NOT_FOUND", Status.NOT_FOUND);
                 }
             );
     }

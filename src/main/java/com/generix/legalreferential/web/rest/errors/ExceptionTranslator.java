@@ -2,33 +2,33 @@ package com.generix.legalreferential.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
-import com.generix.legalreferential.service.error.*;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.generix.legalreferential.dtov2.response.Erreur;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.web.rest.errors.ProblemDetailWithCauseCustom.ProblemDetailWithCauseCustomBuilder;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.*;
+import jakarta.validation.ValidationException;
 import java.net.URI;
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.*;
 import org.springframework.http.*;
-import org.springframework.http.converter.HttpMessageConversionException;
-import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.converter.*;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.*;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.*;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.zalando.problem.Status;
 import tech.jhipster.config.JHipsterConstants;
 import tech.jhipster.web.util.HeaderUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Controller advice to translate the server side exceptions to client-friendly json structures.
@@ -54,26 +54,83 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     }
 
     @Override
-    protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        log.error("HTTP message not readable exception", ex);
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+        HttpMessageNotReadableException ex,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        String detail = "Erreur de format dans la requête JSON";
+        String title = "JSON_INVALID_FORMAT";
+        String type = "/problem/invalid-format";
 
-        NativeWebRequest nativeRequest = (NativeWebRequest) request;
-        ProblemDetailWithCauseCustom pdCause = wrapAndCustomizeProblem(ex, nativeRequest);
+        Throwable cause = ex.getCause();
+        if (cause instanceof JsonProcessingException jsonEx) {
+            if (jsonEx instanceof UnrecognizedPropertyException unrecognizedEx) {
+                String fieldName = unrecognizedEx.getPropertyName();
+                Collection<Object> knownProperties = unrecognizedEx.getKnownPropertyIds();
 
-        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
-
-        if (headers == null) {
-            headers = new HttpHeaders();
+                detail = String.format("Le champ '%s' n'est pas reconnu. Les champs autorisés sont : %s", fieldName, knownProperties);
+                title = fieldName.toUpperCase() + "_UNKNOWN_FIELD";
+            } else if (jsonEx instanceof JsonMappingException mappingEx) {
+                String path = getJsonPath(mappingEx);
+                if (path != null && !path.isEmpty()) {
+                    detail = String.format("Erreur de format JSON au niveau du champ '%s'", path);
+                    title = path.toUpperCase() + "_INVALID_FORMAT";
+                }
+            }
         }
+
+        Erreur erreur = new Erreur()
+            .type(type)
+            .titre(title)
+            .statut(HttpStatus.BAD_REQUEST.value())
+            .detail(detail)
+            .instance(getRequestUriWithoutPathParamValue((NativeWebRequest) request).toString());
+
+        headers.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
+
+        return new ResponseEntity<>(erreur, headers, HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Extracts the JSON path from a JsonMappingException.
+     */
+    private String getJsonPath(JsonMappingException ex) {
+        if (ex.getPath() == null || ex.getPath().isEmpty()) {
+            return null;
+        }
+
+        StringBuilder path = new StringBuilder();
+        for (JsonMappingException.Reference ref : ex.getPath()) {
+            if (path.length() > 0) {
+                path.append(".");
+            }
+            if (ref.getFieldName() != null) {
+                path.append(ref.getFieldName());
+            } else if (ref.getIndex() >= 0) {
+                path.append("[").append(ref.getIndex()).append("]");
+            }
+        }
+        return path.toString();
+    }
+
+    @ExceptionHandler(AnnuaireException.class)
+    public ResponseEntity<Erreur> handleAnnuaireException(AnnuaireException ex, NativeWebRequest request) {
+        Erreur erreur = new Erreur()
+            .type(ex.getType() != null ? ex.getType().toString() : getRequestUriWithoutPathParamValue(request).toString())
+            .titre(ex.getTitle())
+            .statut(ex.getStatus() != null ? ex.getStatus().getStatusCode() : Status.INTERNAL_SERVER_ERROR.getStatusCode())
+            .detail(ex.getDetail())
+            .instance(ex.getInstance() != null ? ex.getInstance().toString() : getRequestUriWithoutPathParamValue(request).toString());
+
+        HttpHeaders headers = new HttpHeaders();
+        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
         headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
 
-        return handleExceptionInternal(
-            ex,
-            pdCause,
-            headers,
-            HttpStatusCode.valueOf(pdCause.getStatut()),
-            request
-        );
+        HttpStatus status = ex.getStatus() != null ? HttpStatus.valueOf(ex.getStatus().getStatusCode()) : HttpStatus.INTERNAL_SERVER_ERROR;
+
+        return new ResponseEntity<>(erreur, headers, status);
     }
 
     @ExceptionHandler
@@ -88,15 +145,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         }
         headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
 
-        return handleExceptionInternal(
-            (Exception) ex,
-            pdCause,
-            headers,
-            HttpStatusCode.valueOf(pdCause.getStatut()),
-            request
-        );
+        return handleExceptionInternal((Exception) ex, pdCause, headers, HttpStatusCode.valueOf(pdCause.getStatut()), request);
     }
-
 
     @Nullable
     @Override
@@ -128,7 +178,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         problem.setType(getRequestUriWithoutPathParamValue(request));
 
         // higher precedence to Custom/ResponseStatus types
-        String title = extractTitle(err, problem.getStatut());
+        String title = extractTitleForResponseStatus(err, problem.getStatut());
         String problemTitle = problem.getTitre();
         if (problemTitle == null || !problemTitle.equals(title)) {
             problem.setTitre(title);
@@ -139,44 +189,14 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             problem.setDetail(getCustomizedErrorDetails(err));
         }
 
-        Map<String, Object> problemProperties = problem.getProperties();
-        if (
-            (err instanceof MethodArgumentNotValidException fieldException) &&
-                (problemProperties == null || !problemProperties.containsKey(FIELD_ERRORS_KEY))
-        ) problem.setProperty(FIELD_ERRORS_KEY, getFieldErrors(fieldException));
-
         problem.setCause(buildCause(err.getCause(), request).orElse(null));
 
         return problem;
     }
 
-    private String extractTitle(Throwable err, int statusCode) {
-        return getCustomizedTitle(err) != null ? getCustomizedTitle(err) : extractTitleForResponseStatus(err, statusCode);
-    }
-
-    private List<FieldErrorVM> getFieldErrors(MethodArgumentNotValidException ex) {
-        return ex
-            .getBindingResult()
-            .getFieldErrors()
-            .stream()
-            .map(f ->
-                new FieldErrorVM(
-                    f.getObjectName().replaceFirst("DTO$", ""),
-                    f.getField(),
-                    StringUtils.isNotBlank(f.getDefaultMessage()) ? f.getDefaultMessage() : f.getCode()
-                )
-            )
-            .toList();
-    }
-
     private String extractTitleForResponseStatus(Throwable err, int statusCode) {
         ResponseStatus specialStatus = extractResponseStatus(err);
         return specialStatus == null ? HttpStatus.valueOf(statusCode).getReasonPhrase() : specialStatus.reason();
-    }
-
-    private String extractURI(NativeWebRequest request) {
-        HttpServletRequest nativeRequest = request.getNativeRequest(HttpServletRequest.class);
-        return nativeRequest != null ? nativeRequest.getRequestURI() : StringUtils.EMPTY;
     }
 
     private HttpStatus toStatus(final Throwable throwable) {
@@ -197,61 +217,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return candidate == null && type.getCause() != null ? resolveResponseStatus(type.getCause()) : candidate;
     }
 
-    private URI getMappedType(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
-        if (err instanceof HttpMessageNotReadableException) return ErrorConstants.CONSTRAINT_VIOLATION_TYPE;
-        return ErrorConstants.DEFAULT_TYPE;
-    }
-
-    private String getMappedMessageKey(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException) {
-            return ErrorConstants.ERR_VALIDATION;
-        } else if (err instanceof HttpMessageNotReadableException) {
-            return ErrorConstants.ERR_VALIDATION;
-        } else if (err instanceof ConcurrencyFailureException || err.getCause() instanceof ConcurrencyFailureException) {
-            return ErrorConstants.ERR_CONCURRENCY_FAILURE;
-        }
-        return null;
-    }
-
-    private String getCustomizedTitle(Throwable err) {
-        if (err instanceof MethodArgumentNotValidException) return "Method argument not valid";
-        if (err instanceof HttpMessageNotReadableException) return "Invalid request format";
-        return null;
-    }
-
     private String getCustomizedErrorDetails(Throwable err) {
-        // Gérer les erreurs de validation
-        if (err instanceof MethodArgumentNotValidException ex) {
-            List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
-            if (!fieldErrors.isEmpty()) {
-                return fieldErrors.get(0).getDefaultMessage();
-            }
-            return "Validation error";
-        }
-
-        // Gérer les erreurs de parsing JSON (valeurs d'énumération invalides, format incorrect, etc.)
-        if (err instanceof HttpMessageNotReadableException ex) {
-            String message = ex.getMessage();
-            if (message != null) {
-                // Extraire le détail de l'erreur Jackson
-                if (message.contains("Cannot deserialize value")) {
-                    // Erreur d'énumération invalide
-                    if (message.contains("not one of the values accepted for Enum class")) {
-                        return extractEnumValidationError(message);
-                    }
-                    return "Invalid value in request body";
-                } else if (message.contains("Cannot construct instance")) {
-                    // Erreur de construction d'instance (énumération invalide)
-                    return extractInstanceConstructionError(message);
-                } else if (message.contains("Unrecognized field")) {
-                    return "Unknown field in request: " + extractUnrecognizedField(message);
-                }
-                return "Invalid JSON format: " + message.split(":")[0];
-            }
-            return "Invalid request format";
-        }
-
         Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (err instanceof HttpMessageConversionException) return "Unable to convert http message";
@@ -261,110 +227,27 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return err.getCause() != null ? err.getCause().getMessage() : err.getMessage();
     }
 
-    /**
-     * Extract enum validation error details from Jackson error message
-     */
-    private String extractEnumValidationError(String message) {
-        try {
-            // Extract field name and invalid value
-            if (message.contains("from String \"")) {
-                String invalidValue = message.substring(message.indexOf("from String \"") + 13);
-                invalidValue = invalidValue.substring(0, invalidValue.indexOf("\""));
-
-                if (message.contains("for field ")) {
-                    String fieldName = message.substring(message.indexOf("for field ") + 10);
-                    fieldName = fieldName.substring(0, fieldName.indexOf(" "));
-                    return String.format("Invalid value '%s' for field '%s'", invalidValue, fieldName);
-                }
-                return String.format("Invalid enum value: '%s'", invalidValue);
-            }
-            return "Invalid enumeration value";
-        } catch (Exception e) {
-            return "Invalid enumeration value";
-        }
-    }
-
-    /**
-     * Extract instance construction error details (for enum validation errors)
-     */
-    private String extractInstanceConstructionError(String message) {
-        try {
-            // Message format: "Cannot construct instance of `com.generix.legalreferential.dtov2.flux14v2.Statut`, problem: Unexpected value 'Z'"
-            if (message.contains("problem: Unexpected value")) {
-                String invalidValue = message.substring(message.indexOf("Unexpected value '") + 18);
-                invalidValue = invalidValue.substring(0, invalidValue.indexOf("'"));
-
-                // Extract field name from class name
-                String className = message.substring(message.indexOf("instance of `") + 13);
-                className = className.substring(0, className.indexOf("`"));
-                String fieldName = className.substring(className.lastIndexOf(".") + 1).toLowerCase();
-
-                return String.format("Invalid value '%s' for field '%s'", invalidValue, fieldName);
-            } else if (message.contains("problem:")) {
-                String problem = message.substring(message.indexOf("problem:") + 8);
-                return problem.split("\n")[0].trim();
-            }
-            return message.split(":")[1].trim();
-        } catch (Exception e) {
-            return "Invalid enum value";
-        }
-    }
-
-    /**
-     * Extract construction error details
-     */
-    private String extractConstructionError(String message) {
-        try {
-            if (message.contains("problem:")) {
-                String problem = message.substring(message.indexOf("problem:") + 8);
-                return problem.split("\n")[0].trim();
-            }
-            return message.split(":")[1].trim();
-        } catch (Exception e) {
-            return "construction error";
-        }
-    }
-
-    /**
-     * Extract unrecognized field name
-     */
-    private String extractUnrecognizedField(String message) {
-        try {
-            if (message.contains("\"") && message.indexOf("\"") != message.lastIndexOf("\"")) {
-                String fieldName = message.substring(message.indexOf("\"") + 1);
-                fieldName = fieldName.substring(0, fieldName.indexOf("\""));
-                return fieldName;
-            }
-            return "unknown field";
-        } catch (Exception e) {
-            return "unknown field";
-        }
-    }
-
     private HttpStatus getMappedStatus(Throwable err) {
         // Where we disagree with Spring defaults
         if (err instanceof AccessDeniedException) return HttpStatus.FORBIDDEN;
         if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
         if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
         if (err instanceof ValidationException) return HttpStatus.BAD_REQUEST;
-        if (err instanceof AnnuaireException && null != ((AnnuaireException) err).getStatus()) return HttpStatus.valueOf(((AnnuaireException) err).getStatus().getStatusCode());
+        if (err instanceof AnnuaireException && null != ((AnnuaireException) err).getStatus()) return HttpStatus.valueOf(
+            ((AnnuaireException) err).getStatus().getStatusCode()
+        );
         return null;
-    }
-
-    private URI getPathValue(NativeWebRequest request) {
-        if (request == null) return URI.create("about:blank");
-        return URI.create(extractURI(request));
     }
 
     private HttpHeaders buildHeaders(Throwable err) {
         return err instanceof BadRequestAlertException badRequestAlertException
             ? HeaderUtil.createFailureAlert(
-            applicationName,
-            true,
-            badRequestAlertException.getEntityName(),
-            badRequestAlertException.getErrorKey(),
-            badRequestAlertException.getMessage()
-        )
+                applicationName,
+                true,
+                badRequestAlertException.getEntityName(),
+                badRequestAlertException.getErrorKey(),
+                badRequestAlertException.getMessage()
+            )
             : null;
     }
 
@@ -395,6 +278,7 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             "com.generix.legalreferential"
         );
     }
+
     private URI getRequestUriWithoutPathParamValue(NativeWebRequest webRequest) {
         HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
         if (request == null) {
