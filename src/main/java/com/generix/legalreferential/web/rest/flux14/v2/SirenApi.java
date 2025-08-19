@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.flux14.v2;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.dtov2.flux14v2.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -71,5 +72,5 @@ public interface SirenApi {
         @org.springframework.web.bind.annotation.RequestBody
         @Parameter(required = true)
         SirenPutRequest sirenPutRequest
-    );
+    ) throws InvalidFormatException;
 }

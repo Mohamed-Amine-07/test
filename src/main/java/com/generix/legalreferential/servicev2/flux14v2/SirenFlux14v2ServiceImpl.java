@@ -1,5 +1,6 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
@@ -35,7 +36,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     }
 
     @Override
-    public void putSiren(SirenPutRequest sirenPutRequest) {
+    public void putSiren(SirenPutRequest sirenPutRequest) throws InvalidFormatException {
         log.debug("Request to process Siren from Flux14v2 : {}", sirenPutRequest);
 
         log.info("Processing Siren update for instance {} with SIREN {}",
@@ -53,7 +54,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     /**
      * Maps SirenPutRequest (v2) to RequestFlux14SirenDTO for v1 business logic
      */
-    private RequestFlux14SirenDTO mapToRequestFlux14SirenDTO(SirenPutRequest request) {
+    private RequestFlux14SirenDTO mapToRequestFlux14SirenDTO(SirenPutRequest request) throws InvalidFormatException {
         RequestFlux14SirenDTO dto = new RequestFlux14SirenDTO();
 
         // Map instanceId (Integer to Long)
@@ -113,7 +114,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     /**
      * Handle SIREN v2 operations with diffusible support
      */
-    private void handleSirenV2WithDiffusible(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+    private void handleSirenV2WithDiffusible(RequestFlux14SirenDTO requestFlux14SirenDTO) throws InvalidFormatException {
         switch (requestFlux14SirenDTO.getMotif()) {
             case C:
             case P:
@@ -125,7 +126,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
                 sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
                 break;
             default:
-                throw new IllegalArgumentException("Invalid Motif: " + requestFlux14SirenDTO.getMotif());
+                throw new InvalidFormatException(null,"Invalid Motif: " , requestFlux14SirenDTO.getMotif(),Motif.class);
         }
     }
 
@@ -173,7 +174,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     /**
      * Maps String diffusible to StatutDiffusion
      */
-    private StatutDiffusion mapDiffusible(String diffusible) {
+    private StatutDiffusion mapDiffusible(String diffusible) throws InvalidFormatException {
         if (diffusible == null) return null;
         switch (diffusible.toUpperCase()) {
             case "O":
@@ -183,7 +184,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
             case "M":
                 return StatutDiffusion.M;
             default:
-                throw new IllegalArgumentException("Unknown diffusible: " + diffusible);
+                throw new InvalidFormatException(null,"Unknown diffusible: " , diffusible,StatutDiffusion.class);
         }
     }
 }

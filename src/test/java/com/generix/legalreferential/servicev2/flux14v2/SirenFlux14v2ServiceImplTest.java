@@ -1,6 +1,8 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -43,7 +45,7 @@ class SirenFlux14v2ServiceImplTest {
     }
 
     @Test
-    void putSiren_shouldMapAndCallBusinessLogicCorrectly() {
+    void putSiren_shouldMapAndCallBusinessLogicCorrectly() throws InvalidFormatException {
         // Given
         when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
 
@@ -64,7 +66,7 @@ class SirenFlux14v2ServiceImplTest {
     }
 
     @Test
-    void putSiren_shouldHandleNullValues() {
+    void putSiren_shouldHandleNullValues() throws InvalidFormatException {
         // Given
         SirenPutRequest requestWithNulls = new SirenPutRequest();
         requestWithNulls.setSiren("702042755");
@@ -89,7 +91,7 @@ class SirenFlux14v2ServiceImplTest {
     }
 
     @Test
-    void putSiren_shouldMapStatutI() {
+    void putSiren_shouldMapStatutI() throws InvalidFormatException {
         // Given
         sirenPutRequest.setStatut("I");
         when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
@@ -106,7 +108,7 @@ class SirenFlux14v2ServiceImplTest {
     }
 
     @Test
-    void putSiren_shouldMapTypeEntiteA() {
+    void putSiren_shouldMapTypeEntiteA() throws InvalidFormatException {
         // Given
         sirenPutRequest.setTypeEntite("A");
         when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
@@ -145,7 +147,7 @@ class SirenFlux14v2ServiceImplTest {
     }
 
     @Test
-    void putSiren_shouldHandleCaseInsensitiveMapping() {
+    void putSiren_shouldHandleCaseInsensitiveMapping() throws InvalidFormatException {
         // Given
         sirenPutRequest.setStatut("a");
         sirenPutRequest.setTypeEntite("p");
