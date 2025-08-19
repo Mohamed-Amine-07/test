@@ -3,10 +3,13 @@ package com.generix.legalreferential.servicev2.flux14v2;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.TypeEntiteDestinataireFlux14DTO;
 import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SirenDTO;
 import com.generix.legalreferential.service.version.SirenService;
+import com.generix.legalreferential.domain.Siren;
+import com.generix.legalreferential.repository.SirenRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -23,9 +26,12 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14v2ServiceImpl.class);
 
     private final SirenService sirenService;
+    private final SirenRepository sirenRepository;
 
-    public SirenFlux14v2ServiceImpl(@Qualifier("sirenServiceImpl") SirenService sirenService) {
+    public SirenFlux14v2ServiceImpl(@Qualifier("sirenServiceImpl") SirenService sirenService,
+                                    SirenRepository sirenRepository) {
         this.sirenService = sirenService;
+        this.sirenRepository = sirenRepository;
     }
 
     @Override
@@ -38,8 +44,8 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
         // Convert Flux14v2 DTO to the format expected by v1 business logic
         RequestFlux14SirenDTO requestFlux14SirenDTO = mapToRequestFlux14SirenDTO(sirenPutRequest);
 
-        // Call the existing v1 business logic to update the database (same as v1 controller)
-        sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
+        // For v2, handle diffusible field directly with entity persistence
+        handleSirenV2WithDiffusible(requestFlux14SirenDTO);
 
         log.info("Siren processing completed for instance {}", sirenPutRequest.getIdInstance());
     }
@@ -99,6 +105,66 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
                 return TypeEntiteDestinataireFlux14DTO.P;
             case "A":
                 return TypeEntiteDestinataireFlux14DTO.A;
+            default:
+                throw new IllegalArgumentException("Unknown typeEntite: " + typeEntite);
+        }
+    }
+
+    /**
+     * Handle SIREN v2 operations with diffusible support
+     */
+    private void handleSirenV2WithDiffusible(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+        switch (requestFlux14SirenDTO.getMotif()) {
+            case C:
+            case P:
+                // Create or Update - persist with diffusible
+                saveSirenWithDiffusible(requestFlux14SirenDTO);
+                break;
+            case S:
+                // Delete - use existing v1 logic
+                sirenService.updateSirenFromFlux14(requestFlux14SirenDTO);
+                break;
+            default:
+                throw new IllegalArgumentException("Invalid Motif: " + requestFlux14SirenDTO.getMotif());
+        }
+    }
+
+    /**
+     * Save SIREN entity with diffusible support
+     */
+    private void saveSirenWithDiffusible(RequestFlux14SirenDTO requestFlux14SirenDTO) {
+        // Create or find existing entity
+        Siren siren = sirenRepository.findById(requestFlux14SirenDTO.getIdInstance())
+                .orElse(new Siren());
+
+        // Map all fields
+        siren.setInstanceID(requestFlux14SirenDTO.getIdInstance());
+        siren.setSiren(requestFlux14SirenDTO.getSiren());
+        siren.setCompanyName(requestFlux14SirenDTO.getRaisonSociale());
+        siren.setEntityType(mapTypeEntiteToEntity(requestFlux14SirenDTO.getTypeEntite()));
+        siren.setStatus(requestFlux14SirenDTO.getStatut());
+
+        // Map diffusible field (v2 feature)
+        if (requestFlux14SirenDTO.getDiffusible() != null) {
+            siren.setDiffusible(requestFlux14SirenDTO.getDiffusible());
+        } else {
+            siren.setDiffusible(StatutDiffusion.O); // Default value
+        }
+
+        // Save entity
+        sirenRepository.save(siren);
+    }
+
+    /**
+     * Maps TypeEntiteDestinataireFlux14DTO to TypeEntiteDestinataire entity enum
+     */
+    private TypeEntiteDestinataire mapTypeEntiteToEntity(TypeEntiteDestinataireFlux14DTO typeEntite) {
+        if (typeEntite == null) return TypeEntiteDestinataire.PUBLIQUE; // Default
+        switch (typeEntite) {
+            case P:
+                return TypeEntiteDestinataire.PUBLIQUE;
+            case A:
+                return TypeEntiteDestinataire.ASSUJETTI;
             default:
                 throw new IllegalArgumentException("Unknown typeEntite: " + typeEntite);
         }
