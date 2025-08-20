@@ -1,7 +1,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v2;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -11,7 +10,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.*;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.repository.*;
 import jakarta.transaction.Transactional;
@@ -200,18 +198,18 @@ class CodeRoutageApiIntegrationIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                          {
-                    "filtres": {
-                      "identifiantRoutage": {
-                        "valeur": "RC123"
-                      }
-                    },
-                            "champs": ["identifiantRoutage", "etatAdministratif"],
-                            "inclure": ["siret"],
-                            "limite": 1,
-                            "ignorer": 0
+                              {
+                        "filtres": {
+                          "identifiantRoutage": {
+                            "valeur": "RC123"
                           }
-                        """
+                        },
+                                "champs": ["identifiantRoutage", "etatAdministratif"],
+                                "inclure": ["siret"],
+                                "limite": 1,
+                                "ignorer": 0
+                              }
+                            """
                     )
             )
             .andExpect(status().isOk())
@@ -255,18 +253,18 @@ class CodeRoutageApiIntegrationIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                            {
-                      "filtres": {
-                        "identifiantRoutage": {
-                          "valeur": "ROUT"
-                        }
-                      },
-                              "champs": ["identifiantRoutage", "etatAdministratif"],
-                              "inclure": [],
-                              "limite": 1,
-                              "ignorer": 0
-                            }
-                        """
+                              {
+                        "filtres": {
+                          "identifiantRoutage": {
+                            "valeur": "ROUT"
+                          }
+                        },
+                                "champs": ["identifiantRoutage", "etatAdministratif"],
+                                "inclure": [],
+                                "limite": 1,
+                                "ignorer": 0
+                              }
+                          """
                     )
             )
             .andExpect(status().isPartialContent())
@@ -287,18 +285,18 @@ class CodeRoutageApiIntegrationIT {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(
                         """
-                            {
-                      "filtres": {
-                        "identifiantRoutage": {
-                          "valeur": "ROUT"
-                        }
-                      },
-                              "champs": ["identifiantRoutage", "etatAdministratif"],
-                              "inclure": [],
-                              "limite": 1,
-                              "ignorer": 1
-                            }
-                        """
+                              {
+                        "filtres": {
+                          "identifiantRoutage": {
+                            "valeur": "ROUT"
+                          }
+                        },
+                                "champs": ["identifiantRoutage", "etatAdministratif"],
+                                "inclure": [],
+                                "limite": 1,
+                                "ignorer": 1
+                              }
+                          """
                     )
             )
             .andExpect(status().isPartialContent())

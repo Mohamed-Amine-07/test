@@ -1,15 +1,11 @@
 package com.generix.legalreferential.servicev2.validation;
 
-import static java.lang.String.format;
-
 import com.generix.legalreferential.dtov2.annuaire.BatchImportContent;
 import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyInformationAdressage;
 import com.generix.legalreferential.dtov2.annuaire.LigneAnnuaireEtendueBody;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.ErrorConstants;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.zalando.problem.Status;
 
 @Component
 public class ExtentionFlux13CreationValidator implements ExtentionFlux13OperationValidationStrategy {
@@ -39,7 +35,8 @@ public class ExtentionFlux13CreationValidator implements ExtentionFlux13Operatio
             getEndDateIfPresentFormatted(obj)
         );
         if (existsInDb) {
-            throwValidationException(
+            Flux13AlertException.addAlert(
+                "ADDRESS_LINE_NOT_UNIQUE_FOR_CREATION",
                 field(index, "informationAdressage.identifiantRoutage"),
                 "La ligne d'adresse doit être unique pour la période et la combinaison données."
             );
@@ -48,15 +45,6 @@ public class ExtentionFlux13CreationValidator implements ExtentionFlux13Operatio
 
     private String field(int index, String field) {
         return String.format("lignesAdressage[%d]%s", index, StringUtils.isNotBlank(field) ? "." + field : "");
-    }
-
-    private static void throwValidationException(String field, String detail) {
-        throw new AnnuaireException(
-            "Method argument not valid",
-            Status.BAD_REQUEST,
-            format("%s : %s", field, detail),
-            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-        );
     }
 
     private static String getStartDateFormatted(LigneAnnuaireEtendueBody obj) {

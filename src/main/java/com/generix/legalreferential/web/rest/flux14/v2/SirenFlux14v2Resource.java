@@ -20,7 +20,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/ppf/service-synchro/v2")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 public class SirenFlux14v2Resource implements SirenApi {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14v2Resource.class);
@@ -43,14 +43,18 @@ public class SirenFlux14v2Resource implements SirenApi {
         try {
             sirenFlux14v2Service.putSiren(sirenPutRequest);
             return ResponseEntity.ok()
-                .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME,
-                    sirenPutRequest.getIdInstance() != null ? sirenPutRequest.getIdInstance().toString() : "unknown"))
+                .headers(
+                    HeaderUtil.createEntityUpdateAlert(
+                        applicationName,
+                        true,
+                        ENTITY_NAME,
+                        sirenPutRequest.getIdInstance() != null ? sirenPutRequest.getIdInstance().toString() : "unknown"
+                    )
+                )
                 .build();
         } catch (Exception e) {
             log.error("Error processing siren update for instance {}: {}", sirenPutRequest.getIdInstance(), e.getMessage(), e);
             throw new BadRequestAlertException("Error processing siren update", ENTITY_NAME, "processingerror");
         }
     }
-
-
 }
