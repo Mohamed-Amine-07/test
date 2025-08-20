@@ -1,6 +1,7 @@
 package com.generix.legalreferential.web.rest.errors;
 
 import com.generix.legalreferential.dtov2.response.*;
+import com.generix.legalreferential.dtov2.response.FieldErrorV2;
 import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import java.util.*;
@@ -39,7 +40,7 @@ public class MethodArgumentNotValidExceptionTranslator {
             status.value(),
             "Le contenu de la requête est invalide : certains champs sont manquants ou incorrects.",
             instance,
-            getFieldErrors(ex)
+            FieldErrorV2.fromFieldErrorVMList(getFieldErrors(ex))
         );
     }
 
@@ -52,8 +53,15 @@ public class MethodArgumentNotValidExceptionTranslator {
             FieldError fieldError = fieldErrors.get(0);
             String fieldName = fieldError.getField();
             String errorMessage = fieldError.getDefaultMessage();
-            detail = String.format("Erreur de validation pour le champ '%s': %s", fieldName, errorMessage);
-            title = fieldName.toUpperCase() + "_INVALID";
+
+            // Generate title based on error message
+            if ("must not be null".equals(errorMessage)) {
+                title = fieldName.toUpperCase() + "_NOTNULL";
+                detail = errorMessage; // Use the raw error message for this case
+            } else {
+                title = fieldName.toUpperCase() + "_INVALID";
+                detail = String.format("Erreur de validation pour le champ '%s': %s", fieldName, errorMessage);
+            }
         } else {
             detail = fieldErrors
                 .stream()
@@ -79,6 +87,8 @@ public class MethodArgumentNotValidExceptionTranslator {
      */
     private HttpHeaders createHeaders(NativeWebRequest request) {
         HttpHeaders headers = new HttpHeaders();
+        // Set Content-Type to application/problem+json
+        headers.set(HttpHeaders.CONTENT_TYPE, "application/problem+json");
         // Set Content-Language from Accept-Language, defaulting to "fr"
         String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
         headers.set(HttpHeaders.CONTENT_LANGUAGE, language);

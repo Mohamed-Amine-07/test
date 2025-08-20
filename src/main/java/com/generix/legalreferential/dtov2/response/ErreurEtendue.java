@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonTypeName;
-import com.generix.legalreferential.web.rest.errors.FieldErrorVM;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.Objects;
@@ -19,24 +19,24 @@ import java.util.Objects;
 public class ErreurEtendue extends Erreur {
 
     @JsonProperty("erreurs")
-    private List<FieldErrorVM> fieldErrors;
+    private List<FieldErrorV2> fieldErrors;
 
-    public ErreurEtendue(String type, String titre, Integer statut, String detail, String instance, List<FieldErrorVM> fieldErrors) {
+    public ErreurEtendue(String type, String titre, Integer statut, String detail, String instance, List<FieldErrorV2> fieldErrors) {
         super(type, titre, statut, detail, instance);
         this.fieldErrors = fieldErrors;
     }
 
-    public ErreurEtendue fieldErrors(List<FieldErrorVM> fieldErrors) {
+    public ErreurEtendue fieldErrors(List<FieldErrorV2> fieldErrors) {
         this.fieldErrors = fieldErrors;
         return this;
     }
 
     @Schema(name = "erreurs", example = "Liste des erreurs", required = false)
-    public List<FieldErrorVM> getFieldErrors() {
+    public List<FieldErrorV2> getFieldErrors() {
         return fieldErrors;
     }
 
-    public void setFieldErrors(List<FieldErrorVM> fieldErrors) {
+    public void setFieldErrors(List<FieldErrorV2> fieldErrors) {
         this.fieldErrors = fieldErrors;
     }
 

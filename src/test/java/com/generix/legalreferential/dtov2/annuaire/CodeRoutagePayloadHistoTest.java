@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 class CodeRoutagePayloadHistoTest {
 
@@ -118,14 +119,15 @@ class CodeRoutagePayloadHistoTest {
   }
 
   @Test
-  void testEnumFromValueValid() {
+  void testEnumFromValueValid() throws InvalidFormatException {
     assertThat(EtatAdministratifCodeRoutage.fromValue("A")).isEqualTo(EtatAdministratifCodeRoutage.A);
     assertThat(EtatAdministratifCodeRoutage.fromValue("F")).isEqualTo(EtatAdministratifCodeRoutage.F);
+    assertThat(EtatAdministratifCodeRoutage.fromValue("ACTIF")).isEqualTo(EtatAdministratifCodeRoutage.ACTIF);
   }
 
   @Test
   void testEnumFromValueInvalidThrowsException() {
-    assertThrows(IllegalArgumentException.class, () -> EtatAdministratifCodeRoutage.fromValue("X"));
+    assertThrows(InvalidFormatException.class, () -> EtatAdministratifCodeRoutage.fromValue("X"));
   }
 
   /* ==== ✅ TESTS DE SÉRIALISATION/DÉSÉRIALISATION JACKSON ==== */

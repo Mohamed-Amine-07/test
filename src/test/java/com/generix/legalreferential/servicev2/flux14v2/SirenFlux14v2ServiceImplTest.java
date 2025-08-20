@@ -8,6 +8,7 @@ import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import com.generix.legalreferential.dtov2.flux14v2.*;
 import com.generix.legalreferential.servicev2.mapper.SirenFlux14v2Mapper;
 import com.generix.legalreferential.repository.SirenRepository;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -112,7 +113,7 @@ class SirenFlux14v2ServiceImplTest {
 
         // When & Then
         assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Invalid Motif: null");
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessage("MOTIF_CANNOT_BE_NULL: Le motif ne peut pas être nul");
     }
 }
