@@ -32,9 +32,9 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         if (authException instanceof TokenValidatorException) {
             Map<String, Object> responseBody = new HashMap<>();
             responseBody.put("type", request.getRequestURI());
-            responseBody.put("titre", "401, You are not authorized to access this resource");
+            responseBody.put("titre", "NOT_AUTHORIZED");
             responseBody.put("statut", HttpStatus.UNAUTHORIZED.value());
-            responseBody.put("detail", authException.getMessage());
+            responseBody.put("detail", "Token expiré. Vous n'êtes pas autorisé à accéder à cette ressource");
             responseBody.put("instance", request.getRequestURI() + "#TokenValidator");
 
             response.setStatus(HttpStatus.UNAUTHORIZED.value());

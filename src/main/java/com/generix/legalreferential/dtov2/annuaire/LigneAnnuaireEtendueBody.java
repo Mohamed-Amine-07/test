@@ -73,7 +73,7 @@ public class LigneAnnuaireEtendueBody {
      * @return operation
      */
 
-    @Schema(name = "operation", required = false)
+    @Schema(name = "operation", required = false, defaultValue = "Creation")
     public OperationEnum getOperation() {
         return operation;
     }

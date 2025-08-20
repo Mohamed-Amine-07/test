@@ -16,9 +16,13 @@ import com.generix.legalreferential.service.version.AddressLineService;
 import com.generix.legalreferential.service.version.RoutingCodeService;
 import com.generix.legalreferential.service.version.SirenService;
 import com.generix.legalreferential.service.version.SiretService;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openapitools.jackson.nullable.JsonNullable;
@@ -32,7 +36,6 @@ class ExtentionFlux13AddressLineValidatorTest {
     private RoutingCodeService routingCodeService;
     private ExtentionFlux13OperationValidatorFactory operationValidatorFactory;
     private ExtentionFlux13OperationValidationStrategy operationValidatorStrategy;
-
     private ExtentionFlux13AddressLineValidator validator;
 
     @BeforeEach
@@ -53,10 +56,12 @@ class ExtentionFlux13AddressLineValidatorTest {
             routingCodeService,
             operationValidatorFactory
         );
+
+        when(operationValidatorFactory.getValidator(any())).thenReturn(operationValidatorStrategy);
     }
 
     @Test
-    void validate_shouldThrow_whenSiretAndSuffixCoexist() {
+    void validate_shouldAddAlert_whenSiretAndSuffixCoexist() {
         var info = createInfo("12345678901234", "suffix");
         var obj = createLigne(info, OperationEnum.CREATION);
 
@@ -64,8 +69,17 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("informationAdressage"));
+        validator.validate(obj, 0, dto);
+
+        assertTrue(
+            Flux13AlertException.getAlerts()
+                .stream()
+                .anyMatch(
+                    a ->
+                        a.title().equals("ADDRESS_SUFFIX_NOT_ALLOWED_WITH_SIRET") &&
+                        a.field().matches("lignesAdressage\\[\\d+\\].informationAdressage")
+                )
+        );
     }
 
     @Test
@@ -80,8 +94,17 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("informationAdressage.siret"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "SIRET_DOES_NOT_START_WITH_SIREN".equals(f.title()) &&
+                    f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage.siret")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
@@ -97,8 +120,17 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("informationAdressage"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "ROUTING_CODE_NOT_ALLOWED_WITHOUT_SIRET".equals(f.title()) &&
+                    f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
@@ -119,8 +151,15 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("periodeEffet"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f -> "INVALID_DATE_RANGE_CREATION".equals(f.title()) && f.field().matches("lignesAdressage\\[\\d+\\]\\.periodeEffet")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
@@ -136,8 +175,17 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("matriculePlateforme"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "PLATFORM_NOT_FOUND".equals(f.title()) &&
+                    f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage.matriculePlateforme")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
@@ -154,8 +202,15 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("informationAdressage.siren"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f -> "SIREN_NOT_FOUND".equals(f.title()) && f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage.siren")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
@@ -174,8 +229,15 @@ class ExtentionFlux13AddressLineValidatorTest {
 
         var dto = createBatchImportWithSingleLigne(obj);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("informationAdressage.siret"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f -> "SIRET_NOT_FOUND".equals(f.title()) && f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage.siret")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
@@ -197,8 +259,17 @@ class ExtentionFlux13AddressLineValidatorTest {
         var dto = new BatchImportContent();
         dto.setCodesRoutage(List.of());
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(obj, 0, dto));
-        assertTrue(ex.getMessage().contains("identifiantRoutage"));
+        validator.validate(obj, 0, dto);
+
+        boolean alertFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "ROUTING_CODE_NOT_FOUND_ACTIVE".equals(f.title()) &&
+                    f.field().matches("lignesAdressage\\[\\d+\\]\\.informationAdressage.identifiantRoutage")
+            );
+
+        assertTrue(alertFound, "L'alerte attendue n'a pas été trouvée");
     }
 
     @Test
