@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.flux14.v2;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
 import com.generix.legalreferential.servicev2.flux14v2.SirenFlux14v2Service;
@@ -36,7 +37,7 @@ public class SirenFlux14v2Resource implements SirenApi {
     }
 
     @Override
-    public ResponseEntity<Void> putSiren(String requestId, SirenPutRequest sirenPutRequest) {
+    public ResponseEntity<Void> putSiren(String requestId, SirenPutRequest sirenPutRequest) throws InvalidFormatException {
         requestId = RequestIdAspect.getRequestId();
         log.info("REST request to update Legal entity (siren) v2 with requestId {} : {}", requestId, sirenPutRequest);
 
@@ -54,7 +55,7 @@ public class SirenFlux14v2Resource implements SirenApi {
                 .build();
         } catch (Exception e) {
             log.error("Error processing siren update for instance {}: {}", sirenPutRequest.getIdInstance(), e.getMessage(), e);
-            throw new BadRequestAlertException("Error processing siren update", ENTITY_NAME, "processingerror");
+            throw e;
         }
     }
 }

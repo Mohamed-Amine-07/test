@@ -1,17 +1,15 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
+import com.generix.legalreferential.domain.enumeration.*;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
-import com.generix.legalreferential.domain.enumeration.Nature;
-import com.generix.legalreferential.dtov2.flux14v2.AddressLinePutRequest;
-import com.generix.legalreferential.dtov2.flux14v2.NatureLigneAnnuaire;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14InformationAdressageDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.dtov2.flux14v2.*;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.*;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.version.AddressLineService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
 
 /**
  * Service Implementation for managing Address Line in Flux14v2.
@@ -103,7 +101,12 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
             case N:
                 return MotifEtendu.N;
             default:
-                throw new IllegalArgumentException("Unknown motif: " + motif);
+                throw new AnnuaireException(
+                    "Le motif ne peut pas être nul",
+                    "Siren",
+                    "MOTIF_CANNOT_BE_NULL",
+                    Status.BAD_REQUEST
+                );
         }
     }
 
@@ -118,7 +121,12 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
             case M:
                 return Nature.M;
             default:
-                throw new IllegalArgumentException("Unknown nature: " + nature);
+                throw new AnnuaireException(
+                    "Nature ne peut pas être nul",
+                    "Siren",
+                    "NATURE_CANNOT_BE_NULL",
+                    Status.BAD_REQUEST
+                );
         }
     }
 

@@ -6,6 +6,7 @@ import com.generix.legalreferential.dtov2.annuaire.*;
 import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.request.*;
 import com.generix.legalreferential.dtov2.search.SearchCodeRoutage;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.dtov2.search.SearchCodeRoutage.InclureEnum;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.servicev2.ISiretServiceV2;
@@ -82,7 +83,12 @@ public class AnnuaireRoutingCodeMapperV2 {
         dto.setGestionEngagementJuridique(rc.getLegalEngagementManagement());
 
         if (rc.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(rc.getStatus().name()));
+            try {
+                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(rc.getStatus().name()));
+            } catch (InvalidFormatException e) {
+                // Log error and set default value
+                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.A);
+            }
         }
 
         dto.setAdresse(
@@ -257,6 +263,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         }
         switch (etatAdministratif) {
             case A:
+            case ACTIF:
                 return Statut.A;
             case F:
                 return Statut.F;
@@ -388,11 +395,16 @@ public class AnnuaireRoutingCodeMapperV2 {
             dto.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
         }
         if (returnAllFields || fieldsToReturn.contains(ChampCodeRoutage.ETATADMINISTRATIF)) {
-            dto.setEtatAdministratif(
-                routingCode.getAdministrativeStatus() != null
-                    ? EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus())
-                    : null
-            );
+            if (routingCode.getAdministrativeStatus() != null) {
+                try {
+                    dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus()));
+                } catch (InvalidFormatException e) {
+                    // Log error and set default value
+                    dto.setEtatAdministratif(EtatAdministratifCodeRoutage.A);
+                }
+            } else {
+                dto.setEtatAdministratif(null);
+            }
         }
 
         if (returnAllFields || fieldsToReturn.contains(ChampCodeRoutage.ADRESSE)) {

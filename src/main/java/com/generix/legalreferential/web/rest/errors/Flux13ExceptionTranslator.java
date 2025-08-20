@@ -1,6 +1,7 @@
 package com.generix.legalreferential.web.rest.errors;
 
 import com.generix.legalreferential.dtov2.response.ErreurEtendue;
+import com.generix.legalreferential.dtov2.response.FieldErrorV2;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +33,8 @@ public class Flux13ExceptionTranslator {
 
         List<FieldErrorVM> alertsSnapshot = new ArrayList<>(Flux13AlertException.getAlerts());
 
-        ErreurEtendue erreur = new ErreurEtendue(type, ex.getTitle(), status.value(), ex.getDetail(), instance, alertsSnapshot);
+        ErreurEtendue erreur = new ErreurEtendue(type, ex.getTitle(), status.value(), ex.getDetail(), instance,
+            FieldErrorV2.fromFieldErrorVMList(alertsSnapshot));
 
         Flux13AlertException.clearAlerts();
 

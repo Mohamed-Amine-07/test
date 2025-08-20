@@ -2,6 +2,7 @@ package com.generix.legalreferential.dtov2.flux14v2;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -33,12 +34,12 @@ public enum MotifEtendu {
     }
 
     @JsonCreator
-    public static MotifEtendu fromValue(String value) {
+    public static MotifEtendu fromValue(String value) throws InvalidFormatException {
         for (MotifEtendu b : MotifEtendu.values()) {
             if (b.value.equals(value)) {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw new InvalidFormatException(null,"Unexpected value '",value, MotifEtendu.class);
     }
 }

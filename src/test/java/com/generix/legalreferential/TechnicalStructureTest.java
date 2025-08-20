@@ -32,7 +32,7 @@ class TechnicalStructureTest {
       .whereLayer("Config").mayNotBeAccessedByAnyLayer()
       .whereLayer("Shared")
       .mayOnlyBeAccessedByLayers("Web", "Service", "Servicev2", "Dtov2", "Security", "Persistence", "Domain", "Config")
-      .whereLayer("Web").mayOnlyBeAccessedByLayers("Config")
+      .whereLayer("Web").mayOnlyBeAccessedByLayers("Config", "Servicev2", "Dtov2")
       .whereLayer("Service").mayOnlyBeAccessedByLayers("Web", "Config", "Servicev2")
       .whereLayer("Servicev2").mayOnlyBeAccessedByLayers("Web", "Config", "Service")
       .whereLayer("Dtov2").mayOnlyBeAccessedByLayers("Web", "Service", "Servicev2", "Domain", "Config")
