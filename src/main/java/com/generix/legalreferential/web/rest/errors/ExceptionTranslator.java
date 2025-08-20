@@ -11,9 +11,8 @@ import com.generix.legalreferential.web.rest.errors.ProblemDetailWithCauseCustom
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ValidationException;
 import java.net.URI;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +23,9 @@ import org.springframework.http.converter.*;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.*;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -85,9 +86,10 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             .detail(detail)
             .instance(getRequestUriWithoutPathParamValue((NativeWebRequest) request).toString());
 
-        headers.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
 
-        return new ResponseEntity<>(erreur, headers, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(erreur, responseHeaders, HttpStatus.BAD_REQUEST);
     }
 
     /**

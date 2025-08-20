@@ -1,20 +1,17 @@
 package com.generix.legalreferential.web.rest.errors;
 
-import com.generix.legalreferential.dtov2.response.Erreur;
-import com.generix.legalreferential.dtov2.response.ErreurEtendue;
+import com.generix.legalreferential.dtov2.response.*;
 import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.NativeWebRequest;
 
 /**
@@ -47,12 +44,26 @@ public class MethodArgumentNotValidExceptionTranslator {
     }
 
     private Erreur buildDefaultError(MethodArgumentNotValidException ex, HttpStatus status, String type, String instance) {
-        return new Erreur()
-            .type(type)
-            .titre(getCustomizedTitle(ex))
-            .statut(status.value())
-            .detail(getCustomizedErrorDetails(ex))
-            .instance(instance);
+        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
+        String detail;
+        String title;
+
+        if (fieldErrors.size() == 1) {
+            FieldError fieldError = fieldErrors.get(0);
+            String fieldName = fieldError.getField();
+            String errorMessage = fieldError.getDefaultMessage();
+            detail = String.format("Erreur de validation pour le champ '%s': %s", fieldName, errorMessage);
+            title = fieldName.toUpperCase() + "_INVALID";
+        } else {
+            detail = fieldErrors
+                .stream()
+                .map(fieldError -> String.format("'%s': %s", fieldError.getField(), fieldError.getDefaultMessage()))
+                .collect(Collectors.joining("; "));
+            title = "VALIDATION_FAILED";
+        }
+
+        Erreur erreur = new Erreur().type(type).titre(title).statut(status.value()).detail(detail).instance(instance);
+        return erreur;
     }
 
     private static boolean isFromFlux13(MethodArgumentNotValidException ex) {
@@ -72,41 +83,6 @@ public class MethodArgumentNotValidExceptionTranslator {
         String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
         headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
         return headers;
-    }
-
-    private String getCustomizedErrorDetails(MethodArgumentNotValidException ex) {
-        // Gérer les erreurs de validation
-        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
-        if (!fieldErrors.isEmpty()) {
-            return fieldErrors.get(0).getDefaultMessage();
-        }
-        return "Validation error";
-    }
-
-    private String getCustomizedTitle(MethodArgumentNotValidException ex) {
-        return ex
-            .getBindingResult()
-            .getFieldErrors()
-            .stream()
-            .findFirst()
-            .map(MethodArgumentNotValidExceptionTranslator::generateCustomizedErrorCode)
-            .orElse("VALIDATION_ERROR");
-    }
-
-    private static String generateCustomizedErrorCode(FieldError fieldError) {
-        String fieldName = fieldError.getField();
-        if (fieldName.contains(".")) {
-            fieldName = fieldName.substring(fieldName.lastIndexOf('.') + 1);
-        }
-        fieldName = fieldName.toUpperCase();
-        String validationCode = "INVALID"; // Default validation code
-        if (fieldError.getCodes() != null && fieldError.getCodes().length > 0) {
-            String[] codeParts = fieldError.getCodes()[0].split("\\.");
-            if (codeParts.length > 0) {
-                validationCode = codeParts[0].toUpperCase();
-            }
-        }
-        return fieldName + "_" + validationCode;
     }
 
     private static String generateFlux13ErrorCode(FieldError fieldError) {

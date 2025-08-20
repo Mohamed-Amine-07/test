@@ -1,13 +1,13 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
-import com.generix.legalreferential.dtov2.flux14v2.AddressLinePutRequest;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14AdresseLigneDTO;
-import com.generix.legalreferential.service.version.AddressLineService;
-import com.generix.legalreferential.dtov2.flux14v2.NatureLigneAnnuaire;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14PeriodeEffetDTO;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14InformationAdressageDTO;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
+import com.generix.legalreferential.dtov2.flux14v2.AddressLinePutRequest;
+import com.generix.legalreferential.dtov2.flux14v2.NatureLigneAnnuaire;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14InformationAdressageDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14PeriodeEffetDTO;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14AdresseLigneDTO;
+import com.generix.legalreferential.service.version.AddressLineService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -32,9 +32,11 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
     public void updateAddressLine(AddressLinePutRequest addressLinePutRequest) {
         log.debug("Request to update Address Line from Flux14v2 : {}", addressLinePutRequest);
 
-        log.info("Processing Address Line update for instance {} with identifier {}",
-                addressLinePutRequest.getIdInstance().getValue(),
-                addressLinePutRequest.getInformationsAdressage().getIdentifiantAdressage());
+        log.info(
+            "Processing Address Line update for instance {} with identifier {}",
+            addressLinePutRequest.getIdInstance().getValue(),
+            addressLinePutRequest.getInformationsAdressage().getIdentifiantAdressage()
+        );
 
         // Convert Flux14v2 DTO to the format expected by v1 business logic
         RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO = mapToRequestFlux14AdresseLigneDTO(addressLinePutRequest);
@@ -44,6 +46,7 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
 
         log.info("Address Line processing completed for instance {}", addressLinePutRequest.getIdInstance().getValue());
     }
+
     /**
      * Maps AddressLinePutRequest (v2) to RequestFlux14AdresseLigneDTO for v1 business logic
      */
@@ -118,6 +121,7 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
                 throw new IllegalArgumentException("Unknown nature: " + nature);
         }
     }
+
     /**
      * Maps DatesEffet from v2 to Flux14PeriodeEffetDTO for v1 business logic
      */
@@ -147,7 +151,9 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
     /**
      * Maps InformationsAdressage from v2 to Flux14InformationAdressageDTO for v1 business logic
      */
-    private Flux14InformationAdressageDTO mapInformationsAdressage(com.generix.legalreferential.dtov2.flux14v2.InformationsAdressage informationsAdressage) {
+    private Flux14InformationAdressageDTO mapInformationsAdressage(
+        com.generix.legalreferential.dtov2.flux14v2.InformationsAdressage informationsAdressage
+    ) {
         if (informationsAdressage == null) return null;
 
         Flux14InformationAdressageDTO dto = new Flux14InformationAdressageDTO();
