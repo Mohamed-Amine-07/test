@@ -37,6 +37,10 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
         SirenFlux14v2DTO dto = mapper.toDTO(sirenPutRequest);
 
         // Handle different motifs
+        if (dto.getMotif() == null) {
+            throw new IllegalArgumentException("Invalid Motif: null");
+        }
+
         switch (dto.getMotif()) {
             case C:
             case P:
