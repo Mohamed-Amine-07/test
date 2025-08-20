@@ -1,10 +1,9 @@
 package com.generix.legalreferential.servicev2.mapper;
 
 import com.generix.legalreferential.domain.*;
-import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
 import com.generix.legalreferential.dtov2.annuaire.*;
 import com.generix.legalreferential.dtov2.enumeration.*;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.request.*;
 import com.generix.legalreferential.dtov2.search.SearchCodeRoutage;
 import com.generix.legalreferential.dtov2.search.SearchCodeRoutage.InclureEnum;
@@ -391,7 +390,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         if (returnAllFields || fieldsToReturn.contains(ChampCodeRoutage.ETATADMINISTRATIF)) {
             dto.setEtatAdministratif(
                 routingCode.getAdministrativeStatus() != null
-                    ? EtatAdministratifCodeRoutage.fromValue(routingCode.getStatus().name())
+                    ? EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus())
                     : null
             );
         }

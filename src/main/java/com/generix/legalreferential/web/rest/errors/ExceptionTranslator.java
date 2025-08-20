@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ValidationException;
 import java.net.URI;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +23,9 @@ import org.springframework.http.converter.*;
 import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.*;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -51,6 +54,44 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
 
     public ExceptionTranslator(Environment env) {
         this.env = env;
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+        MethodArgumentNotValidException ex,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
+        String detail;
+        String title;
+
+        if (fieldErrors.size() == 1) {
+            FieldError fieldError = fieldErrors.get(0);
+            String fieldName = fieldError.getField();
+            String errorMessage = fieldError.getDefaultMessage();
+            detail = String.format("Erreur de validation pour le champ '%s': %s", fieldName, errorMessage);
+            title = fieldName.toUpperCase() + "_INVALID";
+        } else {
+            detail = fieldErrors
+                .stream()
+                .map(fieldError -> String.format("'%s': %s", fieldError.getField(), fieldError.getDefaultMessage()))
+                .collect(Collectors.joining("; "));
+            title = "VALIDATION_FAILED";
+        }
+
+        Erreur erreur = new Erreur()
+            .type("/problem/constraint-violation")
+            .titre(title)
+            .statut(HttpStatus.BAD_REQUEST.value())
+            .detail(detail)
+            .instance(getRequestUriWithoutPathParamValue((NativeWebRequest) request).toString());
+
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
+
+        return new ResponseEntity<>(erreur, responseHeaders, HttpStatus.BAD_REQUEST);
     }
 
     @Override
@@ -88,9 +129,10 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
             .detail(detail)
             .instance(getRequestUriWithoutPathParamValue((NativeWebRequest) request).toString());
 
-        headers.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
 
-        return new ResponseEntity<>(erreur, headers, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(erreur, responseHeaders, HttpStatus.BAD_REQUEST);
     }
 
     /**
