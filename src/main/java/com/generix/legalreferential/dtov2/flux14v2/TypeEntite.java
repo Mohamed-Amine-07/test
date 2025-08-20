@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * TypeEntite enum
  */
-@Schema(description = "TypeEntite", enumAsRef = true)
+@Schema(name = "TypeEntite", description = "Type d'entité destinataire", enumAsRef = true)
 public enum TypeEntite {
 
     P("P"),  // Publique

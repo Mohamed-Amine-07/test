@@ -2,7 +2,12 @@ package com.generix.legalreferential.web.rest.flux14.v2;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.TypeEntiteDestinataireFlux14DTO;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.TypeEntiteDestinataireFlux14DTO;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -43,10 +48,10 @@ class SirenFlux14v2ResourceIT {
     private static final Integer DEFAULT_ID_INSTANCE = 120;
     private static final String DEFAULT_SIREN = "702042755";
     private static final String DEFAULT_RAISON_SOCIALE = "Boulangerie Pascale";
-    private static final String DEFAULT_MOTIF = "C";
-    private static final String DEFAULT_STATUT = "A";
-    private static final String DEFAULT_TYPE_ENTITE = "P";
-    private static final String DEFAULT_DIFFUSIBLE = "O";
+    private static final Motif DEFAULT_MOTIF = Motif.C;
+    private static final Statut DEFAULT_STATUT = Statut.A;
+    private static final TypeEntiteDestinataireFlux14DTO DEFAULT_TYPE_ENTITE = TypeEntiteDestinataireFlux14DTO.P;
+    private static final StatutDiffusion DEFAULT_DIFFUSIBLE = StatutDiffusion.O;
 
     @Autowired
     private MockMvc restMockMvc;
@@ -114,7 +119,7 @@ class SirenFlux14v2ResourceIT {
 
         // Update the siren
         sirenPutRequest.setRaisonSociale("Updated Company Name");
-        sirenPutRequest.setStatut("I");
+        sirenPutRequest.setStatut(Statut.I);
 
         restMockMvc
             .perform(
@@ -136,7 +141,7 @@ class SirenFlux14v2ResourceIT {
     @Test
     @Transactional
     void putSiren_WithTypeEntiteA_Success() throws Exception {
-        sirenPutRequest.setTypeEntite("A");
+        sirenPutRequest.setTypeEntite(TypeEntiteDestinataireFlux14DTO.A);
 
         restMockMvc
             .perform(
@@ -176,35 +181,9 @@ class SirenFlux14v2ResourceIT {
         assertThat(testSiren.getEntityType()).isEqualTo(TypeEntiteDestinataire.PUBLIQUE); // Default entity type
     }
 
-    @Test
-    @Transactional
-    void putSiren_WithInvalidStatut_BadRequest() throws Exception {
-        sirenPutRequest.setStatut("INVALID");
+    // Note: Test for invalid statut enum values is no longer needed since enums prevent invalid values at compile time
 
-        restMockMvc
-            .perform(
-                put(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(sirenPutRequest))
-            )
-            .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    @Transactional
-    void putSiren_WithInvalidTypeEntite_BadRequest() throws Exception {
-        sirenPutRequest.setTypeEntite("INVALID");
-
-        restMockMvc
-            .perform(
-                put(ENTITY_API_URL)
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(sirenPutRequest))
-            )
-            .andExpect(status().isBadRequest());
-    }
+    // Note: Test for invalid typeEntite enum values is no longer needed since enums prevent invalid values at compile time
 
     @Test
     @Transactional

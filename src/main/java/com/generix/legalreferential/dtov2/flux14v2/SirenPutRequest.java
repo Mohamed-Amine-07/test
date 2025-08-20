@@ -1,7 +1,12 @@
 package com.generix.legalreferential.dtov2.flux14v2;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.service.dto.custom.flux14.v1.TypeEntiteDestinataireFlux14DTO;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -10,102 +15,106 @@ import jakarta.validation.constraints.Size;
 /**
  * SirenPutRequest
  */
-@Schema(description = "Request for updating siren")
+@Schema(name = "SirenPutRequest", description = "Requête de mise à jour d'un SIREN")
 public class SirenPutRequest {
 
     @JsonProperty("idInstance")
     @NotNull
-    @Max(value = 9999999999L, message = "idInstance ne peut pas dépasser 10 chiffres")
-    @Schema(description = "Identifiant de l'instance", example = "120", required = true)
-    private Integer idInstance;
+    @Valid
+    @Schema(implementation = IdInstance.class, required = true)
+    private IdInstance idInstance;
 
     @JsonProperty("motif")
     @NotNull
-    @Schema(description = "Motif", example = "C", required = true)
-    private String motif;
+    @Valid
+    @Schema(implementation = Motif.class, required = true)
+    private Motif motif;
 
     @JsonProperty("statut")
     @NotNull
-    @Schema(description = "Statut", example = "A", required = true)
-    private String statut;
+    @Valid
+    @Schema(implementation = Statut.class, required = true)
+    private Statut statut;
 
     @JsonProperty("siren")
     @NotNull
-    @Pattern(regexp = "^([0-9]{9})$")
-    @Size(max = 9)
-    @Schema(description = "Numéro SIREN", example = "702042755", required = true)
-    private String siren;
+    @Valid
+    @Schema(implementation = Siren.class, required = true)
+    private Siren siren;
 
     @JsonProperty("raisonSociale")
     @NotNull
-    @Size(max = 150)
-    @Schema(description = "Raison sociale", example = "Boulangerie Pascale", required = true)
-    private String raisonSociale;
+    @Valid
+    @Schema(implementation = RaisonSocialeDestinataire.class, required = true)
+    private RaisonSocialeDestinataire raisonSociale;
 
     @JsonProperty("typeEntite")
     @NotNull
-    @Schema(description = "Type d'entité", example = "P", required = true)
-    private String typeEntite;
+    @Valid
+    @Schema(implementation = TypeEntite.class, required = true)
+    private TypeEntite typeEntite;
 
     @JsonProperty("diffusible")
-    @Schema(description = "Statut de diffusion", example = "O", required = true)
-    private String diffusible;
+    @NotNull
+    @Valid
+    @Schema(implementation = StatutDiffusion.class, required = true)
+    private StatutDiffusion diffusible;
 
     public SirenPutRequest() {}
 
-    public Integer getIdInstance() {
+    public IdInstance getIdInstance() {
         return idInstance;
     }
 
-    public void setIdInstance(Integer idInstance) {
+    public void setIdInstance(IdInstance idInstance) {
         this.idInstance = idInstance;
     }
 
-    public String getMotif() {
+    public Motif getMotif() {
         return motif;
     }
 
-    public void setMotif(String motif) {
+    public void setMotif(Motif motif) {
         this.motif = motif;
     }
 
-    public String getStatut() {
+    public Statut getStatut() {
         return statut;
     }
 
-    public void setStatut(String statut) {
+    public void setStatut(Statut statut) {
         this.statut = statut;
     }
 
-    public String getSiren() {
+    public Siren getSiren() {
         return siren;
     }
 
-    public void setSiren(String siren) {
+    public void setSiren(Siren siren) {
         this.siren = siren;
     }
 
-    public String getRaisonSociale() {
+    public RaisonSocialeDestinataire getRaisonSociale() {
         return raisonSociale;
     }
 
-    public void setRaisonSociale(String raisonSociale) {
+    public void setRaisonSociale(RaisonSocialeDestinataire raisonSociale) {
         this.raisonSociale = raisonSociale;
     }
 
-    public String getTypeEntite() {
+    public TypeEntite getTypeEntite() {
         return typeEntite;
     }
 
-    public void setTypeEntite(String typeEntite) {
+    public void setTypeEntite(TypeEntite typeEntite) {
         this.typeEntite = typeEntite;
     }
 
-    public String getDiffusible() {
+    public StatutDiffusion getDiffusible() {
         return diffusible;
     }
 
-    public void setDiffusible(String diffusible) {
+    public void setDiffusible(StatutDiffusion diffusible) {
         this.diffusible = diffusible;
     }
 

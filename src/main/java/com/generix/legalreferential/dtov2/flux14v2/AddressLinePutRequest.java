@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * AddressLinePutRequest
  */
-@Schema(description = "Request for updating address line")
+@Schema(name = "AddressLinePutRequest", description = "Requête de mise à jour d'une ligne d'adressage")
 public class AddressLinePutRequest {
 
     @NotNull

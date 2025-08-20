@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 /**
  * PlatformPutRequest
  */
-@Schema(description = "Request for updating platform")
+@Schema(name = "PlatformPutRequest", description = "Requête de mise à jour d'une plateforme")
 public class PlatformPutRequest {
 
     @NotNull

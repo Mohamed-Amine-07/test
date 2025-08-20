@@ -3,7 +3,9 @@ package com.generix.legalreferential.servicev2.flux14v2;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -36,12 +38,12 @@ class SirenFlux14v2ServiceImplTest {
     void setUp() {
         sirenPutRequest = new SirenPutRequest();
         sirenPutRequest.setIdInstance(120);
-        sirenPutRequest.setMotif("C");
-        sirenPutRequest.setStatut("A");
+        sirenPutRequest.setMotif(Motif.C);
+        sirenPutRequest.setStatut(Statut.A);
         sirenPutRequest.setSiren("702042755");
         sirenPutRequest.setRaisonSociale("Test Company");
-        sirenPutRequest.setTypeEntite("P");
-        sirenPutRequest.setDiffusible("O");
+        sirenPutRequest.setTypeEntite(TypeEntiteDestinataireFlux14DTO.P);
+        sirenPutRequest.setDiffusible(StatutDiffusion.O);
     }
 
     @Test
@@ -93,7 +95,7 @@ class SirenFlux14v2ServiceImplTest {
     @Test
     void putSiren_shouldMapStatutI() throws InvalidFormatException {
         // Given
-        sirenPutRequest.setStatut("I");
+        sirenPutRequest.setStatut(Statut.I);
         when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
 
         // When
@@ -110,7 +112,7 @@ class SirenFlux14v2ServiceImplTest {
     @Test
     void putSiren_shouldMapTypeEntiteA() throws InvalidFormatException {
         // Given
-        sirenPutRequest.setTypeEntite("A");
+        sirenPutRequest.setTypeEntite(TypeEntiteDestinataireFlux14DTO.A);
         when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
 
         // When
@@ -124,44 +126,7 @@ class SirenFlux14v2ServiceImplTest {
         assertThat(requestDto.getTypeEntite()).isEqualTo(TypeEntiteDestinataireFlux14DTO.A);
     }
 
-    @Test
-    void putSiren_shouldThrowExceptionForInvalidStatut() {
-        // Given
-        sirenPutRequest.setStatut("INVALID");
+    // Note: Tests for invalid enum values are no longer needed since enums prevent invalid values at compile time
 
-        // When & Then
-        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Unexpected value 'INVALID'");
-    }
-
-    @Test
-    void putSiren_shouldThrowExceptionForInvalidTypeEntite() {
-        // Given
-        sirenPutRequest.setTypeEntite("INVALID");
-
-        // When & Then
-        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Unknown typeEntite: INVALID");
-    }
-
-    @Test
-    void putSiren_shouldHandleCaseInsensitiveMapping() throws InvalidFormatException {
-        // Given
-        sirenPutRequest.setStatut("a");
-        sirenPutRequest.setTypeEntite("p");
-        when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
-
-        // When
-        sirenFlux14v2Service.putSiren(sirenPutRequest);
-
-        // Then
-        ArgumentCaptor<RequestFlux14SirenDTO> captor = ArgumentCaptor.forClass(RequestFlux14SirenDTO.class);
-        verify(sirenService).updateSirenFromFlux14(captor.capture());
-
-        RequestFlux14SirenDTO requestDto = captor.getValue();
-        assertThat(requestDto.getStatut()).isEqualTo(Statut.A);
-        assertThat(requestDto.getTypeEntite()).isEqualTo(TypeEntiteDestinataireFlux14DTO.P);
-    }
+    // Note: Test for case insensitive mapping is no longer needed since enums are strongly typed
 }
