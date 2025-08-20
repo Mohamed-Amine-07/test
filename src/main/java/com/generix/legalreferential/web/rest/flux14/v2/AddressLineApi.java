@@ -1,14 +1,14 @@
 package com.generix.legalreferential.web.rest.flux14.v2;
 
 import com.generix.legalreferential.dtov2.flux14v2.AddressLinePutRequest;
+import com.generix.legalreferential.dtov2.flux14v2.Erreur;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import com.generix.legalreferential.dtov2.flux14v2.Erreur;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
  */
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 public interface AddressLineApi {
-
     /**
      * PUT /v1/ligne-adressage : Ligne d'adressage
      *
@@ -48,7 +47,10 @@ public interface AddressLineApi {
             @ApiResponse(responseCode = "200", description = "OK - Operation succeeded"),
             @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir."),
             @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur."),
-            @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé."),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé."
+            ),
             @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée."),
             @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé."),
             @ApiResponse(responseCode = "422", description = "Erreur de validation des données."),
@@ -56,20 +58,25 @@ public interface AddressLineApi {
             @ApiResponse(responseCode = "500", description = "Erreur interne du serveur."),
             @ApiResponse(responseCode = "501", description = "Non implémenté."),
             @ApiResponse(responseCode = "503", description = "Service indisponible."),
-            @ApiResponse(responseCode = "default", description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d'information.",
-                content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = Erreur.class)))
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d'information.",
+                content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = Erreur.class))
+            ),
         }
     )
-    @RequestMapping(
-        method = RequestMethod.PUT,
-        value = "/ligne-adressage",
-        consumes = { "application/json" }
-    )
+    @RequestMapping(method = RequestMethod.PUT, value = "/ligne-adressage", consumes = { "application/json" })
     ResponseEntity<Void> putLigneAdressage(
-        @Parameter(name = "Request-Id", description = "Header parameter used to correlate logs from several components", in = ParameterIn.HEADER, schema = @Schema(type = "string", format = "uuid"))
-        @RequestHeader(value = "Request-Id", required = false) String requestId,
-
-        @Parameter(name = "AddressLinePutRequest", description = "", required = true)
-        @Valid @org.springframework.web.bind.annotation.RequestBody AddressLinePutRequest addressLinePutRequest
+        @Parameter(
+            name = "Request-Id",
+            description = "Header parameter used to correlate logs from several components",
+            in = ParameterIn.HEADER,
+            schema = @Schema(type = "string", format = "uuid")
+        ) @RequestHeader(value = "Request-Id", required = false) String requestId,
+        @Parameter(
+            name = "AddressLinePutRequest",
+            description = "",
+            required = true
+        ) @Valid @org.springframework.web.bind.annotation.RequestBody AddressLinePutRequest addressLinePutRequest
     );
 }

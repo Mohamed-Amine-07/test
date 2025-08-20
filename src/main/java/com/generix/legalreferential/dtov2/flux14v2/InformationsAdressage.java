@@ -80,11 +80,17 @@ public class InformationsAdressage {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         InformationsAdressage that = (InformationsAdressage) o;
-        return identifiantAdressage != null ? identifiantAdressage.equals(that.identifiantAdressage) : that.identifiantAdressage == null &&
-               sirenDestinataire != null ? sirenDestinataire.equals(that.sirenDestinataire) : that.sirenDestinataire == null &&
-               siretDestinataire != null ? siretDestinataire.equals(that.siretDestinataire) : that.siretDestinataire == null &&
-               identifiantRoutageDestinataire != null ? identifiantRoutageDestinataire.equals(that.identifiantRoutageDestinataire) : that.identifiantRoutageDestinataire == null &&
-               suffixe != null ? suffixe.equals(that.suffixe) : that.suffixe == null;
+        return identifiantAdressage != null
+            ? identifiantAdressage.equals(that.identifiantAdressage)
+            : that.identifiantAdressage == null && sirenDestinataire != null
+                ? sirenDestinataire.equals(that.sirenDestinataire)
+                : that.sirenDestinataire == null && siretDestinataire != null
+                    ? siretDestinataire.equals(that.siretDestinataire)
+                    : that.siretDestinataire == null && identifiantRoutageDestinataire != null
+                        ? identifiantRoutageDestinataire.equals(that.identifiantRoutageDestinataire)
+                        : that.identifiantRoutageDestinataire == null && suffixe != null
+                            ? suffixe.equals(that.suffixe)
+                            : that.suffixe == null;
     }
 
     @Override
@@ -99,12 +105,21 @@ public class InformationsAdressage {
 
     @Override
     public String toString() {
-        return "InformationsAdressage{" +
-                "identifiantAdressage='" + identifiantAdressage + '\'' +
-                ", sirenDestinataire=" + sirenDestinataire +
-                ", siretDestinataire=" + siretDestinataire +
-                ", identifiantRoutageDestinataire=" + identifiantRoutageDestinataire +
-                ", suffixe='" + suffixe + '\'' +
-                '}';
+        return (
+            "InformationsAdressage{" +
+            "identifiantAdressage='" +
+            identifiantAdressage +
+            '\'' +
+            ", sirenDestinataire=" +
+            sirenDestinataire +
+            ", siretDestinataire=" +
+            siretDestinataire +
+            ", identifiantRoutageDestinataire=" +
+            identifiantRoutageDestinataire +
+            ", suffixe='" +
+            suffixe +
+            '\'' +
+            '}'
+        );
     }
 }
