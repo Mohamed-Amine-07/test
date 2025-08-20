@@ -2,6 +2,7 @@ package com.generix.legalreferential.servicev2.flux14v2;
 
 import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
 import com.generix.legalreferential.dtov2.flux14v2.SirenFlux14v2DTO;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.mapper.SirenFlux14v2Mapper;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.repository.SirenRepository;
@@ -38,7 +39,7 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
 
         // Handle different motifs
         if (dto.getMotif() == null) {
-            throw new IllegalArgumentException("Invalid Motif: null");
+            throw new AnnuaireException("Invalid Motif: null","motif can not be null");
         }
 
         switch (dto.getMotif()) {
