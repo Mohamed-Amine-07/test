@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
 
 /**
  * Service Implementation for managing Siren in Flux14v2.
@@ -39,7 +40,12 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
 
         // Handle different motifs
         if (dto.getMotif() == null) {
-            throw new AnnuaireException("Invalid Motif: null","motif can not be null");
+            throw new AnnuaireException(
+                "Le motif ne peut pas être nul",
+                "Siren",
+                "MOTIF_CANNOT_BE_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         switch (dto.getMotif()) {
@@ -53,7 +59,12 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
                 deleteSiren(dto.getIdInstance());
                 break;
             default:
-                throw new IllegalArgumentException("Invalid Motif: " + dto.getMotif());
+                throw new AnnuaireException(
+                    "Le motif ne peut pas être nul",
+                    "Siren",
+                    "MOTIF_CANNOT_BE_NULL",
+                    Status.BAD_REQUEST
+                );
         }
 
         log.info("Siren processing completed for instance {}", dto.getIdInstance());

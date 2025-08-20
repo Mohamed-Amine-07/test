@@ -2,6 +2,7 @@ package com.generix.legalreferential.dtov2.flux14v2;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -31,7 +32,7 @@ public enum Diffusible {
     }
 
     @JsonCreator
-    public static Diffusible fromValue(String value) {
+    public static Diffusible fromValue(String value) throws InvalidFormatException {
         if (value == null) {
             return null;
         }
@@ -40,6 +41,6 @@ public enum Diffusible {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw new InvalidFormatException(null,"Unexpected value '",value, Diffusible.class);
     }
 }
