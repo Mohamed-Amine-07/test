@@ -2,12 +2,13 @@ package com.generix.legalreferential.dtov2.enumeration;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Statut enum
  */
-@Schema(description = "Statut", enumAsRef = true)
+@Schema(name = "Statut", description = "Statut de l'entité", enumAsRef = true)
 public enum Statut {
 
     A("A"),  // Actif
@@ -32,7 +33,7 @@ public enum Statut {
     }
 
     @JsonCreator
-    public static Statut fromValue(String value) {
+    public static Statut fromValue(String value) throws InvalidFormatException {
         if (value == null) {
             return null;
         }
@@ -41,6 +42,6 @@ public enum Statut {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw new InvalidFormatException(null, "Unexpected value '" + value + "'", value, Statut.class);
     }
 }
