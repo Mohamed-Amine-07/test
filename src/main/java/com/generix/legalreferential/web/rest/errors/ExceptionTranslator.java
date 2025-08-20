@@ -52,44 +52,6 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     }
 
     @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-        MethodArgumentNotValidException ex,
-        HttpHeaders headers,
-        HttpStatusCode status,
-        WebRequest request
-    ) {
-        List<FieldError> fieldErrors = ex.getBindingResult().getFieldErrors();
-        String detail;
-        String title;
-
-        if (fieldErrors.size() == 1) {
-            FieldError fieldError = fieldErrors.get(0);
-            String fieldName = fieldError.getField();
-            String errorMessage = fieldError.getDefaultMessage();
-            detail = String.format("Erreur de validation pour le champ '%s': %s", fieldName, errorMessage);
-            title = fieldName.toUpperCase() + "_INVALID";
-        } else {
-            detail = fieldErrors
-                .stream()
-                .map(fieldError -> String.format("'%s': %s", fieldError.getField(), fieldError.getDefaultMessage()))
-                .collect(Collectors.joining("; "));
-            title = "VALIDATION_FAILED";
-        }
-
-        Erreur erreur = new Erreur()
-            .type("/problem/constraint-violation")
-            .titre(title)
-            .statut(HttpStatus.BAD_REQUEST.value())
-            .detail(detail)
-            .instance(getRequestUriWithoutPathParamValue((NativeWebRequest) request).toString());
-
-        HttpHeaders responseHeaders = new HttpHeaders();
-        responseHeaders.set(HttpHeaders.CONTENT_LANGUAGE, Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr"));
-
-        return new ResponseEntity<>(erreur, responseHeaders, HttpStatus.BAD_REQUEST);
-    }
-
-    @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
         HttpMessageNotReadableException ex,
         HttpHeaders headers,
