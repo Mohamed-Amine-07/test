@@ -12,6 +12,7 @@ import jakarta.persistence.*;
 import jakarta.persistence.criteria.*;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 import org.zalando.problem.Status;
@@ -34,48 +35,71 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
         if (request == null || request.getFiltres() == null) {
             throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "REQUEST_NOT_NULL", Status.BAD_REQUEST);
         }
+
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
-        Root<AddressLine> countRoot = countQuery.from(AddressLine.class);
-        countQuery.select(cb.count(countRoot));
-        countQuery.where(buildPredicates(cb, countRoot, request).toArray(new Predicate[0]));
-        Long totalResults = entityManager.createQuery(countQuery).getSingleResult();
 
-        if (totalResults == 0) {
-            return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
+        // OPTIMIZATION 1: Get total count only if needed for pagination
+        Long totalResults = null;
+        boolean needsCount = (request.getIgnorer() != null && request.getIgnorer() > 0) || (request.getLimite() != null);
+
+        if (needsCount) {
+            CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
+            Root<AddressLine> countRoot = countQuery.from(AddressLine.class);
+            countQuery.select(cb.count(countRoot));
+            countQuery.where(buildPredicates(cb, countRoot, request).toArray(new Predicate[0]));
+            totalResults = entityManager.createQuery(countQuery).getSingleResult();
+
+            if (totalResults == 0) {
+                return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
+            }
         }
 
-        CriteriaQuery<Long> idQuery = cb.createQuery(Long.class);
-        Root<AddressLine> idRoot = idQuery.from(AddressLine.class);
-        idQuery.select(idRoot.get("instanceID"));
-        idQuery.where(buildPredicates(cb, idRoot, request).toArray(new Predicate[0]));
-
-        TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
-        if (request.getIgnorer() != null) {
-            idTypedQuery.setFirstResult(request.getIgnorer().intValue());
-        }
-        if (request.getLimite() != null) {
-            idTypedQuery.setMaxResults(request.getLimite().intValue());
-        }
-        List<Long> ids = idTypedQuery.getResultList();
-
-        if (ids.isEmpty()) {
-            return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
-        }
-
+        // OPTIMIZATION 2: Use single query with proper join fetching if no field filtering
         CriteriaQuery<AddressLine> query = cb.createQuery(AddressLine.class);
         Root<AddressLine> root = query.from(AddressLine.class);
-        query.select(root).where(root.get("instanceID").in(ids));
 
-        List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
-        List<LigneAnnuairePayloadHistoUleEtaRou> resultats = addressLines
-            .stream()
+        // Fetch joins to avoid N+1 queries
+        root.fetch("fkAddressLinePlatform", JoinType.LEFT);
+        root.fetch("fkAddressLineSiren", JoinType.LEFT);
+        root.fetch("fkAddressLineSiret", JoinType.LEFT);
+        root.fetch("fkAddressLineRoutingCode", JoinType.LEFT);
+
+        query.select(root).where(buildPredicates(cb, root, request).toArray(new Predicate[0]));
+
+        TypedQuery<AddressLine> typedQuery = entityManager.createQuery(query);
+        if (request.getIgnorer() != null) {
+            typedQuery.setFirstResult(request.getIgnorer().intValue());
+        }
+        if (request.getLimite() != null) {
+            typedQuery.setMaxResults(request.getLimite().intValue());
+        }
+
+        List<AddressLine> addressLines = typedQuery.getResultList();
+
+        if (addressLines.isEmpty()) {
+            return new LigneAnnuaireRecherchePost200Response(
+                request,
+                totalResults != null ? totalResults.intValue() : 0,
+                Collections.emptyList()
+            );
+        }
+
+        // Set totalResults if not calculated earlier
+        if (totalResults == null) {
+            totalResults = (long) addressLines.size();
+        }
+
+        // OPTIMIZATION 3: Use parallel stream for DTO mapping when list is large
+        Stream<AddressLine> stream = addressLines.size() > 100 ? addressLines.parallelStream() : addressLines.stream();
+
+        List<LigneAnnuairePayloadHistoUleEtaRou> resultats = stream
             .map(addressLine ->
                 (request.getChamps() != null && !request.getChamps().isEmpty())
                     ? annuaireAddressLineMapper.addressLineToLigneAnnuairePayloadHistoUleEtaRouWithFields(addressLine, request.getChamps())
                     : annuaireAddressLineMapper.addressLineToLigneAnnuairePayloadHistoUleEtaRou(addressLine)
             )
             .collect(Collectors.toList());
+
         resultats = sortAddressLines(resultats, request.getTris());
         return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), resultats);
     }
@@ -89,21 +113,21 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
 
         var f = filters.getFiltres();
 
-        // Each filter is checked and added manually
-        addStringPredicate(predicates, cb, root, f.getIdentifiantAdressage(), "addressLineID");
-        addStringPredicate(predicates, cb, root, f.getSuffixeAdressage(), "addressSuffix");
-        addStringPredicate(predicates, cb, root, f.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
+        // Each filter is checked and added manually using typed method calls
+        addPredicateForFilter(predicates, cb, root, f.getIdentifiantAdressage(), "addressLineID");
+        addPredicateForFilter(predicates, cb, root, f.getSuffixeAdressage(), "addressSuffix");
+        addPredicateForFilter(predicates, cb, root, f.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
 
         // SIREN
         if (f.getSiren() != null && f.getSiren().getValeur() != null) {
             String path = OperateurStrict.STRICT.equals(f.getSiren().getOp()) ? "fkAddressLineSiren.siren" : "addressLineID";
-            addStringPredicate(predicates, cb, root, f.getSiren(), path);
+            addPredicateForFilter(predicates, cb, root, f.getSiren(), path);
         }
 
         // SIRET
         if (f.getSiret() != null && f.getSiret().getValeur() != null) {
             String path = OperateurStrict.STRICT.equals(f.getSiret().getOp()) ? "fkAddressLineSiret.siret" : "addressLineID";
-            addStringPredicate(predicates, cb, root, f.getSiret(), path);
+            addPredicateForFilter(predicates, cb, root, f.getSiret(), path);
         }
 
         // Identifiant Routage
@@ -111,48 +135,63 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
             String path = OperateurStrict.STRICT.equals(f.getIdentifiantRoutage().getOp())
                 ? "fkAddressLineRoutingCode.routingCodeID"
                 : "addressLineID";
-            addStringPredicate(predicates, cb, root, f.getIdentifiantRoutage(), path);
+            addPredicateForFilter(predicates, cb, root, f.getIdentifiantRoutage(), path);
         }
 
         return predicates;
     }
 
-    private void addStringPredicate(List<Predicate> predicates, CriteriaBuilder cb, Root<?> root, Object filter, String fieldPath) {
+    @SuppressWarnings("unchecked")
+    private <T> void addPredicateForFilter(
+        List<Predicate> predicates,
+        CriteriaBuilder cb,
+        Root<AddressLine> root,
+        T filter,
+        String fieldPath
+    ) {
         if (filter == null) return;
 
         try {
-            var opField = filter.getClass().getDeclaredField("op");
-            var valeurField = filter.getClass().getDeclaredField("valeur");
+            // Check if it's a GenericFilter
+            if (filter instanceof com.generix.legalreferential.dtov2.annuaire.GenericFilter) {
+                com.generix.legalreferential.dtov2.annuaire.GenericFilter<String> genericFilter =
+                    (com.generix.legalreferential.dtov2.annuaire.GenericFilter<String>) filter;
 
-            opField.setAccessible(true);
-            valeurField.setAccessible(true);
+                if (genericFilter.getValeur() == null) return;
 
-            Enum<?> op = (Enum<?>) opField.get(filter);
-            String value = (String) valeurField.get(filter);
+                Path<String> field = getFieldPath(root, fieldPath);
+                Predicate predicate = buildFilterPredicateFromGeneric(cb, field, genericFilter);
 
-            if (value == null || op == null) return;
-
-            Expression<String> field = (Expression<String>) getFieldPath(root, fieldPath);
-            Predicate predicate = null;
-
-            if (op.name().equalsIgnoreCase("strict")) {
-                predicate = cb.equal(field, value);
-            } else if (op.name().equalsIgnoreCase("contient")) {
-                predicate = cb.like(cb.lower(field), "%" + value.toLowerCase() + "%");
+                if (predicate != null) {
+                    predicates.add(predicate);
+                }
             }
-
-            if (predicate != null) {
-                predicates.add(predicate);
-            }
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            // log or ignore
-            e.printStackTrace();
+        } catch (Exception e) {
+            // Log error but don't fail the entire query
+            System.err.println("Error processing filter: " + e.getMessage());
         }
     }
 
-    private Path<?> getFieldPath(Root<?> root, String fieldPath) {
+    private Predicate buildFilterPredicateFromGeneric(
+        CriteriaBuilder cb,
+        Path<String> field,
+        com.generix.legalreferential.dtov2.annuaire.GenericFilter<String> filter
+    ) {
+        Object op = filter.getOp();
+        if (op == null) return null;
+
+        String opName = op.toString();
+        if ("STRICT".equalsIgnoreCase(opName)) {
+            return cb.equal(field, filter.getValeur());
+        } else if ("CONTIENT".equalsIgnoreCase(opName)) {
+            return cb.like(cb.lower(field), "%" + filter.getValeur().toLowerCase() + "%");
+        }
+        return null;
+    }
+
+    private Path<String> getFieldPath(Root<AddressLine> root, String fieldPath) {
         String[] pathParts = fieldPath.split("\\.");
-        Path<?> path = root.get(pathParts[0]);
+        Path<String> path = root.get(pathParts[0]);
         for (int i = 1; i < pathParts.length; i++) {
             path = path.get(pathParts[i]);
         }
