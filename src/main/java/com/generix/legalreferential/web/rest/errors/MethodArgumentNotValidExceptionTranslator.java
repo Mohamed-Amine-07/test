@@ -15,6 +15,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.NativeWebRequest;
 
+import static com.generix.legalreferential.web.rest.AnnuaireResponseUtil.createHeaders;
+
 /**
  * Controller advice to translate specific MethodArgumentNotValidExceptionTranslator instances, often from invalid enum values.
  */
@@ -34,13 +36,21 @@ public class MethodArgumentNotValidExceptionTranslator {
     }
 
     private Erreur buildFlux13Error(MethodArgumentNotValidException ex, HttpStatus status, String type, String instance) {
+        List<FieldErrorV2> erreurs = new ArrayList<>();
+        if (!Flux13AlertException.getAlerts().isEmpty()) {
+            erreurs.addAll(new ArrayList<>(Flux13AlertException.getAlerts()));
+            Flux13AlertException.clearAlerts();
+        } else {
+            erreurs.addAll(new ArrayList<>(getFieldErrors(ex)));
+        }
+
         return new ErreurEtendue(
             type,
             "INVALID_REQUEST_PAYLOAD",
             status.value(),
-            "Le contenu de la requête est invalide : certains champs sont manquants ou incorrects.",
+            "Le contenu de la requête est invalide : certains champs sont manquants ou invalide.",
             instance,
-            FieldErrorV2.fromFieldErrorVMList(getFieldErrors(ex))
+            erreurs
         );
     }
 
@@ -82,19 +92,6 @@ public class MethodArgumentNotValidExceptionTranslator {
         );
     }
 
-    /**
-     * Creates HTTP headers, including the Content-Language.
-     */
-    private HttpHeaders createHeaders(NativeWebRequest request) {
-        HttpHeaders headers = new HttpHeaders();
-        // Set Content-Type to application/problem+json
-        headers.set(HttpHeaders.CONTENT_TYPE, "application/problem+json");
-        // Set Content-Language from Accept-Language, defaulting to "fr"
-        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
-        headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
-        return headers;
-    }
-
     private static String generateFlux13ErrorCode(FieldError fieldError) {
         // Split into parts and clean indexes
         List<String> parts = Arrays.stream(fieldError.getField().split("\\."))
@@ -123,13 +120,13 @@ public class MethodArgumentNotValidExceptionTranslator {
         return fieldPath + "_" + validationCode;
     }
 
-    private List<FieldErrorVM> getFieldErrors(MethodArgumentNotValidException ex) {
+    private List<FieldErrorV2> getFieldErrors(MethodArgumentNotValidException ex) {
         return ex
             .getBindingResult()
             .getFieldErrors()
             .stream()
             .map(f ->
-                new FieldErrorVM(
+                new FieldErrorV2(
                     generateFlux13ErrorCode(f),
                     f.getField(),
                     StringUtils.isNotBlank(f.getDefaultMessage()) ? f.getDefaultMessage() : f.getCode()

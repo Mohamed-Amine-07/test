@@ -8,6 +8,9 @@ import java.time.LocalDate;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.ServletWebRequest;
+
+import static com.generix.legalreferential.web.rest.AnnuaireResponseUtil.createHeaders;
 
 /**
  * Controller advice to translate specific InvalidFormatException instances, often from invalid enum values.
@@ -38,11 +41,7 @@ public class EnumExceptionTranslator {
             allowedValues
         );
 
-        String fieldName = fieldPath;
-        if (fieldName.contains(".")) {
-            fieldName = fieldName.substring(fieldName.lastIndexOf('.') + 1);
-        }
-        String title = fieldName.replaceAll("\\[\\d+\\]", "").toUpperCase() + "_INVALID_FORMAT";
+        String title = fieldPath.toUpperCase() + "_INVALID_FORMAT";
 
         Erreur erreur = new Erreur()
             .type(DEFAULT_PROBLEM_URL)
@@ -51,18 +50,7 @@ public class EnumExceptionTranslator {
             .detail(detail)
             .instance(request.getRequestURI());
 
-        return new ResponseEntity<>(erreur, createHeaders(request), status);
-    }
-
-    /**
-     * Creates HTTP headers, including the Content-Language.
-     */
-    private HttpHeaders createHeaders(HttpServletRequest request) {
-        HttpHeaders headers = new HttpHeaders();
-        // Set Content-Language from Accept-Language, defaulting to "fr"
-        String language = Optional.ofNullable(request.getHeader("Accept-Language")).orElse("fr");
-        headers.add(HttpHeaders.CONTENT_LANGUAGE, language);
-        return headers;
+        return new ResponseEntity<>(erreur, createHeaders(new ServletWebRequest(request)), status);
     }
 
     /**
