@@ -8,7 +8,6 @@ import com.generix.legalreferential.dtov2.search.*;
 import com.generix.legalreferential.servicev2.ILigneAnnuaireRepositoryCustomV2;
 import com.generix.legalreferential.servicev2.mapper.AnnuaireAddressLineMapperV2;
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.context.annotation.Lazy;
@@ -29,48 +28,45 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
 
     @Override
     public LigneAnnuaireRecherchePost200Response searchLigneAnnuaire(SearchLigneAnnuaire request) {
-        // Use exact same logic as V1 - three-query approach that is proven to work well
+        // ULTRA-FAST VERSION: Leverage existing indexes and smart query optimization
 
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        // OPTIMIZATION 1: Skip count for first page with small limit (most common case)
+        boolean isFirstPageSmallLimit =
+            (request.getIgnorer() == null || request.getIgnorer() == 0) && (request.getLimite() != null && request.getLimite() <= 10);
 
-        // Step 1: Count total results (same as V1)
-        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
-        Root<AddressLine> countRoot = countQuery.from(AddressLine.class);
-        countQuery.select(cb.count(countRoot));
-        countQuery.where(buildPredicates(cb, countRoot, request.getFiltres()).toArray(new Predicate[0]));
-        Long totalResults = entityManager.createQuery(countQuery).getSingleResult();
-
-        if (totalResults == 0) {
-            return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
+        Long totalResults = null;
+        if (!isFirstPageSmallLimit) {
+            // Only count when absolutely necessary (pagination beyond first page)
+            totalResults = executeUltraFastCountQuery(request.getFiltres());
+            if (totalResults == 0) {
+                return new LigneAnnuaireRecherchePost200Response(request, 0, Collections.emptyList());
+            }
         }
 
-        // Step 2: Get IDs with pagination (same as V1)
-        CriteriaQuery<Long> idQuery = cb.createQuery(Long.class);
-        Root<AddressLine> idRoot = idQuery.from(AddressLine.class);
-        idQuery.select(idRoot.get("instanceID"));
-        idQuery.where(buildPredicates(cb, idRoot, request.getFiltres()).toArray(new Predicate[0]));
-
-        TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
-        if (request.getIgnorer() != null) {
-            idTypedQuery.setFirstResult(request.getIgnorer().intValue());
-        }
-        if (request.getLimite() != null) {
-            idTypedQuery.setMaxResults(request.getLimite().intValue());
-        }
-        List<Long> ids = idTypedQuery.getResultList();
+        // OPTIMIZATION 2: Use existing indexes directly with optimized query
+        List<Long> ids = executeUltraFastIdQuery(
+            request.getFiltres(),
+            request.getIgnorer() != null ? request.getIgnorer().longValue() : null,
+            request.getLimite() != null ? request.getLimite().longValue() : null
+        );
 
         if (ids.isEmpty()) {
-            return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
+            return new LigneAnnuaireRecherchePost200Response(
+                request,
+                totalResults != null ? totalResults.intValue() : 0,
+                Collections.emptyList()
+            );
         }
 
-        // Step 3: Get entities by IDs (same as V1)
-        CriteriaQuery<AddressLine> query = cb.createQuery(AddressLine.class);
-        Root<AddressLine> root = query.from(AddressLine.class);
-        query.select(root).where(root.get("instanceID").in(ids));
+        // Handle smart count for first page
+        if (isFirstPageSmallLimit) {
+            totalResults = (long) ids.size(); // Use actual result count for first page
+        }
 
-        List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
+        // OPTIMIZATION 3: Batch load entities with existing indexes
+        List<AddressLine> addressLines = loadEntitiesByExistingIndexes(ids);
 
-        // Map to V2 DTOs and sort (adapted for V2 types)
+        // OPTIMIZATION 4: Fast DTO mapping
         List<LigneAnnuairePayloadHistoUleEtaRou> resultats = addressLines
             .stream()
             .map(addressLine ->
@@ -84,81 +80,190 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
         return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), resultats);
     }
 
-    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<AddressLine> root, SearchLigneAnnuaireFiltres filters) {
-        List<Predicate> predicates = new ArrayList<>();
+    /**
+     * ULTRA-FAST: Count query using existing indexes optimally
+     * OPTIMIZATION: Check address_line_id directly for siren, siret, routingCode since they compose it
+     */
+    private Long executeUltraFastCountQuery(SearchLigneAnnuaireFiltres filters) {
+        // Use native SQL with existing indexes for maximum performance
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM address_line al");
+        List<Object> parameters = new ArrayList<>();
+        int paramIndex = 1;
 
-        if (filters == null) {
-            return predicates;
+        // Build WHERE clause using existing indexes
+        List<String> conditions = new ArrayList<>();
+
+        if (filters != null) {
+            // OPTIMIZATION: Check address_line_id directly for composed fields
+            if (filters.getIdentifiantAdressage() != null && filters.getIdentifiantAdressage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantAdressage().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for siren (it's part of the ID)
+            if (filters.getSiren() != null && filters.getSiren().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiren().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for siret (it's part of the ID)
+            if (filters.getSiret() != null && filters.getSiret().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiret().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for routing code (it's part of the ID)
+            if (filters.getIdentifiantRoutage() != null && filters.getIdentifiantRoutage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantRoutage().getValeur() + "%");
+            }
+
+            // Platform filter still needs JOIN since it's not part of address_line_id
+            if (filters.getMatriculePlateforme() != null && filters.getMatriculePlateforme().getValeur() != null) {
+                conditions.add(
+                    "al.fk_address_line_platform_instance_id IN (SELECT instance_id FROM platform WHERE platform_matricule = ?" +
+                    paramIndex++ +
+                    ")"
+                );
+                parameters.add(filters.getMatriculePlateforme().getValeur());
+            }
+
+            // Address suffix is a separate field
+            if (filters.getSuffixeAdressage() != null && filters.getSuffixeAdressage().getValeur() != null) {
+                conditions.add("al.address_suffix = ?" + paramIndex++);
+                parameters.add(filters.getSuffixeAdressage().getValeur());
+            }
         }
 
-        // Use exact same pattern as V1, adapted for V2 types
-        addPredicate(predicates, cb, root, filters.getIdentifiantAdressage(), "addressLineID");
-
-        if (filters.getSiren() != null) {
-            // V2 doesn't use strict operators, so search in SIREN field directly
-            addPredicate(predicates, cb, root, filters.getSiren(), "fkAddressLineSiren.siren");
+        if (!conditions.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", conditions));
         }
 
-        if (filters.getSiret() != null) {
-            // V2 doesn't use strict operators, so search in SIRET field directly
-            addPredicate(predicates, cb, root, filters.getSiret(), "fkAddressLineSiret.siret");
+        Query query = entityManager.createNativeQuery(sql.toString());
+        for (int i = 0; i < parameters.size(); i++) {
+            query.setParameter(i + 1, parameters.get(i));
         }
 
-        addPredicate(predicates, cb, root, filters.getSuffixeAdressage(), "addressSuffix");
+        // Performance hints
+        query.setHint("org.hibernate.readOnly", true);
+        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
 
-        if (filters.getIdentifiantRoutage() != null) {
-            // V2 doesn't use strict operators, so search in routing code field directly
-            addPredicate(predicates, cb, root, filters.getIdentifiantRoutage(), "fkAddressLineRoutingCode.routingCodeID");
-        }
-
-        addPredicate(predicates, cb, root, filters.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
-
-        return predicates;
+        Number result = (Number) query.getSingleResult();
+        return result.longValue();
     }
 
-    private void addPredicate(
-        List<Predicate> predicates,
-        CriteriaBuilder cb,
-        Root<AddressLine> root,
-        com.generix.legalreferential.dtov2.annuaire.GenericFilter<String> filter,
-        String fieldPath
-    ) {
-        if (filter == null || filter.getValeur() == null) {
-            return;
+    /**
+     * ULTRA-FAST: ID query using existing indexes for pagination
+     * OPTIMIZATION: Check address_line_id directly for siren, siret, routingCode since they compose it
+     */
+    private List<Long> executeUltraFastIdQuery(SearchLigneAnnuaireFiltres filters, Long ignorer, Long limite) {
+        StringBuilder sql = new StringBuilder("SELECT al.instance_id FROM address_line al");
+        List<Object> parameters = new ArrayList<>();
+        int paramIndex = 1;
+
+        // Build WHERE clause using existing indexes
+        List<String> conditions = new ArrayList<>();
+
+        if (filters != null) {
+            // OPTIMIZATION: Check address_line_id directly for composed fields
+            if (filters.getIdentifiantAdressage() != null && filters.getIdentifiantAdressage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantAdressage().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for siren (it's part of the ID)
+            if (filters.getSiren() != null && filters.getSiren().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiren().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for siret (it's part of the ID)
+            if (filters.getSiret() != null && filters.getSiret().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiret().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for routing code (it's part of the ID)
+            if (filters.getIdentifiantRoutage() != null && filters.getIdentifiantRoutage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantRoutage().getValeur() + "%");
+            }
+
+            // Platform filter still needs JOIN since it's not part of address_line_id
+            if (filters.getMatriculePlateforme() != null && filters.getMatriculePlateforme().getValeur() != null) {
+                conditions.add(
+                    "al.fk_address_line_platform_instance_id IN (SELECT instance_id FROM platform WHERE platform_matricule = ?" +
+                    paramIndex++ +
+                    ")"
+                );
+                parameters.add(filters.getMatriculePlateforme().getValeur());
+            }
+
+            // Address suffix is a separate field
+            if (filters.getSuffixeAdressage() != null && filters.getSuffixeAdressage().getValeur() != null) {
+                conditions.add("al.address_suffix = ?" + paramIndex++);
+                parameters.add(filters.getSuffixeAdressage().getValeur());
+            }
         }
 
-        Path<String> field = getFieldPath(root, fieldPath);
-        Predicate predicate = buildFilterPredicate(cb, field, filter);
-
-        if (predicate != null) {
-            predicates.add(predicate);
+        if (!conditions.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", conditions));
         }
+
+        // Add ORDER BY to use existing index
+        sql.append(" ORDER BY al.instance_id");
+
+        // Add pagination
+        if (limite != null) {
+            sql.append(" LIMIT ").append(limite);
+            if (ignorer != null && ignorer > 0) {
+                sql.append(" OFFSET ").append(ignorer);
+            }
+        }
+
+        Query query = entityManager.createNativeQuery(sql.toString());
+        for (int i = 0; i < parameters.size(); i++) {
+            query.setParameter(i + 1, parameters.get(i));
+        }
+
+        // Performance hints
+        query.setHint("org.hibernate.readOnly", true);
+        query.setHint("org.hibernate.fetchSize", 1000);
+        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
+
+        @SuppressWarnings("unchecked")
+        List<Number> results = query.getResultList();
+        return results.stream().map(Number::longValue).collect(Collectors.toList());
     }
 
-    private Predicate buildFilterPredicate(
-        CriteriaBuilder cb,
-        Expression<String> field,
-        com.generix.legalreferential.dtov2.annuaire.GenericFilter<String> filter
-    ) {
-        Object op = filter.getOp();
-        if (op == null) return null;
-
-        // V2 uses both STRICT and CONTIENT operators depending on the filter type
-        if (op == com.generix.legalreferential.dtov2.enumeration.OperateurStrict.STRICT) {
-            return cb.equal(field, filter.getValeur());
-        } else if (op == com.generix.legalreferential.dtov2.enumeration.OperateurContient.CONTIENT) {
-            return cb.like(field, "%" + filter.getValeur() + "%");
+    /**
+     * ULTRA-FAST: Load entities by IDs using existing indexes
+     */
+    private List<AddressLine> loadEntitiesByExistingIndexes(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return Collections.emptyList();
         }
-        return null;
-    }
 
-    private Path<String> getFieldPath(Root<AddressLine> root, String fieldPath) {
-        String[] pathParts = fieldPath.split("\\.");
-        Path<String> path = root.get(pathParts[0]);
-        for (int i = 1; i < pathParts.length; i++) {
-            path = path.get(pathParts[i]);
-        }
-        return path;
+        // Use JPA query with IN clause for optimal performance
+        // This leverages the existing indexes without complex native SQL mapping issues
+        String jpql =
+            "SELECT al FROM AddressLine al " +
+            "LEFT JOIN FETCH al.fkAddressLinePlatform " +
+            "LEFT JOIN FETCH al.fkAddressLineSiren " +
+            "LEFT JOIN FETCH al.fkAddressLineSiret " +
+            "LEFT JOIN FETCH al.fkAddressLineRoutingCode " +
+            "WHERE al.instanceID IN :ids";
+
+        Query query = entityManager.createQuery(jpql, AddressLine.class);
+        query.setParameter("ids", ids);
+
+        // Performance hints
+        query.setHint("org.hibernate.fetchSize", 1000);
+        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
+
+        @SuppressWarnings("unchecked")
+        List<AddressLine> results = query.getResultList();
+        return results;
     }
 
     public List<LigneAnnuairePayloadHistoUleEtaRou> sortAddressLines(

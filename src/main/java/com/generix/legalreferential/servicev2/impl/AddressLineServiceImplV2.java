@@ -61,7 +61,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
         ObjectMapper objectMapper,
         AddressLineMapper addressLineMapper,
         AnnuaireAddressLineMapperV2 annuaireAddressLineMapperV2,
-        ILigneAnnuaireRepositoryCustomV2 ligneAnnuaireRepositoryCustomImplV2,
+        ILigneAnnuaireRepositoryCustomV2 ligneAnnuaireRepositoryCustomV2,
         PlatformService platformService,
         SirenService sirenService,
         SiretService siretService,
@@ -72,7 +72,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
         this.objectMapper = objectMapper;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapperV2 = annuaireAddressLineMapperV2;
-        this.ligneAnnuaireRepositoryCustomV2 = ligneAnnuaireRepositoryCustomImplV2;
+        this.ligneAnnuaireRepositoryCustomV2 = ligneAnnuaireRepositoryCustomV2;
         this.platformService = platformService;
         this.sirenService = sirenService;
         this.siretService = siretService;
