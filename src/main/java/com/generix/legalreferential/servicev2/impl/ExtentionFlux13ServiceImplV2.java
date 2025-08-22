@@ -175,6 +175,10 @@ public class ExtentionFlux13ServiceImplV2 implements IExtentionFlux13ServiceV2 {
      */
     @Override
     public LignesAnnuaireEtCodesRoutageGet202Response actualisationAnnuaire(BatchImportContent batchImportContent, String sirenDemandeur) {
+        if (!CollectionUtils.isEmpty(Flux13AlertException.getAlerts())) {
+            throw new Flux13AlertException();
+        }
+
         extentionFlux13ValidatorService.validateAnnuaireActualisationRequestDTO(batchImportContent);
 
         if (!CollectionUtils.isEmpty(Flux13AlertException.getAlerts())) {

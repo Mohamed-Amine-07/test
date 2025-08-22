@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.errors;
 
+import com.generix.legalreferential.dtov2.response.FieldErrorV2;
 import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.error.ErrorConstants;
 import java.io.Serial;
@@ -16,7 +17,7 @@ public class Flux13AlertException extends AbstractThrowableProblem {
 
     private static final String FIELD_ERRORS_KEY = "fieldErrors";
 
-    private static final List<FieldErrorVM> ALERTS = new ArrayList<>();
+    private static final List<FieldErrorV2> ALERTS = new ArrayList<>();
 
     public Flux13AlertException() {
         super(
@@ -31,10 +32,10 @@ public class Flux13AlertException extends AbstractThrowableProblem {
     }
 
     public static void addAlert(String title, String field, String message) {
-        ALERTS.add(new FieldErrorVM(title, field, message));
+        ALERTS.add(new FieldErrorV2(title, field, message));
     }
 
-    public static void addAllAlerts(List<FieldErrorVM> alerts) {
+    public static void addAllAlerts(List<FieldErrorV2> alerts) {
         ALERTS.addAll(alerts);
     }
 
@@ -42,7 +43,7 @@ public class Flux13AlertException extends AbstractThrowableProblem {
         ALERTS.clear();
     }
 
-    public static List<FieldErrorVM> getAlerts() {
+    public static List<FieldErrorV2> getAlerts() {
         return ALERTS;
     }
 }
