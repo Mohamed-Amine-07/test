@@ -36,4 +36,7 @@ public class JacksonConfiguration {
     public JsonNullableModule jsonNullableModule() {
         return new JsonNullableModule();
     }
+
+    @Bean
+    public SafeEnumModule safeEnumModule() {return new SafeEnumModule();}
 }

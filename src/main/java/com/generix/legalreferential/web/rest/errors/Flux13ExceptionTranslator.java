@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.NativeWebRequest;
 
+import static com.generix.legalreferential.web.rest.AnnuaireResponseUtil.createHeaders;
+
 /**
  * Controller advice to translate specific Flux13ExceptionTranslator instances, often from invalid enum values.
  */
@@ -31,26 +33,14 @@ public class Flux13ExceptionTranslator {
             instance = ex.getInstance().toString();
         }
 
-        List<FieldErrorVM> alertsSnapshot = new ArrayList<>(Flux13AlertException.getAlerts());
+        List<FieldErrorV2> alertsSnapshot = new ArrayList<>(Flux13AlertException.getAlerts());
 
-        ErreurEtendue erreur = new ErreurEtendue(type, ex.getTitle(), status.value(), ex.getDetail(), instance,
-            FieldErrorV2.fromFieldErrorVMList(alertsSnapshot));
+        ErreurEtendue erreur = new ErreurEtendue(type, ex.getTitle(), status.value(), ex.getDetail(), instance,alertsSnapshot);
 
         Flux13AlertException.clearAlerts();
 
         HttpHeaders headers = createHeaders(request);
 
         return new ResponseEntity<>(erreur, headers, status);
-    }
-
-    /**
-     * Creates HTTP headers, including the Content-Language.
-     */
-    private HttpHeaders createHeaders(NativeWebRequest request) {
-        HttpHeaders headers = new HttpHeaders();
-        // Set Content-Language from Accept-Language, defaulting to "fr"
-        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)).orElse("fr");
-        headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
-        return headers;
     }
 }

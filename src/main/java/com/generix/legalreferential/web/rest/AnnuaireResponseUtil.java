@@ -4,6 +4,7 @@ import com.generix.legalreferential.web.rest.errors.ResponseStatusExceptionWithL
 import java.util.Optional;
 import org.springframework.http.*;
 import org.springframework.lang.Nullable;
+import org.springframework.web.context.request.NativeWebRequest;
 
 /**
  * Variante personnalisée de ResponseUtil qui ajoute le header Content-Language.
@@ -33,4 +34,18 @@ public final class AnnuaireResponseUtil {
         })
         .orElseThrow(() -> new ResponseStatusExceptionWithLanguage(HttpStatus.NOT_FOUND, acceptLanguage));
   }
+
+    /**
+     * Creates HTTP headers, including the Content-Language.
+     */
+    public static HttpHeaders createHeaders(NativeWebRequest request) {
+        HttpHeaders headers = new HttpHeaders();
+        // Set Content-Language from Accept-Language, defaulting to "fr"
+        headers.set(HttpHeaders.CONTENT_TYPE, "application/problem+json");
+        String language = Optional.ofNullable(request.getHeader(HttpHeaders.ACCEPT_LANGUAGE))
+            .filter(s -> !s.isBlank())
+            .orElse("fr");
+        headers.set(HttpHeaders.CONTENT_LANGUAGE, language);
+        return headers;
+    }
 }
