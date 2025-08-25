@@ -1,7 +1,8 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -30,7 +31,7 @@ public enum EtatAdministratifCodeRoutage {
     }
 
     @JsonCreator
-    public static EtatAdministratifCodeRoutage fromValue(String value) throws InvalidFormatException {
+    public static EtatAdministratifCodeRoutage fromValue(String value) {
         if (value == null) {
             return null;
         }
@@ -39,6 +40,6 @@ public enum EtatAdministratifCodeRoutage {
                 return b;
             }
         }
-        throw new InvalidFormatException(null, "Unexpected value '" + value + "'", value, EtatAdministratifCodeRoutage.class);
+        throw forEnum("EtatAdministratifCodeRoutage", value, "A, ACTIF, F");
     }
 }

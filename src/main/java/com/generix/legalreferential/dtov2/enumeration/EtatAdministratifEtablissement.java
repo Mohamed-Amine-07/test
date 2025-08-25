@@ -1,6 +1,9 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
+import com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException;
 
 /**
  * Correspond à l’état administratif de l'établissement (Actif; Fermé).
@@ -34,6 +37,6 @@ public enum EtatAdministratifEtablissement {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw forEnum("EtatAdministratifEtablissement", value, "A (Actif) et F (Fermé)");
     }
 }

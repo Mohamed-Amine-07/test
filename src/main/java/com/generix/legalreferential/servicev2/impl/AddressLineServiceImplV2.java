@@ -42,7 +42,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
     private final ObjectMapper objectMapper;
     private final AddressLineMapper addressLineMapper;
     private final AnnuaireAddressLineMapperV2 annuaireAddressLineMapperV2;
-    private final ILigneAnnuaireRepositoryCustomV2 LigneAnnuaireRepositoryCustomImplV2;
+    private final ILigneAnnuaireRepositoryCustomV2 ligneAnnuaireRepositoryCustomV2;
     private PlatformService platformService;
     private static final String DATE_PATTERN = "yyyy-MM-dd";
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DATE_PATTERN);
@@ -61,7 +61,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
         ObjectMapper objectMapper,
         AddressLineMapper addressLineMapper,
         AnnuaireAddressLineMapperV2 annuaireAddressLineMapperV2,
-        ILigneAnnuaireRepositoryCustomV2 ligneAnnuaireRepositoryCustomImplV2,
+        ILigneAnnuaireRepositoryCustomV2 ligneAnnuaireRepositoryCustomV2,
         PlatformService platformService,
         SirenService sirenService,
         SiretService siretService,
@@ -72,7 +72,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
         this.objectMapper = objectMapper;
         this.addressLineMapper = addressLineMapper;
         this.annuaireAddressLineMapperV2 = annuaireAddressLineMapperV2;
-        LigneAnnuaireRepositoryCustomImplV2 = ligneAnnuaireRepositoryCustomImplV2;
+        this.ligneAnnuaireRepositoryCustomV2 = ligneAnnuaireRepositoryCustomV2;
         this.platformService = platformService;
         this.sirenService = sirenService;
         this.siretService = siretService;
@@ -529,10 +529,16 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
 
     @Override
     public LigneAnnuaireRecherchePost200Response searchLigneAnnuaire(String acceptLanguage, SearchLigneAnnuaire request) {
+        log.debug("Request to searchLigneAnnuaire : {}", request);
         if (request == null) {
-            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "REQUEST_CANNOT_BE_NULL", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "Le corps de la requête de recherche ne peut pas être nul.",
+                ENTITY_NAME,
+                "INVALID_SEARCH_REQUEST",
+                Status.BAD_REQUEST
+            );
         }
-        return LigneAnnuaireRepositoryCustomImplV2.searchLigneAnnuaire(request);
+        return this.ligneAnnuaireRepositoryCustomV2.searchLigneAnnuaire(request);
     }
 
     public void validateRequestForAdresseLine(

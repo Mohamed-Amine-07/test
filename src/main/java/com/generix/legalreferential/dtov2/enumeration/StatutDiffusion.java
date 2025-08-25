@@ -1,14 +1,19 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Correspond au status de diffusion de la structure (Oui; Partiellement diffusible; Refus de prospection).
  */
 
-@Schema(name = "Diffusible", description = "Correspond au status de diffusion de la structure (Oui; Partiellement diffusible; Refus de prospection).", enumAsRef = true)
+@Schema(
+    name = "Diffusible",
+    description = "Correspond au status de diffusion de la structure (Oui; Partiellement diffusible; Refus de prospection).",
+    enumAsRef = true
+)
 public enum StatutDiffusion {
     O("O"),
 
@@ -33,12 +38,12 @@ public enum StatutDiffusion {
     }
 
     @JsonCreator
-    public static StatutDiffusion fromValue(String value) throws InvalidFormatException {
+    public static StatutDiffusion fromValue(String value) {
         for (StatutDiffusion b : StatutDiffusion.values()) {
             if (b.value.equals(value)) {
                 return b;
             }
         }
-        throw new InvalidFormatException(null,"Unexpected value '" , value , StatutDiffusion.class);
+        throw forEnum("StatutDiffusion", value, "O, P, M");
     }
 }

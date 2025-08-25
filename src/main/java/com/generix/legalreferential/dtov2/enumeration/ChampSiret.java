@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
 
@@ -9,67 +11,69 @@ import jakarta.annotation.Generated;
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-07-17T19:40:19.504025400+02:00[Europe/Paris]")
 public enum ChampSiret {
+    SIRET("siret"),
 
-  SIRET("siret"),
+    SIREN("siren"),
 
-  SIREN("siren"),
+    DENOMINATION("denomination"),
 
-  DENOMINATION("denomination"),
+    TYPEETABLISSEMENT("typeEtablissement"),
 
-  TYPEETABLISSEMENT("typeEtablissement"),
+    ADRESSE("adresse"),
 
-  ADRESSE("adresse"),
+    DIFFUSIBLE("diffusible"),
 
-  DIFFUSIBLE("diffusible"),
+    ETATADMINISTRATIF("etatAdministratif"),
 
-  ETATADMINISTRATIF("etatAdministratif"),
+    MOA("moa"),
 
-  MOA("moa"),
+    MOAUNIQUEMENT("moaUniquement"),
 
-  MOAUNIQUEMENT("moaUniquement"),
+    GESTIONSTATUTMISEENPAIEMENT("gestionStatutMiseEnPaiement"),
 
-  GESTIONSTATUTMISEENPAIEMENT("gestionStatutMiseEnPaiement"),
+    GESTIONENGAGEMENTJURIDIQUE("gestionEngagementJuridique"),
 
-  GESTIONENGAGEMENTJURIDIQUE("gestionEngagementJuridique"),
+    GESTIONENGAGEMENTJURIDIQUEOUSERVICE("gestionEngagementJuridiqueOuService"),
 
-  GESTIONENGAGEMENTJURIDIQUEOUSERVICE("gestionEngagementJuridiqueOuService"),
+    GESTIONCODESERVICE("gestionCodeService"),
 
-  GESTIONCODESERVICE("gestionCodeService"),
+    DATEDEFINITION("dateDefinition"),
 
-  DATEDEFINITION("dateDefinition"),
+    DATEDEBUTEFFET("dateDebutEffet"),
 
-  DATEDEBUTEFFET("dateDebutEffet"),
+    MASQUE("masque"),
 
-  MASQUE("masque"),
+    IDINSTANCE("idInstance"),
 
-  IDINSTANCE("idInstance"),
+    CREEPAR("creePar");
 
-  CREEPAR("creePar");
+    private String value;
 
-  private String value;
-
-  ChampSiret(String value) {
-    this.value = value;
-  }
-
-  @JsonValue
-  public String getValue() {
-    return value;
-  }
-
-  @Override
-  public String toString() {
-    return String.valueOf(value);
-  }
-
-  @JsonCreator
-  public static ChampSiret fromValue(String value) {
-    for (ChampSiret b : ChampSiret.values()) {
-      if (b.value.equals(value)) {
-        return b;
-      }
+    ChampSiret(String value) {
+        this.value = value;
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
-  }
-}
 
+    @JsonValue
+    public String getValue() {
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static ChampSiret fromValue(String value) {
+        for (ChampSiret b : ChampSiret.values()) {
+            if (b.value.equals(value)) {
+                return b;
+            }
+        }
+        throw forEnum(
+            "ChampSiret",
+            value,
+            "SIRET, SIREN, DENOMINATION, TYPEETABLISSEMENT, ADRESSE, DIFFUSIBLE, ETATADMINISTRATIF, MOA, MOAUNIQUEMENT, GESTIONSTATUTMISEENPAIEMENT, GESTIONENGAGEMENTJURIDIQUE, GESTIONENGAGEMENTJURIDIQUEOUSERVICE, GESTIONCODESERVICE, DATEDEFINITION, DATEDEBUTEFFET, MASQUE, IDINSTANCE, CREEPAR"
+        );
+    }
+}

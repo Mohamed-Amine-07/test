@@ -1,5 +1,8 @@
 package com.generix.legalreferential.servicev2.impl;
 
+import static com.generix.legalreferential.shared.Constants.DEFAULT_IGNORER;
+import static com.generix.legalreferential.shared.Constants.DEFAULT_LIMITE;
+
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.dtov2.annuaire.UniteLegalePayloadHisto;
 import com.generix.legalreferential.dtov2.enumeration.ChampSiren;
@@ -9,6 +12,7 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.ISirenServiceV2;
 import com.generix.legalreferential.servicev2.mapper.AnnuaireSirenMapperV2;
 import com.generix.legalreferential.servicev2.specification.SirenSpecificationV2;
+import com.generix.legalreferential.shared.Constants;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -99,8 +103,8 @@ public class SirenServiceImplV2 implements ISirenServiceV2 {
     }
 
     protected Page<Siren> findSiren(SearchSiren searchSiren) {
-        int offset = searchSiren.getIgnorer() != null ? searchSiren.getIgnorer().intValue() : 0;
-        int size = searchSiren.getLimite() != null && searchSiren.getLimite() > 0 ? searchSiren.getLimite().intValue() : Integer.MAX_VALUE;
+        int offset = searchSiren.getIgnorer() != null ? searchSiren.getIgnorer().intValue() : DEFAULT_IGNORER;
+        int size = searchSiren.getLimite() != null && searchSiren.getLimite() > 0 ? searchSiren.getLimite().intValue() : DEFAULT_LIMITE;
 
         int page = size == 0 ? 0 : offset / size;
 

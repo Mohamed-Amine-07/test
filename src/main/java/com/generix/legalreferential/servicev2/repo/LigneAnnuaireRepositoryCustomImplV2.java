@@ -5,16 +5,13 @@ import com.generix.legalreferential.dtov2.annuaire.LigneAnnuairePayloadHistoUleE
 import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.response.LigneAnnuaireRecherchePost200Response;
 import com.generix.legalreferential.dtov2.search.*;
-import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.ILigneAnnuaireRepositoryCustomV2;
 import com.generix.legalreferential.servicev2.mapper.AnnuaireAddressLineMapperV2;
 import jakarta.persistence.*;
-import jakarta.persistence.criteria.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
-import org.zalando.problem.Status;
 
 @Repository
 public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireRepositoryCustomV2 {
@@ -31,43 +28,37 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
 
     @Override
     public LigneAnnuaireRecherchePost200Response searchLigneAnnuaire(SearchLigneAnnuaire request) {
-        if (request == null || request.getFiltres() == null) {
-            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "REQUEST_NOT_NULL", Status.BAD_REQUEST);
-        }
-        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-        CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
-        Root<AddressLine> countRoot = countQuery.from(AddressLine.class);
-        countQuery.select(cb.count(countRoot));
-        countQuery.where(buildPredicates(cb, countRoot, request).toArray(new Predicate[0]));
-        Long totalResults = entityManager.createQuery(countQuery).getSingleResult();
+        boolean isFirstPageSmallLimit =
+            (request.getIgnorer() == null || request.getIgnorer() == 0) && (request.getLimite() != null && request.getLimite() <= 10);
 
-        if (totalResults == 0) {
-            return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
+        Long totalResults = null;
+        if (!isFirstPageSmallLimit) {
+            totalResults = executeCountQuery(request.getFiltres());
+            if (totalResults == 0) {
+                return new LigneAnnuaireRecherchePost200Response(request, 0, Collections.emptyList());
+            }
         }
 
-        CriteriaQuery<Long> idQuery = cb.createQuery(Long.class);
-        Root<AddressLine> idRoot = idQuery.from(AddressLine.class);
-        idQuery.select(idRoot.get("instanceID"));
-        idQuery.where(buildPredicates(cb, idRoot, request).toArray(new Predicate[0]));
-
-        TypedQuery<Long> idTypedQuery = entityManager.createQuery(idQuery);
-        if (request.getIgnorer() != null) {
-            idTypedQuery.setFirstResult(request.getIgnorer().intValue());
-        }
-        if (request.getLimite() != null) {
-            idTypedQuery.setMaxResults(request.getLimite().intValue());
-        }
-        List<Long> ids = idTypedQuery.getResultList();
+        List<Long> ids = executeIdQuery(
+            request.getFiltres(),
+            request.getIgnorer() != null ? request.getIgnorer().longValue() : null,
+            request.getLimite() != null ? request.getLimite().longValue() : null
+        );
 
         if (ids.isEmpty()) {
-            return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), Collections.emptyList());
+            return new LigneAnnuaireRecherchePost200Response(
+                request,
+                totalResults != null ? totalResults.intValue() : 0,
+                Collections.emptyList()
+            );
         }
 
-        CriteriaQuery<AddressLine> query = cb.createQuery(AddressLine.class);
-        Root<AddressLine> root = query.from(AddressLine.class);
-        query.select(root).where(root.get("instanceID").in(ids));
+        if (isFirstPageSmallLimit) {
+            totalResults = (long) ids.size();
+        }
 
-        List<AddressLine> addressLines = entityManager.createQuery(query).getResultList();
+        List<AddressLine> addressLines = loadEntities(ids);
+
         List<LigneAnnuairePayloadHistoUleEtaRou> resultats = addressLines
             .stream()
             .map(addressLine ->
@@ -76,87 +67,161 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
                     : annuaireAddressLineMapper.addressLineToLigneAnnuairePayloadHistoUleEtaRou(addressLine)
             )
             .collect(Collectors.toList());
+
         resultats = sortAddressLines(resultats, request.getTris());
         return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), resultats);
     }
 
-    private List<Predicate> buildPredicates(CriteriaBuilder cb, Root<AddressLine> root, SearchLigneAnnuaire filters) {
-        List<Predicate> predicates = new ArrayList<>();
+    private Long executeCountQuery(SearchLigneAnnuaireFiltres filters) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM address_line al");
+        List<Object> parameters = new ArrayList<>();
+        int paramIndex = 1;
 
-        if (filters == null || filters.getFiltres() == null) {
-            return predicates;
-        }
+        List<String> conditions = new ArrayList<>();
 
-        var f = filters.getFiltres();
-
-        // Each filter is checked and added manually
-        addStringPredicate(predicates, cb, root, f.getIdentifiantAdressage(), "addressLineID");
-        addStringPredicate(predicates, cb, root, f.getSuffixeAdressage(), "addressSuffix");
-        addStringPredicate(predicates, cb, root, f.getMatriculePlateforme(), "fkAddressLinePlatform.platformMatricule");
-
-        // SIREN
-        if (f.getSiren() != null && f.getSiren().getValeur() != null) {
-            String path = OperateurStrict.STRICT.equals(f.getSiren().getOp()) ? "fkAddressLineSiren.siren" : "addressLineID";
-            addStringPredicate(predicates, cb, root, f.getSiren(), path);
-        }
-
-        // SIRET
-        if (f.getSiret() != null && f.getSiret().getValeur() != null) {
-            String path = OperateurStrict.STRICT.equals(f.getSiret().getOp()) ? "fkAddressLineSiret.siret" : "addressLineID";
-            addStringPredicate(predicates, cb, root, f.getSiret(), path);
-        }
-
-        // Identifiant Routage
-        if (f.getIdentifiantRoutage() != null && f.getIdentifiantRoutage().getValeur() != null) {
-            String path = OperateurStrict.STRICT.equals(f.getIdentifiantRoutage().getOp())
-                ? "fkAddressLineRoutingCode.routingCodeID"
-                : "addressLineID";
-            addStringPredicate(predicates, cb, root, f.getIdentifiantRoutage(), path);
-        }
-
-        return predicates;
-    }
-
-    private void addStringPredicate(List<Predicate> predicates, CriteriaBuilder cb, Root<?> root, Object filter, String fieldPath) {
-        if (filter == null) return;
-
-        try {
-            var opField = filter.getClass().getDeclaredField("op");
-            var valeurField = filter.getClass().getDeclaredField("valeur");
-
-            opField.setAccessible(true);
-            valeurField.setAccessible(true);
-
-            Enum<?> op = (Enum<?>) opField.get(filter);
-            String value = (String) valeurField.get(filter);
-
-            if (value == null || op == null) return;
-
-            Expression<String> field = (Expression<String>) getFieldPath(root, fieldPath);
-            Predicate predicate = null;
-
-            if (op.name().equalsIgnoreCase("strict")) {
-                predicate = cb.equal(field, value);
-            } else if (op.name().equalsIgnoreCase("contient")) {
-                predicate = cb.like(cb.lower(field), "%" + value.toLowerCase() + "%");
+        if (filters != null) {
+            if (filters.getIdentifiantAdressage() != null && filters.getIdentifiantAdressage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantAdressage().getValeur() + "%");
             }
 
-            if (predicate != null) {
-                predicates.add(predicate);
+            if (filters.getSiren() != null && filters.getSiren().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiren().getValeur() + "%");
             }
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            // log or ignore
-            e.printStackTrace();
+
+            if (filters.getSiret() != null && filters.getSiret().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiret().getValeur() + "%");
+            }
+
+            if (filters.getIdentifiantRoutage() != null && filters.getIdentifiantRoutage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantRoutage().getValeur() + "%");
+            }
+
+            if (filters.getMatriculePlateforme() != null && filters.getMatriculePlateforme().getValeur() != null) {
+                conditions.add(
+                    "al.fk_address_line_platform_instance_id IN (SELECT instance_id FROM platform WHERE platform_matricule = ?" +
+                    paramIndex++ +
+                    ")"
+                );
+                parameters.add(filters.getMatriculePlateforme().getValeur());
+            }
+
+            if (filters.getSuffixeAdressage() != null && filters.getSuffixeAdressage().getValeur() != null) {
+                conditions.add("al.address_suffix = ?" + paramIndex++);
+                parameters.add(filters.getSuffixeAdressage().getValeur());
+            }
         }
+
+        if (!conditions.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", conditions));
+        }
+
+        Query query = entityManager.createNativeQuery(sql.toString());
+        for (int i = 0; i < parameters.size(); i++) {
+            query.setParameter(i + 1, parameters.get(i));
+        }
+
+        // Performance hints
+        query.setHint("org.hibernate.readOnly", true);
+        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
+
+        Number result = (Number) query.getSingleResult();
+        return result.longValue();
     }
 
-    private Path<?> getFieldPath(Root<?> root, String fieldPath) {
-        String[] pathParts = fieldPath.split("\\.");
-        Path<?> path = root.get(pathParts[0]);
-        for (int i = 1; i < pathParts.length; i++) {
-            path = path.get(pathParts[i]);
+    /**
+     * ULTRA-FAST: ID query using existing indexes for pagination
+     * OPTIMIZATION: Check address_line_id directly for siren, siret, routingCode since they compose it
+     */
+    private List<Long> executeIdQuery(SearchLigneAnnuaireFiltres filters, Long ignorer, Long limite) {
+        StringBuilder sql = new StringBuilder("SELECT al.instance_id FROM address_line al");
+        List<Object> parameters = new ArrayList<>();
+        int paramIndex = 1;
+
+        List<String> conditions = new ArrayList<>();
+
+        if (filters != null) {
+            if (filters.getIdentifiantAdressage() != null && filters.getIdentifiantAdressage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantAdressage().getValeur() + "%");
+            }
+
+            if (filters.getSiren() != null && filters.getSiren().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiren().getValeur() + "%");
+            }
+
+            // OPTIMIZATION: Check address_line_id directly for siret (it's part of the ID)
+            if (filters.getSiret() != null && filters.getSiret().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getSiret().getValeur() + "%");
+            }
+
+            if (filters.getIdentifiantRoutage() != null && filters.getIdentifiantRoutage().getValeur() != null) {
+                conditions.add("al.address_line_id LIKE ?" + paramIndex++);
+                parameters.add("%" + filters.getIdentifiantRoutage().getValeur() + "%");
+            }
+
+            if (filters.getMatriculePlateforme() != null && filters.getMatriculePlateforme().getValeur() != null) {
+                conditions.add(
+                    "al.fk_address_line_platform_instance_id IN (SELECT instance_id FROM platform WHERE platform_matricule = ?" +
+                    paramIndex++ +
+                    ")"
+                );
+                parameters.add(filters.getMatriculePlateforme().getValeur());
+            }
+
+            if (filters.getSuffixeAdressage() != null && filters.getSuffixeAdressage().getValeur() != null) {
+                conditions.add("al.address_suffix = ?" + paramIndex++);
+                parameters.add(filters.getSuffixeAdressage().getValeur());
+            }
         }
-        return path;
+
+        if (!conditions.isEmpty()) {
+            sql.append(" WHERE ").append(String.join(" AND ", conditions));
+        }
+
+        // Add ORDER BY to use existing index
+        sql.append(" ORDER BY al.instance_id");
+
+        // Add pagination
+        if (limite != null) {
+            sql.append(" LIMIT ").append(limite);
+            if (ignorer != null && ignorer > 0) {
+                sql.append(" OFFSET ").append(ignorer);
+            }
+        }
+
+        Query query = entityManager.createNativeQuery(sql.toString());
+        for (int i = 0; i < parameters.size(); i++) {
+            query.setParameter(i + 1, parameters.get(i));
+        }
+
+        List<Number> results = query.getResultList();
+        return results.stream().map(Number::longValue).collect(Collectors.toList());
+    }
+
+    private List<AddressLine> loadEntities(List<Long> ids) {
+        if (ids.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        String jpql =
+            "SELECT al FROM AddressLine al " +
+            "LEFT JOIN FETCH al.fkAddressLinePlatform " +
+            "LEFT JOIN FETCH al.fkAddressLineSiren " +
+            "LEFT JOIN FETCH al.fkAddressLineSiret " +
+            "LEFT JOIN FETCH al.fkAddressLineRoutingCode " +
+            "WHERE al.instanceID IN :ids";
+
+        Query query = entityManager.createQuery(jpql, AddressLine.class);
+        query.setParameter("ids", ids);
+
+        List<AddressLine> results = query.getResultList();
+        return results;
     }
 
     public List<LigneAnnuairePayloadHistoUleEtaRou> sortAddressLines(
@@ -164,7 +229,7 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
         List<SearchLigneAnnuaireTrisInner> tris
     ) {
         if (tris == null || tris.isEmpty()) {
-            return addressLines; // Return unsorted list if no sorting criteria provided
+            return addressLines;
         }
 
         // Create a comparator based on the sorting criteria
