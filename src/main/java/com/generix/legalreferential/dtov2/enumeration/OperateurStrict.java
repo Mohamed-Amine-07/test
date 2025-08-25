@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
 
 /**
@@ -32,6 +34,6 @@ public enum OperateurStrict {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw forEnum("OperateurStrict", value, "strict");
     }
 }

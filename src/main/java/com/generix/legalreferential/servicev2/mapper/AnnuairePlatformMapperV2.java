@@ -12,12 +12,7 @@ public class AnnuairePlatformMapperV2 {
     public LigneAnnuairePayloadHistoUleEtaRouPlateforme mapPlatformToLigneAnnuairePayloadHistoUleEtaRouPlateforme(Platform platform) {
         if (platform == null) return null;
         LigneAnnuairePayloadHistoUleEtaRouPlateforme dto = new LigneAnnuairePayloadHistoUleEtaRouPlateforme();
-
-        try {
-            dto.setTypePlateforme(TypePlateforme.fromValue(platform.getPlatformType()));
-        } catch (InvalidFormatException e) {
-            throw new RuntimeException(e);
-        }
+        dto.setTypePlateforme(TypePlateforme.fromValue(platform.getPlatformType()));
         dto.setMatriculePlateforme(platform.getPlatformMatricule());
         dto.setRaisonSocialePlateforme(platform.getPlatformCompanyName());
         dto.setNomCommercialPlateforme(platform.getPlatformCommercialName());

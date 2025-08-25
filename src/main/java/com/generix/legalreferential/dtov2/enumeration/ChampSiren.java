@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
 
@@ -9,51 +11,53 @@ import jakarta.annotation.Generated;
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-07-17T19:40:19.504025400+02:00[Europe/Paris]")
 public enum ChampSiren {
+    SIREN("siren"),
 
-  SIREN("siren"),
+    RAISONSOCIALE("raisonSociale"),
 
-  RAISONSOCIALE("raisonSociale"),
+    TYPEENTITE("typeEntite"),
 
-  TYPEENTITE("typeEntite"),
+    DIFFUSIBLE("diffusible"),
 
-  DIFFUSIBLE("diffusible"),
+    ETATADMINISTRATIF("etatAdministratif"),
 
-  ETATADMINISTRATIF("etatAdministratif"),
+    DATEDEFINITION("dateDefinition"),
 
-  DATEDEFINITION("dateDefinition"),
+    DATEDEBUTEFFET("dateDebutEffet"),
 
-  DATEDEBUTEFFET("dateDebutEffet"),
+    MASQUE("masque"),
 
-  MASQUE("masque"),
+    IDINSTANCE("idInstance"),
 
-  IDINSTANCE("idInstance"),
+    CREEPAR("creePar");
 
-  CREEPAR("creePar");
+    private String value;
 
-  private String value;
-
-  ChampSiren(String value) {
-    this.value = value;
-  }
-
-  @JsonValue
-  public String getValue() {
-    return value;
-  }
-
-  @Override
-  public String toString() {
-    return String.valueOf(value);
-  }
-
-  @JsonCreator
-  public static ChampSiren fromValue(String value) {
-    for (ChampSiren b : ChampSiren.values()) {
-      if (b.value.equals(value)) {
-        return b;
-      }
+    ChampSiren(String value) {
+        this.value = value;
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
-  }
-}
 
+    @JsonValue
+    public String getValue() {
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static ChampSiren fromValue(String value) {
+        for (ChampSiren b : ChampSiren.values()) {
+            if (b.value.equals(value)) {
+                return b;
+            }
+        }
+        throw forEnum(
+            "ChampSiren",
+            value,
+            "SIREN, RAISONSOCIALE, TYPEENTITE, DIFFUSIBLE, ETATADMINISTRATIF, DATEDEFINITION, DATEDEBUTEFFET, MASQUE, IDINSTANCE, CREEPAR"
+        );
+    }
+}

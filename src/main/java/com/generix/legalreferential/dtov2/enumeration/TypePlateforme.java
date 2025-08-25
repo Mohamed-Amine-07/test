@@ -1,7 +1,8 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 /**
  * Correspond au type de la plateforme de réception (PPF, PDP, AP(Autre Plateforme), NA(Non Adressable)).
@@ -35,12 +36,12 @@ public enum TypePlateforme {
     }
 
     @JsonCreator
-    public static TypePlateforme fromValue(String value) throws InvalidFormatException {
+    public static TypePlateforme fromValue(String value) {
         for (TypePlateforme b : TypePlateforme.values()) {
             if (b.value.equals(value)) {
                 return b;
             }
         }
-        throw new InvalidFormatException(null, "Unexpected value '", value, TypePlateforme.class);
+        throw forEnum("TypePlateforme", value, "PDP, PPF, AP, NA, CPRO");
     }
 }

@@ -1,7 +1,8 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+
 import com.fasterxml.jackson.annotation.*;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -9,7 +10,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "Motif", enumAsRef = true)
 public enum Motif {
-
     C("C"),
     P("P"),
     S("S");
@@ -31,7 +31,7 @@ public enum Motif {
     }
 
     @JsonCreator
-    public static Motif fromValue(String value) throws InvalidFormatException {
+    public static Motif fromValue(String value) {
         if (value == null) {
             return null;
         }
@@ -40,6 +40,6 @@ public enum Motif {
                 return b;
             }
         }
-        throw new InvalidFormatException(null,"Unexpected value '", value,Motif.class);
+        throw forEnum("Motif", value, "C, P, S");
     }
 }
