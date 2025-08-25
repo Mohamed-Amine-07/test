@@ -28,23 +28,18 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
 
     @Override
     public LigneAnnuaireRecherchePost200Response searchLigneAnnuaire(SearchLigneAnnuaire request) {
-        // ULTRA-FAST VERSION: Leverage existing indexes and smart query optimization
-
-        // OPTIMIZATION 1: Skip count for first page with small limit (most common case)
         boolean isFirstPageSmallLimit =
             (request.getIgnorer() == null || request.getIgnorer() == 0) && (request.getLimite() != null && request.getLimite() <= 10);
 
         Long totalResults = null;
         if (!isFirstPageSmallLimit) {
-            // Only count when absolutely necessary (pagination beyond first page)
-            totalResults = executeUltraFastCountQuery(request.getFiltres());
+            totalResults = executeCountQuery(request.getFiltres());
             if (totalResults == 0) {
                 return new LigneAnnuaireRecherchePost200Response(request, 0, Collections.emptyList());
             }
         }
 
-        // OPTIMIZATION 2: Use existing indexes directly with optimized query
-        List<Long> ids = executeUltraFastIdQuery(
+        List<Long> ids = executeIdQuery(
             request.getFiltres(),
             request.getIgnorer() != null ? request.getIgnorer().longValue() : null,
             request.getLimite() != null ? request.getLimite().longValue() : null
@@ -58,15 +53,12 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
             );
         }
 
-        // Handle smart count for first page
         if (isFirstPageSmallLimit) {
-            totalResults = (long) ids.size(); // Use actual result count for first page
+            totalResults = (long) ids.size();
         }
 
-        // OPTIMIZATION 3: Batch load entities with existing indexes
-        List<AddressLine> addressLines = loadEntitiesByExistingIndexes(ids);
+        List<AddressLine> addressLines = loadEntities(ids);
 
-        // OPTIMIZATION 4: Fast DTO mapping
         List<LigneAnnuairePayloadHistoUleEtaRou> resultats = addressLines
             .stream()
             .map(addressLine ->
@@ -80,45 +72,34 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
         return new LigneAnnuaireRecherchePost200Response(request, totalResults.intValue(), resultats);
     }
 
-    /**
-     * ULTRA-FAST: Count query using existing indexes optimally
-     * OPTIMIZATION: Check address_line_id directly for siren, siret, routingCode since they compose it
-     */
-    private Long executeUltraFastCountQuery(SearchLigneAnnuaireFiltres filters) {
-        // Use native SQL with existing indexes for maximum performance
+    private Long executeCountQuery(SearchLigneAnnuaireFiltres filters) {
         StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM address_line al");
         List<Object> parameters = new ArrayList<>();
         int paramIndex = 1;
 
-        // Build WHERE clause using existing indexes
         List<String> conditions = new ArrayList<>();
 
         if (filters != null) {
-            // OPTIMIZATION: Check address_line_id directly for composed fields
             if (filters.getIdentifiantAdressage() != null && filters.getIdentifiantAdressage().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getIdentifiantAdressage().getValeur() + "%");
             }
 
-            // OPTIMIZATION: Check address_line_id directly for siren (it's part of the ID)
             if (filters.getSiren() != null && filters.getSiren().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getSiren().getValeur() + "%");
             }
 
-            // OPTIMIZATION: Check address_line_id directly for siret (it's part of the ID)
             if (filters.getSiret() != null && filters.getSiret().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getSiret().getValeur() + "%");
             }
 
-            // OPTIMIZATION: Check address_line_id directly for routing code (it's part of the ID)
             if (filters.getIdentifiantRoutage() != null && filters.getIdentifiantRoutage().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getIdentifiantRoutage().getValeur() + "%");
             }
 
-            // Platform filter still needs JOIN since it's not part of address_line_id
             if (filters.getMatriculePlateforme() != null && filters.getMatriculePlateforme().getValeur() != null) {
                 conditions.add(
                     "al.fk_address_line_platform_instance_id IN (SELECT instance_id FROM platform WHERE platform_matricule = ?" +
@@ -128,7 +109,6 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
                 parameters.add(filters.getMatriculePlateforme().getValeur());
             }
 
-            // Address suffix is a separate field
             if (filters.getSuffixeAdressage() != null && filters.getSuffixeAdressage().getValeur() != null) {
                 conditions.add("al.address_suffix = ?" + paramIndex++);
                 parameters.add(filters.getSuffixeAdressage().getValeur());
@@ -156,22 +136,19 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
      * ULTRA-FAST: ID query using existing indexes for pagination
      * OPTIMIZATION: Check address_line_id directly for siren, siret, routingCode since they compose it
      */
-    private List<Long> executeUltraFastIdQuery(SearchLigneAnnuaireFiltres filters, Long ignorer, Long limite) {
+    private List<Long> executeIdQuery(SearchLigneAnnuaireFiltres filters, Long ignorer, Long limite) {
         StringBuilder sql = new StringBuilder("SELECT al.instance_id FROM address_line al");
         List<Object> parameters = new ArrayList<>();
         int paramIndex = 1;
 
-        // Build WHERE clause using existing indexes
         List<String> conditions = new ArrayList<>();
 
         if (filters != null) {
-            // OPTIMIZATION: Check address_line_id directly for composed fields
             if (filters.getIdentifiantAdressage() != null && filters.getIdentifiantAdressage().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getIdentifiantAdressage().getValeur() + "%");
             }
 
-            // OPTIMIZATION: Check address_line_id directly for siren (it's part of the ID)
             if (filters.getSiren() != null && filters.getSiren().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getSiren().getValeur() + "%");
@@ -183,13 +160,11 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
                 parameters.add("%" + filters.getSiret().getValeur() + "%");
             }
 
-            // OPTIMIZATION: Check address_line_id directly for routing code (it's part of the ID)
             if (filters.getIdentifiantRoutage() != null && filters.getIdentifiantRoutage().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getIdentifiantRoutage().getValeur() + "%");
             }
 
-            // Platform filter still needs JOIN since it's not part of address_line_id
             if (filters.getMatriculePlateforme() != null && filters.getMatriculePlateforme().getValeur() != null) {
                 conditions.add(
                     "al.fk_address_line_platform_instance_id IN (SELECT instance_id FROM platform WHERE platform_matricule = ?" +
@@ -199,7 +174,6 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
                 parameters.add(filters.getMatriculePlateforme().getValeur());
             }
 
-            // Address suffix is a separate field
             if (filters.getSuffixeAdressage() != null && filters.getSuffixeAdressage().getValeur() != null) {
                 conditions.add("al.address_suffix = ?" + paramIndex++);
                 parameters.add(filters.getSuffixeAdressage().getValeur());
@@ -226,26 +200,15 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
             query.setParameter(i + 1, parameters.get(i));
         }
 
-        // Performance hints
-        query.setHint("org.hibernate.readOnly", true);
-        query.setHint("org.hibernate.fetchSize", 1000);
-        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
-
-        @SuppressWarnings("unchecked")
         List<Number> results = query.getResultList();
         return results.stream().map(Number::longValue).collect(Collectors.toList());
     }
 
-    /**
-     * ULTRA-FAST: Load entities by IDs using existing indexes
-     */
-    private List<AddressLine> loadEntitiesByExistingIndexes(List<Long> ids) {
+    private List<AddressLine> loadEntities(List<Long> ids) {
         if (ids.isEmpty()) {
             return Collections.emptyList();
         }
 
-        // Use JPA query with IN clause for optimal performance
-        // This leverages the existing indexes without complex native SQL mapping issues
         String jpql =
             "SELECT al FROM AddressLine al " +
             "LEFT JOIN FETCH al.fkAddressLinePlatform " +
@@ -257,11 +220,6 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
         Query query = entityManager.createQuery(jpql, AddressLine.class);
         query.setParameter("ids", ids);
 
-        // Performance hints
-        query.setHint("org.hibernate.fetchSize", 1000);
-        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
-
-        @SuppressWarnings("unchecked")
         List<AddressLine> results = query.getResultList();
         return results;
     }
@@ -271,7 +229,7 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
         List<SearchLigneAnnuaireTrisInner> tris
     ) {
         if (tris == null || tris.isEmpty()) {
-            return addressLines; // Return unsorted list if no sorting criteria provided
+            return addressLines;
         }
 
         // Create a comparator based on the sorting criteria
