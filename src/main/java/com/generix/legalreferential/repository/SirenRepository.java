@@ -59,4 +59,10 @@ public interface SirenRepository extends JpaRepository<Siren, Long>, JpaSpecific
 
     @Query("SELECT s FROM Siren s WHERE s.siren = :siren and s.status = 'A' ORDER BY s.instanceID DESC")
     List<Siren> findLatestActiveSiren(@Param("siren") String siren);
+
+    /**
+     * Check if a SIREN number exists with a different instance ID
+     */
+    @Query("SELECT CASE WHEN EXISTS (SELECT 1 FROM Siren s WHERE s.siren = :siren AND s.instanceID != :instanceId) THEN true ELSE false END")
+    boolean existsBySirenAndInstanceIdNot(@Param("siren") String siren, @Param("instanceId") Long instanceId);
 }
