@@ -460,7 +460,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         List<String> inclure
     ) {
         return Optional.ofNullable(
-            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, dateObservation)
+            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, dateObservation.atTime(23, 59, 59))
                 .map(routingCode ->
                     this.annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(
                             routingCode,

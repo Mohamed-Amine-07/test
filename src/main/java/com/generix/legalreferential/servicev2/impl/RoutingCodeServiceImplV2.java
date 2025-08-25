@@ -275,7 +275,7 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
     ) {
         LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         return Optional.ofNullable(
-            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, localDate)
+        this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, localDate.atTime(23, 59, 59))
                 .map(routingCode ->
                     this.annuaireRoutingCodeMapperV2.mapRoutingCodeToCodeRoutagePayloadHistoUleEta(routingCode, champs, inclure)
                 )

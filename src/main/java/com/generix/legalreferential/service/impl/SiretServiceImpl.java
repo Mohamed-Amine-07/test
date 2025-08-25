@@ -181,7 +181,7 @@ public class SiretServiceImpl implements SiretService {
     ) {
         this.log.debug("Request to get Siret by codeInsee : {}, {}, [{}], [{}]", codeInsee, dateObservation, champs, inclure);
         return Optional.of(
-            this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation)
+            this.siretRepository.findByCodeInseeAndEnvigueur(codeInsee, dateObservation.atTime(23, 59, 59))
                 .map(el -> {
                     if (champs != null && !champs.isEmpty()) {
                         return this.annuaireSiretMapper.siretToAnnuaireSiretDTO(el, champs, inclure);

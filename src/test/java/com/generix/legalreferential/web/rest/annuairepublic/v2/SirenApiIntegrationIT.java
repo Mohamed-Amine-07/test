@@ -2,7 +2,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v2;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -12,10 +11,11 @@ import com.fasterxml.jackson.databind.*;
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.*;
-import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.repository.*;
 import jakarta.transaction.Transactional;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.*;
@@ -102,7 +102,7 @@ class SirenApiIntegrationIT {
   void sirenCodeInseesirenGet_OK_ShouldReturnCorrectFields() throws Exception {
     mockMvc.perform(get("/ppf/annuaire-public/v2/siren/code-insee:{siren}", siren.getSiren())
             .header("Accept-Language", "fr")
-            .param("dateObservation", "2025-07-25")
+            .param("dateObservation", DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(siren.getCreatedDate()))
             .param("champs", "siren", "raisonSociale", "typeEntite", "etatAdministratif", "diffusible"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.siren").value("123456789"))

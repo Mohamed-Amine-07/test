@@ -77,7 +77,7 @@ public class SirenServiceImplV2 implements ISirenServiceV2 {
         log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
         LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         return Optional.of(
-            this.sirenRepository.findByCodeInseeAndEnvigueur(siren, localDate)
+            this.sirenRepository.findByCodeInseeAndEnvigueur(siren, localDate.atTime(23, 59, 59))
                 .map(el -> this.annuaireSirenMapperV2.sirenToUniteLegalePayloadHisto(el, champs))
                 .orElseThrow(() ->
                     new AnnuaireException(

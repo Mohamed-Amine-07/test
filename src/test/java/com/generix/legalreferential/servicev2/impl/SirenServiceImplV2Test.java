@@ -91,7 +91,7 @@ class SirenServiceImplV2Test {
         Date date = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
         List<ChampSiren> champs = List.of(ChampSiren.SIREN);
 
-        when(sirenRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDate.class))).thenReturn(Optional.of(siren));
+        when(sirenRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDateTime.class))).thenReturn(Optional.of(siren));
 
         when(annuaireSirenMapperV2.sirenToUniteLegalePayloadHisto(siren, champs)).thenReturn(payload);
 
@@ -104,7 +104,7 @@ class SirenServiceImplV2Test {
     void findByCodeInseeAndEnvigueur_shouldReturnPayload_withoutChamps() {
         Date date = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        when(sirenRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDate.class))).thenReturn(Optional.of(siren));
+        when(sirenRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDateTime.class))).thenReturn(Optional.of(siren));
 
         when(annuaireSirenMapperV2.sirenToUniteLegalePayloadHisto(siren, null)).thenReturn(payload);
 
