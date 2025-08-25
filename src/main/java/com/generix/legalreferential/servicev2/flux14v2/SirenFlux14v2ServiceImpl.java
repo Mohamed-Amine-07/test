@@ -11,7 +11,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.zalando.problem.Status;
+
+import java.util.regex.Pattern;
 
 /**
  * Service Implementation for managing Siren in Flux14v2.
@@ -21,6 +24,8 @@ import org.zalando.problem.Status;
 public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
 
     private static final Logger log = LoggerFactory.getLogger(SirenFlux14v2ServiceImpl.class);
+
+    private static final Pattern SIREN_PATTERN = Pattern.compile("^[0-9]{9}$");
 
     private final SirenRepository sirenRepository;
     private final SirenFlux14v2Mapper mapper;
@@ -48,14 +53,18 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
             );
         }
 
+        // Validate all mandatory fields regardless of motif (as per schema requirements)
+        validateSirenRequest(dto);
+
         switch (dto.getMotif()) {
             case C:
             case P:
-                // Create or Update
+                // Create or Update - additional uniqueness validation
+                validateSirenUniqueness(dto);
                 saveSiren(dto);
                 break;
             case S:
-                // Delete
+                // Delete - all mandatory fields must be present as per schema
                 deleteSiren(dto.getIdInstance());
                 break;
             default:
@@ -71,19 +80,117 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     }
 
     /**
+     * Validate all mandatory SIREN request fields as per schema requirements
+     * Performance optimized: fail fast on cheaper validations first
+     */
+    private void validateSirenRequest(SirenFlux14v2DTO dto) {
+        // Fast null checks first - all fields are mandatory per schema
+        if (dto.getSiren() == null) {
+            throw new AnnuaireException(
+                "Le SIREN ne peut pas être nul",
+                "Siren",
+                "SIREN_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (dto.getRaisonSociale() == null) {
+            throw new AnnuaireException(
+                "La raison sociale ne peut pas être nulle",
+                "Siren",
+                "COMPANY_NAME_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (dto.getStatut() == null) {
+            throw new AnnuaireException(
+                "Le statut ne peut pas être nul",
+                "Siren",
+                "STATUT_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (dto.getTypeEntite() == null) {
+            throw new AnnuaireException(
+                "Le type d'entité ne peut pas être nul",
+                "Siren",
+                "TYPE_ENTITE_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (dto.getDiffusible() == null) {
+            throw new AnnuaireException(
+                "Le statut de diffusion ne peut pas être nul",
+                "Siren",
+                "DIFFUSIBLE_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        // Length check before regex (cheaper operation)
+        String siren = dto.getSiren();
+        if (siren.length() != 9) {
+            throw new AnnuaireException(
+                "Le SIREN doit contenir exactement 9 chiffres",
+                "Siren",
+                "INVALID_SIREN_LENGTH",
+                Status.BAD_REQUEST
+            );
+        }
+
+        // Use pre-compiled pattern for better performance
+        if (!SIREN_PATTERN.matcher(siren).matches()) {
+            throw new AnnuaireException(
+                "Le SIREN doit contenir uniquement des chiffres",
+                "Siren",
+                "INVALID_SIREN_FORMAT",
+                Status.BAD_REQUEST
+            );
+        }
+
+        // Validate company name is not empty (using StringUtils for better performance)
+        if (!StringUtils.hasText(dto.getRaisonSociale())) {
+            throw new AnnuaireException(
+                "La raison sociale ne peut pas être vide",
+                "Siren",
+                "EMPTY_COMPANY_NAME",
+                Status.BAD_REQUEST
+            );
+        }
+    }
+
+    /**
+     * Validate SIREN uniqueness constraints
+     */
+    private void validateSirenUniqueness(SirenFlux14v2DTO dto) {
+        // Check if the same SIREN exists with a different instance ID
+        if (sirenRepository.existsBySirenAndInstanceIdNot(dto.getSiren(), dto.getIdInstance())) {
+            throw new AnnuaireException(
+                String.format("Le SIREN '%s' existe déjà avec un autre identifiant d'instance", dto.getSiren()),
+                "Siren",
+                "SIREN_ALREADY_EXISTS_WITH_DIFFERENT_INSTANCE",
+                Status.CONFLICT
+            );
+        }
+    }
+
+    /**
      * Save or update a Siren entity
+     * Performance optimized: minimizes database calls and object creation
      */
     private void saveSiren(SirenFlux14v2DTO dto) {
-        // Create or find existing entity
-        Siren siren = sirenRepository.findById(dto.getIdInstance())
-                .orElse(new Siren());
+        Siren siren = mapper.toEntity(dto);
+        siren.setInstanceID(dto.getIdInstance()); // Ensure ID is set for update/create
 
-        // Convert DTO to entity and save
-        siren = mapper.toEntity(dto);
-        siren.setInstanceID(dto.getIdInstance()); // Ensure ID is set for update
-
+        // Save directly - JPA will handle insert vs update based on ID presence
         sirenRepository.save(siren);
-        log.debug("Saved Siren entity: {}", siren);
+
+        if (log.isDebugEnabled()) {
+            log.debug("Saved Siren entity with ID: {}", siren.getInstanceID());
+        }
     }
 
     /**
