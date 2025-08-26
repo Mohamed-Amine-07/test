@@ -4,15 +4,15 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
 import com.generix.legalreferential.servicev2.flux14v2.SirenFlux14v2Service;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.zalando.problem.Status;
 import tech.jhipster.web.util.HeaderUtil;
 
 /**
@@ -41,6 +41,15 @@ public class SirenFlux14v2Resource implements SirenApi {
         requestId = RequestIdAspect.getRequestId();
         log.info("REST request to update Legal entity (siren) v2 with requestId {} : {}", requestId, sirenPutRequest);
 
+        // Validate mandatory idInstance field
+        if (sirenPutRequest.getIdInstance() == null || sirenPutRequest.getIdInstance().getValue() == null) {
+            throw new AnnuaireException(
+                "Id instance ne peut pas être nul dans la requête",
+                "IDINSTANCE_CANNOT_BE_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
         try {
             sirenFlux14v2Service.putSiren(sirenPutRequest);
             return ResponseEntity.ok()
@@ -49,7 +58,7 @@ public class SirenFlux14v2Resource implements SirenApi {
                         applicationName,
                         true,
                         ENTITY_NAME,
-                        sirenPutRequest.getIdInstance() != null ? sirenPutRequest.getIdInstance().toString() : "unknown"
+                        sirenPutRequest.getIdInstance().toString()
                     )
                 )
                 .build();

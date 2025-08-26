@@ -65,6 +65,9 @@ public class SecurityConfiguration {
                     .requestMatchers("/ppf/**").authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(new JwtAuthenticationEntryPoint())
+            )
             .addFilterBefore(tokenValidatorFilter(), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(cspFilter(), ChannelProcessingFilter.class)
