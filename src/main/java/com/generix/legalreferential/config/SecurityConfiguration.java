@@ -63,8 +63,13 @@ public class SecurityConfiguration {
                     .requestMatchers("/management/health", "/management/health/**", "/management/info", "/management/prometheus").permitAll()
                     .requestMatchers("/management/**").hasAuthority(AuthoritiesConstants.LEGALREF_ADMIN.toString())
                     .requestMatchers("/ppf/**").authenticated()
+
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            //TODO find a solution if the user don't have a token
+            /*.exceptionHandling(exceptions -> exceptions
+                .authenticationEntryPoint(new JwtAuthenticationEntryPoint())
+            )*/
             .addFilterBefore(tokenValidatorFilter(), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(jwtFilter(), UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(cspFilter(), ChannelProcessingFilter.class)
