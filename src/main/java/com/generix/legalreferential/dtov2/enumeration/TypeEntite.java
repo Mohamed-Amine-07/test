@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 
@@ -36,6 +36,6 @@ public enum TypeEntite {
                 return b;
             }
         }
-        throw forEnum("TypeEntite", value, "PUBLIQUE, PRIV_E_ASSUJETTIE");
+        throw InvalidEnumValueException.forEnum("TypeEntite", value, "PUBLIQUE, PRIV_E_ASSUJETTIE");
     }
 }

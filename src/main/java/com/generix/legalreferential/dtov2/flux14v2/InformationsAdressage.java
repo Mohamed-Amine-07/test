@@ -3,6 +3,7 @@ package com.generix.legalreferential.dtov2.flux14v2;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -25,9 +26,10 @@ public class InformationsAdressage {
     @Schema(description = "SIRET du destinataire")
     private Siret siretDestinataire;
 
-    @Valid
-    @Schema(description = "Identifiant routage du destinataire")
-    private IdentifiantRoutage identifiantRoutageDestinataire;
+    @Size(max = 100)
+    @Pattern(regexp = "^$|^(?!\\s*$).+")
+    @Schema(description = "Correspond à l'identifiant routage d'un code-routage.", example = "dcsc456sdcsdcs556")
+    private String identifiantRoutageDestinataire;
 
     @Size(max = 100)
     @Schema(description = "Suffixe")
@@ -59,11 +61,11 @@ public class InformationsAdressage {
         this.siretDestinataire = siretDestinataire;
     }
 
-    public IdentifiantRoutage getIdentifiantRoutageDestinataire() {
+    public String getIdentifiantRoutageDestinataire() {
         return identifiantRoutageDestinataire;
     }
 
-    public void setIdentifiantRoutageDestinataire(IdentifiantRoutage identifiantRoutageDestinataire) {
+    public void setIdentifiantRoutageDestinataire(String identifiantRoutageDestinataire) {
         this.identifiantRoutageDestinataire = identifiantRoutageDestinataire;
     }
 

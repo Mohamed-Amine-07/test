@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="20250825133000_add_siren_performance_index" author="Performance Optimization">
+        <comment>Add composite index on siren and instance_id for better performance on uniqueness checks</comment>
+
+        <createIndex indexName="idx_siren_instance_id_composite" tableName="siren">
+            <column name="siren"/>
+            <column name="instance_id"/>
+        </createIndex>
+
+    </changeSet>
+</databaseChangeLog>

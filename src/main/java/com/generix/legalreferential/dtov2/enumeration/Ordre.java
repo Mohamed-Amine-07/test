@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 
@@ -36,6 +36,6 @@ public enum Ordre {
                 return b;
             }
         }
-        throw forEnum("Ordre", value, "ascendant, descendant");
+        throw InvalidEnumValueException.forEnum("Ordre", value, "ascendant, descendant");
     }
 }

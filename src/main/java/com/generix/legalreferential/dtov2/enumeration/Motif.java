@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -40,6 +40,6 @@ public enum Motif {
                 return b;
             }
         }
-        throw forEnum("Motif", value, "C, P, S");
+        throw InvalidEnumValueException.forEnum("Motif", value, "C, P, S");
     }
 }

@@ -14,11 +14,16 @@ import com.generix.legalreferential.dtov2.flux14v2.Adresse;
 import com.generix.legalreferential.dtov2.flux14v2.DonneesB2gComplementaires;
 import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import com.generix.legalreferential.service.version.SiretService;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import org.zalando.problem.Status;
+
+import java.util.regex.Pattern;
 
 /**
  * Service Implementation for managing Siret in Flux14v2.
@@ -28,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class SiretFlux14v2ServiceImpl implements SiretFlux14v2Service {
 
     private static final Logger log = LoggerFactory.getLogger(SiretFlux14v2ServiceImpl.class);
+
+    private static final Pattern SIRET_PATTERN = Pattern.compile("^[0-9]{14}$");
 
     private final SiretService siretService;
 
@@ -42,6 +49,9 @@ public class SiretFlux14v2ServiceImpl implements SiretFlux14v2Service {
         log.info("Processing Siret update for instance {} with SIRET {}",
                 siretPutRequest.getIdInstance() != null ? siretPutRequest.getIdInstance().getValue() : null,
                 siretPutRequest.getSiret() != null ? siretPutRequest.getSiret().getValue() : null);
+
+        // Validate all mandatory fields regardless of motif (as per schema requirements)
+        validateSiretRequest(siretPutRequest);
 
         // Convert Flux14v2 DTO to the format expected by existing business logic
         RequestFlux14SiretDTO requestFlux14SiretDTO = mapToRequestFlux14SiretDTO(siretPutRequest);
@@ -199,5 +209,87 @@ public class SiretFlux14v2ServiceImpl implements SiretFlux14v2Service {
             case P -> StatutDiffusion.P;
             case M -> StatutDiffusion.M;
         };
+    }
+
+    /**
+     * Validate all mandatory SIRET request fields as per schema requirements
+     */
+    private void validateSiretRequest(SiretPutRequest request) {
+        // Fast null checks first - all fields are mandatory per schema
+        if (request.getSiret() == null || request.getSiret().getValue() == null) {
+            throw new AnnuaireException(
+                "Le SIRET ne peut pas être nul",
+                "Siret",
+                "SIRET_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (request.getDenomination() == null || request.getDenomination().getValue() == null) {
+            throw new AnnuaireException(
+                "La dénomination ne peut pas être nulle",
+                "Siret",
+                "DENOMINATION_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (request.getStatut() == null) {
+            throw new AnnuaireException(
+                "Le statut ne peut pas être nul",
+                "Siret",
+                "STATUT_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (request.getTypeEtablissement() == null) {
+            throw new AnnuaireException(
+                "Le type d'établissement ne peut pas être nul",
+                "Siret",
+                "TYPE_ETABLISSEMENT_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        if (request.getDiffusible() == null) {
+            throw new AnnuaireException(
+                "Le statut de diffusion ne peut pas être nul",
+                "Siret",
+                "DIFFUSIBLE_NULL",
+                Status.BAD_REQUEST
+            );
+        }
+
+        // Length check before regex (cheaper operation)
+        String siret = request.getSiret().getValue();
+        if (siret.length() != 14) {
+            throw new AnnuaireException(
+                "Le SIRET doit contenir exactement 14 chiffres",
+                "Siret",
+                "INVALID_SIRET_LENGTH",
+                Status.BAD_REQUEST
+            );
+        }
+
+        // Use pre-compiled pattern for better performance
+        if (!SIRET_PATTERN.matcher(siret).matches()) {
+            throw new AnnuaireException(
+                "Le SIRET doit contenir uniquement des chiffres",
+                "Siret",
+                "INVALID_SIRET_FORMAT",
+                Status.BAD_REQUEST
+            );
+        }
+
+        // Validate denomination is not empty (using StringUtils for better performance)
+        if (!StringUtils.hasText(request.getDenomination().getValue())) {
+            throw new AnnuaireException(
+                "La dénomination ne peut pas être vide",
+                "Siret",
+                "EMPTY_DENOMINATION",
+                Status.BAD_REQUEST
+            );
+        }
     }
 }

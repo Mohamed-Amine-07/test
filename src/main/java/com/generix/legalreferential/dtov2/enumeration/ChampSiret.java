@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
@@ -70,7 +70,7 @@ public enum ChampSiret {
                 return b;
             }
         }
-        throw forEnum(
+        throw InvalidEnumValueException.forEnum(
             "ChampSiret",
             value,
             "SIRET, SIREN, DENOMINATION, TYPEETABLISSEMENT, ADRESSE, DIFFUSIBLE, ETATADMINISTRATIF, MOA, MOAUNIQUEMENT, GESTIONSTATUTMISEENPAIEMENT, GESTIONENGAGEMENTJURIDIQUE, GESTIONENGAGEMENTJURIDIQUEOUSERVICE, GESTIONCODESERVICE, DATEDEFINITION, DATEDEBUTEFFET, MASQUE, IDINSTANCE, CREEPAR"

@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 
@@ -36,6 +36,6 @@ public enum EtatAdministratifUniteLegale {
                 return b;
             }
         }
-        throw forEnum("EtatAdministratifUniteLegale", value, "A (Actif) et C (Cessé)");
+        throw InvalidEnumValueException.forEnum("EtatAdministratifUniteLegale", value, "A (Actif) et C (Cessé)");
     }
 }

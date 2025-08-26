@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
@@ -58,7 +58,7 @@ public enum ChampCodeRoutage {
                 return b;
             }
         }
-        throw forEnum(
+        throw InvalidEnumValueException.forEnum(
             "ChampCodeRoutage",
             value,
             "SIRET, TYPEIDENTIFIANTROUTAGE, LIBELLECODEROUTAGE, IDENTIFIANTROUTAGE, GESTIONENGAGEMENTJURIDIQUE, ETATADMINISTRATIF, ADRESSE, DATEDEFINITION, DATEDEBUTEFFET, MASQUE, IDINSTANCE, CREEPAR"

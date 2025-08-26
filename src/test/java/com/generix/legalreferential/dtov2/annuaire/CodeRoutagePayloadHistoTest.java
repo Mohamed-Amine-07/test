@@ -2,6 +2,7 @@ package com.generix.legalreferential.dtov2.annuaire;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.generix.legalreferential.dtov2.enumeration.EtatAdministratifCodeRoutage;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,7 +128,7 @@ class CodeRoutagePayloadHistoTest {
 
   @Test
   void testEnumFromValueInvalidThrowsException() {
-    assertThrows(InvalidFormatException.class, () -> EtatAdministratifCodeRoutage.fromValue("X"));
+    assertThrows(InvalidEnumValueException.class, () -> EtatAdministratifCodeRoutage.fromValue("X"));
   }
 
   /* ==== ✅ TESTS DE SÉRIALISATION/DÉSÉRIALISATION JACKSON ==== */
