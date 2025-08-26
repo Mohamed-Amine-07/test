@@ -392,7 +392,6 @@ public class AnnuaireRoutingCodeMapperV2 {
         if (returnAllFields || fieldsToReturn.contains(ChampCodeRoutage.ETATADMINISTRATIF)) {
             if (routingCode.getAdministrativeStatus() != null) {
                 dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus()));
-                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.A);
             } else {
                 dto.setEtatAdministratif(null);
             }
@@ -465,7 +464,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         dto.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
         dto.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
         dto.setEtatAdministratif(
-            routingCode.getStatus() != null ? EtatAdministratifCodeRoutage.valueOf(routingCode.getStatus().name()) : null
+            routingCode.getAdministrativeStatus() != null ? EtatAdministratifCodeRoutage.fromValue(routingCode.getStatus().name()) : null
         );
         dto.setAdresse(toAdresseRead(routingCode));
         dto.setHistorisation(toHistorisationRead(routingCode));

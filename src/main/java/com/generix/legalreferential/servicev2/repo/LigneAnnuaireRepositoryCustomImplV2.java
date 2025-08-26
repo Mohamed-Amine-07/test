@@ -124,18 +124,10 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
             query.setParameter(i + 1, parameters.get(i));
         }
 
-        // Performance hints
-        query.setHint("org.hibernate.readOnly", true);
-        query.setHint("org.hibernate.timeout", 1000); // 1 second timeout
-
         Number result = (Number) query.getSingleResult();
         return result.longValue();
     }
 
-    /**
-     * ULTRA-FAST: ID query using existing indexes for pagination
-     * OPTIMIZATION: Check address_line_id directly for siren, siret, routingCode since they compose it
-     */
     private List<Long> executeIdQuery(SearchLigneAnnuaireFiltres filters, Long ignorer, Long limite) {
         StringBuilder sql = new StringBuilder("SELECT al.instance_id FROM address_line al");
         List<Object> parameters = new ArrayList<>();
@@ -154,7 +146,6 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
                 parameters.add("%" + filters.getSiren().getValeur() + "%");
             }
 
-            // OPTIMIZATION: Check address_line_id directly for siret (it's part of the ID)
             if (filters.getSiret() != null && filters.getSiret().getValeur() != null) {
                 conditions.add("al.address_line_id LIKE ?" + paramIndex++);
                 parameters.add("%" + filters.getSiret().getValeur() + "%");
@@ -184,10 +175,8 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
             sql.append(" WHERE ").append(String.join(" AND ", conditions));
         }
 
-        // Add ORDER BY to use existing index
         sql.append(" ORDER BY al.instance_id");
 
-        // Add pagination
         if (limite != null) {
             sql.append(" LIMIT ").append(limite);
             if (ignorer != null && ignorer > 0) {
@@ -209,13 +198,7 @@ public class LigneAnnuaireRepositoryCustomImplV2 implements ILigneAnnuaireReposi
             return Collections.emptyList();
         }
 
-        String jpql =
-            "SELECT al FROM AddressLine al " +
-            "LEFT JOIN FETCH al.fkAddressLinePlatform " +
-            "LEFT JOIN FETCH al.fkAddressLineSiren " +
-            "LEFT JOIN FETCH al.fkAddressLineSiret " +
-            "LEFT JOIN FETCH al.fkAddressLineRoutingCode " +
-            "WHERE al.instanceID IN :ids";
+        String jpql = "SELECT al FROM AddressLine al " + "WHERE al.instanceID IN :ids";
 
         Query query = entityManager.createQuery(jpql, AddressLine.class);
         query.setParameter("ids", ids);
