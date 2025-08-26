@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 
@@ -34,6 +34,6 @@ public enum OperateurContient {
                 return b;
             }
         }
-        throw forEnum("OperateurContient", value, "contient");
+        throw InvalidEnumValueException.forEnum("OperateurContient", value, "contient");
     }
 }

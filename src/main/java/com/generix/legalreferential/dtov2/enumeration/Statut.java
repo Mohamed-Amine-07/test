@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -42,6 +42,6 @@ public enum Statut {
                 return b;
             }
         }
-        throw forEnum("Statut", value, "A (Actif), I (Inactif), F (Fermé), C (Cessé)");
+        throw InvalidEnumValueException.forEnum("Statut", value, "A (Actif), I (Inactif), F (Fermé), C (Cessé)");
     }
 }

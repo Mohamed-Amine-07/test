@@ -1,16 +1,22 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import com.generix.legalreferential.service.error.AnnuaireException;
 
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.enumeration.Nature;
-import com.generix.legalreferential.dtov2.flux14v2.*;
+import com.generix.legalreferential.dtov2.flux14v2.AddressLinePutRequest;
+import com.generix.legalreferential.dtov2.flux14v2.DatesEffet;
+import com.generix.legalreferential.dtov2.flux14v2.InformationsAdressage;
+import com.generix.legalreferential.dtov2.flux14v2.NatureLigneAnnuaire;
+import com.generix.legalreferential.dtov2.flux14v2.Siren;
+import com.generix.legalreferential.dtov2.flux14v2.Siret;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14AdresseLigneDTO;
 import com.generix.legalreferential.service.version.AddressLineService;
-import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,9 +41,7 @@ class AddressLineFlux14v2ServiceImplTest {
         addressLinePutRequest = new AddressLinePutRequest();
 
         // Set up IdInstance
-        IdInstance idInstance = new IdInstance();
-        idInstance.setValue(120);
-        addressLinePutRequest.setIdInstance(idInstance);
+        addressLinePutRequest.setIdInstance(120);
 
         // Set up Motif
         addressLinePutRequest.setMotif(com.generix.legalreferential.dtov2.flux14v2.MotifEtendu.C);
@@ -47,13 +51,8 @@ class AddressLineFlux14v2ServiceImplTest {
 
         // Set up PeriodeEffet
         DatesEffet periodeEffet = new DatesEffet();
-        FormatDate dateDebut = new FormatDate();
-        dateDebut.setValue(LocalDate.of(2024, 1, 1));
-        periodeEffet.setDateDebutEffet(dateDebut);
-
-        FormatDate dateFin = new FormatDate();
-        dateFin.setValue(LocalDate.of(2024, 12, 31));
-        periodeEffet.setDateFinEffet(dateFin);
+        periodeEffet.setDateDebutEffet("2024-01-01");
+        periodeEffet.setDateFinEffet("2024-12-31");
 
         addressLinePutRequest.setPeriodeEffet(periodeEffet);
 
@@ -69,18 +68,14 @@ class AddressLineFlux14v2ServiceImplTest {
         siretDestinataire.setValue("70204275500012");
         informationsAdressage.setSiretDestinataire(siretDestinataire);
 
-        IdentifiantRoutage identifiantRoutage = new IdentifiantRoutage();
-        identifiantRoutage.setValue("ROUTE123");
-        informationsAdressage.setIdentifiantRoutageDestinataire(identifiantRoutage);
+        informationsAdressage.setIdentifiantRoutageDestinataire("ROUTE123");
 
         informationsAdressage.setSuffixe("SUFFIX01");
 
         addressLinePutRequest.setInformationsAdressage(informationsAdressage);
 
         // Set up MatriculePlateforme
-        MatriculePlateforme matriculePlateforme = new MatriculePlateforme();
-        matriculePlateforme.setValue("0145");
-        addressLinePutRequest.setMatriculePlateforme(matriculePlateforme);
+        addressLinePutRequest.setMatriculePlateforme("0145");
     }
 
     @Test
@@ -119,13 +114,15 @@ class AddressLineFlux14v2ServiceImplTest {
     void updateAddressLine_shouldHandleNullValues() {
         // Given
         AddressLinePutRequest requestWithNulls = new AddressLinePutRequest();
-        IdInstance idInstance = new IdInstance();
-        idInstance.setValue(120);
-        requestWithNulls.setIdInstance(idInstance);
+        requestWithNulls.setIdInstance(120);
 
-        // Set minimal required fields
         requestWithNulls.setMotif(com.generix.legalreferential.dtov2.flux14v2.MotifEtendu.C);
         requestWithNulls.setNature(NatureLigneAnnuaire.D);
+
+        // Set mandatory periode effet
+        DatesEffet periodeEffet = new DatesEffet();
+        periodeEffet.setDateDebutEffet("2024-01-01");
+        requestWithNulls.setPeriodeEffet(periodeEffet);
 
         InformationsAdressage informationsAdressage = new InformationsAdressage();
         informationsAdressage.setIdentifiantAdressage("ADR123456");
@@ -134,9 +131,7 @@ class AddressLineFlux14v2ServiceImplTest {
         informationsAdressage.setSirenDestinataire(sirenDestinataire);
         requestWithNulls.setInformationsAdressage(informationsAdressage);
 
-        MatriculePlateforme matriculePlateforme = new MatriculePlateforme();
-        matriculePlateforme.setValue("0145");
-        requestWithNulls.setMatriculePlateforme(matriculePlateforme);
+        requestWithNulls.setMatriculePlateforme("0145");
 
         when(addressLineService.updateAdressLigneFromFlux14(any(RequestFlux14AdresseLigneDTO.class))).thenReturn(null);
 
@@ -152,7 +147,7 @@ class AddressLineFlux14v2ServiceImplTest {
         assertThat(requestDto.getMotif()).isEqualTo(MotifEtendu.C);
         assertThat(requestDto.getNature()).isEqualTo(Nature.D);
         assertThat(requestDto.getMatriculePlateforme()).isEqualTo("0145");
-        assertThat(requestDto.getPeriodeEffet()).isNull(); // Should handle null periode effet
+        assertThat(requestDto.getPeriodeEffet()).isNotNull(); // Should have periode effet
         assertThat(requestDto.getInformationsAdressage()).isNotNull();
         assertThat(requestDto.getInformationsAdressage().getIdentifiantAdressage()).isEqualTo("ADR123456");
     }
@@ -240,5 +235,174 @@ class AddressLineFlux14v2ServiceImplTest {
 
         RequestFlux14AdresseLigneDTO requestDto = captor.getValue();
         assertThat(requestDto.getMotif()).isEqualTo(MotifEtendu.N);
+    }
+
+    // ========== VALIDATION TESTS ==========
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullMotif() {
+        // Given
+        addressLinePutRequest.setMotif(null);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le motif ne peut pas être nul");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullNature() {
+        // Given
+        addressLinePutRequest.setNature(null);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("La nature ne peut pas être nulle");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullPeriodeEffet() {
+        // Given
+        addressLinePutRequest.setPeriodeEffet(null);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("La période d'effet ne peut pas être nulle");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullInformationsAdressage() {
+        // Given
+        addressLinePutRequest.setInformationsAdressage(null);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Les informations d'adressage ne peuvent pas être nulles");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullMatriculePlateforme() {
+        // Given
+        addressLinePutRequest.setMatriculePlateforme(null);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le matricule plateforme ne peut pas être nul");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForEmptyMatriculePlateforme() {
+        // Given
+        addressLinePutRequest.setMatriculePlateforme("   "); // Empty value
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le matricule plateforme ne peut pas être vide");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullIdentifiantAdressage() {
+        // Given
+        InformationsAdressage informationsAdressage = new InformationsAdressage();
+        informationsAdressage.setIdentifiantAdressage(null);
+        // Still need SIREN destinataire for validation
+        Siren sirenDestinataire = new Siren();
+        sirenDestinataire.setValue("702042755");
+        informationsAdressage.setSirenDestinataire(sirenDestinataire);
+        addressLinePutRequest.setInformationsAdressage(informationsAdressage);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("L'identifiant d'adressage ne peut pas être nul");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForEmptyIdentifiantAdressage() {
+        // Given
+        InformationsAdressage informationsAdressage = new InformationsAdressage();
+        informationsAdressage.setIdentifiantAdressage("   "); // Empty value
+        // Still need SIREN destinataire for validation
+        Siren sirenDestinataire = new Siren();
+        sirenDestinataire.setValue("702042755");
+        informationsAdressage.setSirenDestinataire(sirenDestinataire);
+        addressLinePutRequest.setInformationsAdressage(informationsAdressage);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("L'identifiant d'adressage ne peut pas être vide");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullSirenDestinataire() {
+        // Given
+        InformationsAdressage informationsAdressage = new InformationsAdressage();
+        informationsAdressage.setIdentifiantAdressage("ADR123456");
+        informationsAdressage.setSirenDestinataire(null); // Missing required field
+        addressLinePutRequest.setInformationsAdressage(informationsAdressage);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le SIREN destinataire ne peut pas être nul");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForInvalidSirenDestinataireFormat() {
+        // Given
+        InformationsAdressage informationsAdressage = new InformationsAdressage();
+        informationsAdressage.setIdentifiantAdressage("ADR123456");
+        Siren invalidSiren = new Siren();
+        invalidSiren.setValue("70204275A"); // Contains letter
+        informationsAdressage.setSirenDestinataire(invalidSiren);
+        addressLinePutRequest.setInformationsAdressage(informationsAdressage);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le SIREN destinataire doit contenir uniquement des chiffres");
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForNullDateDebutEffet() {
+        // Given
+        DatesEffet periodeEffet = new DatesEffet();
+        periodeEffet.setDateDebutEffet(null);
+        addressLinePutRequest.setPeriodeEffet(periodeEffet);
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("La date de début d'effet ne peut pas être nulle");
+    }
+
+    @Test
+    void updateAddressLine_shouldValidateAllFieldsForDeleteRequest() {
+        // Given - Delete request with all mandatory fields
+        addressLinePutRequest.setMotif(com.generix.legalreferential.dtov2.flux14v2.MotifEtendu.S); // Delete motif
+
+        // When
+        addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest);
+
+        // Then
+        verify(addressLineService).updateAdressLigneFromFlux14(any(RequestFlux14AdresseLigneDTO.class));
+    }
+
+    @Test
+    void updateAddressLine_shouldThrowExceptionForMissingFieldsInDeleteRequest() {
+        // Given - Delete request missing matricule plateforme field
+        addressLinePutRequest.setMotif(com.generix.legalreferential.dtov2.flux14v2.MotifEtendu.S); // Delete motif
+        addressLinePutRequest.setMatriculePlateforme(null); // Missing required field
+
+        // When & Then
+        assertThatThrownBy(() -> addressLineFlux14v2Service.updateAddressLine(addressLinePutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le matricule plateforme ne peut pas être nul");
     }
 }

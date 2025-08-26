@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 
@@ -42,6 +42,6 @@ public enum TypePlateforme {
                 return b;
             }
         }
-        throw forEnum("TypePlateforme", value, "PDP, PPF, AP, NA, CPRO");
+        throw InvalidEnumValueException.forEnum("TypePlateforme", value, "PDP, PPF, AP, NA, CPRO");
     }
 }

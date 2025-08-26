@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import static com.generix.legalreferential.service.error.IllegalArgumentAnnuaireException.forEnum;
+import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
@@ -39,6 +39,6 @@ public enum NatureEtablissement {
                 return b;
             }
         }
-        throw forEnum("NatureEtablissement", value, "Privé, Public");
+        throw InvalidEnumValueException.forEnum("NatureEtablissement", value, "Privé, Public");
     }
 }
