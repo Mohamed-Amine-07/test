@@ -1,4 +1,4 @@
-package com.generix.legalreferential.dtov2.exception;
+package com.generix.legalreferential.web.rest.errors;
 
 /**
  * Exception thrown when an invalid enum value is provided.

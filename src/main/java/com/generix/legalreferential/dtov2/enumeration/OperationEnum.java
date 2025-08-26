@@ -1,6 +1,6 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import com.generix.legalreferential.dtov2.exception.InvalidEnumValueException;
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
