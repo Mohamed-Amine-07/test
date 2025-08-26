@@ -7,8 +7,25 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 
-public class SafeEnumModule extends SimpleModule {
-    public SafeEnumModule() {
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+public class GenericSafeDeserializerModule extends SimpleModule {
+
+    public GenericSafeDeserializerModule() {
+        // Basic types
+        addDeserializer(Boolean.class, new GenericSafeDeserializer<>(Boolean.class));
+        addDeserializer(boolean.class, new GenericSafeDeserializer<>(Boolean.class));
+        addDeserializer(Integer.class, new GenericSafeDeserializer<>(Integer.class));
+        addDeserializer(int.class, new GenericSafeDeserializer<>(Integer.class));
+        addDeserializer(BigDecimal.class, new GenericSafeDeserializer<>(BigDecimal.class));
+        addDeserializer(UUID.class, new GenericSafeDeserializer<>(UUID.class));
+
+        // Date
+        addDeserializer(LocalDate.class, new GenericSafeDeserializer<>(LocalDate.class));
+
+        // Enums
         setDeserializerModifier(new BeanDeserializerModifier() {
             @Override
             public JsonDeserializer<?> modifyEnumDeserializer(DeserializationConfig config,
@@ -17,10 +34,11 @@ public class SafeEnumModule extends SimpleModule {
                                                               JsonDeserializer<?> deserializer) {
                 Class<?> rawClass = type.getRawClass();
                 if (rawClass.isEnum()) {
-                    return new GenericSafeEnumDeserializer(rawClass);
+                    return new GenericSafeDeserializer<>(rawClass);
                 }
                 return deserializer;
             }
         });
     }
 }
+

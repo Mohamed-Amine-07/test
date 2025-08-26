@@ -38,5 +38,5 @@ public class JacksonConfiguration {
     }
 
     @Bean
-    public SafeEnumModule safeEnumModule() {return new SafeEnumModule();}
+    public GenericSafeDeserializerModule genericSafeDeserializerModule() {return new GenericSafeDeserializerModule();}
 }
