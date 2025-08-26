@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -96,13 +97,13 @@ public class ExtentionFlux13XmlGenerator {
 
         if (code.getAdresse() != null) {
             AdresseWrite adresse = code.getAdresse();
-            addElement(doc, el, "LigneAdresse1", adresse.getLigneAdresse1().get());
-            addElement(doc, el, "LigneAdresse2", adresse.getLigneAdresse2().get());
-            addElement(doc, el, "LigneAdresse3", adresse.getLigneAdresse3().get());
-            addElement(doc, el, "Localite", adresse.getLocalite().get());
-            addElement(doc, el, "CP", adresse.getCodePostal().get());
-            addElement(doc, el, "SubdivisionPays", adresse.getSubDivisionPays().get());
-            addElement(doc, el, "CodePays", adresse.getCodePays().get());
+            adresse.getLigneAdresse1().ifPresent(val -> addElement(doc, el, "LigneAdresse1", val));
+            adresse.getLigneAdresse2().ifPresent(val -> addElement(doc, el, "LigneAdresse2", val));
+            adresse.getLigneAdresse3().ifPresent(val -> addElement(doc, el, "LigneAdresse3", val));
+            adresse.getLocalite().ifPresent(val -> addElement(doc, el, "Localite", val));
+            adresse.getCodePostal().ifPresent(val -> addElement(doc, el, "CP", val));
+            adresse.getSubDivisionPays().ifPresent(val -> addElement(doc, el, "SubdivisionPays", val));
+            adresse.getCodePays().ifPresent(val -> addElement(doc, el, "CodePays", val));
         }
 
         return el;
@@ -115,7 +116,8 @@ public class ExtentionFlux13XmlGenerator {
         addElement(doc, el, "Nature", mapNature(line.getOperation()));
         el.appendChild(createDateEffetElement(doc, line.getPeriodeEffet()));
         el.appendChild(createInfoAdressageElement(doc, line.getInformationAdressage()));
-        addElement(doc, el, "IdPlateforme", line.getInformationAdressage().getMatriculePlateforme());
+        Optional.ofNullable(line.getInformationAdressage()).ifPresent(info -> addElement(doc, el, "IdPlateforme", info.getMatriculePlateforme()));
+
 
         return el;
     }
@@ -129,7 +131,7 @@ public class ExtentionFlux13XmlGenerator {
             doc,
             el,
             "DateFin",
-            formatDate(periode.getDateFinEffet().isPresent() ? periode.getDateFinEffet().get().toString() : null)
+            formatDate(Optional.ofNullable(periode.getDateFinEffet()).map(Object::toString).orElse(null))
         );
 
         return el;
