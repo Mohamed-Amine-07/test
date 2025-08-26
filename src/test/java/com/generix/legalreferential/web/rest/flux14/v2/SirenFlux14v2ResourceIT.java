@@ -16,8 +16,10 @@ import com.generix.legalreferential.dtov2.flux14v2.*;
 import com.generix.legalreferential.repository.SirenRepository;
 import com.generix.legalreferential.web.rest.TestUtil;
 import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -34,6 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 class SirenFlux14v2ResourceIT {
 
     private static final String ENTITY_API_URL = "/ppf/service-synchro/v2/siren";
+
+    private static MockedStatic<com.generix.legalreferential.security.SecurityUtils> mockedStatic;
 
     private static final Integer DEFAULT_ID_INSTANCE = 120;
     private static final String DEFAULT_SIREN = "702042755";
@@ -58,6 +62,16 @@ class SirenFlux14v2ResourceIT {
 
     @BeforeEach
     void initTest() {
+        // Initialize SecurityUtils mock if not already done
+        if (mockedStatic == null) {
+            mockedStatic = org.mockito.Mockito.mockStatic(com.generix.legalreferential.security.SecurityUtils.class);
+            mockedStatic
+                .when(com.generix.legalreferential.security.SecurityUtils::getIssuerCurrentUser)
+                .thenReturn("https://auth.staging.apps.generix.biz/auth/realms/legalreferential2");
+            mockedStatic.when(com.generix.legalreferential.security.SecurityUtils::getClientIDCurrentUser).thenReturn("client_app");
+            mockedStatic.when(com.generix.legalreferential.security.SecurityUtils::getPreferredUsernameCurrentUser).thenReturn("admin");
+        }
+
         // Create the siren put request
         sirenPutRequest = new SirenPutRequest();
 
@@ -78,6 +92,15 @@ class SirenFlux14v2ResourceIT {
 
         sirenPutRequest.setTypeEntite(com.generix.legalreferential.dtov2.flux14v2.TypeEntite.P);
         sirenPutRequest.setDiffusible(StatutDiffusion.O);
+    }
+
+    @AfterEach
+    void tearDown() {
+        // Close SecurityUtils mock
+        if (mockedStatic != null) {
+            mockedStatic.close();
+            mockedStatic = null;
+        }
     }
 
     @Test
@@ -144,15 +167,32 @@ class SirenFlux14v2ResourceIT {
         existingSiren.setOwner(DEFAULT_OWNER);
         sirenRepository.saveAndFlush(existingSiren);
 
-        // Now delete it
-        sirenPutRequest.setMotif(Motif.S);
+        // Create a delete request with all required fields (as per schema requirements)
+        SirenPutRequest deleteRequest = new SirenPutRequest();
+        IdInstance idInstance = new IdInstance();
+        idInstance.setValue(DEFAULT_ID_INSTANCE);
+        deleteRequest.setIdInstance(idInstance);
+        deleteRequest.setMotif(Motif.S);
+
+        // All fields are mandatory even for deletion as per schema
+        com.generix.legalreferential.dtov2.flux14v2.Siren siren = new com.generix.legalreferential.dtov2.flux14v2.Siren();
+        siren.setValue(DEFAULT_SIREN);
+        deleteRequest.setSiren(siren);
+
+        RaisonSocialeDestinataire raisonSociale = new RaisonSocialeDestinataire();
+        raisonSociale.setValue(DEFAULT_RAISON_SOCIALE);
+        deleteRequest.setRaisonSociale(raisonSociale);
+
+        deleteRequest.setStatut(Statut.A);
+        deleteRequest.setTypeEntite(com.generix.legalreferential.dtov2.flux14v2.TypeEntite.P);
+        deleteRequest.setDiffusible(StatutDiffusion.O);
 
         restMockMvc
             .perform(
                 put(ENTITY_API_URL)
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(sirenPutRequest))
+                    .content(TestUtil.convertObjectToJsonBytes(deleteRequest))
             )
             .andExpect(status().isOk());
     }
