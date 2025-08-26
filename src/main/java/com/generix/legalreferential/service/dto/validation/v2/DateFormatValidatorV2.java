@@ -1,12 +1,12 @@
 package com.generix.legalreferential.service.dto.validation.v2;
 
 import com.generix.legalreferential.config.Patterns;
-import com.generix.legalreferential.service.dto.validation.v1.DateFormatConstraint;
+
 import jakarta.validation.*;
 import java.time.LocalDate;
 import java.time.format.*;
 
-public class DateFormatValidatorV2 implements ConstraintValidator<DateFormatConstraint, String> {
+public class DateFormatValidatorV2 implements ConstraintValidator<DateFormatConstraintV2, String> {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern(Patterns.DEFAULT_DATE_FORMAT);
     private static final LocalDate MIN_DATE = LocalDate.of(2000, 1, 1);

@@ -18,13 +18,15 @@ public class InformationsAdressage {
     private String identifiantAdressage;
 
     @NotNull
-    @Valid
-    @Schema(description = "SIREN du destinataire", required = true)
-    private Siren sirenDestinataire;
+    @Size(max = 9)
+    @Pattern(regexp = "^([0-9]{9})$", message = "Le SIREN doit contenir exactement 9 chiffres")
+    @Schema(description = "Correspond au numéro SIREN.", example = "702042755", required = true)
+    private String sirenDestinataire;
 
-    @Valid
-    @Schema(description = "SIRET du destinataire")
-    private Siret siretDestinataire;
+    @Size(max = 14)
+    @Pattern(regexp = "^([0-9]{14})$", message = "Le SIRET doit contenir exactement 14 chiffres")
+    @Schema(description = "Correspond au numéro SIRET (SIREN + extension).", example = "70204275500240")
+    private String siretDestinataire;
 
     @Size(max = 100)
     @Pattern(regexp = "^$|^(?!\\s*$).+")
@@ -45,19 +47,19 @@ public class InformationsAdressage {
         this.identifiantAdressage = identifiantAdressage;
     }
 
-    public Siren getSirenDestinataire() {
+    public String getSirenDestinataire() {
         return sirenDestinataire;
     }
 
-    public void setSirenDestinataire(Siren sirenDestinataire) {
+    public void setSirenDestinataire(String sirenDestinataire) {
         this.sirenDestinataire = sirenDestinataire;
     }
 
-    public Siret getSiretDestinataire() {
+    public String getSiretDestinataire() {
         return siretDestinataire;
     }
 
-    public void setSiretDestinataire(Siret siretDestinataire) {
+    public void setSiretDestinataire(String siretDestinataire) {
         this.siretDestinataire = siretDestinataire;
     }
 

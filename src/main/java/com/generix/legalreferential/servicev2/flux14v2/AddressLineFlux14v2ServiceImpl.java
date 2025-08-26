@@ -175,12 +175,12 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
 
         // Map SIREN destinataire
         if (informationsAdressage.getSirenDestinataire() != null) {
-            dto.setSirenDestinataire(informationsAdressage.getSirenDestinataire().getValue());
+            dto.setSirenDestinataire(informationsAdressage.getSirenDestinataire());
         }
 
         // Map SIRET destinataire
         if (informationsAdressage.getSiretDestinataire() != null) {
-            dto.setSiretDestinataire(informationsAdressage.getSiretDestinataire().getValue());
+            dto.setSiretDestinataire(informationsAdressage.getSiretDestinataire());
         }
 
         // Map identifiant routage destinataire
@@ -285,8 +285,7 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
         }
 
         // Validate SIREN destinataire (mandatory field)
-        if (informationsAdressage.getSirenDestinataire() == null ||
-            informationsAdressage.getSirenDestinataire().getValue() == null) {
+        if (informationsAdressage.getSirenDestinataire() == null) {
             throw new AnnuaireException(
                 "Le SIREN destinataire ne peut pas être nul",
                 "AddressLine",
@@ -296,7 +295,7 @@ public class AddressLineFlux14v2ServiceImpl implements AddressLineFlux14v2Servic
         }
 
         // Validate SIREN format
-        String sirenDestinataire = informationsAdressage.getSirenDestinataire().getValue();
+        String sirenDestinataire = informationsAdressage.getSirenDestinataire();
         if (sirenDestinataire.length() != 9) {
             throw new AnnuaireException(
                 "Le SIREN destinataire doit contenir exactement 9 chiffres",

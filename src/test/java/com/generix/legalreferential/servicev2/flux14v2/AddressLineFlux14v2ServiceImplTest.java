@@ -60,13 +60,8 @@ class AddressLineFlux14v2ServiceImplTest {
         InformationsAdressage informationsAdressage = new InformationsAdressage();
         informationsAdressage.setIdentifiantAdressage("ADR123456");
 
-        Siren sirenDestinataire = new Siren();
-        sirenDestinataire.setValue("702042755");
-        informationsAdressage.setSirenDestinataire(sirenDestinataire);
-
-        Siret siretDestinataire = new Siret();
-        siretDestinataire.setValue("70204275500012");
-        informationsAdressage.setSiretDestinataire(siretDestinataire);
+        informationsAdressage.setSirenDestinataire("702042755");
+        informationsAdressage.setSiretDestinataire("70204275500012");
 
         informationsAdressage.setIdentifiantRoutageDestinataire("ROUTE123");
 
@@ -126,9 +121,7 @@ class AddressLineFlux14v2ServiceImplTest {
 
         InformationsAdressage informationsAdressage = new InformationsAdressage();
         informationsAdressage.setIdentifiantAdressage("ADR123456");
-        Siren sirenDestinataire = new Siren();
-        sirenDestinataire.setValue("702042755");
-        informationsAdressage.setSirenDestinataire(sirenDestinataire);
+        informationsAdressage.setSirenDestinataire("702042755");
         requestWithNulls.setInformationsAdressage(informationsAdressage);
 
         requestWithNulls.setMatriculePlateforme("0145");
@@ -311,9 +304,7 @@ class AddressLineFlux14v2ServiceImplTest {
         InformationsAdressage informationsAdressage = new InformationsAdressage();
         informationsAdressage.setIdentifiantAdressage(null);
         // Still need SIREN destinataire for validation
-        Siren sirenDestinataire = new Siren();
-        sirenDestinataire.setValue("702042755");
-        informationsAdressage.setSirenDestinataire(sirenDestinataire);
+        informationsAdressage.setSirenDestinataire("702042755");
         addressLinePutRequest.setInformationsAdressage(informationsAdressage);
 
         // When & Then
@@ -328,9 +319,7 @@ class AddressLineFlux14v2ServiceImplTest {
         InformationsAdressage informationsAdressage = new InformationsAdressage();
         informationsAdressage.setIdentifiantAdressage("   "); // Empty value
         // Still need SIREN destinataire for validation
-        Siren sirenDestinataire = new Siren();
-        sirenDestinataire.setValue("702042755");
-        informationsAdressage.setSirenDestinataire(sirenDestinataire);
+        informationsAdressage.setSirenDestinataire("702042755");
         addressLinePutRequest.setInformationsAdressage(informationsAdressage);
 
         // When & Then
@@ -358,9 +347,7 @@ class AddressLineFlux14v2ServiceImplTest {
         // Given
         InformationsAdressage informationsAdressage = new InformationsAdressage();
         informationsAdressage.setIdentifiantAdressage("ADR123456");
-        Siren invalidSiren = new Siren();
-        invalidSiren.setValue("70204275A"); // Contains letter
-        informationsAdressage.setSirenDestinataire(invalidSiren);
+        informationsAdressage.setSirenDestinataire("70204275A"); // Contains letter
         addressLinePutRequest.setInformationsAdressage(informationsAdressage);
 
         // When & Then
