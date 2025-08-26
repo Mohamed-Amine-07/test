@@ -34,11 +34,11 @@ public enum NatureEtablissement {
     @JsonCreator
     public static NatureEtablissement fromValue(String value) {
         if (value == null) return null;
-        for (NatureEtablissement b : NatureEtablissement.values()) {
-            if (b.value.equals(value)) {
-                return b;
-            }
+        if ("Privé".equals(value) || "Privée".equals(value)) {
+            return NatureEtablissement.PRIV_;
+        } else if ("Public".equals(value)) {
+            return NatureEtablissement.PUBLIC;
         }
-        throw InvalidEnumValueException.forEnum("NatureEtablissement", value, "Privé, Public");
+        throw InvalidEnumValueException.forEnum("NatureEtablissement", value, "Privé, Privée, Public");
     }
 }
