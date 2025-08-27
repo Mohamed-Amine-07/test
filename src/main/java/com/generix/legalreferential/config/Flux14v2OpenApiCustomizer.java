@@ -1,9 +1,12 @@
 package com.generix.legalreferential.config;
 
+import com.generix.legalreferential.shared.Constants;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.tags.Tag;
+import java.util.HashMap;
 import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
@@ -20,6 +23,7 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         if (openApi.getInfo() != null && "B2B-GIS-Legal_Referential_PPF_Synchronization_V2".equals(openApi.getInfo().getTitle())) {
             addCustomSchemas(openApi);
             fixRoutingCodePutRequestSchema(openApi);
+            customizeTagOrder(openApi);
         }
     }
 
@@ -351,5 +355,71 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         if (properties.containsKey("siret")) {
             properties.put("siret", new Schema<>().$ref("#/components/schemas/Siret"));
         }
+    }
+
+    /**
+     * Customizes the tag order for Flux14v2 APIs to ensure the desired order in Swagger UI.
+     * Order: 1. Unite legale, 2. Etablissement, 3. Code routage, 4. Plateformes PDP, 5. Ligne d'adressage
+     */
+    private void customizeTagOrder(OpenAPI openApi) {
+        if (openApi.getTags() != null) {
+            for (Tag tag : openApi.getTags()) {
+                if ("Actualisation annuaire".equals(tag.getName())) {
+                    // Set order extension for the tag
+                    Map<String, Object> extensions = tag.getExtensions();
+                    if (extensions == null) {
+                        extensions = new HashMap<>();
+                        tag.setExtensions(extensions);
+                    }
+
+                    Map<String, Object> orderProperties = new HashMap<>();
+                    orderProperties.put(Constants.OPENAPI_ORDER_PROPERTY, "1");
+                    extensions.put(Constants.OPENAPI_ORDER_EXTENTION, orderProperties);
+                }
+            }
+        }
+
+        // Reorder paths to control the order in Swagger UI
+        reorderPaths(openApi);
+    }
+
+    /**
+     * Reorders the paths in the OpenAPI specification to match the desired order.
+     * Order: /siren, /siret, /code-routage, /plateforme, /ligne-adressage
+     */
+    private void reorderPaths(OpenAPI openApi) {
+        if (openApi.getPaths() == null) {
+            return;
+        }
+
+        // Define the desired order
+        String[] desiredOrder = {
+            "/siren",
+            "/siret",
+            "/code-routage",
+            "/plateforme",
+            "/ligne-adressage"
+        };
+
+        // Create a new LinkedHashMap to preserve order
+        Map<String, io.swagger.v3.oas.models.PathItem> orderedPaths = new java.util.LinkedHashMap<>();
+
+        // Add paths in the desired order
+        for (String path : desiredOrder) {
+            if (openApi.getPaths().containsKey(path)) {
+                orderedPaths.put(path, openApi.getPaths().get(path));
+            }
+        }
+
+        // Add any remaining paths that weren't in our desired order
+        openApi.getPaths().forEach((path, pathItem) -> {
+            if (!orderedPaths.containsKey(path)) {
+                orderedPaths.put(path, pathItem);
+            }
+        });
+
+        // Replace the paths with our ordered version
+        openApi.getPaths().clear();
+        openApi.getPaths().putAll(orderedPaths);
     }
 }
