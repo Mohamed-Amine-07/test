@@ -23,7 +23,6 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         if (openApi.getInfo() != null && "B2B-GIS-Legal_Referential_PPF_Synchronization_V2".equals(openApi.getInfo().getTitle())) {
             addCustomSchemas(openApi);
             fixRoutingCodePutRequestSchema(openApi);
-            fixFormatDateFields(openApi);
             customizeTagOrder(openApi);
         }
     }
@@ -384,6 +383,9 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
             }
         }
 
+        // Reorder paths to control the order in Swagger UI
+        reorderPaths(openApi);
+
         // Customize operation order within the tag by setting custom operationId
         if (openApi.getPaths() != null) {
             openApi.getPaths().forEach((path, pathItem) -> {
@@ -421,72 +423,44 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
     }
 
     /**
-     * Fixes FormatDate fields to accept direct date strings instead of wrapper objects.
-     * This simplifies the API usage by allowing "2024-01-01" instead of {"value":"2024-01-01"}
+     * Reorders the paths in the OpenAPI specification to match the desired order.
+     * Order: /siren, /siret, /code-routage, /plateforme, /ligne-adressage
      */
-    private void fixFormatDateFields(OpenAPI openApi) {
-        if (openApi.getComponents() == null || openApi.getComponents().getSchemas() == null) {
+    private void reorderPaths(OpenAPI openApi) {
+        if (openApi.getPaths() == null) {
             return;
         }
 
-        Map<String, Schema> schemas = openApi.getComponents().getSchemas();
+        // Define the desired order
+        String[] desiredOrder = {
+            "/siren",
+            "/siret",
+            "/code-routage",
+            "/plateforme",
+            "/ligne-adressage"
+        };
 
-        // Fix PlatformPutRequest date fields
-        if (schemas.containsKey("PlatformPutRequest")) {
-            Schema<?> platformSchema = schemas.get("PlatformPutRequest");
-            if (platformSchema.getProperties() != null) {
-                Map<String, Schema> properties = platformSchema.getProperties();
+        // Create a new LinkedHashMap to preserve order
+        Map<String, io.swagger.v3.oas.models.PathItem> orderedPaths = new java.util.LinkedHashMap<>();
 
-                // Replace FormatDate references with direct date strings
-                if (properties.containsKey("dateDebutImmatriculation")) {
-                    properties.put("dateDebutImmatriculation", new StringSchema()
-                        .description("Date de début d'immatriculation au format YYYY-MM-DD")
-                        .example("2024-01-01")
-                        .format("date")
-                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
-                }
-
-                if (properties.containsKey("dateFinImmatriculation")) {
-                    properties.put("dateFinImmatriculation", new StringSchema()
-                        .description("Date de fin d'immatriculation au format YYYY-MM-DD")
-                        .example("2024-12-31")
-                        .format("date")
-                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
-                }
+        // Add paths in the desired order
+        for (String path : desiredOrder) {
+            if (openApi.getPaths().containsKey(path)) {
+                orderedPaths.put(path, openApi.getPaths().get(path));
             }
         }
 
-        // Fix AddressLinePutRequest nested date fields in DatesEffet
-        if (schemas.containsKey("DatesEffet")) {
-            Schema<?> datesEffetSchema = schemas.get("DatesEffet");
-            if (datesEffetSchema.getProperties() != null) {
-                Map<String, Schema> properties = datesEffetSchema.getProperties();
-
-                // These are already String fields, but ensure they have proper format
-                if (properties.containsKey("dateDebutEffet")) {
-                    properties.put("dateDebutEffet", new StringSchema()
-                        .description("Date de début d'effet au format YYYY-MM-DD")
-                        .example("2024-01-01")
-                        .format("date")
-                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
-                }
-
-                if (properties.containsKey("dateFinEffet")) {
-                    properties.put("dateFinEffet", new StringSchema()
-                        .description("Date de fin d'effet au format YYYY-MM-DD")
-                        .example("2024-12-31")
-                        .format("date")
-                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
-                }
-
-                if (properties.containsKey("datefinEffective")) {
-                    properties.put("datefinEffective", new StringSchema()
-                        .description("Date de fin effective au format YYYY-MM-DD")
-                        .example("2024-12-31")
-                        .format("date")
-                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
-                }
+        // Add any remaining paths that weren't in our desired order
+        openApi.getPaths().forEach((path, pathItem) -> {
+            if (!orderedPaths.containsKey(path)) {
+                orderedPaths.put(path, pathItem);
             }
-        }
+        });
+
+        // Replace the paths with our ordered version
+        openApi.getPaths().clear();
+        openApi.getPaths().putAll(orderedPaths);
     }
+
+
 }

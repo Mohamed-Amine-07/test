@@ -127,12 +127,13 @@ public class ExtentionFlux13XmlGenerator {
         Element el = doc.createElement("DateEffet");
 
         addElement(doc, el, "DateDebut", formatDate(periode.getDateDebutEffet().toString()));
-        addElement(
-            doc,
-            el,
-            "DateFin",
-            formatDate(Optional.ofNullable(periode.getDateFinEffet()).map(Object::toString).orElse(null))
-        );
+
+        // Handle JsonNullable<LocalDate> properly
+        String dateFinString = null;
+        if (periode.getDateFinEffet() != null && periode.getDateFinEffet().isPresent()) {
+            dateFinString = periode.getDateFinEffet().get().toString();
+        }
+        addElement(doc, el, "DateFin", formatDate(dateFinString));
 
         return el;
     }
