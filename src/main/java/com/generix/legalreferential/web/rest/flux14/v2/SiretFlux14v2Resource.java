@@ -4,21 +4,18 @@ import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.dtov2.flux14v2.SiretPutRequest;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.flux14v2.SiretFlux14v2Service;
-import com.generix.legalreferential.web.rest.errors.BadRequestAlertException;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.media.*;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.zalando.problem.Status;
 import tech.jhipster.web.util.HeaderUtil;
 
 /**
@@ -84,7 +81,7 @@ public class SiretFlux14v2Resource {
         log.info("REST request to update Legal establishment (siret) v2 with requestId {} : {}", requestId, siretPutRequest);
 
         if (siretPutRequest.getIdInstance() == null || siretPutRequest.getIdInstance().getValue() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idinstanceidnull");
+            throw new AnnuaireException("L'identifiant d'instance ne peut pas être nul", "Siret", "ID_INSTANCE_NULL", Status.BAD_REQUEST);
         }
 
         try {
@@ -118,7 +115,7 @@ public class SiretFlux14v2Resource {
                 e.getMessage(),
                 e
             );
-            throw new BadRequestAlertException("Error processing siret update", ENTITY_NAME, "processingerror");
+            throw new AnnuaireException("Erreur inattendue lors du traitement du siret", "Siret", "PROCESSING_ERROR", Status.INTERNAL_SERVER_ERROR);
         }
     }
 }
