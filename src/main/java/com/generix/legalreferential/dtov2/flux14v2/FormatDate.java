@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.flux14v2;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.generix.legalreferential.config.FormatDateDeserializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -8,6 +10,7 @@ import java.time.LocalDate;
  * FormatDate
  */
 @Schema(description = "Date format", example = "2024-01-01")
+@JsonDeserialize(using = FormatDateDeserializer.class)
 public class FormatDate {
     
     @NotNull
