@@ -1,9 +1,12 @@
 package com.generix.legalreferential.config;
 
+import com.generix.legalreferential.shared.Constants;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.tags.Tag;
+import java.util.HashMap;
 import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
@@ -20,6 +23,8 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         if (openApi.getInfo() != null && "B2B-GIS-Legal_Referential_PPF_Synchronization_V2".equals(openApi.getInfo().getTitle())) {
             addCustomSchemas(openApi);
             fixRoutingCodePutRequestSchema(openApi);
+            fixFormatDateFields(openApi);
+            customizeTagOrder(openApi);
         }
     }
 
@@ -109,8 +114,12 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
             .maxLength(100);
         schemas.put("RaisonSocialePlateforme", raisonSocialePlateformeSchema);
 
-        // Add FormatDate schema (from original contract)
-        Schema<?> formatDateSchema = new StringSchema().description("Date au format YYYY-MM-DD").example("2024-01-01").format("date");
+        // Add FormatDate schema (from original contract) - simplified as direct date string
+        Schema<?> formatDateSchema = new StringSchema()
+            .description("Date au format YYYY-MM-DD")
+            .example("2024-01-01")
+            .format("date")
+            .pattern("^\\d{4}-\\d{2}-\\d{2}$");
         schemas.put("FormatDate", formatDateSchema);
 
         // Add Siren schema (from original contract)
@@ -350,6 +359,134 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         }
         if (properties.containsKey("siret")) {
             properties.put("siret", new Schema<>().$ref("#/components/schemas/Siret"));
+        }
+    }
+
+    /**
+     * Customizes the tag order for Flux14v2 APIs to ensure the desired order in Swagger UI.
+     * Order: 1. Unite legale, 2. Etablissement, 3. Code routage, 4. Plateformes PDP, 5. Ligne d'adressage
+     */
+    private void customizeTagOrder(OpenAPI openApi) {
+        if (openApi.getTags() != null) {
+            for (Tag tag : openApi.getTags()) {
+                if ("Actualisation annuaire".equals(tag.getName())) {
+                    // Set order extension for the tag
+                    Map<String, Object> extensions = tag.getExtensions();
+                    if (extensions == null) {
+                        extensions = new HashMap<>();
+                        tag.setExtensions(extensions);
+                    }
+
+                    Map<String, Object> orderProperties = new HashMap<>();
+                    orderProperties.put(Constants.OPENAPI_ORDER_PROPERTY, "1");
+                    extensions.put(Constants.OPENAPI_ORDER_EXTENTION, orderProperties);
+                }
+            }
+        }
+
+        // Customize operation order within the tag by setting custom operationId
+        if (openApi.getPaths() != null) {
+            openApi.getPaths().forEach((path, pathItem) -> {
+                pathItem.readOperations().forEach(operation -> {
+                    if (operation.getTags() != null && operation.getTags().contains("Actualisation annuaire")) {
+                        // Set custom operationId based on path to control order
+                        String customOperationId = getCustomOperationId(path);
+                        if (customOperationId != null) {
+                            operation.setOperationId(customOperationId);
+                        }
+                    }
+                });
+            });
+        }
+    }
+
+    /**
+     * Returns a custom operation ID based on the path to control the order in Swagger UI.
+     */
+    private String getCustomOperationId(String path) {
+        switch (path) {
+            case "/siren":
+                return "01_putSiren";
+            case "/siret":
+                return "02_putSiret";
+            case "/code-routage":
+                return "03_putCodeRoutage";
+            case "/plateforme":
+                return "04_putPlateforme";
+            case "/ligne-adressage":
+                return "05_putLigneAdressage";
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Fixes FormatDate fields to accept direct date strings instead of wrapper objects.
+     * This simplifies the API usage by allowing "2024-01-01" instead of {"value":"2024-01-01"}
+     */
+    private void fixFormatDateFields(OpenAPI openApi) {
+        if (openApi.getComponents() == null || openApi.getComponents().getSchemas() == null) {
+            return;
+        }
+
+        Map<String, Schema> schemas = openApi.getComponents().getSchemas();
+
+        // Fix PlatformPutRequest date fields
+        if (schemas.containsKey("PlatformPutRequest")) {
+            Schema<?> platformSchema = schemas.get("PlatformPutRequest");
+            if (platformSchema.getProperties() != null) {
+                Map<String, Schema> properties = platformSchema.getProperties();
+
+                // Replace FormatDate references with direct date strings
+                if (properties.containsKey("dateDebutImmatriculation")) {
+                    properties.put("dateDebutImmatriculation", new StringSchema()
+                        .description("Date de début d'immatriculation au format YYYY-MM-DD")
+                        .example("2024-01-01")
+                        .format("date")
+                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
+                }
+
+                if (properties.containsKey("dateFinImmatriculation")) {
+                    properties.put("dateFinImmatriculation", new StringSchema()
+                        .description("Date de fin d'immatriculation au format YYYY-MM-DD")
+                        .example("2024-12-31")
+                        .format("date")
+                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
+                }
+            }
+        }
+
+        // Fix AddressLinePutRequest nested date fields in DatesEffet
+        if (schemas.containsKey("DatesEffet")) {
+            Schema<?> datesEffetSchema = schemas.get("DatesEffet");
+            if (datesEffetSchema.getProperties() != null) {
+                Map<String, Schema> properties = datesEffetSchema.getProperties();
+
+                // These are already String fields, but ensure they have proper format
+                if (properties.containsKey("dateDebutEffet")) {
+                    properties.put("dateDebutEffet", new StringSchema()
+                        .description("Date de début d'effet au format YYYY-MM-DD")
+                        .example("2024-01-01")
+                        .format("date")
+                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
+                }
+
+                if (properties.containsKey("dateFinEffet")) {
+                    properties.put("dateFinEffet", new StringSchema()
+                        .description("Date de fin d'effet au format YYYY-MM-DD")
+                        .example("2024-12-31")
+                        .format("date")
+                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
+                }
+
+                if (properties.containsKey("datefinEffective")) {
+                    properties.put("datefinEffective", new StringSchema()
+                        .description("Date de fin effective au format YYYY-MM-DD")
+                        .example("2024-12-31")
+                        .format("date")
+                        .pattern("^\\d{4}-\\d{2}-\\d{2}$"));
+                }
+            }
         }
     }
 }
