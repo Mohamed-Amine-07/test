@@ -403,17 +403,38 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void handleDeletion(SiretDTO siretDTO) {
-        findBySiret(siretDTO.getSiret()).ifPresentOrElse(
-            existing -> delete(existing.getInstanceID()),
-            () -> {
-                throw new AnnuaireException(
-                    String.format("Le Siret avec le numéro '%s' n'a pas été trouvé pour la suppression.", siretDTO.getSiret()),
-                    ENTITY_NAME,
-                    "SIRET_NOT_FOUND",
-                    Status.NOT_FOUND
-                );
-            }
-        );
+        final boolean[] deletedById = {false};
+        final boolean[] deletedBySiret = {false};
+
+        // Always try deletion by idInstance
+        if (siretDTO.getInstanceID() != null) {
+            findOne(siretDTO.getInstanceID()).ifPresentOrElse(
+                existing -> {
+                    delete(siretDTO.getInstanceID());
+                    log.debug("Deleted Siret with ID: {}", siretDTO.getInstanceID());
+                    deletedById[0] = true;
+                },
+                () -> log.debug("Siret with ID {} not found", siretDTO.getInstanceID())
+            );
+        }
+
+        // Always try deletion by SIRET number (independent of idInstance result)
+        if (siretDTO.getSiret() != null) {
+            findBySiret(siretDTO.getSiret()).ifPresentOrElse(
+                existing -> {
+                    delete(existing.getInstanceID());
+                    log.debug("Deleted Siret with SIRET number: {}", siretDTO.getSiret());
+                    deletedBySiret[0] = true;
+                },
+                () -> log.debug("Siret with SIRET number {} not found", siretDTO.getSiret())
+            );
+        }
+
+        if (!deletedById[0] && !deletedBySiret[0]) {
+            log.warn("No Siret found to delete with ID: {} and SIRET: {}", siretDTO.getInstanceID(), siretDTO.getSiret());
+        } else {
+            log.info("Siret deletion completed - By ID: {}, By SIRET: {}", deletedById[0], deletedBySiret[0]);
+        }
     }
 
     public SiretDTO updateFieldsRetainingOldValues(SiretDTO source, SiretDTO target) {

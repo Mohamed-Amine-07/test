@@ -282,25 +282,8 @@ public class AddressLineServiceImpl implements AddressLineService {
                 save(addressLineDTO);
                 return addressLineDTO;
             case S:
-                if (Objects.nonNull(exisitingAddressLineDTO)) {
-                    delete(exisitingAddressLineDTO.getInstanceID());
-                    return null;
-                } else {
-                    this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance()).ifPresentOrElse(
-                            existing -> delete(existing.getInstanceID()),
-                            () -> {
-                                throw new AnnuaireException(
-                                    "La ligne d'adresse avec l'idInstance '" +
-                                    requestFlux14AdresseLigneDTO.getIdInstance() +
-                                    "' n'a pas été trouvée pour la suppression.",
-                                    ENTITY_NAME,
-                                    "ADDRESS_LINE_NOT_FOUND",
-                                    Status.NOT_FOUND
-                                );
-                            }
-                        );
-                    return null;
-                }
+                handleAddressLineDeletion(requestFlux14AdresseLigneDTO, exisitingAddressLineDTO);
+                return null;
             default:
                 throw new AnnuaireException(
                     "Motif invalide dans la requête : '" + motif + "'.",
@@ -809,5 +792,60 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     public IAnnuaireResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request) {
         return ligneAnnuaireRepositoryCustom.searchLigneAnnuaire(request);
+    }
+
+    /**
+     * Handle Address Line deletion by idInstance AND identifiantAdressage (both deletions are always attempted)
+     */
+    private void handleAddressLineDeletion(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO, AddressLineDTO existingAddressLineDTO) {
+        final boolean[] deletedByExisting = {false};
+        final boolean[] deletedById = {false};
+        final boolean[] deletedByIdentifiant = {false};
+
+        // Always try deletion by existing found entity first
+        if (existingAddressLineDTO != null) {
+            delete(existingAddressLineDTO.getInstanceID());
+            log.debug("Deleted Address Line with existing entity ID: {}", existingAddressLineDTO.getInstanceID());
+            deletedByExisting[0] = true;
+        }
+
+        // Always try deletion by idInstance (independent of existing entity result)
+        if (requestFlux14AdresseLigneDTO.getIdInstance() != null) {
+            this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance()).ifPresentOrElse(
+                existing -> {
+                    delete(existing.getInstanceID());
+                    log.debug("Deleted Address Line with instance ID: {}", requestFlux14AdresseLigneDTO.getIdInstance());
+                    deletedById[0] = true;
+                },
+                () -> log.debug("Address Line with ID {} not found", requestFlux14AdresseLigneDTO.getIdInstance())
+            );
+        }
+
+        // Always try deletion by identifiantAdressage (independent of previous results)
+        if (requestFlux14AdresseLigneDTO.getInformationsAdressage() != null &&
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage() != null) {
+
+            String identifiantAdressage = requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage();
+            LocalDate dateDebutEffet = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
+
+            this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(identifiantAdressage, dateDebutEffet).ifPresentOrElse(
+                existing -> {
+                    delete(existing.getInstanceID());
+                    log.debug("Deleted Address Line with identifiant adressage: {}", identifiantAdressage);
+                    deletedByIdentifiant[0] = true;
+                },
+                () -> log.debug("Address Line with identifiant adressage {} not found", identifiantAdressage)
+            );
+        }
+
+        if (!deletedByExisting[0] && !deletedById[0] && !deletedByIdentifiant[0]) {
+            log.warn("No Address Line found to delete with ID: {} and identifiant adressage: {}",
+                requestFlux14AdresseLigneDTO.getIdInstance(),
+                requestFlux14AdresseLigneDTO.getInformationsAdressage() != null ?
+                    requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage() : null);
+        } else {
+            log.info("Address Line deletion completed - By existing: {}, By ID: {}, By identifiant: {}",
+                deletedByExisting[0], deletedById[0], deletedByIdentifiant[0]);
+        }
     }
 }
