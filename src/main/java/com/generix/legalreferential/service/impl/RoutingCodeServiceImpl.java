@@ -752,17 +752,39 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO, String siret) {
-        this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siret).ifPresentOrElse(
-                existing -> delete(existing.getInstanceID()),
-                () -> {
-                    throw new AnnuaireException(
-                        "Code de routage avec l'id '" + routingCodeDTO.getRoutingCodeID() + "' et le siret '" + siret + "' non trouvé.",
-                        ENTITY_NAME,
-                        "ROUTING_CODE_NOT_FOUND",
-                        Status.NOT_FOUND
-                    );
-                }
+        final boolean[] deletedById = {false};
+        final boolean[] deletedByRoutingCode = {false};
+
+        // Always try deletion by idInstance
+        if (routingCodeDTO.getInstanceID() != null) {
+            findOne(routingCodeDTO.getInstanceID()).ifPresentOrElse(
+                existing -> {
+                    delete(routingCodeDTO.getInstanceID());
+                    log.debug("Deleted Routing Code with ID: {}", routingCodeDTO.getInstanceID());
+                    deletedById[0] = true;
+                },
+                () -> log.debug("Routing Code with ID {} not found", routingCodeDTO.getInstanceID())
             );
+        }
+
+        // Always try deletion by routingCodeID and SIRET (independent of idInstance result)
+        if (routingCodeDTO.getRoutingCodeID() != null && siret != null) {
+            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siret).ifPresentOrElse(
+                existing -> {
+                    delete(existing.getInstanceID());
+                    log.debug("Deleted Routing Code with routing code ID: {} and SIRET: {}", routingCodeDTO.getRoutingCodeID(), siret);
+                    deletedByRoutingCode[0] = true;
+                },
+                () -> log.debug("Routing Code with routing code ID {} and SIRET {} not found", routingCodeDTO.getRoutingCodeID(), siret)
+            );
+        }
+
+        if (!deletedById[0] && !deletedByRoutingCode[0]) {
+            log.warn("No Routing Code found to delete with ID: {}, routing code ID: {} and SIRET: {}",
+                routingCodeDTO.getInstanceID(), routingCodeDTO.getRoutingCodeID(), siret);
+        } else {
+            log.info("Routing Code deletion completed - By ID: {}, By routing code: {}", deletedById[0], deletedByRoutingCode[0]);
+        }
     }
 
     private RoutingCodeDTO updateFieldsRetainingOldValues(RoutingCodeDTO source, RoutingCodeDTO target) {

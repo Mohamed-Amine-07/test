@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.zalando.problem.Status;
 
+import java.util.Optional;
+
 import java.util.regex.Pattern;
 
 /**
@@ -64,8 +66,8 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
                 saveSiren(dto);
                 break;
             case S:
-                // Delete - all mandatory fields must be present as per schema
-                deleteSiren(dto.getIdInstance());
+                // Delete - try both idInstance and SIREN number
+                deleteSiren(dto.getIdInstance(), dto.getSiren());
                 break;
             default:
                 throw new AnnuaireException(
@@ -194,14 +196,37 @@ public class SirenFlux14v2ServiceImpl implements SirenFlux14v2Service {
     }
 
     /**
-     * Delete a Siren entity
+     * Delete a Siren entity by idInstance AND SIREN number (both deletions are always attempted)
      */
-    private void deleteSiren(Long idInstance) {
+    private void deleteSiren(Long idInstance, String sirenNumber) {
+        boolean deletedById = false;
+        boolean deletedBySiren = false;
+
+        // Always try deletion by idInstance
         if (sirenRepository.existsById(idInstance)) {
             sirenRepository.deleteById(idInstance);
             log.debug("Deleted Siren with ID: {}", idInstance);
+            deletedById = true;
         } else {
-            log.warn("Attempted to delete non-existent Siren with ID: {}", idInstance);
+            log.debug("Siren with ID {} not found", idInstance);
+        }
+
+        // Always try deletion by SIREN number (independent of idInstance result)
+        if (sirenNumber != null) {
+            Optional<Siren> sirenBySiren = sirenRepository.findBySiren(sirenNumber);
+            if (sirenBySiren.isPresent()) {
+                sirenRepository.deleteById(sirenBySiren.orElseThrow().getInstanceID());
+                log.debug("Deleted Siren with SIREN number: {}", sirenNumber);
+                deletedBySiren = true;
+            } else {
+                log.debug("Siren with SIREN number {} not found", sirenNumber);
+            }
+        }
+
+        if (!deletedById && !deletedBySiren) {
+            log.warn("No Siren found to delete with ID: {} and SIREN: {}", idInstance, sirenNumber);
+        } else {
+            log.info("Siren deletion completed - By ID: {}, By SIREN: {}", deletedById, deletedBySiren);
         }
     }
 

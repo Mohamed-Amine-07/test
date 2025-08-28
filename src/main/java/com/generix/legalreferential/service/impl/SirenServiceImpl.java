@@ -281,14 +281,11 @@ public class SirenServiceImpl implements SirenService {
                 Optional<SirenDTO> sirenToDelete = this.findOne(sirenDTO.getInstanceID());
                 if (sirenToDelete.isPresent()) {
                     delete(sirenDTO.getInstanceID());
-                    return null; // Return nothing for deletion
+                    log.debug("Deleted Siren with instance ID: {}", sirenDTO.getInstanceID());
+                } else {
+                    log.warn("Attempted to delete non-existent Siren with instance ID: {}", sirenDTO.getInstanceID());
                 }
-                throw new AnnuaireException(
-                    String.format("Le Siren avec l'instanceID '%s' n'a pas été trouvé.", sirenDTO.getInstanceID()),
-                    ENTITY_NAME,
-                    "SIREN_NOT_FOUND",
-                    Status.NOT_FOUND
-                );
+                return null; // Return nothing for deletion
             default:
                 throw new AnnuaireException(
                     String.format("Le motif '%s' fourni est invalide.", motif),
