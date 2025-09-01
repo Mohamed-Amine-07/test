@@ -35,7 +35,7 @@ public class AnnuaireSirenMapperV2 {
         dto.setSiren(siren.getSiren());
         dto.setRaisonSociale(siren.getCompanyName());
         dto.setTypeEntite(TypeEntite.fromValue(siren.getEntityType().getText()));
-        dto.setEtatAdministratif(EtatAdministratifUniteLegale.valueOf(siren.getStatus().name()));
+        dto.setEtatAdministratif(EtatAdministratifUniteLegale.fromValue(siren.getStatus().name()));
         dto.setDiffusible(StatutDiffusion.O);
 
         return dto;
