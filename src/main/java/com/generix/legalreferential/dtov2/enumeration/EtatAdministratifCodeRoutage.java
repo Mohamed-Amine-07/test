@@ -1,8 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
-import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
-
 import com.fasterxml.jackson.annotation.*;
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -11,7 +10,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(name = "EtatAdministratifCodeRoutage", description = "État administratif du code de routage", enumAsRef = true)
 public enum EtatAdministratifCodeRoutage {
     A("A"),
-    ACTIF("ACTIF"),
     F("F");
 
     private String value;

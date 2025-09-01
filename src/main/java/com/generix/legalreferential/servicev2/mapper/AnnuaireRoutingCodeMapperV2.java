@@ -47,7 +47,7 @@ public class AnnuaireRoutingCodeMapperV2 {
 
         try {
             if (routingCode.getAdministrativeStatus() != null) {
-                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.valueOf(routingCode.getAdministrativeStatus()));
+                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus()));
             }
         } catch (IllegalArgumentException e) {
             dto.setEtatAdministratif(null);
@@ -133,7 +133,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         }
 
         if (all || (champs.contains(ChampCodeRoutage.ETATADMINISTRATIF) && rc.getStatus() != null)) {
-            dto.setEtatAdministratif(EtatAdministratifCodeRoutage.valueOf(rc.getStatus().name()));
+            dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(rc.getStatus().name()));
         }
 
         if (all || champs.contains(ChampCodeRoutage.ADRESSE)) {
@@ -180,7 +180,7 @@ public class AnnuaireRoutingCodeMapperV2 {
 
         routingCode.setStatus(
             updatePatchCodeRoutageBody.getEtatAdministratif() != null
-                ? Statut.valueOf(updatePatchCodeRoutageBody.getEtatAdministratif().name())
+                ? Statut.fromValue(updatePatchCodeRoutageBody.getEtatAdministratif().name())
                 : existingRoutingCode.getStatus()
         );
 
@@ -258,7 +258,6 @@ public class AnnuaireRoutingCodeMapperV2 {
         }
         switch (etatAdministratif) {
             case A:
-            case ACTIF:
                 return Statut.A;
             case F:
                 return Statut.F;
@@ -531,9 +530,11 @@ public class AnnuaireRoutingCodeMapperV2 {
             .siret(siret.getSiret())
             .siren(siret.getFkSiretSiren() != null ? siret.getFkSiretSiren().getSiren() : null)
             .denomination(siret.getDenomination())
-            .typeEtablissement(siret.getEstablishmentType() != null ? TypeEtablissement.valueOf(siret.getEstablishmentType().name()) : null)
+            .typeEtablissement(
+                siret.getEstablishmentType() != null ? TypeEtablissement.fromValue(siret.getEstablishmentType().name()) : null
+            )
             .diffusible(siret.getDiffusible())
-            .etatAdministratif(siret.getStatus() != null ? EtatAdministratifEtablissement.valueOf(siret.getStatus().name()) : null)
+            .etatAdministratif(siret.getStatus() != null ? EtatAdministratifEtablissement.fromValue(siret.getStatus().name()) : null)
             .adresse(
                 new AdresseRead()
                     .ligneAdresse1(siret.getAddressLine1())
