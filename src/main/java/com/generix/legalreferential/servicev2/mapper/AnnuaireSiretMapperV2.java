@@ -20,11 +20,11 @@ public class AnnuaireSiretMapperV2 {
         dto.setDenomination(siretEntity.getDenomination());
 
         if (siretEntity.getEstablishmentType() != null) {
-            dto.setTypeEtablissement(TypeEtablissement.valueOf(siretEntity.getEstablishmentType().name()));
+            dto.setTypeEtablissement(TypeEtablissement.fromValue(siretEntity.getEstablishmentType().name()));
         }
 
         if (siretEntity.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifEtablissement.valueOf(siretEntity.getStatus().name()));
+            dto.setEtatAdministratif(EtatAdministratifEtablissement.fromValue(siretEntity.getStatus().name()));
         }
 
         if (siretEntity.getDiffusible() != null) {
@@ -387,7 +387,7 @@ public class AnnuaireSiretMapperV2 {
         etablissement.setDenomination(fkRoutingCodeSiret.getDenomination());
 
         if (fkRoutingCodeSiret.getEstablishmentType() != null) {
-            etablissement.setTypeEtablissement(TypeEtablissement.valueOf(fkRoutingCodeSiret.getEstablishmentType().name()));
+            etablissement.setTypeEtablissement(TypeEtablissement.fromValue(fkRoutingCodeSiret.getEstablishmentType().name()));
         }
 
         etablissement.setDiffusible(fkRoutingCodeSiret.getDiffusible());
