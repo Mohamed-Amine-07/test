@@ -2,13 +2,14 @@ package com.generix.legalreferential.servicev2.flux14v2;
 
 import com.generix.legalreferential.domain.TrackingFlux14;
 import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Request;
-import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Response;
 import com.generix.legalreferential.repository.TrackingFlux14Repository;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.mapper.TrackingFlux14Mapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.zalando.problem.Status;
 
 /**
  * Service Implementation for managing TrackingFlux14.
@@ -29,11 +30,11 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
 
     @Override
     @Transactional
-    public TrackingFlux14Response save(TrackingFlux14Request request) {
+    public void save(TrackingFlux14Request request) {
         log.debug("Request to save TrackingFlux14 : {}", request);
 
         // Validate request
-        // validateRequest(request);
+        validateRequest(request);
 
         // Convert request to entity
         TrackingFlux14 entity = mapper.toEntity(request);
@@ -42,80 +43,138 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
         TrackingFlux14 savedEntity = trackingFlux14Repository.save(entity);
 
         log.info("TrackingFlux14 saved with id: {}", savedEntity.getId());
-
-        // Convert to response
-        return mapper.toResponse(savedEntity);
     }
-    /*    *//**
+
+    /**
      * Validate the integration request
-     *//*
+     */
     private void validateRequest(TrackingFlux14Request request) {
         if (request == null) {
-            throw new IllegalArgumentException("La requête ne peut pas être nulle");
+            throw new AnnuaireException("La requête ne peut pas être nulle", "TRACKING_FLUX14", "REQUEST_NULL", Status.BAD_REQUEST);
         }
 
         if (request.getHorodateProduction() == null) {
-            throw new IllegalArgumentException("L'horodate de production est obligatoire");
+            throw new AnnuaireException(
+                "L'horodate de production est obligatoire",
+                "TRACKING_FLUX14",
+                "HORODATE_PRODUCTION_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         if (request.getDateDebutIntegration() == null) {
-            throw new IllegalArgumentException("La date de début d'intégration est obligatoire");
+            throw new AnnuaireException(
+                "La date de début d'intégration est obligatoire",
+                "TRACKING_FLUX14",
+                "DATE_DEBUT_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         if (request.getDateFinIntegration() == null) {
-            throw new IllegalArgumentException("La date de fin d'intégration est obligatoire");
+            throw new AnnuaireException(
+                "La date de fin d'intégration est obligatoire",
+                "TRACKING_FLUX14",
+                "DATE_FIN_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         if (request.getTypeFlux() == null) {
-            throw new IllegalArgumentException("Le type de flux est obligatoire");
+            throw new AnnuaireException("Le type de flux est obligatoire", "TRACKING_FLUX14", "TYPE_FLUX_NULL", Status.BAD_REQUEST);
         }
 
         if (request.getResult() == null) {
-            throw new IllegalArgumentException("Le résultat est obligatoire");
+            throw new AnnuaireException("Le résultat est obligatoire", "TRACKING_FLUX14", "RESULT_NULL", Status.BAD_REQUEST);
         }
 
         // Validate dates
         if (request.getDateDebutIntegration().isAfter(request.getDateFinIntegration())) {
-            throw new IllegalArgumentException("La date de début d'intégration ne peut pas être postérieure à la date de fin");
+            throw new AnnuaireException(
+                "La date de début d'intégration ne peut pas être postérieure à la date de fin",
+                "TRACKING_FLUX14",
+                "INVALID_DATE_RANGE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         // Validate result
         if (request.getResult().getStatut() == null) {
-            throw new IllegalArgumentException("Le statut du résultat est obligatoire");
+            throw new AnnuaireException("Le statut du résultat est obligatoire", "TRACKING_FLUX14", "STATUT_NULL", Status.BAD_REQUEST);
         }
 
         // Validate counts
         if (request.getResult().getSiren() < 0) {
-            throw new IllegalArgumentException("Le nombre de SIREN ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre de SIREN ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "SIREN_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         if (request.getResult().getSiret() < 0) {
-            throw new IllegalArgumentException("Le nombre de SIRET ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre de SIRET ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "SIRET_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         if (request.getResult().getCodeRoutage() < 0) {
-            throw new IllegalArgumentException("Le nombre de codes de routage ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre de codes de routage ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "CODE_ROUTAGE_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         if (request.getResult().getLigneAdressage() < 0) {
-            throw new IllegalArgumentException("Le nombre de lignes d'adressage ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre de lignes d'adressage ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "LIGNE_ADRESSAGE_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         if (request.getResult().getPdp() < 0) {
-            throw new IllegalArgumentException("Le nombre de PDP ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre de PDP ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "PDP_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         if (request.getResult().getTotal() < 0) {
-            throw new IllegalArgumentException("Le nombre total ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre total ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "TOTAL_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         if (request.getResult().getErrors() < 0) {
-            throw new IllegalArgumentException("Le nombre d'erreurs ne peut pas être négatif");
+            throw new AnnuaireException(
+                "Le nombre d'erreurs ne peut pas être négatif",
+                "TRACKING_FLUX14",
+                "ERRORS_NEGATIVE",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
 
         // Validate business rules
         if (request.getResult().getStatut().getValue().equals("Total") && request.getResult().getErrors() > 0) {
-            throw new IllegalArgumentException("Le statut 'Total' ne peut pas avoir d'erreurs");
+            throw new AnnuaireException(
+                "Le statut 'Total' ne peut pas avoir d'erreurs",
+                "TRACKING_FLUX14",
+                "TOTAL_WITH_ERRORS",
+                Status.UNPROCESSABLE_ENTITY
+            );
         }
-    }*/
+    }
 }

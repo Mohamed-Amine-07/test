@@ -1,31 +1,37 @@
 package com.generix.legalreferential.web.rest.flux14.v2;
 
+import com.generix.legalreferential.aop.logging.RequestIdAspect;
 import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Request;
-import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Response;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.flux14v2.TrackingFlux14Service;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Component;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.zalando.problem.Status;
 
 /**
- * REST controller for managing TrackingFlux14.
+ * REST controller for managing TrackingFlux14 in Flux14v2.
  */
 @RestController
+@Component
 @RequestMapping("/ppf/service-synchro/v2")
-@Tag(name = "TrackingFlux14", description = "API pour le suivi des intégrations Flux 14")
+@Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
 @PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
-public class TrackingFlux14Resource {
+@Validated
+public class TrackingFlux14Resource implements TrackingFlux14Api {
 
     private static final Logger log = LoggerFactory.getLogger(TrackingFlux14Resource.class);
+    private static final String ENTITY_NAME = "legalReferentialTrackingFlux14";
+
+    @Value("${jhipster.clientApp.name}")
+    private String applicationName;
 
     private final TrackingFlux14Service trackingFlux14Service;
 
@@ -33,38 +39,28 @@ public class TrackingFlux14Resource {
         this.trackingFlux14Service = trackingFlux14Service;
     }
 
-    /**
-     * {@code POST /api/flux14/v2/integration} : Create a new flux14Integration.
-     *
-     * @param request the flux14Integration to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new flux14Integration, or with status {@code 400 (Bad Request)} if the flux14Integration has already an ID.
-     */
-    @PostMapping
-    @Operation(
-        summary = "Enregistrer une intégration Flux 14",
-        description = "Permet d'enregistrer les détails et résultats d'une opération d'intégration Flux 14"
-    )
-    @ApiResponses(
-        value = {
-            @ApiResponse(responseCode = "201", description = "Intégration enregistrée avec succès"),
-            @ApiResponse(responseCode = "400", description = "Requête invalide"),
-            @ApiResponse(responseCode = "500", description = "Erreur interne du serveur"),
-        }
-    )
-    public ResponseEntity<TrackingFlux14Response> createTrackingFlux14(
-        @Parameter(description = "Données de l'intégration Flux 14", required = true) @Valid @RequestBody TrackingFlux14Request request
+    @Override
+    @PostMapping("/tracking-flux14")
+    public ResponseEntity<Void> postTrackingFlux14(
+        @RequestHeader(value = "Request-Id", required = false) String requestId,
+        @Valid @RequestBody TrackingFlux14Request trackingFlux14Request
     ) {
-        log.debug("REST request to save TrackingFlux14 : {}", request);
+        requestId = RequestIdAspect.getRequestId();
+        log.info("REST request to create TrackingFlux14 v2 with requestId {} : {}", requestId, trackingFlux14Request);
 
         try {
-            TrackingFlux14Response response = trackingFlux14Service.save(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (IllegalArgumentException e) {
-            log.error("Invalid request: {}", e.getMessage());
-            return ResponseEntity.badRequest().build();
+            trackingFlux14Service.save(trackingFlux14Request);
+            return ResponseEntity.ok().build();
+        } catch (AnnuaireException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Error saving TrackingFlux14", e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            throw new AnnuaireException(
+                "Erreur inattendue lors du traitement du tracking Flux 14",
+                ENTITY_NAME,
+                "PROCESSING_ERROR",
+                Status.INTERNAL_SERVER_ERROR
+            );
         }
     }
 }

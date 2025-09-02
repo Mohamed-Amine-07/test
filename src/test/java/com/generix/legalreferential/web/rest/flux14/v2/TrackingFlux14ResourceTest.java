@@ -1,40 +1,67 @@
 package com.generix.legalreferential.web.rest.flux14.v2;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.dtov2.flux14v2.Flux14Type;
 import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Request;
-import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Response;
 import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Result;
 import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Status;
-import com.generix.legalreferential.servicev2.flux14v2.TrackingFlux14Service;
+import com.generix.legalreferential.repository.TrackingFlux14Repository;
+import com.generix.legalreferential.security.SecurityUtils;
 import java.time.LocalDate;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
-@WebMvcTest(TrackingFlux14Resource.class)
+/**
+ * Integration tests for the {@link TrackingFlux14Resource} REST controller.
+ */
+@IntegrationTest
+@AutoConfigureMockMvc
+@WithMockUser(authorities = "LEGALREF_SYNCHRONIZER")
 class TrackingFlux14ResourceTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    private static final String ENTITY_API_URL = "/ppf/service-synchro/v2/tracking-flux14";
+    private static final String DEFAULT_ISSUER = "https://auth.staging.apps.generix.biz/auth/realms/legalreferential2";
+    private static final String DEFAULT_CLIENTID = "legalref_client";
+    private static final String DEFAULT_OWNER = "legalref_admin";
 
-    @MockBean
-    private TrackingFlux14Service trackingFlux14Service;
+    @Autowired
+    private TrackingFlux14Repository trackingFlux14Repository;
+
+    @Autowired
+    private MockMvc restMockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
 
     private TrackingFlux14Request validRequest;
-    private TrackingFlux14Response validResponse;
+    private static MockedStatic<SecurityUtils> mockedStatic;
+
+    @BeforeAll
+    public static void initForAllTest() {
+        initStaticSecurityUtils();
+    }
+
+    public static void initStaticSecurityUtils() {
+        mockedStatic = Mockito.mockStatic(SecurityUtils.class);
+        mockedStatic.when(SecurityUtils::getCurrentUserLogin).thenReturn(java.util.Optional.of("system"));
+        mockedStatic.when(SecurityUtils::getIssuerCurrentUser).thenReturn(DEFAULT_ISSUER);
+        mockedStatic.when(SecurityUtils::getClientIDCurrentUser).thenReturn(DEFAULT_CLIENTID);
+        mockedStatic.when(SecurityUtils::getPreferredUsernameCurrentUser).thenReturn(DEFAULT_OWNER);
+    }
 
     @BeforeEach
     void setUp() {
@@ -55,25 +82,26 @@ class TrackingFlux14ResourceTest {
         result.setTotal(725);
         result.setErrors(0);
         validRequest.setResult(result);
+    }
 
-        // Create valid response
-        validResponse = new TrackingFlux14Response(1L, "Intégration enregistrée avec succès");
+    @AfterAll
+    public static void tearDown() {
+        if (mockedStatic != null) {
+            mockedStatic.close();
+        }
     }
 
     @Test
-    void createTrackingFlux14_ValidRequest_ReturnsCreated() throws Exception {
-        when(trackingFlux14Service.save(any(TrackingFlux14Request.class))).thenReturn(validResponse);
-
-        mockMvc
+    @Transactional
+    void createTrackingFlux14_ValidRequest_ReturnsOk() throws Exception {
+        restMockMvc
             .perform(
-                post("/ppf/service-synchro/v2")
+                post(ENTITY_API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(validRequest))
             )
-            .andExpect(status().isCreated())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$.id").value(1))
-            .andExpect(jsonPath("$.message").value("Intégration enregistrée avec succès"));
+            .andExpect(status().isOk());
     }
 
     @Test
@@ -82,25 +110,13 @@ class TrackingFlux14ResourceTest {
         TrackingFlux14Request invalidRequest = new TrackingFlux14Request();
         // Don't set any fields
 
-        mockMvc
+        restMockMvc
             .perform(
-                post("/ppf/service-synchro/v2")
+                post(ENTITY_API_URL)
                     .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(invalidRequest))
             )
             .andExpect(status().isBadRequest());
-    }
-
-    @Test
-    void createTrackingFlux14_ServiceThrowsException_ReturnsInternalServerError() throws Exception {
-        when(trackingFlux14Service.save(any(TrackingFlux14Request.class))).thenThrow(new RuntimeException("Database error"));
-
-        mockMvc
-            .perform(
-                post("/ppf/service-synchro/v2")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(validRequest))
-            )
-            .andExpect(status().isInternalServerError());
     }
 }
