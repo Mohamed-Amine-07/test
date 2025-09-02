@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
 
@@ -9,55 +11,57 @@ import jakarta.annotation.Generated;
 
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-07-17T19:40:19.504025400+02:00[Europe/Paris]")
 public enum ChampCodeRoutage {
+    SIRET("siret"),
 
-  SIRET("siret"),
+    TYPEIDENTIFIANTROUTAGE("typeIdentifiantRoutage"),
 
-  TYPEIDENTIFIANTROUTAGE("typeIdentifiantRoutage"),
+    LIBELLECODEROUTAGE("libelleCodeRoutage"),
 
-  LIBELLECODEROUTAGE("libelleCodeRoutage"),
+    IDENTIFIANTROUTAGE("identifiantRoutage"),
 
-  IDENTIFIANTROUTAGE("identifiantRoutage"),
+    GESTIONENGAGEMENTJURIDIQUE("gestionEngagementJuridique"),
 
-  GESTIONENGAGEMENTJURIDIQUE("gestionEngagementJuridique"),
+    ETATADMINISTRATIF("etatAdministratif"),
 
-  ETATADMINISTRATIF("etatAdministratif"),
+    ADRESSE("adresse"),
 
-  ADRESSE("adresse"),
+    DATEDEFINITION("dateDefinition"),
 
-  DATEDEFINITION("dateDefinition"),
+    DATEDEBUTEFFET("dateDebutEffet"),
 
-  DATEDEBUTEFFET("dateDebutEffet"),
+    MASQUE("masque"),
 
-  MASQUE("masque"),
+    IDINSTANCE("idInstance"),
 
-  IDINSTANCE("idInstance"),
+    CREEPAR("creePar");
 
-  CREEPAR("creePar");
+    private String value;
 
-  private String value;
-
-  ChampCodeRoutage(String value) {
-    this.value = value;
-  }
-
-  @JsonValue
-  public String getValue() {
-    return value;
-  }
-
-  @Override
-  public String toString() {
-    return String.valueOf(value);
-  }
-
-  @JsonCreator
-  public static ChampCodeRoutage fromValue(String value) {
-    for (ChampCodeRoutage b : ChampCodeRoutage.values()) {
-      if (b.value.equals(value)) {
-        return b;
-      }
+    ChampCodeRoutage(String value) {
+        this.value = value;
     }
-    throw new IllegalArgumentException("Unexpected value '" + value + "'");
-  }
-}
 
+    @JsonValue
+    public String getValue() {
+        return value;
+    }
+
+    @Override
+    public String toString() {
+        return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static ChampCodeRoutage fromValue(String value) {
+        for (ChampCodeRoutage b : ChampCodeRoutage.values()) {
+            if (b.value.equals(value)) {
+                return b;
+            }
+        }
+        throw InvalidEnumValueException.forEnum(
+            "ChampCodeRoutage",
+            value,
+            "SIRET, TYPEIDENTIFIANTROUTAGE, LIBELLECODEROUTAGE, IDENTIFIANTROUTAGE, GESTIONENGAGEMENTJURIDIQUE, ETATADMINISTRATIF, ADRESSE, DATEDEFINITION, DATEDEBUTEFFET, MASQUE, IDINSTANCE, CREEPAR"
+        );
+    }
+}

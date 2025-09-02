@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -37,6 +39,6 @@ public enum StatutFlux13 {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum("StatutFlux13", value, "EN_COURS, TERMINE, ERREUR");
     }
 }

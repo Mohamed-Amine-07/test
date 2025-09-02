@@ -9,37 +9,23 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.generix.legalreferential.domain.RoutingCode;
-import com.generix.legalreferential.domain.Siret;
-import com.generix.legalreferential.dtov2.annuaire.CodeRoutagePayloadHisto;
-import com.generix.legalreferential.dtov2.annuaire.CodeRoutagePayloadHistoUleEta;
-import com.generix.legalreferential.dtov2.enumeration.ChampCodeRoutage;
-import com.generix.legalreferential.dtov2.enumeration.OperateurContient;
-import com.generix.legalreferential.dtov2.enumeration.Ordre;
+import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.dtov2.annuaire.*;
+import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.response.CodeRoutageRecherchePost200Response;
 import com.generix.legalreferential.dtov2.search.*;
-import com.generix.legalreferential.repository.AddressLineRepository;
-import com.generix.legalreferential.repository.RoutingCodeRepository;
-import com.generix.legalreferential.service.dto.RoutingCodeDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
+import com.generix.legalreferential.repository.*;
+import com.generix.legalreferential.service.dto.*;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.feignclient.PPFInterfaceRoutingCode;
 import com.generix.legalreferential.service.mapper.RoutingCodeMapper;
 import com.generix.legalreferential.servicev2.ISiretServiceV2;
 import com.generix.legalreferential.servicev2.mapper.AnnuaireRoutingCodeMapperV2;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.mockito.*;
+import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 
 class RoutingCodeServiceImplV2Test {
@@ -112,14 +98,14 @@ class RoutingCodeServiceImplV2Test {
         when(siretService.findLatestActiveSiret(eq("12345678900011"))).thenReturn(Optional.empty());
         assertThatThrownBy(() -> routingCodeService.validateRequestRoutingcode("12345678900011", "CODE", "RC123", false, 1L))
             .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("SIRET non trouvé");
+            .satisfies(ex -> assertThat(((AnnuaireException) ex).getTitle()).isEqualTo("SIRET_NOT_FOUND"));
     }
 
     @Test
     void validateRequestRoutingcode_shouldThrow_whenTypeIdentifiantEmpty() {
         assertThatThrownBy(() -> routingCodeService.validateRequestRoutingcode(null, "", "RC123", false, 1L))
             .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("TypeIdentifiantRoutage est obligatoire");
+            .satisfies(ex -> assertThat(((AnnuaireException) ex).getTitle()).isEqualTo("ROUTING_CODE_TYPE_IS_MANDATORY"));
     }
 
     @Test
@@ -132,7 +118,7 @@ class RoutingCodeServiceImplV2Test {
         );
         assertThatThrownBy(() -> routingCodeService.validateRequestRoutingcode("12345678900011", "0224", "RC123", false, 1L))
             .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("Un autre Routing code existe déjà");
+            .satisfies(ex -> assertThat(((AnnuaireException) ex).getTitle()).isEqualTo("ROUTING_CODE_ALREADY_EXISTS"));
     }
 
     @Test
@@ -148,18 +134,18 @@ class RoutingCodeServiceImplV2Test {
         when(routingCodeRepository.findByInstanceID(eq(1L))).thenReturn(Optional.empty());
         assertThatThrownBy(() -> routingCodeService.getCodeRoutageByIdInstance(1, null))
             .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("Routing code not found");
+            .satisfies(ex -> assertThat(((AnnuaireException) ex).getTitle()).isEqualTo("ROUTING_CODE_NOT_FOUND"));
     }
 
     @Test
     void searchByCriteria_shouldReturnResults() {
         SearchCodeRoutage search = new SearchCodeRoutage();
-    SearchCodeRoutageFiltres filtres = new SearchCodeRoutageFiltres();
-    // Set at least one filter to make it non-empty
-    SearchCodeRoutageFiltresIdentifiantRoutage identifiantRoutage = new SearchCodeRoutageFiltresIdentifiantRoutage();
-    identifiantRoutage.setValeur("RC123");
-    filtres.setIdentifiantRoutage(identifiantRoutage);
-    search.setFiltres(filtres);
+        SearchCodeRoutageFiltres filtres = new SearchCodeRoutageFiltres();
+        // Set at least one filter to make it non-empty
+        SearchCodeRoutageFiltresIdentifiantRoutage identifiantRoutage = new SearchCodeRoutageFiltresIdentifiantRoutage();
+        identifiantRoutage.setValeur("RC123");
+        filtres.setIdentifiantRoutage(identifiantRoutage);
+        search.setFiltres(filtres);
         SearchCodeRoutageTrisInner tris = new SearchCodeRoutageTrisInner();
         tris.setChamp(ChampCodeRoutage.SIRET);
         tris.setOrdre(Ordre.ASCENDANT);
@@ -179,12 +165,12 @@ class RoutingCodeServiceImplV2Test {
     @Test
     void searchByCriteria_shouldReturnEmptyResults() {
         SearchCodeRoutage search = new SearchCodeRoutage();
-    SearchCodeRoutageFiltres filtres = new SearchCodeRoutageFiltres();
-    // Set at least one filter to make it non-empty
-    SearchCodeRoutageFiltresIdentifiantRoutage identifiantRoutage = new SearchCodeRoutageFiltresIdentifiantRoutage();
-    identifiantRoutage.setValeur("NONEXISTENT");
-    filtres.setIdentifiantRoutage(identifiantRoutage);
-    search.setFiltres(filtres); // ✅ obligatoire
+        SearchCodeRoutageFiltres filtres = new SearchCodeRoutageFiltres();
+        // Set at least one filter to make it non-empty
+        SearchCodeRoutageFiltresIdentifiantRoutage identifiantRoutage = new SearchCodeRoutageFiltresIdentifiantRoutage();
+        identifiantRoutage.setValeur("NONEXISTENT");
+        filtres.setIdentifiantRoutage(identifiantRoutage);
+        search.setFiltres(filtres); // ✅ obligatoire
 
         when(routingCodeRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
         when(routingCodeRepository.count(any(Specification.class))).thenReturn(0L);
@@ -221,6 +207,6 @@ class RoutingCodeServiceImplV2Test {
         ).thenReturn(Optional.empty());
         assertThatThrownBy(() -> routingCodeService.findByIdentifiantRoutageAndSiret("12345678900011", "RC123", date, null, null))
             .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("Routing code not found");
+            .satisfies(ex -> assertThat(((AnnuaireException) ex).getTitle()).isEqualTo("ROUTING_CODE_NOT_FOUND"));
     }
 }

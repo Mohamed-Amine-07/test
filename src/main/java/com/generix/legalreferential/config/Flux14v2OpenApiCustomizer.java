@@ -1,13 +1,15 @@
 package com.generix.legalreferential.config;
 
+import com.generix.legalreferential.shared.Constants;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
-import io.swagger.v3.oas.models.media.IntegerSchema;
+import io.swagger.v3.oas.models.tags.Tag;
+import java.util.HashMap;
+import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
-
-import java.util.Map;
 
 /**
  * Custom OpenAPI customizer for Flux14v2 to ensure schema names match the original contract.
@@ -18,11 +20,10 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
     @Override
     public void customise(OpenAPI openApi) {
         // Only customize if this is the flux14v2 group
-        if (openApi.getInfo() != null &&
-            "B2B-GIS-Legal_Referential_PPF_Synchronization_V2".equals(openApi.getInfo().getTitle())) {
-
+        if (openApi.getInfo() != null && "B2B-GIS-Legal_Referential_PPF_Synchronization_V2".equals(openApi.getInfo().getTitle())) {
             addCustomSchemas(openApi);
             fixRoutingCodePutRequestSchema(openApi);
+            customizeTagOrder(openApi);
         }
     }
 
@@ -62,48 +63,33 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
 
         // Add LibelleCodeRoutage schema
         Schema<?> libelleCodeRoutageSchema = new StringSchema()
-            .description("Correspond au libellé du code routage de la ligne d'annuaire. Cet attribut n'est retourné que si la ligne d'annuaire est définie à la maille SIREN / SIRET / Code routage.")
+            .description(
+                "Correspond au libellé du code routage de la ligne d'annuaire. Cet attribut n'est retourné que si la ligne d'annuaire est définie à la maille SIREN / SIRET / Code routage."
+            )
             .example("Libellé Code routage")
             .pattern("^(?!\\s*$).+")
             .maxLength(100);
         schemas.put("LibelleCodeRoutage", libelleCodeRoutageSchema);
 
         // Add Motif schema
-        Schema<?> motifSchema = new StringSchema()
-            .description("Motif")
-            ._enum(java.util.Arrays.asList("C", "P", "S"));
+        Schema<?> motifSchema = new StringSchema().description("Motif")._enum(java.util.Arrays.asList("C", "P", "S"));
         schemas.put("Motif", motifSchema);
 
         // Add Statut schema
-        Schema<?> statutSchema = new StringSchema()
-            .description("Statut")
-            ._enum(java.util.Arrays.asList("A", "I"));
+        Schema<?> statutSchema = new StringSchema().description("Statut")._enum(java.util.Arrays.asList("A", "I"));
         schemas.put("Statut", statutSchema);
 
         // Add Adresse schema
         Schema<?> adresseSchema = new Schema<>()
             .type("object")
             .description("Adresse")
-            .addProperty("ligneAdresse1", new StringSchema()
-                .description("Ligne d'adresse 1")
-                .maxLength(255))
-            .addProperty("ligneAdresse2", new StringSchema()
-                .description("Ligne d'adresse 2")
-                .maxLength(255))
-            .addProperty("ligneAdresse3", new StringSchema()
-                .description("Ligne d'adresse 3")
-                .maxLength(255))
-            .addProperty("localite", new StringSchema()
-                .description("Localité")
-                .maxLength(255))
-            .addProperty("codePostal", new StringSchema()
-                .description("Code postal")
-                .maxLength(10))
-            .addProperty("subDivisionPays", new StringSchema()
-                .description("Subdivision du pays")
-                .maxLength(255))
-            .addProperty("codePays", new StringSchema()
-                .description("Code pays ISO 3166-2"));
+            .addProperty("ligneAdresse1", new StringSchema().description("Ligne d'adresse 1").maxLength(255))
+            .addProperty("ligneAdresse2", new StringSchema().description("Ligne d'adresse 2").maxLength(255))
+            .addProperty("ligneAdresse3", new StringSchema().description("Ligne d'adresse 3").maxLength(255))
+            .addProperty("localite", new StringSchema().description("Localité").maxLength(255))
+            .addProperty("codePostal", new StringSchema().description("Code postal").maxLength(10))
+            .addProperty("subDivisionPays", new StringSchema().description("Subdivision du pays").maxLength(255))
+            .addProperty("codePays", new StringSchema().description("Code pays ISO 3166-2"));
         schemas.put("Adresse", adresseSchema);
 
         // Add TypePlateforme schema (from original contract)
@@ -127,17 +113,36 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
             .maxLength(100);
         schemas.put("RaisonSocialePlateforme", raisonSocialePlateformeSchema);
 
-        // Add FormatDate schema (from original contract)
+        // Add FormatDate schema (from original contract) - simplified as direct date string
         Schema<?> formatDateSchema = new StringSchema()
             .description("Date au format YYYY-MM-DD")
             .example("2024-01-01")
-            .format("date");
+            .format("date")
+            .pattern("^\\d{4}-\\d{2}-\\d{2}$");
         schemas.put("FormatDate", formatDateSchema);
+
+        // Add Siren schema (from original contract)
+        Schema<?> sirenSchema = new StringSchema()
+            .description("Correspond au numéro SIREN.")
+            .example("702042755")
+            .pattern("^([0-9]{9})$")
+            .maxLength(9);
+        schemas.put("Siren", sirenSchema);
+
+        // Add MotifEtendu schema (from original contract)
+        Schema<?> motifEtenduSchema = new StringSchema()
+            .description("Motif étendu")
+            ._enum(java.util.Arrays.asList("C", "V", "P", "S", "N"));
+        schemas.put("MotifEtendu", motifEtenduSchema);
+
+        // Add NatureLigneAnnuaire schema (from original contract)
+        Schema<?> natureLigneAnnuaireSchema = new StringSchema()
+            .description("Nature de la ligne d'annuaire")
+            ._enum(java.util.Arrays.asList("D", "M"));
+        schemas.put("NatureLigneAnnuaire", natureLigneAnnuaireSchema);
 
         // Add detailed schema for PlatformPutRequest with proper descriptions
         addPlatformPutRequestSchema(schemas);
-
-
     }
 
     private void fixRoutingCodePutRequestSchema(OpenAPI openApi) {
@@ -157,6 +162,24 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         Schema<?> platformSchema = schemas.get("PlatformPutRequest");
         if (platformSchema != null && platformSchema.getProperties() != null) {
             fixPlatformSchemaProperties(platformSchema.getProperties());
+        }
+
+        // Fix AddressLinePutRequest schema
+        Schema<?> addressLineSchema = schemas.get("AddressLinePutRequest");
+        if (addressLineSchema != null && addressLineSchema.getProperties() != null) {
+            fixAddressLineSchemaProperties(addressLineSchema.getProperties());
+        }
+
+        // Fix SirenPutRequest schema
+        Schema<?> sirenSchema = schemas.get("SirenPutRequest");
+        if (sirenSchema != null && sirenSchema.getProperties() != null) {
+            fixSirenSchemaProperties(sirenSchema.getProperties());
+        }
+
+        // Fix SiretPutRequest schema
+        Schema<?> siretSchema = schemas.get("SiretPutRequest");
+        if (siretSchema != null && siretSchema.getProperties() != null) {
+            fixSiretSchemaProperties(siretSchema.getProperties());
         }
     }
 
@@ -216,6 +239,51 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         }
     }
 
+    private void fixAddressLineSchemaProperties(Map<String, Schema> properties) {
+        // Replace wrapper object properties with schema references for address line
+        if (properties.containsKey("idInstance")) {
+            properties.put("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
+        }
+        if (properties.containsKey("matriculePlateforme")) {
+            properties.put("matriculePlateforme", new Schema<>().$ref("#/components/schemas/MatriculePlateforme"));
+        }
+        if (properties.containsKey("periodeEffet")) {
+            // Fix nested DatesEffet properties
+            Schema<?> periodeEffetSchema = properties.get("periodeEffet");
+            if (periodeEffetSchema != null && periodeEffetSchema.getProperties() != null) {
+                Map<String, Schema> periodeEffetProperties = periodeEffetSchema.getProperties();
+                if (periodeEffetProperties.containsKey("dateDebutEffet")) {
+                    periodeEffetProperties.put("dateDebutEffet", new Schema<>().$ref("#/components/schemas/FormatDate"));
+                }
+                if (periodeEffetProperties.containsKey("dateFinEffet")) {
+                    periodeEffetProperties.put("dateFinEffet", new Schema<>().$ref("#/components/schemas/FormatDate"));
+                }
+                if (periodeEffetProperties.containsKey("datefinEffective")) {
+                    periodeEffetProperties.put("datefinEffective", new Schema<>().$ref("#/components/schemas/FormatDate"));
+                }
+            }
+        }
+        if (properties.containsKey("informationsAdressage")) {
+            // Fix nested InformationsAdressage properties
+            Schema<?> informationsAdressageSchema = properties.get("informationsAdressage");
+            if (informationsAdressageSchema != null && informationsAdressageSchema.getProperties() != null) {
+                Map<String, Schema> informationsAdressageProperties = informationsAdressageSchema.getProperties();
+                if (informationsAdressageProperties.containsKey("sirenDestinataire")) {
+                    informationsAdressageProperties.put("sirenDestinataire", new Schema<>().$ref("#/components/schemas/Siren"));
+                }
+                if (informationsAdressageProperties.containsKey("siretDestinataire")) {
+                    informationsAdressageProperties.put("siretDestinataire", new Schema<>().$ref("#/components/schemas/Siret"));
+                }
+                if (informationsAdressageProperties.containsKey("identifiantRoutageDestinataire")) {
+                    informationsAdressageProperties.put(
+                        "identifiantRoutageDestinataire",
+                        new Schema<>().$ref("#/components/schemas/IdentifiantRoutage")
+                    );
+                }
+            }
+        }
+    }
+
     /**
      * Add a detailed PlatformPutRequest schema that matches the original contract
      */
@@ -223,55 +291,176 @@ public class Flux14v2OpenApiCustomizer implements OpenApiCustomizer {
         Schema<?> platformPutRequestSchema = new Schema<>()
             .type("object")
             .description("Requête de mise à jour d'une plateforme")
-            .required(java.util.Arrays.asList(
-                "dateDebutImmatriculation", "idInstance", "matriculePlateforme",
-                "motif", "raisonSociale", "statut", "typePlateforme"
-            ));
+            .required(
+                java.util.Arrays.asList(
+                    "dateDebutImmatriculation",
+                    "idInstance",
+                    "matriculePlateforme",
+                    "motif",
+                    "raisonSociale",
+                    "statut",
+                    "typePlateforme"
+                )
+            );
 
         // Add properties with detailed descriptions from original contract
-        platformPutRequestSchema.addProperty("idInstance",
-            new Schema<>().$ref("#/components/schemas/IdInstance"));
+        platformPutRequestSchema.addProperty("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
 
-        platformPutRequestSchema.addProperty("motif",
-            new Schema<>().$ref("#/components/schemas/Motif"));
+        platformPutRequestSchema.addProperty("motif", new Schema<>().$ref("#/components/schemas/Motif"));
 
-        platformPutRequestSchema.addProperty("statut",
-            new Schema<>().$ref("#/components/schemas/Statut"));
+        platformPutRequestSchema.addProperty("statut", new Schema<>().$ref("#/components/schemas/Statut"));
 
-        platformPutRequestSchema.addProperty("typePlateforme",
-            new Schema<>().$ref("#/components/schemas/TypePlateforme"));
+        platformPutRequestSchema.addProperty("typePlateforme", new Schema<>().$ref("#/components/schemas/TypePlateforme"));
 
-        platformPutRequestSchema.addProperty("matriculePlateforme",
-            new Schema<>().$ref("#/components/schemas/MatriculePlateforme"));
+        platformPutRequestSchema.addProperty("matriculePlateforme", new Schema<>().$ref("#/components/schemas/MatriculePlateforme"));
 
-        platformPutRequestSchema.addProperty("sirenPlateforme",
-            new Schema<>().$ref("#/components/schemas/Siren"));
+        platformPutRequestSchema.addProperty("sirenPlateforme", new Schema<>().$ref("#/components/schemas/Siren"));
 
-        platformPutRequestSchema.addProperty("raisonSociale",
-            new Schema<>().$ref("#/components/schemas/RaisonSocialePlateforme"));
+        platformPutRequestSchema.addProperty("raisonSociale", new Schema<>().$ref("#/components/schemas/RaisonSocialePlateforme"));
 
-        platformPutRequestSchema.addProperty("appellationCommerciale",
-            new StringSchema()
-                .description("Appellation commerciale de la plateforme")
-                .maxLength(99));
+        platformPutRequestSchema.addProperty(
+            "appellationCommerciale",
+            new StringSchema().description("Appellation commerciale de la plateforme").maxLength(99)
+        );
 
-        platformPutRequestSchema.addProperty("contactPlateforme",
-            new StringSchema()
-                .description("Contact de la plateforme (email ou URL)")
-                .maxLength(100));
+        platformPutRequestSchema.addProperty(
+            "contactPlateforme",
+            new StringSchema().description("Contact de la plateforme (email ou URL)").maxLength(100)
+        );
 
-        platformPutRequestSchema.addProperty("dateDebutImmatriculation",
-            new Schema<>().$ref("#/components/schemas/FormatDate"));
+        platformPutRequestSchema.addProperty("dateDebutImmatriculation", new Schema<>().$ref("#/components/schemas/FormatDate"));
 
-        platformPutRequestSchema.addProperty("dateFinImmatriculation",
-            new Schema<>().$ref("#/components/schemas/FormatDate"));
+        platformPutRequestSchema.addProperty("dateFinImmatriculation", new Schema<>().$ref("#/components/schemas/FormatDate"));
 
         schemas.put("PlatformPutRequest", platformPutRequestSchema);
     }
 
+    private void fixSirenSchemaProperties(Map<String, Schema> properties) {
+        // Replace wrapper object properties with schema references for SIREN
+        if (properties.containsKey("idInstance")) {
+            properties.put("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
+        }
+        if (properties.containsKey("motif")) {
+            properties.put("motif", new Schema<>().$ref("#/components/schemas/Motif"));
+        }
+        if (properties.containsKey("siren")) {
+            properties.put("siren", new Schema<>().$ref("#/components/schemas/Siren"));
+        }
+    }
 
+    private void fixSiretSchemaProperties(Map<String, Schema> properties) {
+        // Replace wrapper object properties with schema references for SIRET
+        if (properties.containsKey("idInstance")) {
+            properties.put("idInstance", new Schema<>().$ref("#/components/schemas/IdInstance"));
+        }
+        if (properties.containsKey("motif")) {
+            properties.put("motif", new Schema<>().$ref("#/components/schemas/Motif"));
+        }
+        if (properties.containsKey("siret")) {
+            properties.put("siret", new Schema<>().$ref("#/components/schemas/Siret"));
+        }
+    }
 
+    /**
+     * Customizes the tag order for Flux14v2 APIs to ensure the desired order in Swagger UI.
+     * Order: 1. Unite legale, 2. Etablissement, 3. Code routage, 4. Plateformes PDP, 5. Ligne d'adressage
+     */
+    private void customizeTagOrder(OpenAPI openApi) {
+        if (openApi.getTags() != null) {
+            for (Tag tag : openApi.getTags()) {
+                if ("Actualisation annuaire".equals(tag.getName())) {
+                    // Set order extension for the tag
+                    Map<String, Object> extensions = tag.getExtensions();
+                    if (extensions == null) {
+                        extensions = new HashMap<>();
+                        tag.setExtensions(extensions);
+                    }
 
+                    Map<String, Object> orderProperties = new HashMap<>();
+                    orderProperties.put(Constants.OPENAPI_ORDER_PROPERTY, "1");
+                    extensions.put(Constants.OPENAPI_ORDER_EXTENTION, orderProperties);
+                }
+            }
+        }
+
+        // Reorder paths to control the order in Swagger UI
+        reorderPaths(openApi);
+
+        // Customize operation order within the tag by setting custom operationId
+        if (openApi.getPaths() != null) {
+            openApi.getPaths().forEach((path, pathItem) -> {
+                pathItem.readOperations().forEach(operation -> {
+                    if (operation.getTags() != null && operation.getTags().contains("Actualisation annuaire")) {
+                        // Set custom operationId based on path to control order
+                        String customOperationId = getCustomOperationId(path);
+                        if (customOperationId != null) {
+                            operation.setOperationId(customOperationId);
+                        }
+                    }
+                });
+            });
+        }
+    }
+
+    /**
+     * Returns a custom operation ID based on the path to control the order in Swagger UI.
+     */
+    private String getCustomOperationId(String path) {
+        switch (path) {
+            case "/siren":
+                return "01_putSiren";
+            case "/siret":
+                return "02_putSiret";
+            case "/code-routage":
+                return "03_putCodeRoutage";
+            case "/plateforme":
+                return "04_putPlateforme";
+            case "/ligne-adressage":
+                return "05_putLigneAdressage";
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Reorders the paths in the OpenAPI specification to match the desired order.
+     * Order: /siren, /siret, /code-routage, /plateforme, /ligne-adressage
+     */
+    private void reorderPaths(OpenAPI openApi) {
+        if (openApi.getPaths() == null) {
+            return;
+        }
+
+        // Define the desired order
+        String[] desiredOrder = {
+            "/siren",
+            "/siret",
+            "/code-routage",
+            "/plateforme",
+            "/ligne-adressage"
+        };
+
+        // Create a new LinkedHashMap to preserve order
+        Map<String, io.swagger.v3.oas.models.PathItem> orderedPaths = new java.util.LinkedHashMap<>();
+
+        // Add paths in the desired order
+        for (String path : desiredOrder) {
+            if (openApi.getPaths().containsKey(path)) {
+                orderedPaths.put(path, openApi.getPaths().get(path));
+            }
+        }
+
+        // Add any remaining paths that weren't in our desired order
+        openApi.getPaths().forEach((path, pathItem) -> {
+            if (!orderedPaths.containsKey(path)) {
+                orderedPaths.put(path, pathItem);
+            }
+        });
+
+        // Replace the paths with our ordered version
+        openApi.getPaths().clear();
+        openApi.getPaths().putAll(orderedPaths);
+    }
 
 
 }

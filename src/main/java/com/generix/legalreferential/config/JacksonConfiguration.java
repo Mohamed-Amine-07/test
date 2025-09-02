@@ -36,4 +36,7 @@ public class JacksonConfiguration {
     public JsonNullableModule jsonNullableModule() {
         return new JsonNullableModule();
     }
+
+    @Bean
+    public GenericSafeDeserializerModule genericSafeDeserializerModule() {return new GenericSafeDeserializerModule();}
 }

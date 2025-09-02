@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -36,6 +38,6 @@ public enum OperationEnum {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum("OperationEnum", value, "CREATION, MODIFICATION, SUPPRESSION");
     }
 }

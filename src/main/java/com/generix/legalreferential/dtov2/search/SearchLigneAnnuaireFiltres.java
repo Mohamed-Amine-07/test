@@ -30,8 +30,8 @@ public class SearchLigneAnnuaireFiltres {
     @JsonProperty("suffixeAdressage")
     private SearchLigneAnnuaireFiltresSuffixeAdressage suffixeAdressage;
 
-    /*    @JsonProperty("historisation")
-    private SearchSirenFiltresHistorisation historisation;*/
+    @JsonProperty("historisation")
+    private SearchSirenFiltresHistorisation historisation;
 
     public SearchLigneAnnuaireFiltres identifiantAdressage(SearchLigneAnnuaireFiltresIdentifiantAdressage identifiantAdressage) {
         this.identifiantAdressage = identifiantAdressage;
@@ -145,6 +145,20 @@ public class SearchLigneAnnuaireFiltres {
 
     public void setSuffixeAdressage(SearchLigneAnnuaireFiltresSuffixeAdressage suffixeAdressage) {
         this.suffixeAdressage = suffixeAdressage;
+    }
+
+    /**
+     * Get historisation
+     * @return historisation
+     */
+    @Valid
+    @Schema(name = "historisation", required = false)
+    public SearchSirenFiltresHistorisation getHistorisation() {
+        return historisation;
+    }
+
+    public void setHistorisation(SearchSirenFiltresHistorisation historisation) {
+        this.historisation = historisation;
     }
 
     @Override

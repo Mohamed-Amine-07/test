@@ -1,16 +1,20 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.dtov2.flux14v2.TypeEntite;
+import com.generix.legalreferential.dtov2.flux14v2.*;
+import com.generix.legalreferential.servicev2.mapper.SirenFlux14v2Mapper;
+import com.generix.legalreferential.repository.SirenRepository;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
-import com.generix.legalreferential.service.dto.custom.flux14.v1.TypeEntiteDestinataireFlux14DTO;
-import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SirenDTO;
-import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
-import com.generix.legalreferential.service.version.SirenService;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,7 +27,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class SirenFlux14v2ServiceImplTest {
 
     @Mock
-    private SirenService sirenService;
+    private SirenRepository sirenRepository;
+
+    @Mock
+    private SirenFlux14v2Mapper mapper;
 
     @InjectMocks
     private SirenFlux14v2ServiceImpl sirenFlux14v2Service;
@@ -33,133 +40,212 @@ class SirenFlux14v2ServiceImplTest {
     @BeforeEach
     void setUp() {
         sirenPutRequest = new SirenPutRequest();
-        sirenPutRequest.setIdInstance(120);
-        sirenPutRequest.setMotif("C");
-        sirenPutRequest.setStatut("A");
-        sirenPutRequest.setSiren("702042755");
-        sirenPutRequest.setRaisonSociale("Test Company");
-        sirenPutRequest.setTypeEntite("P");
-        sirenPutRequest.setDiffusible("O");
+
+        // Create wrapper objects
+        IdInstance idInstance = new IdInstance();
+        idInstance.setValue(120);
+        sirenPutRequest.setIdInstance(idInstance);
+
+        com.generix.legalreferential.dtov2.flux14v2.Siren sirenWrapper = new com.generix.legalreferential.dtov2.flux14v2.Siren();
+        sirenWrapper.setValue("702042755");
+        sirenPutRequest.setSiren(sirenWrapper);
+
+        RaisonSocialeDestinataire raisonSociale = new RaisonSocialeDestinataire();
+        raisonSociale.setValue("Test Company");
+        sirenPutRequest.setRaisonSociale(raisonSociale);
+
+        // Set enums directly
+        sirenPutRequest.setMotif(Motif.C);
+        sirenPutRequest.setStatut(Statut.A);
+        sirenPutRequest.setTypeEntite(TypeEntite.P);
+        sirenPutRequest.setDiffusible(StatutDiffusion.O);
     }
 
     @Test
-    void putSiren_shouldMapAndCallBusinessLogicCorrectly() {
+    void putSiren_shouldMapAndSaveCorrectly() {
         // Given
-        when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.C);
+        dto.setSiren("123456789"); // Valid SIREN
+        dto.setRaisonSociale("Test Company"); // Valid company name
+        dto.setStatut(Statut.A); // Required field
+        dto.setTypeEntite(TypeEntite.P); // Required field
+        dto.setDiffusible(StatutDiffusion.O); // Required field
+
+        com.generix.legalreferential.domain.Siren entity = new com.generix.legalreferential.domain.Siren();
+        entity.setInstanceID(120L);
+
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
+        when(mapper.toEntity(dto)).thenReturn(entity);
+
+        when(sirenRepository.existsBySirenAndInstanceIdNot("123456789", 120L)).thenReturn(false);
+        when(sirenRepository.save(any(com.generix.legalreferential.domain.Siren.class))).thenReturn(entity);
 
         // When
         sirenFlux14v2Service.putSiren(sirenPutRequest);
 
         // Then
-        ArgumentCaptor<RequestFlux14SirenDTO> captor = ArgumentCaptor.forClass(RequestFlux14SirenDTO.class);
-        verify(sirenService).updateSirenFromFlux14(captor.capture());
-
-        RequestFlux14SirenDTO requestDto = captor.getValue();
-        assertThat(requestDto.getIdInstance()).isEqualTo(120L);
-        assertThat(requestDto.getSiren()).isEqualTo("702042755");
-        assertThat(requestDto.getRaisonSociale()).isEqualTo("Test Company");
-        assertThat(requestDto.getStatut()).isEqualTo(Statut.A);
-        assertThat(requestDto.getTypeEntite()).isEqualTo(TypeEntiteDestinataireFlux14DTO.P);
-        assertThat(requestDto.getMotif()).isEqualTo(com.generix.legalreferential.dtov2.enumeration.Motif.C);
+        verify(mapper).toDTO(sirenPutRequest);
+        verify(mapper).toEntity(dto);
+        verify(sirenRepository).save(any(com.generix.legalreferential.domain.Siren.class));
     }
 
     @Test
-    void putSiren_shouldHandleNullValues() {
+    void putSiren_shouldHandleDeleteMotif() {
         // Given
-        SirenPutRequest requestWithNulls = new SirenPutRequest();
-        requestWithNulls.setSiren("702042755");
-        requestWithNulls.setRaisonSociale("Test Company");
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.S); // Delete motif
+        dto.setSiren("123456789"); // Valid SIREN for validation
+        dto.setRaisonSociale("Test Company"); // Valid company name for validation
+        dto.setStatut(Statut.A); // Required field
+        dto.setTypeEntite(TypeEntite.P); // Required field
+        dto.setDiffusible(StatutDiffusion.O); // Required field
 
-        when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
-
-        // When
-        sirenFlux14v2Service.putSiren(requestWithNulls);
-
-        // Then
-        ArgumentCaptor<RequestFlux14SirenDTO> captor = ArgumentCaptor.forClass(RequestFlux14SirenDTO.class);
-        verify(sirenService).updateSirenFromFlux14(captor.capture());
-
-        RequestFlux14SirenDTO requestDto = captor.getValue();
-        assertThat(requestDto.getIdInstance()).isNull();
-        assertThat(requestDto.getSiren()).isEqualTo("702042755");
-        assertThat(requestDto.getRaisonSociale()).isEqualTo("Test Company");
-        assertThat(requestDto.getStatut()).isEqualTo(Statut.A); // Default status when null
-        assertThat(requestDto.getTypeEntite()).isEqualTo(TypeEntiteDestinataireFlux14DTO.P); // Default entity type when null
-        assertThat(requestDto.getMotif()).isEqualTo(com.generix.legalreferential.dtov2.enumeration.Motif.C); // Default motif
-    }
-
-    @Test
-    void putSiren_shouldMapStatutI() {
-        // Given
-        sirenPutRequest.setStatut("I");
-        when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
+        when(sirenRepository.existsById(120L)).thenReturn(true);
 
         // When
         sirenFlux14v2Service.putSiren(sirenPutRequest);
 
         // Then
-        ArgumentCaptor<RequestFlux14SirenDTO> captor = ArgumentCaptor.forClass(RequestFlux14SirenDTO.class);
-        verify(sirenService).updateSirenFromFlux14(captor.capture());
-
-        RequestFlux14SirenDTO requestDto = captor.getValue();
-        assertThat(requestDto.getStatut()).isEqualTo(Statut.I);
+        verify(mapper).toDTO(sirenPutRequest);
+        verify(sirenRepository).deleteById(120L);
     }
 
     @Test
-    void putSiren_shouldMapTypeEntiteA() {
+    void putSiren_shouldThrowExceptionForInvalidMotif() {
         // Given
-        sirenPutRequest.setTypeEntite("A");
-        when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(null); // Invalid motif
+        dto.setSiren("123456789"); // Valid SIREN for validation
+        dto.setRaisonSociale("Test Company"); // Valid company name for validation
 
-        // When
-        sirenFlux14v2Service.putSiren(sirenPutRequest);
-
-        // Then
-        ArgumentCaptor<RequestFlux14SirenDTO> captor = ArgumentCaptor.forClass(RequestFlux14SirenDTO.class);
-        verify(sirenService).updateSirenFromFlux14(captor.capture());
-
-        RequestFlux14SirenDTO requestDto = captor.getValue();
-        assertThat(requestDto.getTypeEntite()).isEqualTo(TypeEntiteDestinataireFlux14DTO.A);
-    }
-
-    @Test
-    void putSiren_shouldThrowExceptionForInvalidStatut() {
-        // Given
-        sirenPutRequest.setStatut("INVALID");
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
 
         // When & Then
         assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Unexpected value 'INVALID'");
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessage("MOTIF_CANNOT_BE_NULL: Le motif ne peut pas être nul");
     }
 
     @Test
-    void putSiren_shouldThrowExceptionForInvalidTypeEntite() {
+    void putSiren_shouldThrowExceptionForInvalidSirenFormat() {
         // Given
-        sirenPutRequest.setTypeEntite("INVALID");
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.C);
+        dto.setSiren("12345678A"); // Invalid SIREN with letter
+        dto.setRaisonSociale("Test Company");
+        dto.setStatut(Statut.A);
+        dto.setTypeEntite(TypeEntite.P);
+        dto.setDiffusible(StatutDiffusion.O);
+
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
 
         // When & Then
         assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessage("Unknown typeEntite: INVALID");
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le SIREN doit contenir uniquement des chiffres");
     }
 
     @Test
-    void putSiren_shouldHandleCaseInsensitiveMapping() {
+    void putSiren_shouldThrowExceptionForEmptyCompanyName() {
         // Given
-        sirenPutRequest.setStatut("a");
-        sirenPutRequest.setTypeEntite("p");
-        when(sirenService.updateSirenFromFlux14(any(RequestFlux14SirenDTO.class))).thenReturn(null);
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.C);
+        dto.setSiren("123456789");
+        dto.setRaisonSociale("   "); // Empty company name
+        dto.setStatut(Statut.A);
+        dto.setTypeEntite(TypeEntite.P);
+        dto.setDiffusible(StatutDiffusion.O);
 
-        // When
-        sirenFlux14v2Service.putSiren(sirenPutRequest);
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
 
-        // Then
-        ArgumentCaptor<RequestFlux14SirenDTO> captor = ArgumentCaptor.forClass(RequestFlux14SirenDTO.class);
-        verify(sirenService).updateSirenFromFlux14(captor.capture());
+        // When & Then
+        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("La raison sociale ne peut pas être vide");
+    }
 
-        RequestFlux14SirenDTO requestDto = captor.getValue();
-        assertThat(requestDto.getStatut()).isEqualTo(Statut.A);
-        assertThat(requestDto.getTypeEntite()).isEqualTo(TypeEntiteDestinataireFlux14DTO.P);
+    @Test
+    void putSiren_shouldThrowExceptionForDuplicateSirenWithDifferentInstance() {
+        // Given
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.C);
+        dto.setSiren("123456789");
+        dto.setRaisonSociale("Test Company");
+        dto.setStatut(Statut.A);
+        dto.setTypeEntite(TypeEntite.P);
+        dto.setDiffusible(StatutDiffusion.O);
+
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
+        when(sirenRepository.existsBySirenAndInstanceIdNot("123456789", 120L)).thenReturn(true);
+
+        // When & Then
+        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le SIREN '123456789' existe déjà avec un autre identifiant d'instance");
+    }
+
+    @Test
+    void putSiren_shouldThrowExceptionForMissingStatutInDeleteRequest() {
+        // Given
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.S); // Delete motif
+        dto.setSiren("123456789");
+        dto.setRaisonSociale("Test Company");
+        // Missing statut - should fail validation
+
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
+
+        // When & Then
+        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le statut ne peut pas être nul");
+    }
+
+    @Test
+    void putSiren_shouldThrowExceptionForMissingTypeEntiteInDeleteRequest() {
+        // Given
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.S); // Delete motif
+        dto.setSiren("123456789");
+        dto.setRaisonSociale("Test Company");
+        dto.setStatut(Statut.A);
+        // Missing typeEntite - should fail validation
+
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
+
+        // When & Then
+        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le type d'entité ne peut pas être nul");
+    }
+
+    @Test
+    void putSiren_shouldThrowExceptionForMissingDiffusibleInDeleteRequest() {
+        // Given
+        SirenFlux14v2DTO dto = new SirenFlux14v2DTO();
+        dto.setIdInstance(120L);
+        dto.setMotif(Motif.S); // Delete motif
+        dto.setSiren("123456789");
+        dto.setRaisonSociale("Test Company");
+        dto.setStatut(Statut.A);
+        dto.setTypeEntite(TypeEntite.P);
+        // Missing diffusible - should fail validation
+
+        when(mapper.toDTO(sirenPutRequest)).thenReturn(dto);
+
+        // When & Then
+        assertThatThrownBy(() -> sirenFlux14v2Service.putSiren(sirenPutRequest))
+            .isInstanceOf(AnnuaireException.class)
+            .hasMessageContaining("Le statut de diffusion ne peut pas être nul");
     }
 }

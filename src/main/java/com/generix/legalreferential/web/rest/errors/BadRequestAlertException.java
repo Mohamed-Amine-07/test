@@ -1,11 +1,10 @@
 package com.generix.legalreferential.web.rest.errors;
 
 import com.generix.legalreferential.service.error.ErrorConstants;
+import com.generix.legalreferential.web.rest.errors.ProblemDetailWithCauseCustom.ProblemDetailWithCauseCustomBuilder;
 import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponseException;
-import tech.jhipster.web.rest.errors.ProblemDetailWithCause;
-import tech.jhipster.web.rest.errors.ProblemDetailWithCause.ProblemDetailWithCauseBuilder;
 
 @SuppressWarnings("java:S110") // Inheritance tree of classes should not be too deep
 public class BadRequestAlertException extends ErrorResponseException {
@@ -29,10 +28,10 @@ public class BadRequestAlertException extends ErrorResponseException {
     public BadRequestAlertException(URI type, String defaultMessage, String entityName, String errorKey) {
         super(
             HttpStatus.BAD_REQUEST,
-            ProblemDetailWithCauseBuilder.instance()
-                .withStatus(HttpStatus.BAD_REQUEST.value())
+            ProblemDetailWithCauseCustomBuilder.instance()
                 .withType(type)
                 .withTitle(defaultMessage)
+                .withStatut(HttpStatus.BAD_REQUEST.value())
                 .withProperty("message", "error." + errorKey)
                 .withProperty("params", entityName)
                 .build(),
@@ -50,7 +49,7 @@ public class BadRequestAlertException extends ErrorResponseException {
         return errorKey;
     }
 
-    public ProblemDetailWithCause getProblemDetailWithCause() {
-        return (ProblemDetailWithCause) this.getBody();
+    public ProblemDetailWithCauseCustom getProblemDetailWithCause() {
+        return (ProblemDetailWithCauseCustom) this.getBody();
     }
 }

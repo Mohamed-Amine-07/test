@@ -1,23 +1,26 @@
 package com.generix.legalreferential.servicev2.impl;
 
-import static com.generix.legalreferential.shared.Constants.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 import com.generix.legalreferential.dtov2.annuaire.*;
-import com.generix.legalreferential.dtov2.enumeration.EtatAdministratifCodeRoutage;
-import com.generix.legalreferential.dtov2.enumeration.OperationEnum;
+import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.request.CreateCodeRoutageBody;
-import java.io.*;
-import java.nio.file.Files;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import javax.xml.parsers.DocumentBuilderFactory;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
 import org.openapitools.jackson.nullable.JsonNullable;
 import org.w3c.dom.*;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.File;
+import java.nio.file.Files;
+import java.time.LocalDate;
+import java.util.Collections;
+
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_ROUTAGE_CODE;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_SIREN;
+import static com.generix.legalreferential.shared.Constants.TYPE_IDENTIFIANT_SIRET;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class ExtentionFlux13XmlGeneratorTest {
 

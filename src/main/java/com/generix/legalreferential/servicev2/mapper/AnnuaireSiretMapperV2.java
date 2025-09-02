@@ -20,11 +20,11 @@ public class AnnuaireSiretMapperV2 {
         dto.setDenomination(siretEntity.getDenomination());
 
         if (siretEntity.getEstablishmentType() != null) {
-            dto.setTypeEtablissement(TypeEtablissement.valueOf(siretEntity.getEstablishmentType().name()));
+            dto.setTypeEtablissement(TypeEtablissement.fromValue(siretEntity.getEstablishmentType().name()));
         }
 
         if (siretEntity.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifEtablissement.valueOf(siretEntity.getStatus().name()));
+            dto.setEtatAdministratif(EtatAdministratifEtablissement.fromValue(siretEntity.getStatus().name()));
         }
 
         if (siretEntity.getDiffusible() != null) {
@@ -134,11 +134,13 @@ public class AnnuaireSiretMapperV2 {
             dto.setAdresse(null);
         }
 
-        if (!champs.contains(ChampSiret.IDINSTANCE)
-            && !champs.contains(ChampSiret.DATEDEFINITION)
-            && !champs.contains(ChampSiret.DATEDEBUTEFFET)
-            && !champs.contains(ChampSiret.MASQUE)
-            && !champs.contains(ChampSiret.CREEPAR)) {
+        if (
+            !champs.contains(ChampSiret.IDINSTANCE) &&
+            !champs.contains(ChampSiret.DATEDEFINITION) &&
+            !champs.contains(ChampSiret.DATEDEBUTEFFET) &&
+            !champs.contains(ChampSiret.MASQUE) &&
+            !champs.contains(ChampSiret.CREEPAR)
+        ) {
             dto.setHistorisation(null);
         } else if (dto.getHistorisation() != null) {
             HistorisationRead histo = dto.getHistorisation();
@@ -159,12 +161,14 @@ public class AnnuaireSiretMapperV2 {
             }
         }
 
-        if (!champs.contains(ChampSiret.MOA)
-            && !champs.contains(ChampSiret.MOAUNIQUEMENT)
-            && !champs.contains(ChampSiret.GESTIONSTATUTMISEENPAIEMENT)
-            && !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUE)
-            && !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUEOUSERVICE)
-            && !champs.contains(ChampSiret.GESTIONCODESERVICE)) {
+        if (
+            !champs.contains(ChampSiret.MOA) &&
+            !champs.contains(ChampSiret.MOAUNIQUEMENT) &&
+            !champs.contains(ChampSiret.GESTIONSTATUTMISEENPAIEMENT) &&
+            !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUE) &&
+            !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUEOUSERVICE) &&
+            !champs.contains(ChampSiret.GESTIONCODESERVICE)
+        ) {
             dto.setDonneesB2gComplementaires(null);
         } else if (dto.getDonneesB2gComplementaires() != null) {
             EtablissementPayloadHistoUleDonneesB2gComplementaires b2g = dto.getDonneesB2gComplementaires();
@@ -190,6 +194,7 @@ public class AnnuaireSiretMapperV2 {
 
         return dto;
     }
+
     public EtablissementPayloadHistoUle siretToEtablissementPayloadHistoUle(Siret siret) {
         if (siret == null) {
             return null;
@@ -250,19 +255,12 @@ public class AnnuaireSiretMapperV2 {
     ) {
         List<String> inclureStr = (inclure == null)
             ? Collections.emptyList()
-            : inclure.stream()
-                .filter(Objects::nonNull)
-                .map(SearchSiret.InclureEnum::getValue)
-                .collect(Collectors.toList());
+            : inclure.stream().filter(Objects::nonNull).map(SearchSiret.InclureEnum::getValue).collect(Collectors.toList());
 
         return siretToEtablissementPayloadHistoUle(siret, champs, inclureStr);
     }
 
-    public EtablissementPayloadHistoUle siretToEtablissementPayloadHistoUle(
-        Siret siret,
-        List<ChampSiret> champs,
-        List<String> inclure
-    ) {
+    public EtablissementPayloadHistoUle siretToEtablissementPayloadHistoUle(Siret siret, List<ChampSiret> champs, List<String> inclure) {
         EtablissementPayloadHistoUle dto = siretToEtablissementPayloadHistoUle(siret);
         if (dto == null) {
             return null;
@@ -297,12 +295,14 @@ public class AnnuaireSiretMapperV2 {
 
         if (dto.getHistorisation() != null) {
             HistorisationRead histo = dto.getHistorisation();
-            if (champs == null ||
-                (!champs.contains(ChampSiret.IDINSTANCE)
-                    && !champs.contains(ChampSiret.DATEDEFINITION)
-                    && !champs.contains(ChampSiret.DATEDEBUTEFFET)
-                    && !champs.contains(ChampSiret.MASQUE)
-                    && !champs.contains(ChampSiret.CREEPAR))) {
+            if (
+                champs == null ||
+                (!champs.contains(ChampSiret.IDINSTANCE) &&
+                    !champs.contains(ChampSiret.DATEDEFINITION) &&
+                    !champs.contains(ChampSiret.DATEDEBUTEFFET) &&
+                    !champs.contains(ChampSiret.MASQUE) &&
+                    !champs.contains(ChampSiret.CREEPAR))
+            ) {
                 dto.setHistorisation(null);
             } else {
                 if (!champs.contains(ChampSiret.IDINSTANCE)) {
@@ -325,13 +325,15 @@ public class AnnuaireSiretMapperV2 {
 
         if (dto.getDonneesB2gComplementaires() != null) {
             EtablissementPayloadHistoUleDonneesB2gComplementaires b2g = dto.getDonneesB2gComplementaires();
-            if (champs == null ||
-                (!champs.contains(ChampSiret.MOA)
-                    && !champs.contains(ChampSiret.MOAUNIQUEMENT)
-                    && !champs.contains(ChampSiret.GESTIONSTATUTMISEENPAIEMENT)
-                    && !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUE)
-                    && !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUEOUSERVICE)
-                    && !champs.contains(ChampSiret.GESTIONCODESERVICE))) {
+            if (
+                champs == null ||
+                (!champs.contains(ChampSiret.MOA) &&
+                    !champs.contains(ChampSiret.MOAUNIQUEMENT) &&
+                    !champs.contains(ChampSiret.GESTIONSTATUTMISEENPAIEMENT) &&
+                    !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUE) &&
+                    !champs.contains(ChampSiret.GESTIONENGAGEMENTJURIDIQUEOUSERVICE) &&
+                    !champs.contains(ChampSiret.GESTIONCODESERVICE))
+            ) {
                 dto.setDonneesB2gComplementaires(null);
             } else {
                 if (!champs.contains(ChampSiret.MOA)) {
@@ -362,7 +364,7 @@ public class AnnuaireSiretMapperV2 {
                     .siren(siren.getSiren())
                     .raisonSociale(siren.getCompanyName())
                     .typeEntite(TypeEntite.fromValue(siren.getEntityType().getText()))
-                    .etatAdministratif(EtatAdministratifUniteLegale.valueOf(siren.getStatus().name()))
+                    .etatAdministratif(EtatAdministratifUniteLegale.fromValue(siren.getStatus().name()))
                     .diffusible(siren.getDiffusible());
                 dto.setUniteLegale(uniteLegale);
             }
@@ -385,9 +387,7 @@ public class AnnuaireSiretMapperV2 {
         etablissement.setDenomination(fkRoutingCodeSiret.getDenomination());
 
         if (fkRoutingCodeSiret.getEstablishmentType() != null) {
-            etablissement.setTypeEtablissement(
-                TypeEtablissement.valueOf(fkRoutingCodeSiret.getEstablishmentType().name())
-            );
+            etablissement.setTypeEtablissement(TypeEtablissement.fromValue(fkRoutingCodeSiret.getEstablishmentType().name()));
         }
 
         etablissement.setDiffusible(fkRoutingCodeSiret.getDiffusible());
@@ -422,7 +422,9 @@ public class AnnuaireSiretMapperV2 {
             adresse.setLocalite(org.openapitools.jackson.nullable.JsonNullable.of(fkRoutingCodeSiret.getAddressCity()));
         }
         if (fkRoutingCodeSiret.getAddressCountrySubdivision() != null) {
-            adresse.setSubDivisionPays(org.openapitools.jackson.nullable.JsonNullable.of(fkRoutingCodeSiret.getAddressCountrySubdivision()));
+            adresse.setSubDivisionPays(
+                org.openapitools.jackson.nullable.JsonNullable.of(fkRoutingCodeSiret.getAddressCountrySubdivision())
+            );
         }
         if (fkRoutingCodeSiret.getAddressCountryCode() != null) {
             adresse.setCodePays(org.openapitools.jackson.nullable.JsonNullable.of(fkRoutingCodeSiret.getAddressCountryCode()));
@@ -443,5 +445,4 @@ public class AnnuaireSiretMapperV2 {
 
         return etablissement;
     }
-
 }

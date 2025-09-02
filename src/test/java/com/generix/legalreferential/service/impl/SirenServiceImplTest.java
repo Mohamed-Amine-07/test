@@ -1,16 +1,17 @@
 package com.generix.legalreferential.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import com.generix.legalreferential.dtov2.enumeration.Motif;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.generix.legalreferential.domain.Siren;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.repository.*;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SirenDTO;
@@ -95,7 +96,7 @@ public class SirenServiceImplTest {
     }
 
     @Test
-    void testUpdateSirenFromFlux14_WithMotifS_ButNotFound_ShouldThrow() {
+    void testUpdateSirenFromFlux14_WithMotifS_ButNotFound_ShouldLogAndReturn() {
         RequestFlux14SirenDTO request = new RequestFlux14SirenDTO();
         request.setMotif(Motif.S);
         request.setSiren("123456789");
@@ -110,8 +111,10 @@ public class SirenServiceImplTest {
         when(requestSirenMapper.toSirenDTO(request)).thenReturn(dto);
         when(sirenRepository.findById(1L)).thenReturn(Optional.empty()); // cas "not found"
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> sirenService.updateSirenFromFlux14(request));
-        assertTrue(ex.getMessage().contains("SIREN NOT FOUND"));
+        // Should not throw exception, just log and return null
+        SirenDTO result = sirenService.updateSirenFromFlux14(request);
+        assertNull(result); // Should return null for deletion operations
+        verify(sirenRepository, never()).deleteById(any()); // Should not attempt deletion
     }
 
     @Test

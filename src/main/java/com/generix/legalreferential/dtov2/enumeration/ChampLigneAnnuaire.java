@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.*;
 
 /**
@@ -56,6 +58,10 @@ public enum ChampLigneAnnuaire {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum(
+            "ChampLigneAnnuaire",
+            value,
+            "identifiantAdressage, siren, siret, identifiantRoutage, suffixeAdressage, matriculePlateforme, dateFinEffet, dateFinEffective, dateDefinition, dateDebutEffet, masque, idInstance, creePar"
+        );
     }
 }

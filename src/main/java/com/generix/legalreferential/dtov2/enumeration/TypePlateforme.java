@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.*;
 
 /**
@@ -13,7 +15,9 @@ public enum TypePlateforme {
 
     AP("AP"),
 
-    NA("NA");
+    NA("NA"),
+
+    CPRO("CPRO");
 
     private String value;
 
@@ -38,6 +42,6 @@ public enum TypePlateforme {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum("TypePlateforme", value, "PDP, PPF, AP, NA, CPRO");
     }
 }

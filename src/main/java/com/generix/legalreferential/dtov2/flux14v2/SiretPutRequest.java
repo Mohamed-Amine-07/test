@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * SiretPutRequest
  */
-@Schema(description = "SiretPutRequest")
+@Schema(name = "SiretPutRequest", description = "Requête de mise à jour d'un SIRET")
 public class SiretPutRequest {
 
     @NotNull

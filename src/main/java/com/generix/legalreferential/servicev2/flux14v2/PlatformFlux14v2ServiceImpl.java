@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 /**
  * Service Implementation for managing Platform in Flux14v2.
  */
@@ -104,14 +106,38 @@ public class PlatformFlux14v2ServiceImpl implements PlatformFlux14v2Service {
     }
 
     private void handlePlatformDeletion(PlatformDTO platformDTO) {
-        platformService.findByMatricule(platformDTO.getPlatformMatricule()).ifPresentOrElse(
-            existing -> {
-                platformService.delete(existing.getInstanceID());
-                log.info("Platform deleted successfully with ID: {}", existing.getInstanceID());
-            },
-            () -> {
-                throw new AnnuaireException("Platform not found", "PLATFORM", "not_found", Status.NOT_FOUND);
-            }
-        );
+        final boolean[] deletedById = {false};
+        final boolean[] deletedByMatricule = {false};
+
+        // Always try deletion by idInstance
+        if (platformDTO.getInstanceID() != null) {
+            platformService.findOne(platformDTO.getInstanceID()).ifPresentOrElse(
+                existing -> {
+                    platformService.delete(platformDTO.getInstanceID());
+                    log.debug("Deleted Platform with ID: {}", platformDTO.getInstanceID());
+                    deletedById[0] = true;
+                },
+                () -> log.debug("Platform with ID {} not found", platformDTO.getInstanceID())
+            );
+        }
+
+        // Always try deletion by matricule (independent of idInstance result)
+        if (platformDTO.getPlatformMatricule() != null) {
+            platformService.findByMatricule(platformDTO.getPlatformMatricule()).ifPresentOrElse(
+                existing -> {
+                    platformService.delete(existing.getInstanceID());
+                    log.debug("Deleted Platform with matricule: {}", platformDTO.getPlatformMatricule());
+                    deletedByMatricule[0] = true;
+                },
+                () -> log.debug("Platform with matricule {} not found", platformDTO.getPlatformMatricule())
+            );
+        }
+
+        if (!deletedById[0] && !deletedByMatricule[0]) {
+            log.warn("No Platform found to delete with ID: {} and matricule: {}",
+                platformDTO.getInstanceID(), platformDTO.getPlatformMatricule());
+        } else {
+            log.info("Platform deletion completed - By ID: {}, By matricule: {}", deletedById[0], deletedByMatricule[0]);
+        }
     }
 }

@@ -44,7 +44,7 @@ public class ExtentionFlux13ApiController implements ExtentionFlux13Api {
      *     (status code 503) or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code
      *     200)
      */
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
     public ResponseEntity<List<BatchImport>> lignesAnnuaireEtCodesRoutageGet(
         String siren,
         String dateDebut,
@@ -74,7 +74,7 @@ public class ExtentionFlux13ApiController implements ExtentionFlux13Api {
      *     or Erreur interne du serveur. (status code 500) or Non implémenté. (status code 501) or Service indisponible. (status code 503)
      *     or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
      */
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
     public ResponseEntity<BatchImport> lignesAnnuaireEtCodesRoutageIdRequeteGet(UUID idRequete, UUID requestId) {
         requestId = UUID.fromString(RequestIdAspect.getRequestId());
         log.info("REST request to search for specific tracking request with requestId: {}", requestId);
@@ -143,7 +143,7 @@ public class ExtentionFlux13ApiController implements ExtentionFlux13Api {
      *     or Erreur interne du serveur. (status code 500) or Non implémenté. (status code 501) or Service indisponible. (status code 503)
      *     or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
      */
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
     public ResponseEntity<LignesAnnuaireEtCodesRoutageGet202Response> lignesAnnuaireEtCodesRoutagePost(
         String sirenDemandeur,
         UUID requestId,

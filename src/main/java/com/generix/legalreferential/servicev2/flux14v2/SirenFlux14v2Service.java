@@ -1,5 +1,6 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
 
 /**
@@ -12,5 +13,5 @@ public interface SirenFlux14v2Service {
      *
      * @param sirenPutRequest the entity to save.
      */
-    void putSiren(SirenPutRequest sirenPutRequest);
+    void putSiren(SirenPutRequest sirenPutRequest) throws InvalidFormatException;
 }

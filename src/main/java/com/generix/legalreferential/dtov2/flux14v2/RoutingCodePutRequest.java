@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 /**
  * RoutingCodePutRequest
  */
-@Schema(description = "Request for updating routing code")
+@Schema(name = "RoutingCodePutRequest", description = "Requête de mise à jour d'un code de routage")
 public class RoutingCodePutRequest {
 
     @NotNull

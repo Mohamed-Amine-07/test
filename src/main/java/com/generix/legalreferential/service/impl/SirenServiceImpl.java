@@ -1,7 +1,6 @@
 package com.generix.legalreferential.service.impl;
 
 import static com.generix.legalreferential.shared.Constants.COMPANY_NAME;
-import com.generix.legalreferential.dtov2.enumeration.Motif;
 import static com.generix.legalreferential.shared.Constants.ENTITY_TYPE;
 import static com.generix.legalreferential.shared.Constants.ETAT_ADMINISTRATIF;
 import static com.generix.legalreferential.shared.Constants.RAISON_SOCIALE;
@@ -9,6 +8,7 @@ import static com.generix.legalreferential.shared.Constants.STATUS;
 import static com.generix.legalreferential.shared.Constants.TYPE_ENTITY;
 
 import com.generix.legalreferential.domain.*;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.repository.*;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.custom.enumeration.RequestTrisOrdre;
@@ -40,7 +40,7 @@ import org.zalando.problem.Status;
 public class SirenServiceImpl implements SirenService {
 
     private static final Logger log = LoggerFactory.getLogger(SirenServiceImpl.class);
-    protected static final String ENTITY_NAME = "AnnuaireSiren";
+    protected static final String ENTITY_NAME = "siren";
 
     protected final SirenRepository sirenRepository;
 
@@ -128,25 +128,39 @@ public class SirenServiceImpl implements SirenService {
     @Override
     public Optional<AnnuaireSirenResponse> findByCodeInseeAndEnvigueur(String siren, LocalDate dateObservation, List<String> champs) {
         log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
-        if (champs != null && !champs.isEmpty()) {
-            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation).map(el ->
-                    this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs)
-                );
-        } else {
-            return this.sirenRepository.findByCodeInseeAndEnvigueur(siren, dateObservation).map(el ->
-                    this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el)
-                );
-        }
+        Siren sirenEntity = sirenRepository
+            .findByCodeInseeAndEnvigueur(siren, dateObservation)
+            .orElseThrow(() ->
+                new AnnuaireException(
+                    String.format("Le Siren avec le code-insee '%s' n'a pas été trouvé.", siren),
+                    ENTITY_NAME,
+                    "SIREN_NOT_FOUND",
+                    Status.NOT_FOUND
+                )
+            );
+        AnnuaireSirenResponse response = (champs != null && !champs.isEmpty())
+            ? this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(sirenEntity, champs)
+            : this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(sirenEntity);
+        return Optional.of(response);
     }
 
     @Override
     public Optional<AnnuaireSirenResponse> findByIdInstance(Long instanceID, List<String> champs) {
         log.debug("Request to get Siren by idInstance : {},[{}]", instanceID, champs);
-        if (champs != null && !champs.isEmpty()) {
-            return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el, champs));
-        } else {
-            return this.sirenRepository.findById(instanceID).map(el -> this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(el));
-        }
+        Siren siren = sirenRepository
+            .findById(instanceID)
+            .orElseThrow(() ->
+                new AnnuaireException(
+                    String.format("Le Siren avec l'id-instance '%s' n'a pas été trouvé.", instanceID),
+                    ENTITY_NAME,
+                    "SIREN_NOT_FOUND",
+                    Status.NOT_FOUND
+                )
+            );
+        AnnuaireSirenResponse response = (champs != null && !champs.isEmpty())
+            ? this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(siren, champs)
+            : this.annuaireSirenMapper.sirenToAnnuaireSirenDTO(siren);
+        return Optional.of(response);
     }
 
     private String mapRequestFieldToEntityPath(String requestField) {
@@ -165,7 +179,12 @@ public class SirenServiceImpl implements SirenService {
     @Override
     public IAnnuaireSearchResponse searchByCriteria(AnnuaireSirenRequestFiltresDTO annuaireSirenRequestFiltresDTO) {
         if (annuaireSirenRequestFiltresDTO == null) {
-            throw new AnnuaireException("Search request cannot be null", ENTITY_NAME, "RequestNull", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "La requête de recherche ne peut pas être nulle",
+                ENTITY_NAME,
+                "REQUEST_CANNOT_BE_NULL",
+                Status.BAD_REQUEST
+            );
         }
         Page<Siren> resultsPage = findSiren(annuaireSirenRequestFiltresDTO);
 
@@ -236,9 +255,13 @@ public class SirenServiceImpl implements SirenService {
         this.findOne(requestFlux14SirenDTO.getIdInstance()).ifPresent(existing -> {
                 if (!existing.getSiren().equals(requestFlux14SirenDTO.getSiren())) {
                     throw new AnnuaireException(
-                        "Instance id est déja lié a une autre siren",
-                        "SIREN",
-                        "SirenAlreadyExists",
+                        String.format(
+                            "L'id d'instance '%s' est déjà lié au siren '%s'",
+                            requestFlux14SirenDTO.getIdInstance(),
+                            existing.getSiren()
+                        ),
+                        ENTITY_NAME,
+                        "SIREN_ALREADY_EXISTS",
                         Status.UNPROCESSABLE_ENTITY
                     );
                 }
@@ -258,11 +281,18 @@ public class SirenServiceImpl implements SirenService {
                 Optional<SirenDTO> sirenToDelete = this.findOne(sirenDTO.getInstanceID());
                 if (sirenToDelete.isPresent()) {
                     delete(sirenDTO.getInstanceID());
-                    return null; // Return nothing for deletion
+                    log.debug("Deleted Siren with instance ID: {}", sirenDTO.getInstanceID());
+                } else {
+                    log.warn("Attempted to delete non-existent Siren with instance ID: {}", sirenDTO.getInstanceID());
                 }
-                throw new AnnuaireException("SIREN NOT FOUND ", "SIREN", "notfound", Status.NOT_FOUND);
+                return null; // Return nothing for deletion
             default:
-                throw new AnnuaireException("Invalid Motif", "SIREN", "invalidmotif", Status.UNPROCESSABLE_ENTITY);
+                throw new AnnuaireException(
+                    String.format("Le motif '%s' fourni est invalide.", motif),
+                    ENTITY_NAME,
+                    "INVALID_MOTIF",
+                    Status.UNPROCESSABLE_ENTITY
+                );
         }
     }
 

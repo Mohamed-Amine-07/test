@@ -17,11 +17,14 @@ import com.generix.legalreferential.service.version.TrackingService;
 import com.generix.legalreferential.servicev2.mapper.ExtentionFlux13MapperV2;
 import com.generix.legalreferential.servicev2.validation.IExtentionFlux13Validator;
 import com.generix.legalreferential.servicev2.validation.IGenericValidator;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.io.File;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -30,6 +33,7 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.zalando.problem.Status;
 
 @ExtendWith(MockitoExtension.class)
 class ExtentionFlux13ServiceImplV2Test {
@@ -53,9 +57,12 @@ class ExtentionFlux13ServiceImplV2Test {
     private SftpService sftpServiceConfiguration;
 
     @InjectMocks
-    private ExtentionFlux13ServiceV2ImplV2 service;
+    private ExtentionFlux13ServiceImplV2 service;
 
-    // --- getBySirenAndDatesRange ---
+    @BeforeEach
+    void clearFlux13Alerts() {
+        Flux13AlertException.getAlerts().clear();
+    }
 
     @Test
     void getBySirenAndDatesRange_shouldThrowException_whenDateRangeInvalid() {
@@ -65,8 +72,8 @@ class ExtentionFlux13ServiceImplV2Test {
             service.getBySirenAndDatesRange("123456789", "2025-08-05", "2025-08-01")
         );
 
-        assertEquals("start_date_must_be_before_end_date", ex.getTitle());
-        assertEquals(HttpStatus.BAD_REQUEST.value(), ex.getStatus().getStatusCode());
+        assertEquals("START_DATE_MUST_BE_BEFORE_END_DATE", ex.getTitle());
+        assertEquals(HttpStatus.BAD_REQUEST.value(), Objects.requireNonNull(ex.getStatus()).getStatusCode());
     }
 
     @Test
@@ -144,7 +151,8 @@ class ExtentionFlux13ServiceImplV2Test {
         when(dto.getStatut()).thenReturn(StatutFlux13.PENDING);
 
         AnnuaireException ex = assertThrows(AnnuaireException.class, () -> service.updateStatus(id, dto));
-        assertTrue(ex.getMessage().contains("mise à jour"));
+        assertEquals(Status.INTERNAL_SERVER_ERROR, ex.getStatus());
+        assertEquals("PROBLEM_PROCESSING_REQUEST", ex.getTitle());
     }
 
     // --- actualisationAnnuaire ---
@@ -190,7 +198,8 @@ class ExtentionFlux13ServiceImplV2Test {
 
         AnnuaireException ex = assertThrows(AnnuaireException.class, () -> service.actualisationAnnuaire(batchImportContent, siren));
 
-        assertTrue(ex.getMessage().contains("unexpected error"));
+        assertEquals(Status.INTERNAL_SERVER_ERROR, ex.getStatus());
+        assertEquals("PROBLEM_PROCESSING_REQUEST", ex.getTitle());
     }
 
     @Test
@@ -207,7 +216,8 @@ class ExtentionFlux13ServiceImplV2Test {
 
             AnnuaireException ex = assertThrows(AnnuaireException.class, () -> service.actualisationAnnuaire(batchImportContent, siren));
 
-            assertTrue(ex.getMessage().contains("unexpected error"));
+            assertEquals(Status.INTERNAL_SERVER_ERROR, ex.getStatus());
+            assertEquals("PROBLEM_PROCESSING_REQUEST", ex.getTitle());
         }
     }
 
@@ -230,7 +240,8 @@ class ExtentionFlux13ServiceImplV2Test {
 
             AnnuaireException ex = assertThrows(AnnuaireException.class, () -> service.actualisationAnnuaire(batchImportContent, siren));
 
-            assertTrue(ex.getMessage().contains("Unable to proceed request due to an unexpected error"));
+            assertEquals(Status.INTERNAL_SERVER_ERROR, ex.getStatus());
+            assertEquals("PROBLEM_PROCESSING_REQUEST", ex.getTitle());
         }
     }
 }

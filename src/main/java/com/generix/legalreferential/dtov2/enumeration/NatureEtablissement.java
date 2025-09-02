@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.*;
 import jakarta.annotation.Generated;
 
@@ -32,10 +34,11 @@ public enum NatureEtablissement {
     @JsonCreator
     public static NatureEtablissement fromValue(String value) {
         if (value == null) return null;
-        return switch (value) {
-            case "Privé", "Privée" -> PRIV_;
-            case "Public" -> PUBLIC;
-            default -> throw new IllegalArgumentException("Valeur inconnu de NatureEtablissement: " + value);
-        };
+        if ("Privé".equals(value) || "Privée".equals(value)) {
+            return NatureEtablissement.PRIV_;
+        } else if ("Public".equals(value)) {
+            return NatureEtablissement.PUBLIC;
+        }
+        throw InvalidEnumValueException.forEnum("NatureEtablissement", value, "Privé, Privée, Public");
     }
 }

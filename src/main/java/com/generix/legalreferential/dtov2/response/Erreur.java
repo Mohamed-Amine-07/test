@@ -10,6 +10,8 @@ import java.util.Objects;
  */
 
 @JsonTypeName("erreur")
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonPropertyOrder({ "type", "titre", "statut", "detail", "instance" })
 public class Erreur {
 
     @JsonProperty("type")
@@ -26,6 +28,16 @@ public class Erreur {
 
     @JsonProperty("instance")
     private String instance;
+
+    public Erreur() {}
+
+    public Erreur(String type, String titre, Integer statut, String detail, String instance) {
+        this.type = type;
+        this.titre = titre;
+        this.statut = statut;
+        this.detail = detail;
+        this.instance = instance;
+    }
 
     public Erreur type(String type) {
         this.type = type;

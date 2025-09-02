@@ -1,20 +1,16 @@
 package com.generix.legalreferential.servicev2.validation;
 
-import static java.lang.String.format;
-
 import com.generix.legalreferential.dtov2.annuaire.BatchImportContent;
 import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyInformationAdressage;
 import com.generix.legalreferential.dtov2.annuaire.LigneAnnuaireEtendueBody;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import com.generix.legalreferential.service.error.ErrorConstants;
 import com.generix.legalreferential.service.version.AddressLineService;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
+import java.time.LocalDate;
 import java.util.Objects;
-
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
-import org.zalando.problem.Status;
 
 @Component
 public class ExtentionFlux13ModificationValidator implements ExtentionFlux13OperationValidationStrategy {
@@ -51,18 +47,23 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
         validateAddressLineNewDateFin(obj, index, addressLineDTO);
 
         // 9.2.4. Checks whether the platform can be updated based on the `dateDebutEffet`.
-        validateCanUpdatePlatform(info, index, addressLineDTO);
+        validateCanUpdatePlatform(info, index, obj.getPeriodeEffet().getDateDebutEffet());
     }
 
     private void validateAddressLineExistsForModification(int index, AddressLineDTO addressLineDTO) {
         if (Objects.isNull(addressLineDTO)) {
-            throwValidationException(field(index, ""), "On ne peut pas modifier une ligne d'adresse qui n'existe pas.");
+            Flux13AlertException.addAlert(
+                "ADDRESS_LINE_NOT_EXIST_FOR_MODIFICATION",
+                field(index, ""),
+                "On ne peut pas modifier une ligne d'adresse qui n'existe pas."
+            );
         }
     }
 
     private void validateHasExistingEndDate(LigneAnnuaireEtendueBody obj, int index, AddressLineDTO annuaireAddressLineDTO) {
         if (validatorService.hasOldDateFinWhenUpdatingDateFin(annuaireAddressLineDTO, getEndDateIfPresentFormatted(obj))) {
-            throwValidationException(
+            Flux13AlertException.addAlert(
+                "END_DATE_ALREADY_EXISTS",
                 field(index, "periodeEffet.dateFinEffet"),
                 "Il n'est pas possible de modifier la date de fin d'une ligne d'adressage qui possède déjà une date de fin."
             );
@@ -71,20 +72,18 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
 
     private void validateAddressLineNewDateFin(LigneAnnuaireEtendueBody obj, int index, AddressLineDTO annuaireAddressLineDTO) {
         if (!validatorService.isNewDateFinValidWhenUpdating(annuaireAddressLineDTO, getEndDateIfPresentFormatted(obj))) {
-            throwValidationException(
+            Flux13AlertException.addAlert(
+                "INVALID_NEW_END_DATE",
                 field(index, "periodeEffet.dateFinEffet"),
                 "La nouvelle dateFinEffet doit être supérieure à dateDebutEffet et à la date du jour."
             );
         }
     }
 
-    private void validateCanUpdatePlatform(
-        CreateLigneAnnuaireBodyInformationAdressage info,
-        int index,
-        AddressLineDTO annuaireAddressLineDTO
-    ) {
-        if (!validatorService.isAbleToUpdatePlatform(annuaireAddressLineDTO.getEffectBeginDate(), info.getMatriculePlateforme())) {
-            throwValidationException(
+    private void validateCanUpdatePlatform(CreateLigneAnnuaireBodyInformationAdressage info, int index, LocalDate effectBeginDate) {
+        if (!validatorService.isAbleToUpdatePlatform(effectBeginDate, info.getMatriculePlateforme())) {
+            Flux13AlertException.addAlert(
+                "CANNOT_UPDATE_PLATFORM_AFTER_EFFECT_BEGIN_DATE",
                 field(index, "informationAdressage.matriculePlateforme"),
                 "Il n'est pas possible de modifier la plateforme d'une ligne d'adressage dont la date de début est déjà passée."
             );
@@ -93,15 +92,6 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
 
     private String field(int index, String field) {
         return String.format("lignesAdressage[%d]%s", index, StringUtils.isNotBlank(field) ? "." + field : "");
-    }
-
-    private static void throwValidationException(String field, String detail) {
-        throw new AnnuaireException(
-            "Method argument not valid",
-            Status.BAD_REQUEST,
-            format("%s : %s", field, detail),
-            ErrorConstants.CONSTRAINT_VIOLATION_TYPE
-        );
     }
 
     private static String getStartDateFormatted(LigneAnnuaireEtendueBody obj) {

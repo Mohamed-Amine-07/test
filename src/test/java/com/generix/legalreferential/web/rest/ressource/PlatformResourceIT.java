@@ -72,13 +72,13 @@ public class PlatformResourceIT {
     private static final String UPDATED_PLATFORM_CONTACT_OR_URL = "BBBBBBBBBB";
     private static final String PLATFORM_MATRICULE = "0001";
 
-    private static final LocalDate DEFAULT_REGISTRATION_BEGIN_DATE = LocalDate.ofEpochDay(0L);
+    private static final LocalDate DEFAULT_REGISTRATION_BEGIN_DATE = LocalDate.of(2024, 1, 1);
     private static final LocalDate UPDATED_REGISTRATION_BEGIN_DATE = LocalDate.now(ZoneId.systemDefault());
-    private static final LocalDate SMALLER_REGISTRATION_BEGIN_DATE = LocalDate.ofEpochDay(-1L);
+    private static final LocalDate SMALLER_REGISTRATION_BEGIN_DATE = LocalDate.of(2023, 12, 31);
 
-    private static final LocalDate DEFAULT_REGISTRATION_END_DATE = LocalDate.ofEpochDay(0L);
+    private static final LocalDate DEFAULT_REGISTRATION_END_DATE = LocalDate.of(2024, 12, 31);
     private static final LocalDate UPDATED_REGISTRATION_END_DATE = LocalDate.now(ZoneId.systemDefault());
-    private static final LocalDate SMALLER_REGISTRATION_END_DATE = LocalDate.ofEpochDay(-1L);
+    private static final LocalDate SMALLER_REGISTRATION_END_DATE = LocalDate.of(2024, 6, 30);
 
     private static final String ENTITY_API_URL = "/api/platforms";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";

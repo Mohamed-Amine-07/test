@@ -9,10 +9,11 @@ import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyInform
 import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyPeriodeEffet;
 import com.generix.legalreferential.dtov2.annuaire.LigneAnnuaireEtendueBody;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.version.AddressLineService;
+import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,9 +63,13 @@ class ExtentionFlux13AnnulationValidatorTest {
             Optional.empty()
         );
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(ligne, 0, new BatchImportContent()));
+        validator.validate(ligne, 0, new BatchImportContent());
 
-        assertTrue(ex.getMessage().contains("On ne peut pas supprimer une ligne d'adresse qui n'existe pas."));
+        boolean addressLineNotFound = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(f -> "ADDRESS_LINE_NOT_EXIST_FOR_ANNULATION".equals(f.title()) && f.field().matches("lignesAdressage\\[\\d+\\]"));
+
+        Assertions.assertTrue(addressLineNotFound);
     }
 
     @Test
@@ -77,9 +82,17 @@ class ExtentionFlux13AnnulationValidatorTest {
 
         when(validatorService.isAbleToDeleteAddressLine(any())).thenReturn(false);
 
-        AnnuaireException ex = assertThrows(AnnuaireException.class, () -> validator.validate(ligne, 0, new BatchImportContent()));
+        validator.validate(ligne, 0, new BatchImportContent());
 
-        assertTrue(ex.getMessage().contains("DateDebut est antérieure à aujourd'hui"));
+        boolean deletionNotAllowed = Flux13AlertException.getAlerts()
+            .stream()
+            .anyMatch(
+                f ->
+                    "CANNOT_DELETE_ADDRESS_LINE_WITH_PAST_START_DATE".equals(f.title()) &&
+                    f.field().matches("lignesAdressage\\[\\d+\\].periodeEffet.dateDebutEffet")
+            );
+
+        Assertions.assertTrue(deletionNotAllowed);
     }
 
     @Test

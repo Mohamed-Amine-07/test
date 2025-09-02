@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -8,7 +10,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "Motif", enumAsRef = true)
 public enum Motif {
-
     C("C"),
     P("P"),
     S("S");
@@ -39,6 +40,6 @@ public enum Motif {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum("Motif", value, "C, P, S");
     }
 }

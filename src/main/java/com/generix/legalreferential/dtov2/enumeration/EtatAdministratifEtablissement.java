@@ -1,5 +1,7 @@
 package com.generix.legalreferential.dtov2.enumeration;
 
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
+
 import com.fasterxml.jackson.annotation.*;
 
 /**
@@ -34,6 +36,6 @@ public enum EtatAdministratifEtablissement {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum("EtatAdministratifEtablissement", value, "A (Actif) et F (Fermé)");
     }
 }

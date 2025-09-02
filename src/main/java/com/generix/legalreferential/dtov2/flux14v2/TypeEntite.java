@@ -2,12 +2,13 @@ package com.generix.legalreferential.dtov2.flux14v2;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * TypeEntite enum
  */
-@Schema(description = "TypeEntite", enumAsRef = true)
+@Schema(name = "TypeEntite", description = "Type d'entité destinataire", enumAsRef = true)
 public enum TypeEntite {
 
     P("P"),  // Publique
@@ -30,7 +31,7 @@ public enum TypeEntite {
     }
 
     @JsonCreator
-    public static TypeEntite fromValue(String value) {
+    public static TypeEntite fromValue(String value) throws InvalidFormatException {
         if (value == null) {
             return null;
         }
@@ -39,6 +40,6 @@ public enum TypeEntite {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw new InvalidFormatException(null, "Unexpected value '" + value + "'", value, TypeEntite.class);
     }
 }

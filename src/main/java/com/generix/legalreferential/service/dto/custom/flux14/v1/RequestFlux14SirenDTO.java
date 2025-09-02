@@ -3,6 +3,7 @@ package com.generix.legalreferential.service.dto.custom.flux14.v1;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.dtov2.enumeration.Motif;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import com.generix.legalreferential.config.Patterns;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
@@ -35,6 +36,8 @@ public class RequestFlux14SirenDTO implements Serializable {
 
     @NotNull
     private Motif motif;
+
+    private StatutDiffusion diffusible;
 
     public Long getIdInstance() {
         return idInstance;
@@ -82,6 +85,14 @@ public class RequestFlux14SirenDTO implements Serializable {
 
     public void setStatut(Statut statut) {
         this.statut = statut;
+    }
+
+    public StatutDiffusion getDiffusible() {
+        return diffusible;
+    }
+
+    public void setDiffusible(StatutDiffusion diffusible) {
+        this.diffusible = diffusible;
     }
 
     @Override

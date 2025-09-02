@@ -1,54 +1,54 @@
 package com.generix.legalreferential.dtov2.flux14v2;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * DatesEffet
  */
 @Schema(description = "Dates d'effet")
 public class DatesEffet {
-    
+
     @NotNull
-    @Valid
-    @Schema(description = "Date de début d'effet", required = true)
-    private FormatDate dateDebutEffet;
-    
-    @Valid
-    @Schema(description = "Date de fin d'effet")
-    private FormatDate dateFinEffet;
-    
-    @Valid
-    @Schema(description = "Date de fin effective")
-    private FormatDate datefinEffective;
-    
+    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "La date doit être au format yyyy-MM-dd")
+    @Schema(description = "Date de début d'effet", format = "date", example = "2024-01-01", required = true)
+    private String dateDebutEffet;
+
+    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "La date doit être au format yyyy-MM-dd")
+    @Schema(description = "Date de fin d'effet", format = "date", example = "2024-12-31")
+    private String dateFinEffet;
+
+    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "La date doit être au format yyyy-MM-dd")
+    @Schema(description = "Date de fin effective", format = "date", example = "2024-12-31")
+    private String datefinEffective;
+
     public DatesEffet() {}
-    
-    public FormatDate getDateDebutEffet() {
+
+    public String getDateDebutEffet() {
         return dateDebutEffet;
     }
-    
-    public void setDateDebutEffet(FormatDate dateDebutEffet) {
+
+    public void setDateDebutEffet(String dateDebutEffet) {
         this.dateDebutEffet = dateDebutEffet;
     }
-    
-    public FormatDate getDateFinEffet() {
+
+    public String getDateFinEffet() {
         return dateFinEffet;
     }
-    
-    public void setDateFinEffet(FormatDate dateFinEffet) {
+
+    public void setDateFinEffet(String dateFinEffet) {
         this.dateFinEffet = dateFinEffet;
     }
-    
-    public FormatDate getDatefinEffective() {
+
+    public String getDatefinEffective() {
         return datefinEffective;
     }
-    
-    public void setDatefinEffective(FormatDate datefinEffective) {
+
+    public void setDatefinEffective(String datefinEffective) {
         this.datefinEffective = datefinEffective;
     }
-    
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -58,7 +58,7 @@ public class DatesEffet {
                dateFinEffet != null ? dateFinEffet.equals(that.dateFinEffet) : that.dateFinEffet == null &&
                datefinEffective != null ? datefinEffective.equals(that.datefinEffective) : that.datefinEffective == null;
     }
-    
+
     @Override
     public int hashCode() {
         int result = dateDebutEffet != null ? dateDebutEffet.hashCode() : 0;
@@ -66,7 +66,7 @@ public class DatesEffet {
         result = 31 * result + (datefinEffective != null ? datefinEffective.hashCode() : 0);
         return result;
     }
-    
+
     @Override
     public String toString() {
         return "DatesEffet{" +

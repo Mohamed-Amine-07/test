@@ -3,26 +3,25 @@ package com.generix.legalreferential.dtov2.flux14v2;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.util.Objects;
 
 /**
  * AddressLinePutRequest
  */
-@Schema(description = "Request for updating address line")
+@Schema(name = "AddressLinePutRequest", description = "Requête de mise à jour d'une ligne d'adressage")
 public class AddressLinePutRequest {
 
     @NotNull
-    @Valid
-    @Schema(implementation = IdInstance.class, required = true)
-    private IdInstance idInstance;
+    @Schema(description = "Correspond à l'identifiant de l'instance de la plateforme dans l'annuaire", example = "120", required = true)
+    private Integer idInstance;
 
     @NotNull
-    @Valid
     @Schema(implementation = MotifEtendu.class, required = true)
     private MotifEtendu motif;
 
     @NotNull
-    @Valid
     @Schema(implementation = NatureLigneAnnuaire.class, required = true)
     private NatureLigneAnnuaire nature;
 
@@ -37,24 +36,25 @@ public class AddressLinePutRequest {
     private InformationsAdressage informationsAdressage;
 
     @NotNull
-    @Valid
-    @Schema(implementation = MatriculePlateforme.class, required = true)
-    private MatriculePlateforme matriculePlateforme;
+    @Size(max = 4)
+    @Pattern(regexp = "[0-9]*")
+    @Schema(description = "Correspond à l'immatriculation / matricule de la plateforme.", example = "0145", required = true)
+    private String matriculePlateforme;
 
 
 
     public AddressLinePutRequest() {}
 
-    public AddressLinePutRequest idInstance(IdInstance idInstance) {
+    public AddressLinePutRequest idInstance(Integer idInstance) {
         this.idInstance = idInstance;
         return this;
     }
 
-    public IdInstance getIdInstance() {
+    public Integer getIdInstance() {
         return idInstance;
     }
 
-    public void setIdInstance(IdInstance idInstance) {
+    public void setIdInstance(Integer idInstance) {
         this.idInstance = idInstance;
     }
 
@@ -110,16 +110,16 @@ public class AddressLinePutRequest {
         this.informationsAdressage = informationsAdressage;
     }
 
-    public AddressLinePutRequest matriculePlateforme(MatriculePlateforme matriculePlateforme) {
+    public AddressLinePutRequest matriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
         return this;
     }
 
-    public MatriculePlateforme getMatriculePlateforme() {
+    public String getMatriculePlateforme() {
         return matriculePlateforme;
     }
 
-    public void setMatriculePlateforme(MatriculePlateforme matriculePlateforme) {
+    public void setMatriculePlateforme(String matriculePlateforme) {
         this.matriculePlateforme = matriculePlateforme;
     }
 
