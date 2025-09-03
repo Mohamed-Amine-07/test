@@ -5,7 +5,6 @@ import com.generix.legalreferential.dtov2.annuaire.*;
 import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.search.SearchSiret;
 import java.util.*;
-import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -253,14 +252,14 @@ public class AnnuaireSiretMapperV2 {
         List<ChampSiret> champs,
         List<SearchSiret.InclureEnum> inclure
     ) {
-        List<String> inclureStr = (inclure == null)
-            ? Collections.emptyList()
-            : inclure.stream().filter(Objects::nonNull).map(SearchSiret.InclureEnum::getValue).collect(Collectors.toList());
-
-        return siretToEtablissementPayloadHistoUle(siret, champs, inclureStr);
+        return siretToEtablissementPayloadHistoUle(siret, champs, inclure);
     }
 
-    public EtablissementPayloadHistoUle siretToEtablissementPayloadHistoUle(Siret siret, List<ChampSiret> champs, List<String> inclure) {
+    public EtablissementPayloadHistoUle siretToEtablissementPayloadHistoUle(
+        Siret siret,
+        List<ChampSiret> champs,
+        List<SearchSiret.InclureEnum> inclure
+    ) {
         EtablissementPayloadHistoUle dto = siretToEtablissementPayloadHistoUle(siret);
         if (dto == null) {
             return null;
@@ -357,7 +356,7 @@ public class AnnuaireSiretMapperV2 {
             }
         }
 
-        if (inclure != null && !inclure.isEmpty() && inclure.contains("siren")) {
+        if (inclure != null && !inclure.isEmpty() && inclure.contains(SearchSiret.InclureEnum.SIREN)) {
             if (siret.getFkSiretSiren() != null) {
                 Siren siren = siret.getFkSiretSiren();
                 UniteLegalePayloadIncluded uniteLegale = new UniteLegalePayloadIncluded()

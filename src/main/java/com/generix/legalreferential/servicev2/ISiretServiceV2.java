@@ -8,14 +8,18 @@ import com.generix.legalreferential.service.dto.SiretDTO;
 import java.util.*;
 
 public interface ISiretServiceV2 {
+    Optional<EtablissementPayloadHisto> findByIdInstance(Integer idInstance, List<ChampSiret> champs);
 
-  Optional<EtablissementPayloadHisto> findByIdInstance(Integer idInstance, List<ChampSiret> champs);
+    Optional<EtablissementPayloadHistoUle> findByCodeInseeAndEnvigueur(
+        String siret,
+        Date dateObservation,
+        List<ChampSiret> champs,
+        List<SearchSiret.InclureEnum> inclure
+    );
 
-  Optional<EtablissementPayloadHistoUle> findByCodeInseeAndEnvigueur(String siret, Date dateObservation, List<ChampSiret> champs, List<String> inclure);
+    SiretRecherchePost200Response searchByCriteria(SearchSiret searchSiret);
 
-  SiretRecherchePost200Response searchByCriteria(SearchSiret searchSiret);
+    SiretDTO findBysiret(String siret);
 
-  SiretDTO findBysiret(String siret);
-
-  Optional<SiretDTO> findLatestActiveSiret(String siret);
+    Optional<SiretDTO> findLatestActiveSiret(String siret);
 }
