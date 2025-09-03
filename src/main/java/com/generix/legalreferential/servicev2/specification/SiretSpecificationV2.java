@@ -149,6 +149,7 @@ public class SiretSpecificationV2 {
                 return Constants.B2G_LEGAL_OR_SERVICE_ENGAGEMENT;
             case Constants.B2G_SERVICE_CODE:
                 return Constants.B2G_SERVICE_CODE;
+    case Constants.GESTIONENGAGEMENTJURIDIQUE:        return Constants.B2G_LEGAL_ENGAGEMENT;
             case Constants.ADRESSE:
                 throw new AnnuaireException(
                     "Invalid champ tri '" + Constants.ADRESSE + "' not supported (handled separately)",

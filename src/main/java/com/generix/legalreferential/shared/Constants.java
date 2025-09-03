@@ -61,7 +61,7 @@ public final class Constants {
     public static final String B2G_LEGAL_ENGAGEMENT = "b2gLegalEngagementManagement";
     public static final String B2G_LEGAL_OR_SERVICE_ENGAGEMENT = "b2gLegalOrServiceEngagementManagement";
     public static final String B2G_SERVICE_CODE = "b2gServiceCodeManagement";
-
+    public static  final String GESTIONENGAGEMENTJURIDIQUE = "gestionEngagementJuridique";
     public static final OpenApiGroup DEFAULT_GROUP = new OpenApiGroup(
         "springdocDefault",
         "B2B-GIS-Legal_Referential",
