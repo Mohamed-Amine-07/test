@@ -47,13 +47,6 @@ public class AnnuaireSirenResource {
         this.sirenService = sirenService;
     }
 
-    /**
-     * {@code GET  /code-insee:{siren}} : get the "siren" siren.
-     *
-     * @param siren the siren of the sirenDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the sirenDTO, or
-     * with status {@code 404 (Not Found)}.
-     */
 
     @PostMapping("/recherche")
     @Operation(summary = "Rechercher un siren (unité légale)", description = "Recherche multi-critères d’entreprises.")

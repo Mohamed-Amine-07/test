@@ -184,7 +184,7 @@ class RoutingCodeServiceImplV2Test {
     void findByIdentifiantRoutageAndSiret_shouldReturnPayload() {
         Date date = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
         when(
-            routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(eq("RC123"), eq("12345678900011"), any(LocalDate.class))
+            routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(eq("RC123"), eq("12345678900011"), any(LocalDateTime.class))
         ).thenReturn(Optional.of(routingCode));
         when(annuaireRoutingCodeMapperV2.mapRoutingCodeToCodeRoutagePayloadHistoUleEta(eq(routingCode), isNull(), isNull())).thenReturn(
             payloadHistoUleEta
@@ -203,7 +203,7 @@ class RoutingCodeServiceImplV2Test {
     void findByIdentifiantRoutageAndSiret_shouldThrow_whenNotFound() {
         Date date = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
         when(
-            routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(eq("RC123"), eq("12345678900011"), any(LocalDate.class))
+            routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(eq("RC123"), eq("12345678900011"), any(LocalDateTime.class))
         ).thenReturn(Optional.empty());
         assertThatThrownBy(() -> routingCodeService.findByIdentifiantRoutageAndSiret("12345678900011", "RC123", date, null, null))
             .isInstanceOf(AnnuaireException.class)

@@ -68,7 +68,7 @@ public class SiretServiceImplV2 implements ISiretServiceV2 {
         LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
         return Optional.of(
-            this.siretRepository.findByCodeInseeAndEnvigueur(siret, localDate)
+            this.siretRepository.findByCodeInseeAndEnvigueur(siret, localDate.atTime(23, 59, 59))
                 .map(el -> {
                     if (champs != null && !champs.isEmpty()) {
                         return this.annuaireSiretMapperV2.siretToEtablissementPayloadHistoUle(el, champs, inclure);

@@ -1,7 +1,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v2;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,10 +9,11 @@ import com.fasterxml.jackson.databind.*;
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.*;
-import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
+import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.repository.*;
 import jakarta.transaction.Transactional;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
@@ -120,7 +120,7 @@ class SiretApiIntegrationIT {
   @Transactional
   void siretCodeInseesiretGet_OK() throws Exception {
     mockMvc.perform(get("/ppf/annuaire-public/v2/siret/code-insee:{siret}", siret.getSiret())
-            .param("dateObservation", "2025-07-25")
+            .param("dateObservation", DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(siret.getCreatedDate()))
             .param("champs", "SIRET", "SIREN")
             .param("inclure", "siren"))
         .andExpect(status().isOk())
