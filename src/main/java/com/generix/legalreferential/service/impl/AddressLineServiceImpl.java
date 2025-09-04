@@ -402,28 +402,10 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
         }
 
-        // Optimisation : cache pour éviter les requêtes répétées
-        SirenDTO siren = null;
-
-        // Vérifier le cache d'abord
-        Optional<Boolean> cachedSirenValid = simpleLookupCache.getSirenValid(sirenValue);
-        if (cachedSirenValid.filter(Boolean.TRUE::equals).isPresent()) {
-            // SIREN valide en cache, récupérer depuis la base (optimisé par index)
-            siren = sirenService.findLatestActiveSiren(sirenValue).orElse(null);
-        }
-
-        if (siren == null) {
-            // Pas en cache ou invalide, requête complète
-            siren = sirenService.findLatestActiveSiren(sirenValue)
-                .map(s -> {
-                    simpleLookupCache.putSirenValid(sirenValue, true);
-                    return s;
-                })
-                .orElseThrow(() -> {
-                    simpleLookupCache.putSirenValid(sirenValue, false);
-                    return new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST);
-                });
-        }
+        // Requête directe sans cache (pour performance)
+        SirenDTO siren = sirenService
+            .findLatestActiveSiren(sirenValue)
+            .orElseThrow(() -> new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST));
 
         platformService
             .findByMatricule(matriculePlateforme)
