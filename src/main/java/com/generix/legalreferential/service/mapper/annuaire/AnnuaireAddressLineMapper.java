@@ -6,6 +6,7 @@ import static com.generix.legalreferential.shared.Constants.SIRET;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.security.SecurityUtils;
+import com.generix.legalreferential.service.cache.CachedLookupService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
