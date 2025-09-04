@@ -402,10 +402,30 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
         }
 
-        // Requête directe sans cache (pour performance)
-        SirenDTO siren = sirenService
-            .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() -> new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST));
+        // Cache intelligent : seulement si SIREN répété
+        Optional<Boolean> cachedSirenValid = simpleLookupCache.getSirenValid(sirenValue);
+        SirenDTO siren;
+
+        // Utilisation moderne d'Optional sans .get()
+        if (cachedSirenValid.filter(Boolean.TRUE::equals).isPresent()) {
+            // SIREN valide en cache, requête directe optimisée
+            siren = sirenService.findLatestActiveSiren(sirenValue)
+                .orElseThrow(() -> new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST));
+        } else if (cachedSirenValid.filter(Boolean.FALSE::equals).isPresent()) {
+            // SIREN invalide en cache
+            throw new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST);
+        } else {
+            // Pas en cache, requête normale et mise en cache intelligente
+            siren = sirenService.findLatestActiveSiren(sirenValue)
+                .map(s -> {
+                    simpleLookupCache.putSirenValid(sirenValue, true);
+                    return s;
+                })
+                .orElseThrow(() -> {
+                    simpleLookupCache.putSirenValid(sirenValue, false);
+                    return new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST);
+                });
+        }
 
         platformService
             .findByMatricule(matriculePlateforme)

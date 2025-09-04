@@ -45,9 +45,9 @@ spring:
     hikari:
       poolName: Hikari
       auto-commit: false
-      # Pool de connexions optimisé pour très haute charge (PRODUCTION)
-      maximum-pool-size: 100
-      minimum-idle: 20
+      # Pool de connexions optimisé progressivement (PRODUCTION)
+      maximum-pool-size: 75
+      minimum-idle: 15
       connection-timeout: 20000
       idle-timeout: 300000
       max-lifetime: 1200000
@@ -59,14 +59,13 @@ spring:
     cache: true
   jpa:
     properties:
-      # Optimisations JPA pour production haute performance
-      hibernate.jdbc.batch_size: 20
+      # Optimisations JPA progressives pour production
+      hibernate.jdbc.batch_size: 50
       hibernate.jdbc.batch_versioned_data: true
       hibernate.order_inserts: true
       hibernate.order_updates: true
-      hibernate.jdbc.fetch_size: 100
+      hibernate.jdbc.fetch_size: 50
       hibernate.connection.autocommit: false
-      hibernate.jdbc.lob.non_contextual_creation: true
       hibernate.connection.provider_disables_autocommit: true
       hibernate.cache.use_second_level_cache: true
       hibernate.cache.use_query_cache: true
@@ -74,10 +73,10 @@ spring:
   task:
     execution:
       pool:
-        # Thread pool optimisé pour très haute charge (PRODUCTION)
-        core-size: 30
-        max-size: 200
-        queue-capacity: 10000
+        # Thread pool optimisé progressivement (PRODUCTION)
+        core-size: 25
+        max-size: 150
+        queue-capacity: 8000
 # ===================================================================
 # To enable TLS in production, generate a certificate using:
 # keytool -genkey -alias legal-referential -storetype PKCS12 -keyalg RSA -keysize 2048 -keystore keystore.p12 -validity 3650

@@ -141,9 +141,9 @@ spring:
       poolName: Hikari
       auto-commit: false
       schema: public
-      # Pool de connexions conservateur
-      maximum-pool-size: 50
-      minimum-idle: 10
+      # Pool de connexions optimisé progressivement
+      maximum-pool-size: 75
+      minimum-idle: 15
       connection-timeout: 20000
       idle-timeout: 300000
       max-lifetime: 1200000
@@ -215,10 +215,10 @@ spring:
     execution:
       thread-name-prefix: legal-referential-task-
       pool:
-        # Thread pool conservateur
-        core-size: 20
-        max-size: 100
-        queue-capacity: 5000
+        # Thread pool optimisé progressivement
+        core-size: 25
+        max-size: 150
+        queue-capacity: 8000
         keep-alive: 60s
         allow-core-thread-timeout: true
     scheduling:

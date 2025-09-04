@@ -6,30 +6,36 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Cache simple et léger pour les lookups fréquents
- * Évite les requêtes répétées sans overhead complexe
+ * Cache intelligent et sélectif pour les lookups vraiment répétés
+ * Évite les requêtes répétées avec overhead minimal
  */
 @Component
 public class SimpleLookupCache {
 
-    // Cache pour les validations SIREN (TTL implicite par redémarrage)
+    // Cache pour les validations SIREN (seulement si répétées)
     private final Map<String, Boolean> sirenValidCache = new ConcurrentHashMap<>();
-    
+    private final Map<String, Integer> sirenHitCount = new ConcurrentHashMap<>();
+
     // Cache pour les validations SIRET
     private final Map<String, Boolean> siretValidCache = new ConcurrentHashMap<>();
-    
+
     // Cache pour les instance IDs trouvés
     private final Map<String, Long> instanceIdCache = new ConcurrentHashMap<>();
-    
+
     // Limite de taille pour éviter la fuite mémoire
-    private static final int MAX_CACHE_SIZE = 1000;
+    private static final int MAX_CACHE_SIZE = 500;
+    private static final int MIN_HITS_TO_CACHE = 2; // Cache seulement après 2 hits
 
     public Optional<Boolean> getSirenValid(String siren) {
+        // Incrémenter le compteur de hits
+        sirenHitCount.merge(siren, 1, Integer::sum);
         return Optional.ofNullable(sirenValidCache.get(siren));
     }
 
     public void putSirenValid(String siren, boolean isValid) {
-        if (sirenValidCache.size() < MAX_CACHE_SIZE) {
+        // Cache seulement si répété et si pas plein
+        int hits = sirenHitCount.getOrDefault(siren, 0);
+        if (hits >= MIN_HITS_TO_CACHE && sirenValidCache.size() < MAX_CACHE_SIZE) {
             sirenValidCache.put(siren, isValid);
         }
     }
