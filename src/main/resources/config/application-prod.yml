@@ -45,12 +45,39 @@ spring:
     hikari:
       poolName: Hikari
       auto-commit: false
+      # Pool de connexions optimisé pour très haute charge (PRODUCTION)
+      maximum-pool-size: 100
+      minimum-idle: 20
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      leak-detection-threshold: 120000
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: prod
   thymeleaf:
     cache: true
-
+  jpa:
+    properties:
+      # Optimisations JPA pour production haute performance
+      hibernate.jdbc.batch_size: 20
+      hibernate.jdbc.batch_versioned_data: true
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+      hibernate.jdbc.fetch_size: 100
+      hibernate.connection.autocommit: false
+      hibernate.jdbc.lob.non_contextual_creation: true
+      hibernate.connection.provider_disables_autocommit: true
+      hibernate.cache.use_second_level_cache: true
+      hibernate.cache.use_query_cache: true
+      hibernate.generate_statistics: false
+  task:
+    execution:
+      pool:
+        # Thread pool optimisé pour très haute charge (PRODUCTION)
+        core-size: 30
+        max-size: 200
+        queue-capacity: 10000
 # ===================================================================
 # To enable TLS in production, generate a certificate using:
 # keytool -genkey -alias legal-referential -storetype PKCS12 -keyalg RSA -keysize 2048 -keystore keystore.p12 -validity 3650

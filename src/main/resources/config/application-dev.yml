@@ -44,6 +44,13 @@ spring:
       poolName: Hikari
       auto-commit: false
       schema: public
+      # Pool de connexions optimisé pour tests haute performance (DEV)
+      maximum-pool-size: 100
+      minimum-idle: 20
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      leak-detection-threshold: 120000
   liquibase:
     # Remove 'faker' if you do not want the sample data to be loaded automatically
     contexts: dev
@@ -51,6 +58,27 @@ spring:
     cache-duration: PT1S # 1 second, see the ISO 8601 standard
   thymeleaf:
     cache: false
+  jpa:
+    properties:
+      # Optimisations JPA pour tests haute performance (DEV)
+      hibernate.jdbc.batch_size: 20
+      hibernate.jdbc.batch_versioned_data: true
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+      hibernate.jdbc.fetch_size: 100
+      hibernate.connection.autocommit: false
+      hibernate.jdbc.lob.non_contextual_creation: true
+      hibernate.connection.provider_disables_autocommit: true
+      hibernate.cache.use_second_level_cache: true
+      hibernate.cache.use_query_cache: true
+      hibernate.generate_statistics: false
+  task:
+    execution:
+      pool:
+        # Thread pool optimisé pour tests haute performance (DEV)
+        core-size: 30
+        max-size: 200
+        queue-capacity: 10000
 
 server:
   port: 8081

@@ -141,9 +141,9 @@ spring:
       poolName: Hikari
       auto-commit: false
       schema: public
-      # Pool de connexions optimisé pour haute charge
-      maximum-pool-size: 50
-      minimum-idle: 10
+      # Pool de connexions optimisé pour très haute charge
+      maximum-pool-size: 100
+      minimum-idle: 20
       connection-timeout: 20000
       idle-timeout: 300000
       max-lifetime: 1200000
@@ -177,10 +177,15 @@ spring:
       hibernate.cache.region.factory_class: org.hibernate.cache.jcache.JCacheRegionFactory
       hibernate.generate_statistics: false
       # Optimized batch processing
-      hibernate.jdbc.batch_size: 50
+      hibernate.jdbc.batch_size: 20
       hibernate.jdbc.batch_versioned_data: true
       hibernate.order_inserts: true
       hibernate.order_updates: true
+      # Optimisations pour les requêtes
+      hibernate.jdbc.fetch_size: 100
+      hibernate.connection.autocommit: false
+      # Optimisations supplémentaires pour performance
+      hibernate.jdbc.lob.non_contextual_creation: true
       hibernate.query.fail_on_pagination_over_collection_fetch: true
       hibernate.query.in_clause_parameter_padding: true
       hibernate.default_schema: public
@@ -212,10 +217,10 @@ spring:
     execution:
       thread-name-prefix: legal-referential-task-
       pool:
-        # Thread pool optimisé pour haute charge
-        core-size: 20
-        max-size: 100
-        queue-capacity: 5000
+        # Thread pool optimisé pour très haute charge
+        core-size: 30
+        max-size: 200
+        queue-capacity: 10000
         keep-alive: 60s
         allow-core-thread-timeout: true
     scheduling:

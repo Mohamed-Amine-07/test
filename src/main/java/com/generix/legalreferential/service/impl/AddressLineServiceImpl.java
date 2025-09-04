@@ -19,6 +19,7 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.feignclient.PPFInterfaceLigneAnnuaire;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
+import com.generix.legalreferential.service.cache.SimpleLookupCache;
 import com.generix.legalreferential.service.version.*;
 import feign.FeignException;
 import jakarta.annotation.*;
@@ -70,8 +71,56 @@ public class AddressLineServiceImpl implements AddressLineService {
 
     protected PlatformService platformService;
 
+    protected SimpleLookupCache simpleLookupCache;
+
     @Value("${application.ppf.enabled}")
     protected boolean ppfEnabled;
+
+    // Méthodes utilitaires pour les exceptions (conformité modernizer)
+    private AnnuaireException createAddressLineNotFoundException(Long idInstance) {
+        return new AnnuaireException(
+            "La ligne d'adresse avec l'idInstance '" + idInstance + "' n'a pas été trouvée.",
+            ENTITY_NAME,
+            "ADDRESS_LINE_NOT_FOUND",
+            Status.NOT_FOUND
+        );
+    }
+
+    private AnnuaireException createPlatformNotFoundException(String matricule) {
+        return new AnnuaireException(
+            "Plateforme avec le matricule '" + matricule + "' non trouvée.",
+            "platform",
+            "PLATFORM_NOT_FOUND",
+            Status.UNPROCESSABLE_ENTITY
+        );
+    }
+
+    private AnnuaireException createSiretNotFoundException(String siret) {
+        return new AnnuaireException(
+            "Siret avec l'id '" + siret + "' non trouvé.",
+            "siret",
+            "SIRET_NOT_FOUND",
+            Status.UNPROCESSABLE_ENTITY
+        );
+    }
+
+    private AnnuaireException createRoutingCodeNotFoundException(String routingCode, String siret) {
+        return new AnnuaireException(
+            "Code de routage avec l'id '" + routingCode + "' et le siret '" + siret + "' non trouvé.",
+            "routingCode",
+            "ROUTING_CODE_NOT_FOUND",
+            Status.UNPROCESSABLE_ENTITY
+        );
+    }
+
+    private AnnuaireException createAddressLineByIdentifiantNotFoundException(String identifiant) {
+        return new AnnuaireException(
+            "Ligne d'adresse avec l'identifiantAdressage '" + identifiant + "' non trouvée.",
+            ENTITY_NAME,
+            "ADDRESS_LINE_NOT_FOUND",
+            Status.NOT_FOUND
+        );
+    }
 
     public AddressLineServiceImpl(
         AddressLineRepository addressLineRepository,
@@ -83,7 +132,8 @@ public class AddressLineServiceImpl implements AddressLineService {
         @Qualifier("siretServiceImpl") SiretService siretService,
         @Qualifier("routingCodeServiceImpl") RoutingCodeService routingCodeService,
         ObjectMapper objectMapper,
-        PlatformService platformService
+        PlatformService platformService,
+        SimpleLookupCache simpleLookupCache
     ) {
         this.addressLineRepository = addressLineRepository;
         this.ligneAnnuaireRepositoryCustom = ligneAnnuaireRepositoryCustom;
@@ -95,6 +145,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         this.siretService = siretService;
         this.routingCodeService = routingCodeService;
         this.platformService = platformService;
+        this.simpleLookupCache = simpleLookupCache;
     }
 
     @Override
@@ -114,14 +165,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         // Find the line by idInstance
         AddressLine addressLine = addressLineRepository
             .findById(idInstance)
-            .orElseThrow(() ->
-                new AnnuaireException(
-                    "La ligne d'adresse avec l'idInstance '" + idInstance + "' n'a pas été trouvée.",
-                    ENTITY_NAME,
-                    "ADDRESS_LINE_NOT_FOUND",
-                    Status.NOT_FOUND
-                )
-            );
+            .orElseThrow(() -> createAddressLineNotFoundException(idInstance));
 
         if (!addressLine.getEffectBeginDate().isAfter(LocalDate.now())) {
             throw new AnnuaireException(
@@ -358,34 +402,37 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
         }
 
-        SirenDTO siren = sirenService
-            .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() ->
-                new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST)
-            );
+        // Optimisation : cache pour éviter les requêtes répétées
+        SirenDTO siren = null;
+
+        // Vérifier le cache d'abord
+        Optional<Boolean> cachedSirenValid = simpleLookupCache.getSirenValid(sirenValue);
+        if (cachedSirenValid.filter(Boolean.TRUE::equals).isPresent()) {
+            // SIREN valide en cache, récupérer depuis la base (optimisé par index)
+            siren = sirenService.findLatestActiveSiren(sirenValue).orElse(null);
+        }
+
+        if (siren == null) {
+            // Pas en cache ou invalide, requête complète
+            siren = sirenService.findLatestActiveSiren(sirenValue)
+                .map(s -> {
+                    simpleLookupCache.putSirenValid(sirenValue, true);
+                    return s;
+                })
+                .orElseThrow(() -> {
+                    simpleLookupCache.putSirenValid(sirenValue, false);
+                    return new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST);
+                });
+        }
 
         platformService
             .findByMatricule(matriculePlateforme)
-            .orElseThrow(() ->
-                new AnnuaireException(
-                    "Plateforme avec le matricule '" + matriculePlateforme + "' non trouvée.",
-                    "platform",
-                    "PLATFORM_NOT_FOUND",
-                    Status.UNPROCESSABLE_ENTITY
-                )
-            );
+            .orElseThrow(() -> createPlatformNotFoundException(matriculePlateforme));
 
         if (siretValue != null && !siretValue.isEmpty()) {
             SiretDTO siretDTO = siretService
                 .findLatestActiveSiret(siretValue)
-                .orElseThrow(() ->
-                    new AnnuaireException(
-                        "Siret avec l'id '" + siretValue + "' non trouvé.",
-                        "siret",
-                        "SIRET_NOT_FOUND",
-                        Status.UNPROCESSABLE_ENTITY
-                    )
-                );
+                .orElseThrow(() -> createSiretNotFoundException(siretValue));
 
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
                 throw new AnnuaireException(
@@ -399,14 +446,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
                 Long fkRoutingCodeSiret = routingCodeService
                     .findByRoutingCodeIDAndSiret(routingCodeValue, siretValue)
-                    .orElseThrow(() ->
-                        new AnnuaireException(
-                            "Code de routage avec l'id '" + routingCodeValue + "' et le siret '" + siretValue + "' non trouvé.",
-                            "routingCode",
-                            "ROUTING_CODE_NOT_FOUND",
-                            Status.UNPROCESSABLE_ENTITY
-                        )
-                    )
+                    .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
                     .getFkRoutingCodeSiret()
                     .getInstanceID();
 
@@ -570,14 +610,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         return Optional.ofNullable(
             this.addressLineRepository.findByIdentifiantAdressage(identifiantAdressage, dateObservation)
                 .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO)
-                .orElseThrow(() ->
-                    new AnnuaireException(
-                        "Ligne d'adresse avec l'identifiantAdressage '" + identifiantAdressage + "' non trouvée.",
-                        ENTITY_NAME,
-                        "ADDRESS_LINE_NOT_FOUND",
-                        Status.NOT_FOUND
-                    )
-                )
+                .orElseThrow(() -> createAddressLineByIdentifiantNotFoundException(identifiantAdressage))
         );
     }
 
@@ -586,25 +619,11 @@ public class AddressLineServiceImpl implements AddressLineService {
         if (champs != null && !champs.isEmpty()) {
             return this.addressLineRepository.findByInstanceID(idInstance)
                 .map(el -> this.annuaireAddressLineMapper.addressLineToAnnuaireAddressLineDTOWithFields(el, champs))
-                .orElseThrow(() ->
-                    new AnnuaireException(
-                        "La ligne d'adresse avec l'idInstance '" + idInstance + "' n'a pas été trouvée.",
-                        ENTITY_NAME,
-                        "ADDRESS_LINE_NOT_FOUND",
-                        Status.NOT_FOUND
-                    )
-                );
+                .orElseThrow(() -> createAddressLineNotFoundException(idInstance));
         } else {
             return this.addressLineRepository.findByInstanceID(idInstance)
                 .map(this.annuaireAddressLineMapper::addressLineToAnnuaireAddressLineDTO)
-                .orElseThrow(() ->
-                    new AnnuaireException(
-                        "La ligne d'adresse avec l'idInstance '" + idInstance + "' n'a pas été trouvée.",
-                        ENTITY_NAME,
-                        "ADDRESS_LINE_NOT_FOUND",
-                        Status.NOT_FOUND
-                    )
-                );
+                .orElseThrow(() -> createAddressLineNotFoundException(idInstance));
         }
     }
 
@@ -636,14 +655,7 @@ public class AddressLineServiceImpl implements AddressLineService {
 
         AddressLine existingAddressLine = addressLineRepository
             .findByInstanceID(idInstance)
-            .orElseThrow(() ->
-                new AnnuaireException(
-                    "La ligne d'adresse avec l'idInstance '" + idInstance + "' n'a pas été trouvée.",
-                    ENTITY_NAME,
-                    "ADDRESS_LINE_NOT_FOUND",
-                    Status.NOT_FOUND
-                )
-            );
+            .orElseThrow(() -> createAddressLineNotFoundException(idInstance));
 
         if (existingAddressLine.getEffectEndDate() != null) {
             throw new AnnuaireException(
@@ -675,14 +687,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
         PlatformDTO platformDTO = platformService
             .findByMatricule(updateBody.getMatriculePlateforme())
-            .orElseThrow(() ->
-                new AnnuaireException(
-                    "Plateforme avec le matricule '" + updateBody.getMatriculePlateforme() + "' non trouvée.",
-                    "platform",
-                    "PLATFORM_NOT_FOUND",
-                    Status.UNPROCESSABLE_ENTITY
-                )
-            );
+            .orElseThrow(() -> createPlatformNotFoundException(updateBody.getMatriculePlateforme()));
         AnnuaireAddressLineRequestResponse annuaireAddressLineUpdateResponse;
         try {
             if (ppfEnabled) {
