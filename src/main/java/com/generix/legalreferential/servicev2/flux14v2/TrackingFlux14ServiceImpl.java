@@ -103,7 +103,10 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             throw new AnnuaireException("Le statut du résultat est obligatoire", "TRACKING_FLUX14", "STATUT_NULL", Status.BAD_REQUEST);
         }
 
-        // Validate counts
+        // Validate counts - all fields are mandatory
+        if (request.getResult().getSiren() == null) {
+            throw new AnnuaireException("Le nombre de SIREN est obligatoire", "TRACKING_FLUX14", "SIREN_NULL", Status.BAD_REQUEST);
+        }
         if (request.getResult().getSiren() < 0) {
             throw new AnnuaireException(
                 "Le nombre de SIREN ne peut pas être négatif",
@@ -113,6 +116,9 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             );
         }
 
+        if (request.getResult().getSiret() == null) {
+            throw new AnnuaireException("Le nombre de SIRET est obligatoire", "TRACKING_FLUX14", "SIRET_NULL", Status.BAD_REQUEST);
+        }
         if (request.getResult().getSiret() < 0) {
             throw new AnnuaireException(
                 "Le nombre de SIRET ne peut pas être négatif",
@@ -122,6 +128,14 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             );
         }
 
+        if (request.getResult().getCodeRoutage() == null) {
+            throw new AnnuaireException(
+                "Le nombre de codes de routage est obligatoire",
+                "TRACKING_FLUX14",
+                "CODE_ROUTAGE_NULL",
+                Status.BAD_REQUEST
+            );
+        }
         if (request.getResult().getCodeRoutage() < 0) {
             throw new AnnuaireException(
                 "Le nombre de codes de routage ne peut pas être négatif",
@@ -131,6 +145,14 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             );
         }
 
+        if (request.getResult().getLigneAdressage() == null) {
+            throw new AnnuaireException(
+                "Le nombre de lignes d'adressage est obligatoire",
+                "TRACKING_FLUX14",
+                "LIGNE_ADRESSAGE_NULL",
+                Status.BAD_REQUEST
+            );
+        }
         if (request.getResult().getLigneAdressage() < 0) {
             throw new AnnuaireException(
                 "Le nombre de lignes d'adressage ne peut pas être négatif",
@@ -140,6 +162,9 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             );
         }
 
+        if (request.getResult().getPdp() == null) {
+            throw new AnnuaireException("Le nombre de PDP est obligatoire", "TRACKING_FLUX14", "PDP_NULL", Status.BAD_REQUEST);
+        }
         if (request.getResult().getPdp() < 0) {
             throw new AnnuaireException(
                 "Le nombre de PDP ne peut pas être négatif",
@@ -149,6 +174,9 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             );
         }
 
+        if (request.getResult().getTotal() == null) {
+            throw new AnnuaireException("Le nombre total est obligatoire", "TRACKING_FLUX14", "TOTAL_NULL", Status.BAD_REQUEST);
+        }
         if (request.getResult().getTotal() < 0) {
             throw new AnnuaireException(
                 "Le nombre total ne peut pas être négatif",
@@ -158,6 +186,9 @@ public class TrackingFlux14ServiceImpl implements TrackingFlux14Service {
             );
         }
 
+        if (request.getResult().getErrors() == null) {
+            throw new AnnuaireException("Le nombre d'erreurs est obligatoire", "TRACKING_FLUX14", "ERRORS_NULL", Status.BAD_REQUEST);
+        }
         if (request.getResult().getErrors() < 0) {
             throw new AnnuaireException(
                 "Le nombre d'erreurs ne peut pas être négatif",

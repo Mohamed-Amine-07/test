@@ -19,37 +19,37 @@ public class TrackingFlux14Result {
     @Min(0)
     @JsonProperty("siren")
     @Schema(description = "Nombre de SIREN intégrés", required = true)
-    private Integer siren = 0;
+    private Integer siren;
 
     @Min(0)
     @JsonProperty("siret")
     @Schema(description = "Nombre de SIRET intégrés", required = true)
-    private Integer siret = 0;
+    private Integer siret;
 
     @Min(0)
     @JsonProperty("codeRoutage")
     @Schema(description = "Nombre de Code routage intégrés", required = true)
-    private Integer codeRoutage = 0;
+    private Integer codeRoutage;
 
     @Min(0)
     @JsonProperty("ligneAdressage")
     @Schema(description = "Nombre de ligne d'adressages intégrées", required = true)
-    private Integer ligneAdressage = 0;
+    private Integer ligneAdressage;
 
     @Min(0)
     @JsonProperty("pdp")
     @Schema(description = "Nombre de PDP intégrés", required = true)
-    private Integer pdp = 0;
+    private Integer pdp;
 
     @Min(0)
     @JsonProperty("total")
     @Schema(description = "Nombre Total des lignes", required = true)
-    private Integer total = 0;
+    private Integer total;
 
     @Min(0)
     @JsonProperty("errors")
     @Schema(description = "Nombre des lignes non intégrées (0 si Statut = Total)", required = true)
-    private Integer errors = 0;
+    private Integer errors;
 
     public TrackingFlux14Status getStatut() {
         return statut;

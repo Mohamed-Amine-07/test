@@ -42,17 +42,6 @@ public class TrackingFlux14Mapper {
     }
 
     /**
-     * Convert TrackingFlux14 entity to TrackingFlux14Response
-     */
-    public TrackingFlux14Response toResponse(TrackingFlux14 entity) {
-        if (entity == null) {
-            return null;
-        }
-
-        return new TrackingFlux14Response(entity.getId(), "Intégration enregistrée avec succès");
-    }
-
-    /**
      * Map Flux14Type DTO to entity enum
      */
     private Flux14Type mapFlux14TypeToEntity(Flux14Type dtoType) {
