@@ -48,7 +48,7 @@ pipeline {
             }
             steps {
                 sh '''
-                    mvn clean package -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -DskipTests=true -Denforcer.skip=true
+                    mvn clean package -U -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -DskipTests=true -Denforcer.skip=true
                 '''
             }
         }
