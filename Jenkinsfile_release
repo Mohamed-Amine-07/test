@@ -47,9 +47,18 @@ pipeline {
                 expression { params.DEPLOY_TYPE != 'release' }
             }
             steps {
+                script{
+                withCredentials([usernamePassword(credentialsId: 'nexus-password', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
                 sh '''
-                    mvn clean package -U -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -DskipTests=true -Denforcer.skip=true
+                    rm -f ../settings.xml
+                    cp settings.xml ../settings.xml
+                    sed -i s/%USER%/$USERNAME/g ../settings.xml
+                    sed -i s/%PASSWORD%/$PASSWORD/g ../settings.xml
                 '''
+                sh '''
+                    mvn clean package -s ../settings.xml -U -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -DskipTests=true -Denforcer.skip=true
+                '''
+                }}
             }
         }
 
