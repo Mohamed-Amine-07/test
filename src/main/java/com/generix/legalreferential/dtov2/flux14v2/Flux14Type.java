@@ -2,6 +2,7 @@ package com.generix.legalreferential.dtov2.flux14v2;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.generix.legalreferential.web.rest.errors.InvalidEnumValueException;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -35,6 +36,6 @@ public enum Flux14Type {
                 return b;
             }
         }
-        throw new IllegalArgumentException("Unexpected value '" + value + "'");
+        throw InvalidEnumValueException.forEnum("Flux14Type", value, "Full,Différentiel");
     }
 }
