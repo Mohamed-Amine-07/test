@@ -13,6 +13,7 @@ import com.generix.legalreferential.service.dto.custom.flux14.v1.*;
 import com.generix.legalreferential.service.dto.custom.request.v1.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.*;
 import com.generix.legalreferential.service.version.*;
+import com.generix.legalreferential.service.cache.CachedLookupService;
 import java.lang.reflect.Field;
 import java.time.*;
 import java.time.format.DateTimeFormatter;

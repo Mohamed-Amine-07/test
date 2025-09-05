@@ -6,6 +6,7 @@ import java.util.*;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Spring Data JPA repository for the AddressLine entity.
@@ -30,6 +31,10 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
     Optional<AddressLine> findByIdentifiantAdressage(String identifiantAdressage, LocalDate dateObservation);
 
     Optional<AddressLine> findByInstanceID(Long instanceId);
+
+    @EntityGraph(attributePaths = {"fkAddressLineSiren", "fkAddressLineSiret", "fkAddressLineRoutingCode", "fkAddressLinePlatform"})
+    @Query("SELECT a FROM AddressLine a WHERE a.instanceID = :instanceId")
+    Optional<AddressLine> findByInstanceIDWithRelations(@Param("instanceId") Long instanceId);
 
     @Query(value = "SELECT MAX(adr1.instance_id) " + "FROM address_line adr1", nativeQuery = true)
     Long getMaxInstanceId();
@@ -125,5 +130,15 @@ public interface AddressLineRepository extends JpaRepository<AddressLine, Long>,
 
     @Query("SELECT MIN(a.effectBeginDate) FROM AddressLine a WHERE a.fkAddressLineRoutingCode.instanceID IN :routingCodeIds")
     LocalDate findMinByFkAddressLineRoutingCodeIn(@Param("routingCodeIds") List<Long> routingCodeIds);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE AddressLine a SET a.effectEndDate = :endDate, a.lastModificationDate = CURRENT_TIMESTAMP WHERE a.instanceID = :instanceId")
+    int updateEffectEndDate(@Param("instanceId") Long instanceId, @Param("endDate") LocalDate endDate);
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE AddressLine a SET a.effectiveEndDate = :effectiveEndDate, a.lastModificationDate = CURRENT_TIMESTAMP WHERE a.instanceID = :instanceId")
+    int updateEffectiveEndDate(@Param("instanceId") Long instanceId, @Param("effectiveEndDate") LocalDate effectiveEndDate);
 
 }
