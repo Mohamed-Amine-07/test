@@ -17,10 +17,10 @@
             <column name="horodate_production" type="date">
                 <constraints nullable="false" />
             </column>
-            <column name="date_debut_integration" type="date">
+            <column name="date_debut_integration" type="timestamp">
                 <constraints nullable="false" />
             </column>
-            <column name="date_fin_integration" type="date">
+            <column name="date_fin_integration" type="timestamp">
                 <constraints nullable="false" />
             </column>
             <column name="type_flux" type="varchar(50)">
@@ -29,26 +29,26 @@
             <column name="statut" type="varchar(50)">
                 <constraints nullable="false" />
             </column>
-            <column name="siren_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="siren_count" type="integer" >
+                <constraints nullable="false" />
             </column>
-            <column name="siret_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="siret_count" type="integer" >
+                <constraints nullable="false" />
             </column>
-            <column name="code_routage_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="code_routage_count" type="integer" >
+                <constraints nullable="false" />
             </column>
-            <column name="ligne_adressage_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="ligne_adressage_count" type="integer" >
+                <constraints nullable="false" />
             </column>
-            <column name="pdp_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="pdp_count" type="integer" >
+                <constraints nullable="false" />
             </column>
-            <column name="total_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="total_count" type="integer" >
+                <constraints nullable="false" />
             </column>
-            <column name="errors_count" type="integer" defaultValue="0">
-                <constraints nullable="true" />
+            <column name="errors_count" type="integer" >
+                <constraints nullable="false" />
             </column>
             <!-- Auditing fields -->
             <column name="issuer" type="varchar(250)">

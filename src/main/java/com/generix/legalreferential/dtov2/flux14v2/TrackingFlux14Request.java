@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * Request DTO for Flux 14 Integration tracking
@@ -19,12 +20,12 @@ public class TrackingFlux14Request {
     @NotNull
     @JsonProperty("dateDebutIntegration")
     @Schema(description = "Date et Heure de début d'intégration", required = true)
-    private LocalDate dateDebutIntegration;
+    private LocalDateTime dateDebutIntegration;
 
     @NotNull
     @JsonProperty("dateFinIntegration")
     @Schema(description = "Date et Heure de fin d'intégration", required = true)
-    private LocalDate dateFinIntegration;
+    private LocalDateTime dateFinIntegration;
 
     @NotNull
     @JsonProperty("typeFlux")
@@ -44,19 +45,19 @@ public class TrackingFlux14Request {
         this.horodateProduction = horodateProduction;
     }
 
-    public LocalDate getDateDebutIntegration() {
+    public LocalDateTime getDateDebutIntegration() {
         return dateDebutIntegration;
     }
 
-    public void setDateDebutIntegration(LocalDate dateDebutIntegration) {
+    public void setDateDebutIntegration(LocalDateTime dateDebutIntegration) {
         this.dateDebutIntegration = dateDebutIntegration;
     }
 
-    public LocalDate getDateFinIntegration() {
+    public LocalDateTime getDateFinIntegration() {
         return dateFinIntegration;
     }
 
-    public void setDateFinIntegration(LocalDate dateFinIntegration) {
+    public void setDateFinIntegration(LocalDateTime dateFinIntegration) {
         this.dateFinIntegration = dateFinIntegration;
     }
 

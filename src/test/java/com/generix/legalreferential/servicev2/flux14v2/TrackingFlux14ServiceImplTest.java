@@ -10,6 +10,7 @@ import com.generix.legalreferential.repository.TrackingFlux14Repository;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.mapper.TrackingFlux14Mapper;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -376,8 +377,8 @@ class TrackingFlux14ServiceImplTest {
     @Test
     void save_WithInvalidDateRange_ShouldThrowException() {
         // Given
-        validRequest.setDateDebutIntegration(LocalDate.of(2024, 1, 15));
-        validRequest.setDateFinIntegration(LocalDate.of(2024, 1, 10)); // Before start date
+        validRequest.setDateDebutIntegration(LocalDateTime.of(2024, 1, 15, 10, 0));
+        validRequest.setDateFinIntegration(LocalDateTime.of(2024, 1, 10, 9, 0)); // Before start date
 
         // When & Then
         assertThatThrownBy(() -> trackingFlux14Service.save(validRequest))
@@ -466,9 +467,9 @@ class TrackingFlux14ServiceImplTest {
     @Test
     void save_WithSameStartAndEndDate_ShouldSaveSuccessfully() {
         // Given
-        LocalDate sameDate = LocalDate.of(2024, 1, 10);
-        validRequest.setDateDebutIntegration(sameDate);
-        validRequest.setDateFinIntegration(sameDate);
+        LocalDateTime sameDateTime = LocalDateTime.of(2024, 1, 10, 10, 0);
+        validRequest.setDateDebutIntegration(sameDateTime);
+        validRequest.setDateFinIntegration(sameDateTime);
 
         when(mapper.toEntity(validRequest)).thenReturn(validEntity);
         when(trackingFlux14Repository.save(validEntity)).thenReturn(savedEntity);
@@ -542,8 +543,8 @@ class TrackingFlux14ServiceImplTest {
     @Test
     void save_WithValidDateRange_ShouldSaveSuccessfully() {
         // Given
-        validRequest.setDateDebutIntegration(LocalDate.of(2024, 1, 1));
-        validRequest.setDateFinIntegration(LocalDate.of(2024, 1, 31));
+        validRequest.setDateDebutIntegration(LocalDateTime.of(2024, 1, 1, 9, 0));
+        validRequest.setDateFinIntegration(LocalDateTime.of(2024, 1, 31, 17, 30));
 
         when(mapper.toEntity(validRequest)).thenReturn(validEntity);
         when(trackingFlux14Repository.save(validEntity)).thenReturn(savedEntity);
@@ -560,8 +561,8 @@ class TrackingFlux14ServiceImplTest {
     private TrackingFlux14Request createValidRequest() {
         TrackingFlux14Request request = new TrackingFlux14Request();
         request.setHorodateProduction(LocalDate.of(2024, 1, 10));
-        request.setDateDebutIntegration(LocalDate.of(2024, 1, 10));
-        request.setDateFinIntegration(LocalDate.of(2024, 1, 15));
+        request.setDateDebutIntegration(LocalDateTime.of(2024, 1, 10, 9, 0));
+        request.setDateFinIntegration(LocalDateTime.of(2024, 1, 15, 17, 30));
         request.setTypeFlux(Flux14Type.FULL);
 
         TrackingFlux14Result result = new TrackingFlux14Result();
@@ -581,8 +582,8 @@ class TrackingFlux14ServiceImplTest {
     private TrackingFlux14 createValidEntity() {
         TrackingFlux14 entity = new TrackingFlux14();
         entity.setHorodateProduction(LocalDate.of(2024, 1, 10));
-        entity.setDateDebutIntegration(LocalDate.of(2024, 1, 10));
-        entity.setDateFinIntegration(LocalDate.of(2024, 1, 15));
+        entity.setDateDebutIntegration(LocalDateTime.of(2024, 1, 10, 9, 0));
+        entity.setDateFinIntegration(LocalDateTime.of(2024, 1, 15, 17, 30));
         entity.setTypeFlux(com.generix.legalreferential.dtov2.flux14v2.Flux14Type.FULL);
         entity.setStatut(com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Status.TOTAL);
         entity.setSirenCount(100);

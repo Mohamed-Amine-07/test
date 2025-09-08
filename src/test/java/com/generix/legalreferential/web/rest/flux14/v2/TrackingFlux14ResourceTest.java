@@ -12,6 +12,7 @@ import com.generix.legalreferential.dtov2.flux14v2.TrackingFlux14Status;
 import com.generix.legalreferential.repository.TrackingFlux14Repository;
 import com.generix.legalreferential.security.SecurityUtils;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,8 +69,8 @@ class TrackingFlux14ResourceTest {
         // Create valid request
         validRequest = new TrackingFlux14Request();
         validRequest.setHorodateProduction(LocalDate.parse("2024-01-15"));
-        validRequest.setDateDebutIntegration(LocalDate.parse("2024-01-15"));
-        validRequest.setDateFinIntegration(LocalDate.parse("2024-01-15"));
+        validRequest.setDateDebutIntegration(LocalDateTime.parse("2024-01-15T09:00:00"));
+        validRequest.setDateFinIntegration(LocalDateTime.parse("2024-01-15T17:30:00"));
         validRequest.setTypeFlux(Flux14Type.FULL);
 
         TrackingFlux14Result result = new TrackingFlux14Result();

@@ -4,6 +4,7 @@ import com.generix.legalreferential.dtov2.flux14v2.*;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
  * A TrackingFlux14.
@@ -26,11 +27,11 @@ public class TrackingFlux14 extends AbstractAuditingEntity<Long> {
 
     @NotNull
     @Column(name = "date_debut_integration", nullable = false)
-    private LocalDate dateDebutIntegration;
+    private LocalDateTime dateDebutIntegration;
 
     @NotNull
     @Column(name = "date_fin_integration", nullable = false)
-    private LocalDate dateFinIntegration;
+    private LocalDateTime dateFinIntegration;
 
     @NotNull
     @Enumerated(EnumType.STRING)
@@ -94,28 +95,28 @@ public class TrackingFlux14 extends AbstractAuditingEntity<Long> {
         return this;
     }
 
-    public LocalDate getDateDebutIntegration() {
+    public LocalDateTime getDateDebutIntegration() {
         return dateDebutIntegration;
     }
 
-    public void setDateDebutIntegration(LocalDate dateDebutIntegration) {
+    public void setDateDebutIntegration(LocalDateTime dateDebutIntegration) {
         this.dateDebutIntegration = dateDebutIntegration;
     }
 
-    public TrackingFlux14 dateDebutIntegration(LocalDate dateDebutIntegration) {
+    public TrackingFlux14 dateDebutIntegration(LocalDateTime dateDebutIntegration) {
         this.setDateDebutIntegration(dateDebutIntegration);
         return this;
     }
 
-    public LocalDate getDateFinIntegration() {
+    public LocalDateTime getDateFinIntegration() {
         return dateFinIntegration;
     }
 
-    public void setDateFinIntegration(LocalDate dateFinIntegration) {
+    public void setDateFinIntegration(LocalDateTime dateFinIntegration) {
         this.dateFinIntegration = dateFinIntegration;
     }
 
-    public TrackingFlux14 dateFinIntegration(LocalDate dateFinIntegration) {
+    public TrackingFlux14 dateFinIntegration(LocalDateTime dateFinIntegration) {
         this.setDateFinIntegration(dateFinIntegration);
         return this;
     }
