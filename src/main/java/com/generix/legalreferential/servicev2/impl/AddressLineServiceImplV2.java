@@ -680,7 +680,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
 
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
                 Long fkRoutingCodeSiret = routingCodeService
-                    .findByRoutingCodeIDAndSiret(routingCodeValue, siretValue)
+                    .findLatestActiveRoutingCodeAndSiret(routingCodeValue, siretValue)
                     .orElseThrow(() ->
                         new AnnuaireException(
                             "Code de routage '" + routingCodeValue + "' non trouvé pour le SIRET '" + siretValue + "'.",

@@ -13,7 +13,6 @@ import com.generix.legalreferential.service.dto.custom.flux14.v1.*;
 import com.generix.legalreferential.service.dto.custom.request.v1.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.*;
 import com.generix.legalreferential.service.version.*;
-import com.generix.legalreferential.service.cache.CachedLookupService;
 import java.lang.reflect.Field;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -221,7 +220,7 @@ public class AnnuaireAddressLineMapper {
         if (informationAnnuaire.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
+                    .findLatestActiveRoutingCodeAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
                     .orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
@@ -270,7 +269,7 @@ public class AnnuaireAddressLineMapper {
         if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(
+                    .findLatestActiveRoutingCodeAndSiret(
                         informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire(),
                         informationAdressageFlux14DTO.getSiretDestinataire()
                     )

@@ -113,7 +113,7 @@ class RoutingCodeServiceImplV2Test {
         SiretDTO siretDTO = new SiretDTO();
         siretDTO.setSiret("12345678900011");
         when(siretService.findLatestActiveSiret(eq("12345678900011"))).thenReturn(Optional.of(siretDTO));
-        when(routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(eq("RC123"), eq("12345678900011"))).thenReturn(
+        when(routingCodeRepository.findLatestActiveRoutingCodeAndSiret(eq("RC123"), eq("12345678900011"))).thenReturn(
             Optional.of(routingCode)
         );
         assertThatThrownBy(() -> routingCodeService.validateRequestRoutingcode("12345678900011", "0224", "RC123", false, 1L))
