@@ -29,12 +29,7 @@ public class InvalidEnumValueExceptionTranslator {
         String validValues = ex.getValidValues();
         HttpStatus status = HttpStatus.BAD_REQUEST;
 
-        String detail = String.format(
-            "La valeur '%s' n'est pas valide. Les valeurs autorisées sont : %s",
-            invalidValue,
-            enumType,
-            validValues
-        );
+        String detail = String.format("La valeur '%s' n'est pas valide. Les valeurs autorisées sont : %s", invalidValue, validValues);
 
         String title = enumType.toUpperCase() + "_INVALID_ENUM_VALUE";
 

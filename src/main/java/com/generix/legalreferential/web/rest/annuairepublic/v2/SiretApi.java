@@ -110,7 +110,7 @@ public interface SiretApi {
                 description = "Relations à inclure dans la réponse.",
                 required = false,
                 explode = Explode.FALSE,
-                array = @ArraySchema(schema = @Schema(type = "string", allowableValues = { "siren" })),
+                array = @ArraySchema(schema = @Schema(implementation = SearchSiret.InclureEnum.class)),
                 example = "[\"siren\"]"
             ),
         },

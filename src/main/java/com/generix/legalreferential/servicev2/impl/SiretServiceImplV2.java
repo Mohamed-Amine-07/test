@@ -62,7 +62,7 @@ public class SiretServiceImplV2 implements ISiretServiceV2 {
         String siret,
         Date dateObservation,
         List<ChampSiret> champs,
-        List<String> inclure
+        List<SearchSiret.InclureEnum> inclure
     ) {
         this.log.debug("Request to get Siret by codeInsee : {}, {}, [{}], [{}]", siret, dateObservation, champs, inclure);
         LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
