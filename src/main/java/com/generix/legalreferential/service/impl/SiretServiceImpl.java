@@ -376,7 +376,7 @@ public class SiretServiceImpl implements SiretService {
 
     private SirenDTO getValidatedSiren(String siren) {
         return sirenService
-            .findLatestActiveSiren(siren)
+            .findBySiren(siren)
             .orElseThrow(() ->
                 new AnnuaireException(
                     String.format("Le Siren avec le code '%s' n'a pas été trouvé.", siren),
@@ -403,8 +403,8 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void handleDeletion(SiretDTO siretDTO) {
-        final boolean[] deletedById = {false};
-        final boolean[] deletedBySiret = {false};
+        final boolean[] deletedById = { false };
+        final boolean[] deletedBySiret = { false };
 
         // Always try deletion by idInstance
         if (siretDTO.getInstanceID() != null) {

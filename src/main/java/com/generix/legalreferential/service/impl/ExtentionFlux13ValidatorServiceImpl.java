@@ -1,9 +1,9 @@
 package com.generix.legalreferential.service.impl;
 
 import static java.lang.String.format;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 
 import com.generix.legalreferential.config.Patterns;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.service.dto.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.v1.InformationAdressageDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
@@ -370,7 +370,7 @@ public class ExtentionFlux13ValidatorServiceImpl implements ExtentionFlux13Valid
         if (StringUtils.isNotBlank(obj.getInformationAdressage().getIdentifiantRoutage())) {
             // 7.1. Checks if the RoutingCode record is present and active for the given identifiantRoutage value in DB or in the given codesRoutage list.
             RoutingCodeDTO routingCodeDTOOptional = routingCodeService
-                .findByRoutingCodeIDAndSiret(
+                .findLatestActiveRoutingCodeAndSiret(
                     obj.getInformationAdressage().getIdentifiantRoutage(),
                     obj.getInformationAdressage().getSiret()
                 )
