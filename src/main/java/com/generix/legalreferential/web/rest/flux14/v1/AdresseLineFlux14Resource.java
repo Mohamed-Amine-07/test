@@ -25,7 +25,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/ppf/service-synchro/v1/ligne-adressage")
 @Tag(name = "Actualisation annuaire", description = "Ligne d'adressage 14")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 public class AdresseLineFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(AdresseLineFlux14Resource.class);

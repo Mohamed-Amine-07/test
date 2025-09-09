@@ -2,6 +2,7 @@ package com.generix.legalreferential.web.rest.annuairepublic.v2.impl;
 
 import static com.generix.legalreferential.shared.Constants.DEFAULT_IGNORER;
 import static com.generix.legalreferential.shared.Constants.DEFAULT_LIMITE;
+import static com.generix.legalreferential.shared.Constants.LEGALREF_CUSTOMER;
 import static org.springframework.http.HttpHeaders.CONTENT_LANGUAGE;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
@@ -10,6 +11,8 @@ import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.request.*;
 import com.generix.legalreferential.dtov2.response.*;
 import com.generix.legalreferential.dtov2.search.SearchLigneAnnuaire;
+import com.generix.legalreferential.service.dto.custom.annuaire.v1.AnnuaireAddressLineDTO;
+import com.generix.legalreferential.service.version.AddressLineService;
 import com.generix.legalreferential.servicev2.IAddressLineServiceV2;
 import com.generix.legalreferential.web.rest.annuairepublic.v2.LigneAnnuaireApi;
 import java.time.LocalDate;
@@ -23,13 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class LigneAnnuaireController implements LigneAnnuaireApi {
 
     private final IAddressLineServiceV2 addressLineServiceV2;
+    private final AddressLineService addressLineService;
+
     private final Logger log = LoggerFactory.getLogger(LigneAnnuaireController.class);
 
-    public LigneAnnuaireController(IAddressLineServiceV2 addressLineServiceV2) {
+    public LigneAnnuaireController(IAddressLineServiceV2 addressLineServiceV2, AddressLineService addressLineService) {
         this.addressLineServiceV2 = addressLineServiceV2;
+        this.addressLineService = addressLineService;
     }
 
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<InlineResponse200> getLigneAnnuaireByCode(
         String identifiantAdressage,
@@ -44,10 +50,17 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
             champs,
             inclure
         );
+        List<String> roles = addressLineService.getUserRoles();
+        if (roles.contains(LEGALREF_CUSTOMER)) {
+            if (Objects.nonNull(response)) {
+                response.setPlateforme(null);
+                response.setMatriculePlateforme(null);
+            }
+        }
         return ResponseEntity.ok().header(CONTENT_LANGUAGE, acceptLanguage).body(response);
     }
 
-    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<Void> deleteLigneAnnuaireByIdInstance(
         Integer idInstance,
@@ -62,7 +75,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
         return ResponseEntity.noContent().header(CONTENT_LANGUAGE, acceptLanguage).build();
     }
 
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<LigneAnnuairePayloadHisto> getLigneAnnuaireByIdInstance(
         Integer idInstance,
@@ -76,10 +89,16 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
             acceptLanguage,
             champs
         );
+        List<String> roles = addressLineService.getUserRoles();
+        if (roles.contains(LEGALREF_CUSTOMER)) {
+            if (Objects.nonNull(response)) {
+                response.setMatriculePlateforme(null);
+            }
+        }
         return ResponseEntity.ok().header(CONTENT_LANGUAGE, acceptLanguage).body(response);
     }
 
-    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED' ,'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<LigneAnnuairePost201Response> patchLigneAnnuaireByIdInstance(
         Integer idInstance,
@@ -98,7 +117,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
         return ResponseEntity.ok().header(CONTENT_LANGUAGE, acceptLanguage).body(response);
     }
 
-    @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<LigneAnnuairePost201Response> createLigneAnnuaire(
         CreateLigneAnnuaireBody createLigneAnnuaireBody,
@@ -132,7 +151,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
         return ResponseEntity.ok().header(CONTENT_LANGUAGE, acceptLanguage).body(response);
     }
 
-    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED'  ,'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<LigneAnnuairePost201Response> putLigneAnnuaireByIdInstance(
         Integer idInstance,
@@ -151,6 +170,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
         return ResponseEntity.ok().header(CONTENT_LANGUAGE, acceptLanguage).body(response);
     }
 
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<LigneAnnuaireRecherchePost200Response> searchLigneAnnuaire(
         String acceptLanguage,
@@ -165,7 +185,17 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
         }
 
         LigneAnnuaireRecherchePost200Response response = addressLineServiceV2.searchLigneAnnuaire(acceptLanguage, searchLigneAnnuaire);
-
+        List<String> roles = addressLineService.getUserRoles();
+        if (roles.contains(LEGALREF_CUSTOMER)) {
+            if (Objects.nonNull(response.getResultats())) {
+                response
+                    .getResultats()
+                    .forEach(ligneAnnuairePayloadHistoUleEtaRou -> {
+                        ligneAnnuairePayloadHistoUleEtaRou.setPlateforme(null);
+                        ligneAnnuairePayloadHistoUleEtaRou.setMatriculePlateforme(null);
+                    });
+            }
+        }
         if (response.getNombreTotalResultats() == 0) {
             return responseWithLanguage(acceptLanguage, HttpStatus.NO_CONTENT).build();
         } else if ((searchLigneAnnuaire.getIgnorer() + searchLigneAnnuaire.getLimite()) < response.getNombreTotalResultats()) {

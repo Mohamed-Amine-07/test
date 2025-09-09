@@ -45,8 +45,7 @@ public class AnnuaireSiretResource {
 
     private final SiretService siretService;
 
-    public AnnuaireSiretResource(
-        @Qualifier("siretServiceImpl") SiretService siretService) {
+    public AnnuaireSiretResource(@Qualifier("siretServiceImpl") SiretService siretService) {
         this.siretService = siretService;
     }
 
@@ -140,7 +139,7 @@ public class AnnuaireSiretResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireSiretResponse> getSiretByIdInstance(
         @Parameter(description = "Correspond a l'id instance d’une unité légale. <br> Example : 13123155") @PathVariable(
             value = "id-instance"
@@ -266,7 +265,7 @@ public class AnnuaireSiretResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireSiretWithSirenDTO> getSirenByCodeInsee(
         @Parameter(description = "Correspond au numéro SIRET d’un établissement.<br>Example : 70204275500240") @PathVariable String siret,
         @Parameter(
@@ -405,7 +404,7 @@ public class AnnuaireSiretResource {
             ),
         }
     )
-    @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<IAnnuaireSearchResponse> searchEtablissement(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",

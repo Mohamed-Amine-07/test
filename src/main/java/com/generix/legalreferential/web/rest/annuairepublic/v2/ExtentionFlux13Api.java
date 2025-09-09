@@ -143,7 +143,7 @@ public interface ExtentionFlux13Api {
         security = { @SecurityRequirement(name = "bearer_auth") }
     )
     @RequestMapping(method = RequestMethod.GET, value = "", produces = { "application/json", "application/problem+json" })
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     default ResponseEntity<List<BatchImport>> lignesAnnuaireEtCodesRoutageGet(
         @NotNull @Pattern(regexp = "^\\d{9}$") @Size(max = 9) @Parameter(
             name = "siren",
@@ -272,7 +272,7 @@ public interface ExtentionFlux13Api {
         security = { @SecurityRequirement(name = "bearer_auth") }
     )
     @RequestMapping(method = RequestMethod.GET, value = "/{id-requete}", produces = { "application/json", "application/problem+json" })
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     default ResponseEntity<BatchImport> lignesAnnuaireEtCodesRoutageIdRequeteGet(
         @Parameter(
             name = "id-requete",
@@ -376,10 +376,9 @@ public interface ExtentionFlux13Api {
             value = "Request-Id",
             required = false
         ) UUID requestId,
-        @Parameter(
-            name = "LignesAnnuaireEtCodesRoutageIdRequeteGetRequest",
-            description = ""
-        ) @Valid @RequestBody(required = false) LignesAnnuaireEtCodesRoutageIdRequeteGetRequest updateStatusRequestDTO
+        @Parameter(name = "LignesAnnuaireEtCodesRoutageIdRequeteGetRequest", description = "") @Valid @RequestBody(
+            required = false
+        ) LignesAnnuaireEtCodesRoutageIdRequeteGetRequest updateStatusRequestDTO
     ) {
         return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
     }
@@ -485,7 +484,7 @@ public interface ExtentionFlux13Api {
         produces = { "application/json", "application/problem+json" },
         consumes = { "application/json" }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     default ResponseEntity<LignesAnnuaireEtCodesRoutageGet202Response> lignesAnnuaireEtCodesRoutagePost(
         @Pattern(regexp = "^\\d{9}$") @Size(max = 9) @Parameter(
             name = "Siren-Demandeur",
