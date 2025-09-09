@@ -246,7 +246,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireRoutingCodeDto> getCodeRoutageByIdInstance(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
@@ -381,7 +381,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED', 'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireCodeRoutageResponse> updatePutCodeRoutage(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.",
@@ -521,7 +521,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED', 'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireCodeRoutageResponse> updatePatchCodeRoutage(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.",
@@ -649,7 +649,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireRoutingCodeWithSirenAndSiret> getRoutingCodeByIdentAndSiret(
         @Parameter(
             name = "siret",
@@ -699,7 +699,9 @@ public class AnnuaireRoutingCodeResource {
             );
 
         AnnuaireRoutingCodeWithSirenAndSiretCommon routingCodeDto =
-            this.routingCodeService.findByIdentifiantRoutageAndSiret(siret, identifiantRoutage, dateObservation, champs, inclure).orElse(null);
+            this.routingCodeService.findByIdentifiantRoutageAndSiret(siret, identifiantRoutage, dateObservation, champs, inclure).orElse(
+                    null
+                );
 
         if (null == routingCodeDto) {
             return ResponseEntity.notFound().build();
@@ -802,7 +804,7 @@ public class AnnuaireRoutingCodeResource {
             ),
         }
     )
-    @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<SearchAnnuaireRoutingCodeResponse> searchRoutingCode(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",

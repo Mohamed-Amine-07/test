@@ -47,7 +47,6 @@ public class AnnuaireSirenResource {
         this.sirenService = sirenService;
     }
 
-
     @PostMapping("/recherche")
     @Operation(summary = "Rechercher un siren (unité légale)", description = "Recherche multi-critères d’entreprises.")
     @ApiResponses(
@@ -133,7 +132,7 @@ public class AnnuaireSirenResource {
             ),
         }
     )
-    @PreAuthorize("hasAuthority('LEGALREF_READ_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<IAnnuaireSearchResponse> searchEtablissement(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
@@ -245,7 +244,7 @@ public class AnnuaireSirenResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireSirenResponse> getSirenByCodeInsee(
         @Parameter(description = "Correspond au numéro SIREN d’une unité légale") @PathVariable String siren,
         @Parameter(
@@ -375,7 +374,7 @@ public class AnnuaireSirenResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireSirenResponse> getSirenByIdInstance(
         @Parameter(description = "Correspond a l'id instance d’une unité légale.") @PathVariable(value = "id-instance") Long idInstance,
         @RequestParam(value = "champs", required = false) @Parameter(

@@ -39,7 +39,7 @@ spring:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
-    password: 123456789
+    password: postgres
     hikari:
       poolName: Hikari
       auto-commit: false
@@ -124,7 +124,7 @@ jhipster:
 # application:
 tokenvalidator:
   security:
-    url_auth_server: https://auth-test.staging.apps.generix.biz/auth
+    url_auth_server: https://auth.staging.apps.generix.biz/auth
     cache_token_delay: 60
     cache_certs_keys_delay: 600
 
@@ -143,7 +143,7 @@ application:
   code: 'CCCCCC'
   ppf:
     base-url: https://legalref-api.test.apps.generix.biz/
-    enabled: true
+    enabled: false
   piste:
     base-url: https://auth.staging.apps.generix.biz/auth/realms/legalreferential2
     scope: openid
