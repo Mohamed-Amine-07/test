@@ -360,7 +360,7 @@ public class AddressLineServiceImpl implements AddressLineService {
         Optional<SirenDTO> sirenOpt = flux14Request ? sirenService.findBySiren(sirenValue) : sirenService.findLatestActiveSiren(sirenValue);
 
         SirenDTO siren = sirenOpt.orElseThrow(() ->
-            new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST)
+            new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.NOT_FOUND)
         );
         platformService.findByMatricule(matriculePlateforme).orElseThrow(() -> createPlatformNotFoundException(matriculePlateforme));
 
@@ -823,17 +823,12 @@ public class AddressLineServiceImpl implements AddressLineService {
             "Plateforme avec le matricule '" + matricule + "' non trouvée.",
             "platform",
             "PLATFORM_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
+            Status.NOT_FOUND
         );
     }
 
     private AnnuaireException createSiretNotFoundException(String siret) {
-        return new AnnuaireException(
-            "Siret avec l'id '" + siret + "' non trouvé.",
-            "siret",
-            "SIRET_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
-        );
+        return new AnnuaireException("Siret avec l'id '" + siret + "' non trouvé.", "siret", "SIRET_NOT_FOUND", Status.NOT_FOUND);
     }
 
     private AnnuaireException createRoutingCodeNotFoundException(String routingCode, String siret) {
@@ -841,7 +836,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             "Code de routage avec l'id '" + routingCode + "' et le siret '" + siret + "' non trouvé.",
             "routingCode",
             "ROUTING_CODE_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
+            Status.NOT_FOUND
         );
     }
 

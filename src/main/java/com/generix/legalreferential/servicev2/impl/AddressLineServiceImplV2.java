@@ -638,12 +638,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
         SirenDTO siren = sirenService
             .findLatestActiveSiren(sirenValue)
             .orElseThrow(() ->
-                new AnnuaireException(
-                    "Siren '" + sirenValue + "' non trouvé ou inactif.",
-                    ENTITY_NAME,
-                    "SIREN_NOT_FOUND",
-                    Status.BAD_REQUEST
-                )
+                new AnnuaireException("Siren '" + sirenValue + "' non trouvé ou inactif.", ENTITY_NAME, "SIREN_NOT_FOUND", Status.NOT_FOUND)
             );
 
         platformService

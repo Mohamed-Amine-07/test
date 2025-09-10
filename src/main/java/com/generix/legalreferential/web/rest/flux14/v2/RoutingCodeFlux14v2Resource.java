@@ -41,7 +41,12 @@ public class RoutingCodeFlux14v2Resource implements RoutingCodeApi {
         log.info("REST request to update Routing Code v2 with requestId {} : {}", requestId, routingCodePutRequest);
 
         if (routingCodePutRequest.getIdInstance() == null || routingCodePutRequest.getIdInstance().getValue() == null) {
-            throw new AnnuaireException("L'identifiant d'instance ne peut pas être nul", "RoutingCode", "ID_INSTANCE_NULL", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "L'identifiant d'instance ne peut pas être nul",
+                "RoutingCode",
+                "ID_INSTANCE_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         try {
@@ -66,7 +71,7 @@ public class RoutingCodeFlux14v2Resource implements RoutingCodeApi {
                 e.getMessage(),
                 e
             );
-            throw new AnnuaireException("Erreur inattendue lors du traitement du code routage", "RoutingCode", "PROCESSING_ERROR", Status.INTERNAL_SERVER_ERROR);
+            throw e;
         }
     }
 }
