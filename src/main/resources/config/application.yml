@@ -26,8 +26,17 @@ spring:
     activate:
       on-profile: '!api-docs'
 springdoc:
+  show-actuator: true
   api-docs:
     enabled: false
+  swagger-ui:
+    writer-with-order-by-keys: false
+    display-request-duration: true
+    show-extensions: true
+    show-common-extensions: true
+    try-it-out-enabled: true
+    doc-expansion: list   # none | list | full
+    deep-linking: true
 ---
 feign:
   circuitbreaker:
@@ -246,9 +255,6 @@ server:
     connection-timeout: 20000
     max-http-form-post-size: 2MB
     max-swallow-size: 2MB
-
-springdoc:
-  show-actuator: true
 
 # Properties to be exposed on the /info management endpoint
 info:

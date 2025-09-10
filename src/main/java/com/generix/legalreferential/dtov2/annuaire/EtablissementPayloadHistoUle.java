@@ -11,6 +11,7 @@ import java.util.Objects;
 /**
  * EtablissementPayloadHistoUle
  */
+@Schema(name = "etablissementPayloadHistoUle")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonTypeName("etablissementPayloadHistoUle")
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-07-17T19:40:19.504025400+02:00[Europe/Paris]")

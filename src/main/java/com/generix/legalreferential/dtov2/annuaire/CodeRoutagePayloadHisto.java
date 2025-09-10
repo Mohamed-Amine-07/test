@@ -11,6 +11,7 @@ import java.util.Objects;
 /**
  * CodeRoutagePayloadHisto
  */
+@Schema(name = "codeRoutagePayloadHisto")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonTypeName("codeRoutagePayloadHisto")
 public class CodeRoutagePayloadHisto {
