@@ -142,7 +142,7 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
             );
         }
         if (!update) {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findLatestActiveRoutingCodeAndSiret(
                 identifiantRoutage,
                 siret
             );
@@ -156,7 +156,7 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
             }
         } else {
             RoutingCode existingRoutingCode = routingCodeRepository
-                .findRoutingCodeByRoutingCodeIDAndSiret(identifiantRoutage, siret)
+                .findLatestActiveRoutingCodeAndSiret(identifiantRoutage, siret)
                 .orElse(null);
             if (Objects.nonNull(existingRoutingCode) && !existingRoutingCode.getInstanceID().equals(routingCodeId)) {
                 throw new AnnuaireException(
@@ -275,7 +275,7 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
     ) {
         LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         return Optional.ofNullable(
-        this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, localDate.atTime(23, 59, 59))
+            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, localDate.atTime(23, 59, 59))
                 .map(routingCode ->
                     this.annuaireRoutingCodeMapperV2.mapRoutingCodeToCodeRoutagePayloadHistoUleEta(routingCode, champs, inclure)
                 )

@@ -285,12 +285,7 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {
         this.log.debug("Request to get Siret : {}", siret);
-        List<Siret> sirets = this.siretRepository.findLatestActiveSiret(siret);
-        if (sirets.isEmpty()) {
-            return Optional.empty();
-        }
-        // Return the most recent one (first in the list since it's ordered by instanceID DESC)
-        return Optional.of(this.siretMapper.toDto(sirets.get(0)));
+        return this.siretRepository.findBySiret(siret).map(this.siretMapper::toDto);
     }
 
     private void updateRelatedAddressLinesAndRoutingCode(Long idInstance, SiretDTO siretDTO) {
@@ -310,7 +305,6 @@ public class SiretServiceImpl implements SiretService {
             .map(existing -> {
                 boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
                 if (isSameInstance) {
-                    save(siretDTO);
                     save(siretDTO);
                     updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
                 } else {
@@ -376,7 +370,7 @@ public class SiretServiceImpl implements SiretService {
 
     private SirenDTO getValidatedSiren(String siren) {
         return sirenService
-            .findLatestActiveSiren(siren)
+            .findBySiren(siren)
             .orElseThrow(() ->
                 new AnnuaireException(
                     String.format("Le Siren avec le code '%s' n'a pas été trouvé.", siren),
@@ -403,8 +397,8 @@ public class SiretServiceImpl implements SiretService {
     }
 
     private void handleDeletion(SiretDTO siretDTO) {
-        final boolean[] deletedById = {false};
-        final boolean[] deletedBySiret = {false};
+        final boolean[] deletedById = { false };
+        final boolean[] deletedBySiret = { false };
 
         // Always try deletion by idInstance
         if (siretDTO.getInstanceID() != null) {
