@@ -285,12 +285,7 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {
         this.log.debug("Request to get Siret : {}", siret);
-        List<Siret> sirets = this.siretRepository.findLatestActiveSiret(siret);
-        if (sirets.isEmpty()) {
-            return Optional.empty();
-        }
-        // Return the most recent one (first in the list since it's ordered by instanceID DESC)
-        return Optional.of(this.siretMapper.toDto(sirets.get(0)));
+        return this.siretRepository.findBySiret(siret).stream().findFirst().map(this.siretMapper::toDto);
     }
 
     private void updateRelatedAddressLinesAndRoutingCode(Long idInstance, SiretDTO siretDTO) {
@@ -310,7 +305,6 @@ public class SiretServiceImpl implements SiretService {
             .map(existing -> {
                 boolean isSameInstance = Objects.equals(existing.getInstanceID(), siretDTO.getInstanceID());
                 if (isSameInstance) {
-                    save(siretDTO);
                     save(siretDTO);
                     updateRelatedAddressLinesAndRoutingCode(existing.getInstanceID(), siretDTO);
                 } else {
