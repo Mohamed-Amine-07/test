@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v2.impl;
 
+import static com.generix.legalreferential.security.SecurityUtils.hasCurrentUserAnyOfAuthorities;
 import static com.generix.legalreferential.shared.Constants.DEFAULT_IGNORER;
 import static com.generix.legalreferential.shared.Constants.DEFAULT_LIMITE;
 import static com.generix.legalreferential.shared.Constants.LEGALREF_CUSTOMER;
@@ -50,8 +51,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
             champs,
             inclure
         );
-        List<String> roles = addressLineService.getUserRoles();
-        if (roles.contains(LEGALREF_CUSTOMER)) {
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
             if (Objects.nonNull(response)) {
                 response.setPlateforme(null);
                 response.setMatriculePlateforme(null);
@@ -89,8 +89,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
             acceptLanguage,
             champs
         );
-        List<String> roles = addressLineService.getUserRoles();
-        if (roles.contains(LEGALREF_CUSTOMER)) {
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
             if (Objects.nonNull(response)) {
                 response.setMatriculePlateforme(null);
             }
@@ -185,8 +184,7 @@ public class LigneAnnuaireController implements LigneAnnuaireApi {
         }
 
         LigneAnnuaireRecherchePost200Response response = addressLineServiceV2.searchLigneAnnuaire(acceptLanguage, searchLigneAnnuaire);
-        List<String> roles = addressLineService.getUserRoles();
-        if (roles.contains(LEGALREF_CUSTOMER)) {
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
             if (Objects.nonNull(response.getResultats())) {
                 response
                     .getResultats()

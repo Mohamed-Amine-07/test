@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v1;
 
+import static com.generix.legalreferential.security.SecurityUtils.hasCurrentUserAnyOfAuthorities;
 import static com.generix.legalreferential.shared.Constants.LEGALREF_CUSTOMER;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
@@ -216,8 +217,7 @@ public class AnnuaireAddressLineResource {
         log.debug("REST request to search Address Line with requestId {}", requestId);
         validationRequest(addressLineRequest);
         IAnnuaireResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
-        List<String> roles = addressLineService.getUserRoles();
-        if (roles.contains(LEGALREF_CUSTOMER)) {
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
             if (Objects.nonNull(results)) {
                 ((AnnuaireAddressLineDTO) results).setPlateforme(null);
             }
@@ -520,9 +520,7 @@ public class AnnuaireAddressLineResource {
 
         AnnuaireDTO addressLineDTO =
             this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure).orElse(null);
-        List<String> roles = addressLineService.getUserRoles();
-
-        if (roles.contains(LEGALREF_CUSTOMER)) {
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
             if (Objects.nonNull(addressLineDTO)) {
                 ((AnnuaireAddressLineDTO) addressLineDTO).setPlateforme(null);
             }
