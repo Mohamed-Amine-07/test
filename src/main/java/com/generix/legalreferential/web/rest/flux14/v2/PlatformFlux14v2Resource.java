@@ -44,7 +44,12 @@ public class PlatformFlux14v2Resource implements PlatformApi {
         log.info("REST request to update Platform v2 with requestId {} : {}", requestId, platformPutRequest);
 
         if (platformPutRequest.getIdInstance() == null) {
-            throw new AnnuaireException("L'identifiant d'instance ne peut pas être nul", "Platform", "ID_INSTANCE_NULL", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "L'identifiant d'instance ne peut pas être nul",
+                "Platform",
+                "ID_INSTANCE_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         try {
@@ -67,7 +72,7 @@ public class PlatformFlux14v2Resource implements PlatformApi {
                 e.getMessage(),
                 e
             );
-            throw new AnnuaireException("Erreur inattendue lors du traitement de la plateforme", "Platform", "PROCESSING_ERROR", Status.INTERNAL_SERVER_ERROR);
+            throw e;
         }
     }
 }
