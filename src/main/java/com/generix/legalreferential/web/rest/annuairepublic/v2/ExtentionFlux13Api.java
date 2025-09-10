@@ -70,7 +70,7 @@ public interface ExtentionFlux13Api {
     @Operation(
         operationId = "lignesAnnuaireEtCodesRoutageGet",
         summary = "Recherche requetes basées sur le siren demandeur",
-        tags = { "code-routage", "Ligne annuaire", "Extensions Flux 13" },
+        tags = { "Extensions Flux 13"},
         responses = {
             @ApiResponse(
                 responseCode = "200",
@@ -199,7 +199,7 @@ public interface ExtentionFlux13Api {
         operationId = "lignesAnnuaireEtCodesRoutageIdRequeteGet",
         summary = "Detail d'une demande d'insertion par lot",
         description = "Detail d'une demande d'insertion par lot",
-        tags = { "code-routage", "Ligne annuaire", "Extensions Flux 13" },
+        tags = { "Extensions Flux 13"},
         responses = {
             @ApiResponse(
                 responseCode = "200",
@@ -402,7 +402,7 @@ public interface ExtentionFlux13Api {
         operationId = "lignesAnnuaireEtCodesRoutagePost",
         summary = "Dépot multiple de codes routages et de lignes d'annuaire",
         description = "Dépot multiple de codes routages et de lignes d'annuaire",
-        tags = { "code-routage", "Ligne annuaire", "Extensions Flux 13" },
+        tags = { "Extensions Flux 13" },
         responses = {
             @ApiResponse(
                 responseCode = "202",
