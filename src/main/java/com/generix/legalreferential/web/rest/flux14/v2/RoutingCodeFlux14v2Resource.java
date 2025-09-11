@@ -71,12 +71,7 @@ public class RoutingCodeFlux14v2Resource implements RoutingCodeApi {
                 e.getMessage(),
                 e
             );
-            throw new AnnuaireException(
-                "Erreur inattendue lors du traitement du code routage",
-                "RoutingCode",
-                "PROCESSING_ERROR",
-                Status.INTERNAL_SERVER_ERROR
-            );
+            throw e;
         }
     }
 }

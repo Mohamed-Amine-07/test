@@ -8,7 +8,6 @@ import com.generix.legalreferential.dtov2.annuaire.CreateLigneAnnuaireBodyInform
 import com.generix.legalreferential.dtov2.annuaire.LigneAnnuaireEtendueBody;
 import com.generix.legalreferential.dtov2.enumeration.EtatAdministratifCodeRoutage;
 import com.generix.legalreferential.service.dto.SirenDTO;
-import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux13.LigneAnnuaireRequestDTO;
 import com.generix.legalreferential.service.version.AddressLineService;
 import com.generix.legalreferential.service.version.RoutingCodeService;
@@ -204,7 +203,7 @@ public class ExtentionFlux13AddressLineValidator {
         if (StringUtils.isBlank(code)) return;
 
         routingCodeService
-            .findByRoutingCodeIDAndSiret(code, siret)
+            .findLatestActiveRoutingCodeAndSiret(code, siret)
             .ifPresentOrElse(
                 inDb -> {
                     boolean match = inDb.getFkRoutingCodeSiret().getSiret().equals(siret);

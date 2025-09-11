@@ -11,260 +11,281 @@ import java.util.Objects;
 /**
  * EtablissementPayloadHisto
  */
+@Schema(name = "etablissementPayloadHisto")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonTypeName("etablissementPayloadHisto")
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-07-17T19:40:19.504025400+02:00[Europe/Paris]")
 public class EtablissementPayloadHisto {
 
-  @JsonProperty("siret")
-  private String siret;
+    @JsonProperty("siret")
+    private String siret;
 
-  @JsonProperty("siren")
-  private String siren;
+    @JsonProperty("siren")
+    private String siren;
 
-  @JsonProperty("denomination")
-  private String denomination;
+    @JsonProperty("denomination")
+    private String denomination;
 
-  @JsonProperty("typeEtablissement")
-  private TypeEtablissement typeEtablissement;
+    @JsonProperty("typeEtablissement")
+    private TypeEtablissement typeEtablissement;
 
-  @JsonProperty("diffusible")
-  private StatutDiffusion diffusible;
+    @JsonProperty("diffusible")
+    private StatutDiffusion diffusible;
 
-  @JsonProperty("etatAdministratif")
-  private EtatAdministratifEtablissement etatAdministratif;
+    @JsonProperty("etatAdministratif")
+    private EtatAdministratifEtablissement etatAdministratif;
 
-  @JsonProperty("adresse")
-  private AdresseRead adresse;
+    @JsonProperty("adresse")
+    private AdresseRead adresse;
 
-  @JsonProperty("historisation")
-  private HistorisationRead historisation;
+    @JsonProperty("historisation")
+    private HistorisationRead historisation;
 
-  @JsonProperty("donneesB2gComplementaires")
-  private EtablissementPayloadHistoUleDonneesB2gComplementaires donneesB2gComplementaires;
+    @JsonProperty("donneesB2gComplementaires")
+    private EtablissementPayloadHistoUleDonneesB2gComplementaires donneesB2gComplementaires;
 
-  public EtablissementPayloadHisto siret(String siret) {
-    this.siret = siret;
-    return this;
-  }
-
-  /**
-   * Correspond au numéro SIRET.
-   * @return siret
-   */
-  @Pattern(regexp = "^\\d{14}$") @Size(max = 14)
-  @Schema(name = "siret", example = "70204275500240", description = "Correspond au numéro SIRET.", required = false)
-  public String getSiret() {
-    return siret;
-  }
-
-  public void setSiret(String siret) {
-    this.siret = siret;
-  }
-
-  public EtablissementPayloadHisto siren(String siren) {
-    this.siren = siren;
-    return this;
-  }
-
-  /**
-   * Correspond au numéro SIREN.
-   * @return siren
-   */
-  @Pattern(regexp = "^\\d{9}$") @Size(max = 9)
-  @Schema(name = "siren", example = "702042755", description = "Correspond au numéro SIREN.", required = false)
-  public String getSiren() {
-    return siren;
-  }
-
-  public void setSiren(String siren) {
-    this.siren = siren;
-  }
-
-  public EtablissementPayloadHisto denomination(String denomination) {
-    this.denomination = denomination;
-    return this;
-  }
-
-  /**
-   * Correspond au libellé de la structure.
-   * @return denomination
-   */
-  @Size(max = 100)
-  @Schema(name = "denomination", example = "Boulangerie Pascale", description = "Correspond au libellé de la structure.", required = false)
-  public String getDenomination() {
-    return denomination;
-  }
-
-  public void setDenomination(String denomination) {
-    this.denomination = denomination;
-  }
-
-  public EtablissementPayloadHisto typeEtablissement(TypeEtablissement typeEtablissement) {
-    this.typeEtablissement = typeEtablissement;
-    return this;
-  }
-
-  /**
-   * Get typeEtablissement
-   * @return typeEtablissement
-   */
-  @Valid
-  @Schema(name = "typeEtablissement", required = false)
-  public TypeEtablissement getTypeEtablissement() {
-    return typeEtablissement;
-  }
-
-  public void setTypeEtablissement(TypeEtablissement typeEtablissement) {
-    this.typeEtablissement = typeEtablissement;
-  }
-
-  public EtablissementPayloadHisto diffusible(StatutDiffusion diffusible) {
-    this.diffusible = diffusible;
-    return this;
-  }
-
-  /**
-   * Get diffusible
-   * @return diffusible
-   */
-  @Valid
-  @Schema(name = "diffusible", required = false)
-  public StatutDiffusion getDiffusible() {
-    return diffusible;
-  }
-
-  public void setDiffusible(StatutDiffusion diffusible) {
-    this.diffusible = diffusible;
-  }
-
-  public EtablissementPayloadHisto etatAdministratif(EtatAdministratifEtablissement etatAdministratif) {
-    this.etatAdministratif = etatAdministratif;
-    return this;
-  }
-
-  /**
-   * Get etatAdministratif
-   * @return etatAdministratif
-   */
-  @Valid
-  @Schema(name = "etatAdministratif", required = false)
-  public EtatAdministratifEtablissement getEtatAdministratif() {
-    return etatAdministratif;
-  }
-
-  public void setEtatAdministratif(EtatAdministratifEtablissement etatAdministratif) {
-    this.etatAdministratif = etatAdministratif;
-  }
-
-  public EtablissementPayloadHisto adresse(AdresseRead adresse) {
-    this.adresse = adresse;
-    return this;
-  }
-
-  /**
-   * Get adresse
-   * @return adresse
-   */
-  @Valid
-  @Schema(name = "adresse", required = false)
-  public AdresseRead getAdresse() {
-    return adresse;
-  }
-
-  public void setAdresse(AdresseRead adresse) {
-    this.adresse = adresse;
-  }
-
-  public EtablissementPayloadHisto historisation(HistorisationRead historisation) {
-    this.historisation = historisation;
-    return this;
-  }
-
-  /**
-   * Get historisation
-   * @return historisation
-   */
-  @Valid
-  @Schema(name = "historisation", required = false)
-  public HistorisationRead getHistorisation() {
-    return historisation;
-  }
-
-  public void setHistorisation(HistorisationRead historisation) {
-    this.historisation = historisation;
-  }
-
-  public EtablissementPayloadHisto donneesB2gComplementaires(EtablissementPayloadHistoUleDonneesB2gComplementaires donneesB2gComplementaires) {
-    this.donneesB2gComplementaires = donneesB2gComplementaires;
-    return this;
-  }
-
-  /**
-   * Get donneesB2gComplementaires
-   * @return donneesB2gComplementaires
-   */
-  @Valid
-  @Schema(name = "donneesB2gComplementaires", required = false)
-  public EtablissementPayloadHistoUleDonneesB2gComplementaires getDonneesB2gComplementaires() {
-    return donneesB2gComplementaires;
-  }
-
-  public void setDonneesB2gComplementaires(EtablissementPayloadHistoUleDonneesB2gComplementaires donneesB2gComplementaires) {
-    this.donneesB2gComplementaires = donneesB2gComplementaires;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public EtablissementPayloadHisto siret(String siret) {
+        this.siret = siret;
+        return this;
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
+
+    /**
+     * Correspond au numéro SIRET.
+     * @return siret
+     */
+    @Pattern(regexp = "^\\d{14}$")
+    @Size(max = 14)
+    @Schema(name = "siret", example = "70204275500240", description = "Correspond au numéro SIRET.", required = false)
+    public String getSiret() {
+        return siret;
     }
-    EtablissementPayloadHisto etablissementPayloadHisto = (EtablissementPayloadHisto) o;
-    return Objects.equals(this.siret, etablissementPayloadHisto.siret) &&
-        Objects.equals(this.siren, etablissementPayloadHisto.siren) &&
-        Objects.equals(this.denomination, etablissementPayloadHisto.denomination) &&
-        Objects.equals(this.typeEtablissement, etablissementPayloadHisto.typeEtablissement) &&
-        Objects.equals(this.diffusible, etablissementPayloadHisto.diffusible) &&
-        Objects.equals(this.etatAdministratif, etablissementPayloadHisto.etatAdministratif) &&
-        Objects.equals(this.adresse, etablissementPayloadHisto.adresse) &&
-        Objects.equals(this.historisation, etablissementPayloadHisto.historisation) &&
-        Objects.equals(this.donneesB2gComplementaires, etablissementPayloadHisto.donneesB2gComplementaires);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(siret, siren, denomination, typeEtablissement, diffusible, etatAdministratif, adresse, historisation, donneesB2gComplementaires);
-  }
-
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder();
-    sb.append("class EtablissementPayloadHisto {\n");
-    sb.append("    siret: ").append(toIndentedString(siret)).append("\n");
-    sb.append("    siren: ").append(toIndentedString(siren)).append("\n");
-    sb.append("    denomination: ").append(toIndentedString(denomination)).append("\n");
-    sb.append("    typeEtablissement: ").append(toIndentedString(typeEtablissement)).append("\n");
-    sb.append("    diffusible: ").append(toIndentedString(diffusible)).append("\n");
-    sb.append("    etatAdministratif: ").append(toIndentedString(etatAdministratif)).append("\n");
-    sb.append("    adresse: ").append(toIndentedString(adresse)).append("\n");
-    sb.append("    historisation: ").append(toIndentedString(historisation)).append("\n");
-    sb.append("    donneesB2gComplementaires: ").append(toIndentedString(donneesB2gComplementaires)).append("\n");
-    sb.append("}");
-    return sb.toString();
-  }
-
-  /**
-   * Convert the given object to string with each line indented by 4 spaces
-   * (except the first line).
-   */
-  private String toIndentedString(Object o) {
-    if (o == null) {
-      return "null";
+    public void setSiret(String siret) {
+        this.siret = siret;
     }
-    return o.toString().replace("\n", "\n    ");
-  }
+
+    public EtablissementPayloadHisto siren(String siren) {
+        this.siren = siren;
+        return this;
+    }
+
+    /**
+     * Correspond au numéro SIREN.
+     * @return siren
+     */
+    @Pattern(regexp = "^\\d{9}$")
+    @Size(max = 9)
+    @Schema(name = "siren", example = "702042755", description = "Correspond au numéro SIREN.", required = false)
+    public String getSiren() {
+        return siren;
+    }
+
+    public void setSiren(String siren) {
+        this.siren = siren;
+    }
+
+    public EtablissementPayloadHisto denomination(String denomination) {
+        this.denomination = denomination;
+        return this;
+    }
+
+    /**
+     * Correspond au libellé de la structure.
+     * @return denomination
+     */
+    @Size(max = 100)
+    @Schema(
+        name = "denomination",
+        example = "Boulangerie Pascale",
+        description = "Correspond au libellé de la structure.",
+        required = false
+    )
+    public String getDenomination() {
+        return denomination;
+    }
+
+    public void setDenomination(String denomination) {
+        this.denomination = denomination;
+    }
+
+    public EtablissementPayloadHisto typeEtablissement(TypeEtablissement typeEtablissement) {
+        this.typeEtablissement = typeEtablissement;
+        return this;
+    }
+
+    /**
+     * Get typeEtablissement
+     * @return typeEtablissement
+     */
+    @Valid
+    @Schema(name = "typeEtablissement", required = false)
+    public TypeEtablissement getTypeEtablissement() {
+        return typeEtablissement;
+    }
+
+    public void setTypeEtablissement(TypeEtablissement typeEtablissement) {
+        this.typeEtablissement = typeEtablissement;
+    }
+
+    public EtablissementPayloadHisto diffusible(StatutDiffusion diffusible) {
+        this.diffusible = diffusible;
+        return this;
+    }
+
+    /**
+     * Get diffusible
+     * @return diffusible
+     */
+    @Valid
+    @Schema(name = "diffusible", required = false)
+    public StatutDiffusion getDiffusible() {
+        return diffusible;
+    }
+
+    public void setDiffusible(StatutDiffusion diffusible) {
+        this.diffusible = diffusible;
+    }
+
+    public EtablissementPayloadHisto etatAdministratif(EtatAdministratifEtablissement etatAdministratif) {
+        this.etatAdministratif = etatAdministratif;
+        return this;
+    }
+
+    /**
+     * Get etatAdministratif
+     * @return etatAdministratif
+     */
+    @Valid
+    @Schema(name = "etatAdministratif", required = false)
+    public EtatAdministratifEtablissement getEtatAdministratif() {
+        return etatAdministratif;
+    }
+
+    public void setEtatAdministratif(EtatAdministratifEtablissement etatAdministratif) {
+        this.etatAdministratif = etatAdministratif;
+    }
+
+    public EtablissementPayloadHisto adresse(AdresseRead adresse) {
+        this.adresse = adresse;
+        return this;
+    }
+
+    /**
+     * Get adresse
+     * @return adresse
+     */
+    @Valid
+    @Schema(name = "adresse", required = false)
+    public AdresseRead getAdresse() {
+        return adresse;
+    }
+
+    public void setAdresse(AdresseRead adresse) {
+        this.adresse = adresse;
+    }
+
+    public EtablissementPayloadHisto historisation(HistorisationRead historisation) {
+        this.historisation = historisation;
+        return this;
+    }
+
+    /**
+     * Get historisation
+     * @return historisation
+     */
+    @Valid
+    @Schema(name = "historisation", required = false)
+    public HistorisationRead getHistorisation() {
+        return historisation;
+    }
+
+    public void setHistorisation(HistorisationRead historisation) {
+        this.historisation = historisation;
+    }
+
+    public EtablissementPayloadHisto donneesB2gComplementaires(
+        EtablissementPayloadHistoUleDonneesB2gComplementaires donneesB2gComplementaires
+    ) {
+        this.donneesB2gComplementaires = donneesB2gComplementaires;
+        return this;
+    }
+
+    /**
+     * Get donneesB2gComplementaires
+     * @return donneesB2gComplementaires
+     */
+    @Valid
+    @Schema(name = "donneesB2gComplementaires", required = false)
+    public EtablissementPayloadHistoUleDonneesB2gComplementaires getDonneesB2gComplementaires() {
+        return donneesB2gComplementaires;
+    }
+
+    public void setDonneesB2gComplementaires(EtablissementPayloadHistoUleDonneesB2gComplementaires donneesB2gComplementaires) {
+        this.donneesB2gComplementaires = donneesB2gComplementaires;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        EtablissementPayloadHisto etablissementPayloadHisto = (EtablissementPayloadHisto) o;
+        return (
+            Objects.equals(this.siret, etablissementPayloadHisto.siret) &&
+            Objects.equals(this.siren, etablissementPayloadHisto.siren) &&
+            Objects.equals(this.denomination, etablissementPayloadHisto.denomination) &&
+            Objects.equals(this.typeEtablissement, etablissementPayloadHisto.typeEtablissement) &&
+            Objects.equals(this.diffusible, etablissementPayloadHisto.diffusible) &&
+            Objects.equals(this.etatAdministratif, etablissementPayloadHisto.etatAdministratif) &&
+            Objects.equals(this.adresse, etablissementPayloadHisto.adresse) &&
+            Objects.equals(this.historisation, etablissementPayloadHisto.historisation) &&
+            Objects.equals(this.donneesB2gComplementaires, etablissementPayloadHisto.donneesB2gComplementaires)
+        );
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+            siret,
+            siren,
+            denomination,
+            typeEtablissement,
+            diffusible,
+            etatAdministratif,
+            adresse,
+            historisation,
+            donneesB2gComplementaires
+        );
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("class EtablissementPayloadHisto {\n");
+        sb.append("    siret: ").append(toIndentedString(siret)).append("\n");
+        sb.append("    siren: ").append(toIndentedString(siren)).append("\n");
+        sb.append("    denomination: ").append(toIndentedString(denomination)).append("\n");
+        sb.append("    typeEtablissement: ").append(toIndentedString(typeEtablissement)).append("\n");
+        sb.append("    diffusible: ").append(toIndentedString(diffusible)).append("\n");
+        sb.append("    etatAdministratif: ").append(toIndentedString(etatAdministratif)).append("\n");
+        sb.append("    adresse: ").append(toIndentedString(adresse)).append("\n");
+        sb.append("    historisation: ").append(toIndentedString(historisation)).append("\n");
+        sb.append("    donneesB2gComplementaires: ").append(toIndentedString(donneesB2gComplementaires)).append("\n");
+        sb.append("}");
+        return sb.toString();
+    }
+
+    /**
+     * Convert the given object to string with each line indented by 4 spaces
+     * (except the first line).
+     */
+    private String toIndentedString(Object o) {
+        if (o == null) {
+            return "null";
+        }
+        return o.toString().replace("\n", "\n    ");
+    }
 }
-

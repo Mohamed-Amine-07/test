@@ -1,11 +1,11 @@
 package com.generix.legalreferential.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.service.dto.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
 import com.generix.legalreferential.service.dto.custom.flux13.*;
@@ -316,7 +316,7 @@ class ExtentionFlux13ValidatorServiceImplTest {
 
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.of(sirenDTO));
         when(siretService.findLatestActiveSiret("12345678900012")).thenReturn(Optional.of(siretDTO));
-        when(routingCodeService.findByRoutingCodeIDAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.empty());
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.empty());
         dto.setCodesRoutage(new ArrayList<>()); // Empty codesRoutage list
 
         AnnuaireException exception = assertThrows(AnnuaireException.class, () ->
@@ -338,7 +338,7 @@ class ExtentionFlux13ValidatorServiceImplTest {
 
         when(sirenService.findLatestActiveSiren(anyString())).thenReturn(Optional.of(sirenDTO));
         when(siretService.findLatestActiveSiret(anyString())).thenReturn(Optional.of(siretDTO));
-        when(routingCodeService.findByRoutingCodeIDAndSiret(anyString(), anyString())).thenReturn(Optional.of(routingCodeDTO));
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret(anyString(), anyString())).thenReturn(Optional.of(routingCodeDTO));
 
         when(
             validatorService.isAddressLineExists(
@@ -371,7 +371,7 @@ class ExtentionFlux13ValidatorServiceImplTest {
         ligneAnnuaire.setOperation(Operation.Modification);
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.of(sirenDTO));
         when(siretService.findLatestActiveSiret("12345678900012")).thenReturn(Optional.of(siretDTO));
-        when(routingCodeService.findByRoutingCodeIDAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.of(routingCodeDTO));
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.of(routingCodeDTO));
         when(
             addressLineService.findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
                 infoAdressage.getSiren(),
@@ -400,7 +400,7 @@ class ExtentionFlux13ValidatorServiceImplTest {
         ligneAnnuaire.setOperation(Operation.Annulation);
         when(sirenService.findLatestActiveSiren("123456789")).thenReturn(Optional.of(sirenDTO));
         when(siretService.findLatestActiveSiret("12345678900012")).thenReturn(Optional.of(siretDTO));
-        when(routingCodeService.findByRoutingCodeIDAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.of(routingCodeDTO));
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret("ROUTE123", "12345678900012")).thenReturn(Optional.of(routingCodeDTO));
         when(
             addressLineService.findBySirenDateDebutEffetSiretIdentiRoutageSuffix(
                 infoAdressage.getSiren(),

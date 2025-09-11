@@ -6,7 +6,7 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v2;
 
 import com.generix.legalreferential.dtov2.annuaire.*;
-import com.generix.legalreferential.dtov2.enumeration.ChampSiret;
+import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.dtov2.response.*;
 import com.generix.legalreferential.dtov2.search.SearchSiret;
 import com.generix.legalreferential.web.api.ApiUtil;
@@ -80,7 +80,7 @@ public interface SiretApi {
                 in = ParameterIn.PATH,
                 description = "Correspond au numéro SIRET d’un établissement.",
                 required = true,
-                schema = @Schema(type = "string", maxLength = 14, pattern = "^\\d{14}$")
+                schema = @Schema(type = "string", maxLength = 14, pattern = "^\\d{14}$", example = "70204275500240")
             ),
             @Parameter(
                 name = "dateObservation",
@@ -118,10 +118,30 @@ public interface SiretApi {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne un établissement.",
-                headers = { @Header(name = "Content-Language", ref = "#/components/headers/contentLanguage") },
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
                 content = @Content(
                     mediaType = "application/json",
-                    schema = @Schema(ref = "#/components/schemas/etablissementPayloadHistoUle")
+                    schema = @Schema(implementation = EtablissementPayloadHistoUle.class),
+                    examples = @ExampleObject(
+                        value = "{\n" +
+                        "  \"siren\": \"702042755\",\n" +
+                        "  \"raisonSociale\": \"Boulangerie Pascale\",\n" +
+                        "  \"typeEntite\": \"Publique\",\n" +
+                        "  \"etatAdministratif\": \"A\",\n" +
+                        "  \"diffusible\": \"O\",\n" +
+                        "  \"historisation\": {\n" +
+                        "    \"dateDefinition\": \"2025-08-21T10:20:36.763Z\",\n" +
+                        "    \"dateDebutEffet\": \"2023-01-01\",\n" +
+                        "    \"creePar\": \"duponta\",\n" +
+                        "    \"masque\": true,\n" +
+                        "    \"idInstance\": 120\n" +
+                        "  }\n" +
+                        "}"
+                    )
                 )
             ),
             @ApiResponse(
@@ -250,7 +270,17 @@ public interface SiretApi {
     @Operation(
         operationId = "siretIdInstanceidInstanceGet",
         summary = "Consulter un siret (établissement) par id-instance",
+        description = "Retourne le détail d’une entreprise selon un id-instance.",
         tags = { "Siret" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
         responses = {
             @ApiResponse(
                 responseCode = "200",
@@ -425,11 +455,21 @@ public interface SiretApi {
     @Operation(
         operationId = "siretRecherchePost",
         summary = "Rechercher un siret (établissement)",
+        description = "Recherche multi-critères d’établissements.",
         tags = { "Siret" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
         responses = {
             @ApiResponse(
                 responseCode = "200",
-                description = "Retourne un établissement ou plusieurs.",
+                description = "Retourne un établissement tel que celui-ci est défini à une date d'observation donnée ou tel qu'il est défini à la date courante si la date la date d'observation n'est pas précisée.",
                 headers = {
                     @Header(
                         name = "Content-Language",

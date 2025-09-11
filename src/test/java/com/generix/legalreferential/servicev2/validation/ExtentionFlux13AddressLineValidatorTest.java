@@ -11,18 +11,14 @@ import com.generix.legalreferential.dtov2.annuaire.LigneAnnuaireEtendueBody;
 import com.generix.legalreferential.dtov2.enumeration.OperationEnum;
 import com.generix.legalreferential.service.dto.SirenDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.version.AddressLineService;
 import com.generix.legalreferential.service.version.RoutingCodeService;
 import com.generix.legalreferential.service.version.SirenService;
 import com.generix.legalreferential.service.version.SiretService;
 import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
 import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openapitools.jackson.nullable.JsonNullable;
@@ -144,7 +140,7 @@ class ExtentionFlux13AddressLineValidatorTest {
         when(validatorService.isPlatformPresent(any())).thenReturn(true);
         when(sirenService.findLatestActiveSiren(any())).thenReturn(Optional.of(createSirenDto(100100100L)));
         when(siretService.findLatestActiveSiret(any())).thenReturn(Optional.of(createSiretDto(100100100L)));
-        when(routingCodeService.findByRoutingCodeIDAndSiret(any(), any())).thenReturn(Optional.empty());
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret(any(), any())).thenReturn(Optional.empty());
 
         // invalid date range for creation
         when(validatorService.isDateRangeValidAndGreaterOrEqualToday(anyString(), anyString())).thenReturn(false);
@@ -253,7 +249,7 @@ class ExtentionFlux13AddressLineValidatorTest {
         when(sirenService.findLatestActiveSiren(any())).thenReturn(Optional.of(createSirenDto(100100100L)));
         when(siretService.findLatestActiveSiret(any())).thenReturn(Optional.of(createSiretDto(100100100L)));
         when(validatorService.isDateRangeValidAndGreaterOrEqualToday(anyString(), anyString())).thenReturn(true);
-        when(routingCodeService.findByRoutingCodeIDAndSiret(any(), any())).thenReturn(Optional.empty());
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret(any(), any())).thenReturn(Optional.empty());
 
         // DTO does not contain routing code active either
         var dto = new BatchImportContent();
@@ -285,7 +281,7 @@ class ExtentionFlux13AddressLineValidatorTest {
         when(sirenService.findLatestActiveSiren(any())).thenReturn(Optional.of(createSirenDto(100100100L)));
         when(siretService.findLatestActiveSiret(any())).thenReturn(Optional.of(createSiretDto(100100100L)));
         when(validatorService.isDateRangeValidAndGreaterOrEqualToday(anyString(), anyString())).thenReturn(true);
-        when(routingCodeService.findByRoutingCodeIDAndSiret(any(), any())).thenReturn(Optional.empty());
+        when(routingCodeService.findLatestActiveRoutingCodeAndSiret(any(), any())).thenReturn(Optional.empty());
 
         when(operationValidatorFactory.getValidator(obj.getOperation())).thenReturn(operationValidatorStrategy);
 

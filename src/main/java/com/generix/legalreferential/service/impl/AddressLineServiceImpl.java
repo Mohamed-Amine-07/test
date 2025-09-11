@@ -357,16 +357,18 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
 
         // Requête directe sans cache pour performance maximale
-        SirenDTO siren = sirenService
-            .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() ->
-                new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST)
-            );
+        Optional<SirenDTO> sirenOpt = flux14Request ? sirenService.findBySiren(sirenValue) : sirenService.findLatestActiveSiren(sirenValue);
 
+        SirenDTO siren = sirenOpt.orElseThrow(() ->
+            new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.NOT_FOUND)
+        );
         platformService.findByMatricule(matriculePlateforme).orElseThrow(() -> createPlatformNotFoundException(matriculePlateforme));
 
         if (siretValue != null && !siretValue.isEmpty()) {
-            SiretDTO siretDTO = siretService.findLatestActiveSiret(siretValue).orElseThrow(() -> createSiretNotFoundException(siretValue));
+            // Direct query without cache for flux14Request, otherwise latest active
+            SiretDTO siretDTO = flux14Request
+                ? siretService.findBySiret(siretValue).orElseThrow(() -> createSiretNotFoundException(siretValue))
+                : siretService.findLatestActiveSiret(siretValue).orElseThrow(() -> createSiretNotFoundException(siretValue));
 
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
                 throw new AnnuaireException(
@@ -378,11 +380,18 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
 
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
-                Long fkRoutingCodeSiret = routingCodeService
-                    .findByRoutingCodeIDAndSiret(routingCodeValue, siretValue)
-                    .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
-                    .getFkRoutingCodeSiret()
-                    .getInstanceID();
+                // Direct query without cache for flux14Request, otherwise latest active
+                Long fkRoutingCodeSiret = flux14Request
+                    ? routingCodeService
+                        .findByRoutingCodeAndSiret(routingCodeValue, siretValue)
+                        .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
+                        .getFkRoutingCodeSiret()
+                        .getInstanceID()
+                    : routingCodeService
+                        .findLatestActiveRoutingCodeAndSiret(routingCodeValue, siretValue)
+                        .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
+                        .getFkRoutingCodeSiret()
+                        .getInstanceID();
 
                 if (!siretDTO.getInstanceID().equals(fkRoutingCodeSiret)) {
                     throw new AnnuaireException(
@@ -804,17 +813,12 @@ public class AddressLineServiceImpl implements AddressLineService {
             "Plateforme avec le matricule '" + matricule + "' non trouvée.",
             "platform",
             "PLATFORM_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
+            Status.NOT_FOUND
         );
     }
 
     private AnnuaireException createSiretNotFoundException(String siret) {
-        return new AnnuaireException(
-            "Siret avec l'id '" + siret + "' non trouvé.",
-            "siret",
-            "SIRET_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
-        );
+        return new AnnuaireException("Siret avec l'id '" + siret + "' non trouvé.", "siret", "SIRET_NOT_FOUND", Status.NOT_FOUND);
     }
 
     private AnnuaireException createRoutingCodeNotFoundException(String routingCode, String siret) {
@@ -822,7 +826,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             "Code de routage avec l'id '" + routingCode + "' et le siret '" + siret + "' non trouvé.",
             "routingCode",
             "ROUTING_CODE_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
+            Status.NOT_FOUND
         );
     }
 
