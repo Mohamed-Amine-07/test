@@ -50,6 +50,9 @@ public class CacheConfiguration {
             createCache(cm, com.generix.legalreferential.domain.Siret.class.getName());
             createCache(cm, com.generix.legalreferential.domain.Siret.class.getName() + ".pkRoutingCodes");
             createCache(cm, com.generix.legalreferential.domain.Siret.class.getName() + ".pkAddressLines");
+            createCache(cm, "routingCodeLookup");
+            createCache(cm, "siretLookup");
+            createCache(cm, "platformLookup");
             createCache(cm, com.generix.legalreferential.domain.RoutingCode.class.getName());
             createCache(cm, com.generix.legalreferential.domain.RoutingCode.class.getName() + ".pkAddressLines");
             createCache(cm, com.generix.legalreferential.domain.AddressLine.class.getName());

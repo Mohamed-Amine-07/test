@@ -8,7 +8,7 @@ import java.util.Objects;
 /**
  * Erreur
  */
-
+@Schema(name = "erreur")
 @JsonTypeName("erreur")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({ "type", "titre", "statut", "detail", "instance" })

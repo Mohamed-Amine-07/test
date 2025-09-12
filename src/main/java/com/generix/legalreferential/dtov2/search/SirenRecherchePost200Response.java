@@ -11,6 +11,7 @@ import java.util.*;
  * SirenRecherchePost200Response
  */
 
+@Schema(name = "_siren_recherche_post_200_response")
 @JsonTypeName("_siren_recherche_post_200_response")
 @Generated(value = "org.openapitools.codegen.languages.SpringCodegen", date = "2025-07-17T19:40:19.504025400+02:00[Europe/Paris]")
 public class SirenRecherchePost200Response {

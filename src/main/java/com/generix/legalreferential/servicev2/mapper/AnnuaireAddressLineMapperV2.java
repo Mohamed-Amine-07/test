@@ -476,7 +476,7 @@ public class AnnuaireAddressLineMapperV2 {
         if (informationAdressage.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(informationAdressage.getIdentifiantRoutage(), informationAdressage.getSiret())
+                    .findLatestActiveRoutingCodeAndSiret(informationAdressage.getIdentifiantRoutage(), informationAdressage.getSiret())
                     .orElse(null)
             );
         } else if (informationAdressage.getSiret() != null) {

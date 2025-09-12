@@ -147,7 +147,7 @@ class SiretServiceImplV2Test {
         Date date = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
         List<ChampSiret> champs = List.of(ChampSiret.SIRET);
 
-        when(siretRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDate.class))).thenReturn(Optional.of(siret));
+        when(siretRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDateTime.class))).thenReturn(Optional.of(siret));
         when(annuaireSiretMapperV2.siretToEtablissementPayloadHistoUle(siret, champs, null)).thenReturn(payloadUle);
 
         Optional<EtablissementPayloadHistoUle> result = siretService.findByCodeInseeAndEnvigueur("12345678900011", date, champs, null);
@@ -159,7 +159,7 @@ class SiretServiceImplV2Test {
     void findByCodeInseeAndEnvigueur_shouldReturnPayload_withoutChamps() {
         Date date = Date.from(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        when(siretRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDate.class))).thenReturn(Optional.of(siret));
+        when(siretRepository.findByCodeInseeAndEnvigueur(anyString(), any(LocalDateTime.class))).thenReturn(Optional.of(siret));
         when(annuaireSiretMapperV2.siretToEtablissementPayloadHistoUle(siret)).thenReturn(payloadUle);
 
         Optional<EtablissementPayloadHistoUle> result = siretService.findByCodeInseeAndEnvigueur("12345678900011", date, null, null);

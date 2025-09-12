@@ -14,6 +14,7 @@ import com.generix.legalreferential.dtov2.enumeration.*;
 import com.generix.legalreferential.repository.*;
 import jakarta.transaction.Transactional;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -117,7 +118,7 @@ class CodeRoutageApiIntegrationIT {
             .routingCodeID("ROUT-001")
             .routingCodeLabel("Libellé Routage 001")
             .routingCodeType("CODE")
-            .administrativeStatus("ACTIF")
+            .administrativeStatus("A")
             .legalEngagementManagement(true)
             .status(Statut.A)
             .addressLine1("1 rue des Lilas")
@@ -163,7 +164,7 @@ class CodeRoutageApiIntegrationIT {
                     siret.getSiret(),
                     routingCode.getRoutingCodeID()
                 )
-                    .param("dateObservation", "2025-07-29")
+                    .param("dateObservation", DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(siret.getCreatedDate()))
                     .param("champs", "identifiantRoutage", "etatAdministratif")
                     .param("inclure", "adresse")
             )
@@ -232,7 +233,7 @@ class CodeRoutageApiIntegrationIT {
                 .routingCodeID("ROUT-00" + i)
                 .routingCodeLabel("Libellé Routage " + i)
                 .routingCodeType("CODE")
-                .administrativeStatus("ACTIF")
+                .administrativeStatus("A")
                 .legalEngagementManagement(true)
                 .status(Statut.A)
                 .addressLine1("1 rue numéro " + i)

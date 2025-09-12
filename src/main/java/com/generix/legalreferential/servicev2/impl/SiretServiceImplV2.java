@@ -62,13 +62,13 @@ public class SiretServiceImplV2 implements ISiretServiceV2 {
         String siret,
         Date dateObservation,
         List<ChampSiret> champs,
-        List<String> inclure
+        List<SearchSiret.InclureEnum> inclure
     ) {
         this.log.debug("Request to get Siret by codeInsee : {}, {}, [{}], [{}]", siret, dateObservation, champs, inclure);
         LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
         return Optional.of(
-            this.siretRepository.findByCodeInseeAndEnvigueur(siret, localDate)
+            this.siretRepository.findByCodeInseeAndEnvigueur(siret, localDate.atTime(23, 59, 59))
                 .map(el -> {
                     if (champs != null && !champs.isEmpty()) {
                         return this.annuaireSiretMapperV2.siretToEtablissementPayloadHistoUle(el, champs, inclure);

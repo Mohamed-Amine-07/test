@@ -220,7 +220,7 @@ public class AnnuaireAddressLineMapper {
         if (informationAnnuaire.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
+                    .findLatestActiveRoutingCodeAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
                     .orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
@@ -269,7 +269,7 @@ public class AnnuaireAddressLineMapper {
         if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(
+                    .findByRoutingCodeAndSiret(
                         informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire(),
                         informationAdressageFlux14DTO.getSiretDestinataire()
                     )
@@ -277,11 +277,11 @@ public class AnnuaireAddressLineMapper {
             );
         } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiret(
-                siretService.findLatestActiveSiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
+                siretService.findBySiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
             );
         } else if (informationAdressageFlux14DTO.getSirenDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiren(
-                sirenService.findLatestActiveSiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
+                sirenService.findBySiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
             );
         }
         addressLineDTO.setLastModificationDate(Instant.now());

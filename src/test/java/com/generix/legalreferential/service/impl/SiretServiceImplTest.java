@@ -138,7 +138,7 @@ class SiretServiceImplTest {
     AnnuaireSiretWithSirenDTO siretWithSirenDTO = new AnnuaireSiretWithSirenDTO();
     siretWithSirenDTO.setSiret("12345678900011");
 
-    when(siretRepository.findByCodeInseeAndEnvigueur(eq("75056"), eq(dateObservation)))
+    when(siretRepository.findByCodeInseeAndEnvigueur(eq("75056"), eq(dateObservation.atTime(23, 59, 59))))
         .thenReturn(Optional.of(siret));
     when(annuaireSiretMapper.siretToAnnuaireSiretWithSirenDTO(eq(siret)))
         .thenReturn(siretWithSirenDTO);

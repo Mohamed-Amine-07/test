@@ -1,20 +1,19 @@
 package com.generix.legalreferential.servicev2.flux14v2;
 
-import com.generix.legalreferential.dtov2.flux14v2.PlatformPutRequest;
 import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.dtov2.flux14v2.PlatformPutRequest;
 import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.error.AnnuaireException;
+import com.generix.legalreferential.service.impl.PlatformServiceImpl;
 import com.generix.legalreferential.service.mapper.flux14v2.RequestPlatformV2Mapper;
 import com.generix.legalreferential.service.version.PlatformService;
 import com.generix.legalreferential.service.version.SirenService;
-import com.generix.legalreferential.service.impl.PlatformServiceImpl;
-import com.generix.legalreferential.service.error.AnnuaireException;
-import org.zalando.problem.Status;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
+import org.zalando.problem.Status;
 
 /**
  * Service Implementation for managing Platform in Flux14v2.
@@ -82,22 +81,25 @@ public class PlatformFlux14v2ServiceImpl implements PlatformFlux14v2Service {
     private void validatePlatformPayload(String sirenValue) {
         if (sirenValue != null) {
             // Validate SIREN exists - same pattern as routing code API
-            sirenService.findLatestActiveSiren(sirenValue)
-                .orElseThrow(() -> new AnnuaireException("SIREN non trouvé", "Platform", "sirenNotFound", Status.NOT_FOUND));
+            sirenService
+                .findBySiren(sirenValue)
+                .orElseThrow(() -> new AnnuaireException("SIREN non trouvé", "Platform", "SIREN_NOT_FOUND", Status.NOT_FOUND));
         }
     }
 
     private void checkExistingPlatformWithInstanceID(PlatformPutRequest request, PlatformDTO platformDTO) {
-        platformService.findOne(platformDTO.getInstanceID()).ifPresent(existingPlatform -> {
-            if (!existingPlatform.getPlatformMatricule().equals(request.getMatriculePlateforme().getValue())) {
-                throw new AnnuaireException(
-                    "Instance id est déja lié a une autre Platform",
-                    "Platform",
-                    "PlatformAlreadyExists",
-                    Status.UNPROCESSABLE_ENTITY
-                );
-            }
-        });
+        platformService
+            .findOne(platformDTO.getInstanceID())
+            .ifPresent(existingPlatform -> {
+                if (!existingPlatform.getPlatformMatricule().equals(request.getMatriculePlateforme().getValue())) {
+                    throw new AnnuaireException(
+                        "Instance id est déja lié a une autre Platform",
+                        "Platform",
+                        "PlatformAlreadyExists",
+                        Status.UNPROCESSABLE_ENTITY
+                    );
+                }
+            });
     }
 
     private void handleCreateOrUpdatePlatform(PlatformDTO platformDTO) {
@@ -106,36 +108,43 @@ public class PlatformFlux14v2ServiceImpl implements PlatformFlux14v2Service {
     }
 
     private void handlePlatformDeletion(PlatformDTO platformDTO) {
-        final boolean[] deletedById = {false};
-        final boolean[] deletedByMatricule = {false};
+        final boolean[] deletedById = { false };
+        final boolean[] deletedByMatricule = { false };
 
         // Always try deletion by idInstance
         if (platformDTO.getInstanceID() != null) {
-            platformService.findOne(platformDTO.getInstanceID()).ifPresentOrElse(
-                existing -> {
-                    platformService.delete(platformDTO.getInstanceID());
-                    log.debug("Deleted Platform with ID: {}", platformDTO.getInstanceID());
-                    deletedById[0] = true;
-                },
-                () -> log.debug("Platform with ID {} not found", platformDTO.getInstanceID())
-            );
+            platformService
+                .findOne(platformDTO.getInstanceID())
+                .ifPresentOrElse(
+                    existing -> {
+                        platformService.delete(platformDTO.getInstanceID());
+                        log.debug("Deleted Platform with ID: {}", platformDTO.getInstanceID());
+                        deletedById[0] = true;
+                    },
+                    () -> log.debug("Platform with ID {} not found", platformDTO.getInstanceID())
+                );
         }
 
         // Always try deletion by matricule (independent of idInstance result)
         if (platformDTO.getPlatformMatricule() != null) {
-            platformService.findByMatricule(platformDTO.getPlatformMatricule()).ifPresentOrElse(
-                existing -> {
-                    platformService.delete(existing.getInstanceID());
-                    log.debug("Deleted Platform with matricule: {}", platformDTO.getPlatformMatricule());
-                    deletedByMatricule[0] = true;
-                },
-                () -> log.debug("Platform with matricule {} not found", platformDTO.getPlatformMatricule())
-            );
+            platformService
+                .findByMatricule(platformDTO.getPlatformMatricule())
+                .ifPresentOrElse(
+                    existing -> {
+                        platformService.delete(existing.getInstanceID());
+                        log.debug("Deleted Platform with matricule: {}", platformDTO.getPlatformMatricule());
+                        deletedByMatricule[0] = true;
+                    },
+                    () -> log.debug("Platform with matricule {} not found", platformDTO.getPlatformMatricule())
+                );
         }
 
         if (!deletedById[0] && !deletedByMatricule[0]) {
-            log.warn("No Platform found to delete with ID: {} and matricule: {}",
-                platformDTO.getInstanceID(), platformDTO.getPlatformMatricule());
+            log.warn(
+                "No Platform found to delete with ID: {} and matricule: {}",
+                platformDTO.getInstanceID(),
+                platformDTO.getPlatformMatricule()
+            );
         } else {
             log.info("Platform deletion completed - By ID: {}, By matricule: {}", deletedById[0], deletedByMatricule[0]);
         }

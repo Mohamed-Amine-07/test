@@ -230,7 +230,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
     ) {
         this.log.debug("Request to update AddressLine: {}", updatePatchLigneAnnuaireBody);
         AddressLine existingAddressLine = addressLineRepository
-            .findByInstanceID(Long.valueOf(idInstance))
+            .findByInstanceIDWithRelations(Long.valueOf(idInstance))
             .orElseThrow(() ->
                 new AnnuaireException(
                     "Ligne d'adresse avec l'id-instance '" + idInstance + "' non trouvée.",
@@ -318,17 +318,27 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
                     LocalDate.parse(existingAddressLine.getEffectBeginDate().toString())
                 );
             }
-            AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
+            // Optimisation : Update direct au lieu de delete + save
             LocalDate endDate = updatePatchLigneAnnuaireBody.getDateFinEffet().isPresent()
                 ? LocalDate.parse(updatePatchLigneAnnuaireBody.getDateFinEffet().get().toString(), formatter)
                 : null;
-            newAddressLineDTO.setEffectEndDate(endDate);
-            if (platformDTO != null) {
-                newAddressLineDTO.setFkAddressLinePlatform(platformDTO);
+
+            // Si l'instance ID ne change pas, on fait juste un update
+            if (existingAddressLine.getInstanceID().equals((long) ligneAnnuairePost201Response.getIdInstance())) {
+                if (endDate != null) {
+                    addressLineRepository.updateEffectEndDate(existingAddressLine.getInstanceID(), endDate);
+                }
+            } else {
+                // Sinon, on fait le save/delete traditionnel
+                AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
+                newAddressLineDTO.setEffectEndDate(endDate);
+                if (platformDTO != null) {
+                    newAddressLineDTO.setFkAddressLinePlatform(platformDTO);
+                }
+                newAddressLineDTO.setInstanceID((long) ligneAnnuairePost201Response.getIdInstance());
+                save(newAddressLineDTO);
+                addressLineRepository.delete(existingAddressLine);
             }
-            newAddressLineDTO.setInstanceID((long) ligneAnnuairePost201Response.getIdInstance());
-            save(newAddressLineDTO);
-            addressLineRepository.delete(existingAddressLine);
         } catch (FeignException e) {
             log.error("Erreur Feign lors de l'appel à l'API PPF : {}", e.getMessage(), e);
             throw extractDetailsFromFeignException(e);
@@ -416,7 +426,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
     ) {
         this.log.debug("Request to update AddressLine: {}", updatePutLigneAnnuaireBody);
         AddressLine existingAddressLine = addressLineRepository
-            .findByInstanceID(Long.valueOf(idInstance))
+            .findByInstanceIDWithRelations(Long.valueOf(idInstance))
             .orElseThrow(() ->
                 new AnnuaireException(
                     "Ligne d'adresse avec l'id-instance '" + idInstance + "' non trouvée.",
@@ -503,15 +513,25 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
                     LocalDate.parse(existingAddressLine.getEffectBeginDate().toString())
                 );
             }
-            AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
+            // Optimisation : Update direct au lieu de delete + save
             LocalDate endDate = updatePutLigneAnnuaireBody.getDateFinEffet().isPresent()
                 ? LocalDate.parse(updatePutLigneAnnuaireBody.getDateFinEffet().get().toString(), formatter)
                 : null;
-            newAddressLineDTO.setEffectEndDate(endDate);
-            newAddressLineDTO.setFkAddressLinePlatform(platformDTO);
-            newAddressLineDTO.setInstanceID((long) ligneAnnuairePost201Response.getIdInstance());
-            save(newAddressLineDTO);
-            addressLineRepository.delete(existingAddressLine);
+
+            // Si l'instance ID ne change pas, on fait juste un update
+            if (existingAddressLine.getInstanceID().equals((long) ligneAnnuairePost201Response.getIdInstance())) {
+                if (endDate != null) {
+                    addressLineRepository.updateEffectEndDate(existingAddressLine.getInstanceID(), endDate);
+                }
+            } else {
+                // Sinon, on fait le save/delete traditionnel
+                AddressLineDTO newAddressLineDTO = addressLineMapper.toDto(existingAddressLine);
+                newAddressLineDTO.setEffectEndDate(endDate);
+                newAddressLineDTO.setFkAddressLinePlatform(platformDTO);
+                newAddressLineDTO.setInstanceID((long) ligneAnnuairePost201Response.getIdInstance());
+                save(newAddressLineDTO);
+                addressLineRepository.delete(existingAddressLine);
+            }
         } catch (FeignException e) {
             log.error("Erreur Feign lors de l'appel à l'API PPF : {}", e.getMessage(), e);
             throw extractDetailsFromFeignException(e);
@@ -618,12 +638,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
         SirenDTO siren = sirenService
             .findLatestActiveSiren(sirenValue)
             .orElseThrow(() ->
-                new AnnuaireException(
-                    "Siren '" + sirenValue + "' non trouvé ou inactif.",
-                    ENTITY_NAME,
-                    "SIREN_NOT_FOUND",
-                    Status.BAD_REQUEST
-                )
+                new AnnuaireException("Siren '" + sirenValue + "' non trouvé ou inactif.", ENTITY_NAME, "SIREN_NOT_FOUND", Status.NOT_FOUND)
             );
 
         platformService
@@ -660,7 +675,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
 
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
                 Long fkRoutingCodeSiret = routingCodeService
-                    .findByRoutingCodeIDAndSiret(routingCodeValue, siretValue)
+                    .findLatestActiveRoutingCodeAndSiret(routingCodeValue, siretValue)
                     .orElseThrow(() ->
                         new AnnuaireException(
                             "Code de routage '" + routingCodeValue + "' non trouvé pour le SIRET '" + siretValue + "'.",

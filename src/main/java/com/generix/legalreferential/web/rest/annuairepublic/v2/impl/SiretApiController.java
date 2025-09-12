@@ -107,15 +107,14 @@ public class SiretApiController implements SiretApi {
                 champs,
                 inclure
             );
-        if (inclure != null && !inclure.isEmpty()) {
-            List<String> listAllFields = Arrays.stream(SirenInclureInSiret.values()).map(Enum::toString).collect(Collectors.toList());
-            if (!inclure.stream().filter(el -> !el.isEmpty() && !listAllFields.contains(el)).collect(Collectors.toList()).isEmpty()) {
-                throw new BadRequestAlertException("One or More Champs is not defined", "Siret", "inclure");
-            }
+
+        List<SearchSiret.InclureEnum> inclureEnums = null;
+        if (inclure != null) {
+            inclureEnums = inclure.stream().map(SearchSiret.InclureEnum::fromValue).collect(Collectors.toList());
         }
 
         Optional<EtablissementPayloadHistoUle> siretDTO =
-            this.siretService.findByCodeInseeAndEnvigueur(siret, dateObservation, champs, inclure);
+            this.siretService.findByCodeInseeAndEnvigueur(siret, dateObservation, champs, inclureEnums);
         return AnnuaireResponseUtil.wrapOrNotFound(siretDTO, acceptLanguage);
     }
 

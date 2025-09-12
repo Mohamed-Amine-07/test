@@ -153,9 +153,15 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     @Override
-    public Optional<RoutingCodeDTO> findByRoutingCodeIDAndSiret(String routingCodeID, String siret) {
+    public Optional<RoutingCodeDTO> findLatestActiveRoutingCodeAndSiret(String routingCodeID, String siret) {
         log.debug("Request to get RoutingCode : {}", routingCodeID);
-        return routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(routingCodeID, siret).map(routingCodeMapper::toDto);
+        return routingCodeRepository.findLatestActiveRoutingCodeAndSiret(routingCodeID, siret).map(routingCodeMapper::toDto);
+    }
+
+    @Override
+    public Optional<RoutingCodeDTO> findByRoutingCodeAndSiret(String routingCodeID, String siret) {
+        log.debug("Request to get RoutingCode : {}", routingCodeID);
+        return routingCodeRepository.findByRoutingCodeAndSiret(routingCodeID, siret).map(routingCodeMapper::toDto);
     }
 
     @Override
@@ -460,7 +466,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         List<String> inclure
     ) {
         return Optional.ofNullable(
-            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, dateObservation)
+            this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, dateObservation.atTime(23, 59, 59))
                 .map(routingCode ->
                     this.annuaireRoutingCodeMapper.entityToAnnuaireRoutingCodeWithSirenAndSiretDtoWithFields(
                             routingCode,
@@ -636,7 +642,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             );
         }
         if (!update) {
-            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findRoutingCodeByRoutingCodeIDAndSiret(
+            Optional<RoutingCode> existingRoutingCode = routingCodeRepository.findLatestActiveRoutingCodeAndSiret(
                 identifiantRoutage,
                 siret
             );
@@ -654,7 +660,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
             }
         } else {
             RoutingCode existingRoutingCode = routingCodeRepository
-                .findRoutingCodeByRoutingCodeIDAndSiret(identifiantRoutage, siret)
+                .findLatestActiveRoutingCodeAndSiret(identifiantRoutage, siret)
                 .orElse(null);
             if (Objects.nonNull(existingRoutingCode) && !existingRoutingCode.getInstanceID().equals(routingCodeId)) {
                 throw new AnnuaireException(
@@ -691,7 +697,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     public RoutingCodeDTO updateRoutingCodeFromFlux14(RequestFlux14RoutingCodeDTO requestFlux14RoutingCodeDTO) {
         // Verify the SIRET and ensure it exists
         String siret = requestFlux14RoutingCodeDTO.getSiret();
-        SiretDTO siretToCheckOpt = siretService.findLatestActiveSiret(siret).orElse(null);
+        SiretDTO siretToCheckOpt = siretService.findBySiret(siret).orElse(null);
         if (siret == null || Objects.isNull(siretToCheckOpt)) {
             throw new AnnuaireException("Siret avec l'id '" + siret + "' non trouvé.", "siret", "SIRET_NOT_FOUND", Status.NOT_FOUND);
         }
@@ -738,7 +744,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private RoutingCodeDTO handleCreateOrUpdateRoutingCode(RoutingCodeDTO routingCodeDTO, SiretDTO siretDTO) {
-        return this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret())
+        return this.findByRoutingCodeAndSiret(routingCodeDTO.getRoutingCodeID(), siretDTO.getSiret())
             .map(existing -> {
                 boolean isSameInstance = Objects.equals(existing.getInstanceID(), routingCodeDTO.getInstanceID());
                 return isSameInstance
@@ -752,8 +758,8 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
     }
 
     private void handleRoutingCodeDeletion(RoutingCodeDTO routingCodeDTO, String siret) {
-        final boolean[] deletedById = {false};
-        final boolean[] deletedByRoutingCode = {false};
+        final boolean[] deletedById = { false };
+        final boolean[] deletedByRoutingCode = { false };
 
         // Always try deletion by idInstance
         if (routingCodeDTO.getInstanceID() != null) {
@@ -769,19 +775,23 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
 
         // Always try deletion by routingCodeID and SIRET (independent of idInstance result)
         if (routingCodeDTO.getRoutingCodeID() != null && siret != null) {
-            this.findByRoutingCodeIDAndSiret(routingCodeDTO.getRoutingCodeID(), siret).ifPresentOrElse(
-                existing -> {
-                    delete(existing.getInstanceID());
-                    log.debug("Deleted Routing Code with routing code ID: {} and SIRET: {}", routingCodeDTO.getRoutingCodeID(), siret);
-                    deletedByRoutingCode[0] = true;
-                },
-                () -> log.debug("Routing Code with routing code ID {} and SIRET {} not found", routingCodeDTO.getRoutingCodeID(), siret)
-            );
+            this.findByRoutingCodeAndSiret(routingCodeDTO.getRoutingCodeID(), siret).ifPresentOrElse(
+                    existing -> {
+                        delete(existing.getInstanceID());
+                        log.debug("Deleted Routing Code with routing code ID: {} and SIRET: {}", routingCodeDTO.getRoutingCodeID(), siret);
+                        deletedByRoutingCode[0] = true;
+                    },
+                    () -> log.debug("Routing Code with routing code ID {} and SIRET {} not found", routingCodeDTO.getRoutingCodeID(), siret)
+                );
         }
 
         if (!deletedById[0] && !deletedByRoutingCode[0]) {
-            log.warn("No Routing Code found to delete with ID: {}, routing code ID: {} and SIRET: {}",
-                routingCodeDTO.getInstanceID(), routingCodeDTO.getRoutingCodeID(), siret);
+            log.warn(
+                "No Routing Code found to delete with ID: {}, routing code ID: {} and SIRET: {}",
+                routingCodeDTO.getInstanceID(),
+                routingCodeDTO.getRoutingCodeID(),
+                siret
+            );
         } else {
             log.info("Routing Code deletion completed - By ID: {}, By routing code: {}", deletedById[0], deletedByRoutingCode[0]);
         }

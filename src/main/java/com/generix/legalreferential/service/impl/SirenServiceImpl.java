@@ -129,7 +129,7 @@ public class SirenServiceImpl implements SirenService {
     public Optional<AnnuaireSirenResponse> findByCodeInseeAndEnvigueur(String siren, LocalDate dateObservation, List<String> champs) {
         log.debug("Request to get Siren by siren : {},{},[{}]", siren, dateObservation, champs);
         Siren sirenEntity = sirenRepository
-            .findByCodeInseeAndEnvigueur(siren, dateObservation)
+            .findByCodeInseeAndEnvigueur(siren, dateObservation.atTime(23, 59, 59))
             .orElseThrow(() ->
                 new AnnuaireException(
                     String.format("Le Siren avec le code-insee '%s' n'a pas été trouvé.", siren),
