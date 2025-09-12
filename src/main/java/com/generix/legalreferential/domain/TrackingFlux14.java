@@ -3,6 +3,7 @@ package com.generix.legalreferential.domain;
 import com.generix.legalreferential.dtov2.flux14v2.*;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import java.io.Serial;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "tracking_flux14")
 public class TrackingFlux14 extends AbstractAuditingEntity<Long> {
 
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = -5286116943769278889L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
