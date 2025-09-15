@@ -38,6 +38,6 @@ public enum EtatAdministratifCodeRoutage {
                 return b;
             }
         }
-        throw InvalidEnumValueException.forEnum("EtatAdministratifCodeRoutage", value, "A, ACTIF, F");
+        throw InvalidEnumValueException.forEnum("EtatAdministratifCodeRoutage", value, "A,F");
     }
 }
