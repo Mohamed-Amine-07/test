@@ -1,20 +1,19 @@
 package com.generix.legalreferential.web.rest.errors;
 
+import static com.generix.legalreferential.web.rest.AnnuaireResponseUtil.createHeaders;
+
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.generix.legalreferential.dtov2.response.Erreur;
 import com.generix.legalreferential.service.common.UtilsService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.*;
 import java.util.*;
-
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.ServletWebRequest;
-
-import static com.generix.legalreferential.web.rest.AnnuaireResponseUtil.createHeaders;
 
 /**
  * Controller advice to translate specific InvalidFormatException instances, often from invalid enum values.
@@ -78,6 +77,8 @@ public class InvalidFormatExceptionTranslator {
             return "BigDecimal";
         } else if (targetType.equals(UUID.class)) {
             return "UUID";
+        } else if (targetType.equals(LocalDateTime.class)) {
+            return "yyyy-MM-dd T HH:MM:SS";
         }
         // Default case for other unsupported types
         return "Non spécifié";
