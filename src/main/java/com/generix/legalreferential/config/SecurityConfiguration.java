@@ -51,7 +51,8 @@ public class SecurityConfiguration {
                 // prettier-ignore
                 authz
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                    .requestMatchers("/", "/index.html").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/", "/index.html", "/favicon.ico", "/assets/**").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/public/api/**").permitAll()
                     .requestMatchers("/i18n/**").permitAll()
                     .requestMatchers("/swagger-ui/**").permitAll()
                     .requestMatchers("/api/authenticate").permitAll()
