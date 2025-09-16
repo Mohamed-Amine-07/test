@@ -230,7 +230,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
     ) {
         this.log.debug("Request to update AddressLine: {}", updatePatchLigneAnnuaireBody);
         AddressLine existingAddressLine = addressLineRepository
-            .findByInstanceIDWithRelations(Long.valueOf(idInstance))
+            .findByInstanceID(Long.valueOf(idInstance))
             .orElseThrow(() ->
                 new AnnuaireException(
                     "Ligne d'adresse avec l'id-instance '" + idInstance + "' non trouvée.",
@@ -426,7 +426,7 @@ public class AddressLineServiceImplV2 implements IAddressLineServiceV2 {
     ) {
         this.log.debug("Request to update AddressLine: {}", updatePutLigneAnnuaireBody);
         AddressLine existingAddressLine = addressLineRepository
-            .findByInstanceIDWithRelations(Long.valueOf(idInstance))
+            .findByInstanceID(Long.valueOf(idInstance))
             .orElseThrow(() ->
                 new AnnuaireException(
                     "Ligne d'adresse avec l'id-instance '" + idInstance + "' non trouvée.",
