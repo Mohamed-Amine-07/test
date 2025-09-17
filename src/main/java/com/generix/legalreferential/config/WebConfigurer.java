@@ -47,6 +47,7 @@ public class WebConfigurer implements ServletContextInitializer {
             config.setExposedHeaders(Arrays.asList(
                 "X-Total-Count", "Link", "Content-Disposition", "Content-Language", "Request-Id"
             ));
+            source.registerCorsConfiguration("/public/api/**", config);
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
