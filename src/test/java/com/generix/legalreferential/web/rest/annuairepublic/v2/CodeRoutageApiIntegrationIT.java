@@ -164,7 +164,10 @@ class CodeRoutageApiIntegrationIT {
                     siret.getSiret(),
                     routingCode.getRoutingCodeID()
                 )
-                    .param("dateObservation", DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(siret.getCreatedDate()))
+                    .param(
+                        "dateObservation",
+                        DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.systemDefault()).format(siret.getCreatedDate())
+                    )
                     .param("champs", "identifiantRoutage", "etatAdministratif")
                     .param("inclure", "adresse")
             )

@@ -31,876 +31,1088 @@ import org.springframework.web.context.request.NativeWebRequest;
 @Tag(
     name = "code-routage",
     description = "Code routage",
-    extensions = @Extension(
-        name = "x-order",
-        properties = @ExtensionProperty(name = "position", value = "3")
-    )
+    extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "3"))
 )
 @RequestMapping("/ppf/annuaire-public/v2/code-routage")
 public interface CodeRoutageApi {
+    default Optional<NativeWebRequest> getRequest() {
+        return Optional.empty();
+    }
 
-  default Optional<NativeWebRequest> getRequest() {
-    return Optional.empty();
-  }
+    /**
+     * GET /code-routage/id-instance:{id-instance} : Consulter un code routage par id-instance
+     * Récupérer les données du Code Routage correspondante à l’id Instance.
+     *
+     * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
+     * @param requestId Header parameter used to correlate logs from several components (optional)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param champs Champs de la ressource code-routage. (optional)
+     * @return Retourne un code routage. (status code 200)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "codeRoutageIdInstanceidInstanceGet",
+        summary = "Consulter un code routage par id-instance",
+        description = "Récupérer les données du Code Routage correspondante à l’id Instance.",
+        tags = { "code-routage" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "4")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "Request-Id",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Header parameter used to correlate logs from several components",
+                schema = @Schema(type = "string", format = "uuid")
+            ),
+            @Parameter(
+                name = "id-instance",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond a l'id instance d’une unité légale.",
+                example = "13123155",
+                schema = @Schema(type = "integer")
+            ),
+            @Parameter(
+                name = "champs",
+                in = ParameterIn.QUERY,
+                required = false,
+                explode = Explode.FALSE,
+                description = """
+                Champs de la ressource code-routage.
 
-  /**
-   * GET /code-routage/id-instance:{id-instance} : Consulter un code routage par id-instance
-   * Récupérer les données du Code Routage correspondante à l’id Instance.
-   *
-   * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
-   * @param requestId Header parameter used to correlate logs from several components (optional)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param champs Champs de la ressource code-routage. (optional)
-   * @return Retourne un code routage. (status code 200)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "codeRoutageIdInstanceidInstanceGet",
-      summary = "Consulter un code routage par id-instance",
-      description = "Récupérer les données du Code Routage correspondante à l’id Instance.",
-      tags = { "code-routage" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "4")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = { "fr", "en" }
-              )
-          ),
-          @Parameter(
-              name = "Request-Id",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Header parameter used to correlate logs from several components",
-              schema = @Schema(type = "string", format = "uuid")
-          ),
-          @Parameter(
-              name = "id-instance",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond a l'id instance d’une unité légale.",
-              example = "13123155",
-              schema = @Schema(type = "integer")
-          ),
-          @Parameter(
-              name = "champs",
-              in = ParameterIn.QUERY,
-              required = false,
-              explode = Explode.FALSE,
-              description = """
-                  Champs de la ressource code-routage.
+                Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar
 
-                  Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar
+                Example : List [ "siret", "typeIdentifiantRoutage", "libelleCodeRoutage", "identifiantRoutage", "gestionEngagementJuridique", "etatAdministratif", "adresse", "idInstance" ]
+                """,
+                array = @ArraySchema(schema = @Schema(implementation = ChampCodeRoutage.class))
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne un code routage.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(schema = @Schema(implementation = CodeRoutagePayloadHisto.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = {
+                    @Header(
+                        name = "Content-Language",
+                        description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                        schema = @Schema(type = "string")
+                    ),
+                },
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = {
+                        @ExampleObject(
+                            value = "{\n" +
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
+                        ),
+                    }
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @GetMapping(value = "/id-instance:{id-instance}", produces = "application/json")
+    default ResponseEntity<CodeRoutagePayloadHisto> codeRoutageIdInstanceidInstanceGet(
+        @PathVariable("id-instance") @NotNull Integer idInstance,
+        @RequestHeader(value = "Request-Id", required = false) UUID requestId,
+        @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
+        @RequestParam(value = "champs", required = false) @Valid List<ChampCodeRoutage> champs
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\" }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-                  Example : List [ "siret", "typeIdentifiantRoutage", "libelleCodeRoutage", "identifiantRoutage", "gestionEngagementJuridique", "etatAdministratif", "adresse", "idInstance" ]
-                  """,
-              array = @ArraySchema(schema = @Schema(implementation = ChampCodeRoutage.class))
-          )
-      },
-      responses = {
-          @ApiResponse(responseCode = "200", description = "Retourne un code routage.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(schema = @Schema(implementation = CodeRoutagePayloadHisto.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = {
-                  @Header(name = "Content-Language",
-                      description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                      schema = @Schema(type = "string"))
-              },
-              content = @Content(mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = {
-                      @ExampleObject(
-                          value = "{\n" +
-                              "  \"type\": \"/chemin/url-de-reference\",\n" +
-                              "  \"titre\": \"Le titre de l’erreur\",\n" +
-                              "  \"statut\": 599,\n" +
-                              "  \"detail\": \"La description de l’erreur\",\n" +
-                              "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                              "}"
-                      )
-                  })
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @GetMapping(value = "/id-instance:{id-instance}", produces = "application/json")
-  default ResponseEntity<CodeRoutagePayloadHisto> codeRoutageIdInstanceidInstanceGet(
-      @PathVariable("id-instance") @NotNull Integer idInstance,
-      @RequestHeader(value = "Request-Id", required = false) UUID requestId,
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @RequestParam(value = "champs", required = false) @Valid List<ChampCodeRoutage> champs
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\" }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    /**
+     * PATCH /code-routage/id-instance:{id-instance} : Modifier un code-routage pour une établissement
+     * Modifier un code routage privée.
+     *
+     * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
+     * @param updatePatchCodeRoutageBody  (required)
+     * @param requestId Header parameter used to correlate logs from several components (optional)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param ppFRattachements Indique les rattachements actifs de l&#39;utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire. (optional)
+     * @return Succès de la demande. (status code 200)
+     *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "codeRoutageIdInstanceidInstancePatch",
+        summary = "Modifier un code-routage pour un établissement",
+        description = "Modifier un code routage privée.",
+        tags = { "code-routage" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "5")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "PPF-Rattachements",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.",
+                schema = @Schema(type = "string", example = "130019771")
+            ),
+            @Parameter(
+                name = "Request-Id",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Header parameter used to correlate logs from several components",
+                schema = @Schema(type = "string", format = "uuid")
+            ),
+            @Parameter(
+                name = "id-instance",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond a l'id instance d’une unité légale.",
+                example = "13123155",
+                schema = @Schema(type = "integer")
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Succès de la demande.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(schema = @Schema(implementation = CodeRoutagePost201Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = {
+                    @Header(
+                        name = "Content-Language",
+                        description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                        schema = @Schema(type = "string")
+                    ),
+                },
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = {
+                        @ExampleObject(
+                            value = "{\n" +
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
+                        ),
+                    }
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @PatchMapping(value = "/id-instance:{id-instance}", consumes = "application/json", produces = "application/json")
+    default ResponseEntity<CodeRoutagePost201Response> codeRoutageIdInstanceidInstancePatch(
+        @PathVariable("id-instance") @NotNull Integer idInstance,
+        @Valid @RequestBody UpdatePatchCodeRoutageBody updatePatchCodeRoutageBody,
+        @RequestHeader(value = "Request-Id", required = false) UUID requestId,
+        @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
+        @RequestHeader(value = "PPF-Rattachements", required = false) List<String> ppFRattachements
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"idInstance\" : 120, \"siret\" : \"70204275500240\" }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-  }
+    /**
+     * PUT /code-routage/id-instance:{id-instance} : Modifier un code-routage pour une établissement.
+     * Modifier un code routage privée.
+     *
+     * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
+     * @param updatePutCodeRoutageBody  (required)
+     * @param requestId Header parameter used to correlate logs from several components (optional)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param ppFRattachements Indique les rattachements actifs de l&#39;utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire. (optional)
+     * @return Succès de la demande. (status code 200)
+     *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "codeRoutageIdInstanceidInstancePut",
+        summary = "Modifier un code-routage pour un établissement",
+        description = "Modifier un code routage privée.",
+        tags = { "code-routage" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "6")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "PPF-Rattachements",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.",
+                schema = @Schema(type = "string", example = "130019771")
+            ),
+            @Parameter(
+                name = "Request-Id",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Header parameter used to correlate logs from several components",
+                schema = @Schema(type = "string", format = "uuid")
+            ),
+            @Parameter(
+                name = "id-instance",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond a l'id instance d’une unité légale.",
+                example = "13123155",
+                schema = @Schema(type = "integer")
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Succès de la demande.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(schema = @Schema(implementation = CodeRoutagePost201Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = {
+                    @Header(
+                        name = "Content-Language",
+                        description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                        schema = @Schema(type = "string")
+                    ),
+                },
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = {
+                        @ExampleObject(
+                            value = "{\n" +
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
+                        ),
+                    }
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @PutMapping(value = "/id-instance:{id-instance}", consumes = "application/json", produces = "application/json")
+    default ResponseEntity<CodeRoutagePost201Response> codeRoutageIdInstanceidInstancePut(
+        @PathVariable("id-instance") @NotNull Integer idInstance,
+        @Valid @RequestBody UpdatePutCodeRoutageBody updatePutCodeRoutageBody,
+        @RequestHeader(value = "Request-Id", required = false) UUID requestId,
+        @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
+        @RequestHeader(value = "PPF-Rattachements", required = false) List<String> ppFRattachements
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"idInstance\" : 120, \"siret\" : \"70204275500240\" }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-  /**
-   * PATCH /code-routage/id-instance:{id-instance} : Modifier un code-routage pour une établissement
-   * Modifier un code routage privée.
-   *
-   * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
-   * @param updatePatchCodeRoutageBody  (required)
-   * @param requestId Header parameter used to correlate logs from several components (optional)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param ppFRattachements Indique les rattachements actifs de l&#39;utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire. (optional)
-   * @return Succès de la demande. (status code 200)
-   *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "codeRoutageIdInstanceidInstancePatch",
-      summary = "Modifier un code-routage pour un établissement",
-      description = "Modifier un code routage privée.",
-      tags = { "code-routage" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "5")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
-          ),
-          @Parameter(
-              name = "PPF-Rattachements",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.",
-              schema = @Schema(type = "string", example = "130019771" )
-          ),
-          @Parameter(
-              name = "Request-Id",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Header parameter used to correlate logs from several components",
-              schema = @Schema(type = "string", format = "uuid")
-          ),
-          @Parameter(
-              name = "id-instance",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond a l'id instance d’une unité légale.",
-              example = "13123155",
-              schema = @Schema(type = "integer")
-          )
-      },
-      responses = {
-          @ApiResponse(responseCode = "200", description = "Succès de la demande.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(schema = @Schema(implementation = CodeRoutagePost201Response.class))),
-          @ApiResponse(responseCode = "206", description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = {
-                  @Header(name = "Content-Language",
-                      description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                      schema = @Schema(type = "string"))
-              },
-              content = @Content(mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = {
-                      @ExampleObject(
-                          value = "{\n" +
-                              "  \"type\": \"/chemin/url-de-reference\",\n" +
-                              "  \"titre\": \"Le titre de l’erreur\",\n" +
-                              "  \"statut\": 599,\n" +
-                              "  \"detail\": \"La description de l’erreur\",\n" +
-                              "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                              "}"
-                      )
-                  })
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @PatchMapping(value = "/id-instance:{id-instance}", consumes = "application/json", produces = "application/json")
-  default ResponseEntity<CodeRoutagePost201Response> codeRoutageIdInstanceidInstancePatch(
-      @PathVariable("id-instance") @NotNull Integer idInstance,
-      @Valid @RequestBody UpdatePatchCodeRoutageBody updatePatchCodeRoutageBody,
-      @RequestHeader(value = "Request-Id", required = false) UUID requestId,
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @RequestHeader(value = "PPF-Rattachements", required = false) List<String> ppFRattachements
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"idInstance\" : 120, \"siret\" : \"70204275500240\" }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    /**
+     * POST /code-routage : Créer un code routage
+     * Création d&#39;un code routage.
+     *
+     * @param createCodeRoutageBody Données de création du code routage. (required)
+     * @param requestId Header parameter used to correlate logs from several components (optional)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param ppFRattachements Indique les rattachements actifs de l&#39;utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire. (optional)
+     * @return Une nouvelle ressource a été créée. (status code 201)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "codeRoutagePost",
+        summary = "Créer un code routage",
+        description = "Création d'un code routage.",
+        tags = { "code-routage" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "1")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "PPF-Rattachements",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.",
+                schema = @Schema(type = "string", example = "130019771")
+            ),
+            @Parameter(
+                name = "Request-Id",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Header parameter used to correlate logs from several components",
+                schema = @Schema(type = "string", format = "uuid")
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "201",
+                description = "Ressource créée.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(schema = @Schema(implementation = CodeRoutagePost201Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = {
+                    @Header(
+                        name = "Content-Language",
+                        description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                        schema = @Schema(type = "string")
+                    ),
+                },
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = {
+                        @ExampleObject(
+                            value = "{\n" +
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
+                        ),
+                    }
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @PostMapping(produces = "application/json", consumes = "application/json")
+    default ResponseEntity<CodeRoutagePost201Response> codeRoutagePost(
+        @Valid @RequestBody CreateCodeRoutageBody createCodeRoutageBody,
+        @RequestHeader(value = "Request-Id", required = false) UUID requestId,
+        @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
+        @RequestHeader(value = "PPF-Rattachements", required = false) List<String> ppFRattachements
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"idInstance\" : 120, \"siret\" : \"70204275500240\" }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-  }
+    /**
+     * POST /code-routage/recherche : Rechercher un code-routage
+     * Rechercher les codes routage satisfaisant à l&#39;ensemble des critères passés en paramètre et retourne les codes routage au format souhaité.
+     *
+     * @param searchCodeRoutage  (required)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @return Retourne la ou les code(s) routage correspondant(s) aux critère de recherche. (status code 200)
+     *         or Requête traitée avec succès mais pas d&#39;information à renvoyer. (status code 204)
+     *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "codeRoutageRecherchePost",
+        summary = "Rechercher un code-routage",
+        description = "Rechercher les codes routage satisfaisant à l'ensemble des critères passés en paramètre et retourne les codes routage au format souhaité.",
+        tags = { "code-routage" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "2")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne la ou les code(s) routage correspondant(s) aux critère de recherche.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(schema = @Schema(implementation = CodeRoutageRecherchePost200Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "204",
+                description = "Requête traitée avec succès mais pas d'information à renvoyer.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "206",
+                description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
+                headers = @Header(name = "Content-Language", description = "Langue de la ressource"),
+                content = @Content(schema = @Schema(implementation = CodeRoutageRecherchePost200Response.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = {
+                    @Header(
+                        name = "Content-Language",
+                        description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                        schema = @Schema(type = "string")
+                    ),
+                },
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = {
+                        @ExampleObject(
+                            value = "{\n" +
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
+                        ),
+                    }
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @PostMapping(value = "/recherche", produces = "application/json", consumes = "application/json")
+    default ResponseEntity<CodeRoutageRecherchePost200Response> codeRoutageRecherchePost(
+        @Valid @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true) @RequestBody(
+            required = false
+        ) SearchCodeRoutage searchCodeRoutage,
+        @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"nombre_total_resultats\" : 1500, \"resultats\" : [ { \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etablissement\" : { \"siren\" : \"702042755\", \"diffusible\" : \"O\", \"donneesB2gComplementaires\" : { \"gestionStatutMiseEnPaiement\" : true, \"gestionEngagementJuridique\" : true, \"gestionCodeService\" : true, \"moaUniquement\" : true, \"moa\" : true, \"gestionEngagementJuridiqueOuService\" : true }, \"typeEtablissement\" : \"P\", \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"denomination\" : \"Boulangerie Pascale\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"uniteLegale\" : { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } }, { \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etablissement\" : { \"siren\" : \"702042755\", \"diffusible\" : \"O\", \"donneesB2gComplementaires\" : { \"gestionStatutMiseEnPaiement\" : true, \"gestionEngagementJuridique\" : true, \"gestionCodeService\" : true, \"moaUniquement\" : true, \"moa\" : true, \"gestionEngagementJuridiqueOuService\" : true }, \"typeEtablissement\" : \"P\", \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"denomination\" : \"Boulangerie Pascale\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"uniteLegale\" : { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } } ], \"recherche\" : { \"champs\" : [ \"siret\", \"typeIdentifiantRoutage\", \"libelleCodeRoutage\", \"identifiantRoutage\", \"gestionEngagementJuridique\", \"etatAdministratif\", \"adresse\", \"creePar\", \"masque\", \"idInstance\" ], \"inclure\" : [ \"siren\", \"siret\" ], \"ignorer\" : 20, \"filtres\" : { \"lignesAdresse\" : { \"op\" : \"contient\", \"valeur\" : \"16 BIS RUE HENRI BARBUSSE - CEDEX 1 - Bâtiment le Callipso\" }, \"identifiantRoutage\" : { \"op\" : \"contient\", \"valeur\" : \"dcsc456sdcsdcs556\" }, \"libelleCodeRoutage\" : { \"op\" : \"contient\", \"valeur\" : \"Libelle Code routage\" }, \"historisation\" : { \"modeAudit\" : { \"op\" : \"strict\", \"valeur\" : true }, \"dateObservation\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"dateFinRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-02-01T00:00:00.000+00:00\" }, \"dateDebutRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"creePar\" : { \"op\" : \"contient\", \"valeur\" : \"duponta\" } }, \"localite\" : { \"op\" : \"contient\", \"valeur\" : \"Grenoble\" }, \"etatAdministratif\" : { \"op\" : \"strict\", \"valeur\" : \"A\" }, \"codePostal\" : { \"op\" : \"contient\", \"valeur\" : \"38100\" }, \"siret\" : { \"op\" : \"contient\", \"valeur\" : \"70204275500000\" } }, \"limite\" : 50, \"tris\" : [ { \"champ\" : \"siret\", \"ordre\" : \"ascendant\" }, { \"champ\" : \"identifiantRoutage\", \"ordre\" : \"ascendant\" } ] } }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 
-  /**
-   * PUT /code-routage/id-instance:{id-instance} : Modifier un code-routage pour une établissement.
-   * Modifier un code routage privée.
-   *
-   * @param idInstance Correspond a l&#39;id instance d’une unité légale. (required)
-   * @param updatePutCodeRoutageBody  (required)
-   * @param requestId Header parameter used to correlate logs from several components (optional)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param ppFRattachements Indique les rattachements actifs de l&#39;utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire. (optional)
-   * @return Succès de la demande. (status code 200)
-   *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "codeRoutageIdInstanceidInstancePut",
-      summary = "Modifier un code-routage pour un établissement",
-      description = "Modifier un code routage privée.",
-      tags = { "code-routage" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "6")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
-          ),
-          @Parameter(
-              name = "PPF-Rattachements",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.",
-              schema = @Schema(type = "string", example = "130019771" )
-          ),
-          @Parameter(
-              name = "Request-Id",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Header parameter used to correlate logs from several components",
-              schema = @Schema(type = "string", format = "uuid")
-          ),
-          @Parameter(
-              name = "id-instance",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond a l'id instance d’une unité légale.",
-              example = "13123155",
-              schema = @Schema(type = "integer")
-          )
-      },
-      responses = {
-          @ApiResponse(responseCode = "200", description = "Succès de la demande.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(schema = @Schema(implementation = CodeRoutagePost201Response.class))),
-          @ApiResponse(responseCode = "206", description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = {
-                  @Header(name = "Content-Language",
-                      description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                      schema = @Schema(type = "string"))
-              },
-              content = @Content(mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = {
-                      @ExampleObject(
-                          value = "{\n" +
-                              "  \"type\": \"/chemin/url-de-reference\",\n" +
-                              "  \"titre\": \"Le titre de l’erreur\",\n" +
-                              "  \"statut\": 599,\n" +
-                              "  \"detail\": \"La description de l’erreur\",\n" +
-                              "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                              "}"
-                      )
-                  })
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @PutMapping(value = "/id-instance:{id-instance}", consumes = "application/json", produces = "application/json")
-  default ResponseEntity<CodeRoutagePost201Response> codeRoutageIdInstanceidInstancePut(
-      @PathVariable("id-instance") @NotNull Integer idInstance,
-      @Valid @RequestBody UpdatePutCodeRoutageBody updatePutCodeRoutageBody,
-      @RequestHeader(value = "Request-Id", required = false) UUID requestId,
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @RequestHeader(value = "PPF-Rattachements", required = false) List<String> ppFRattachements
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"idInstance\" : 120, \"siret\" : \"70204275500240\" }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    /**
+     * GET /code-routage/siret:{siret}/code:{identifiant-routage} : Consulter un code-routage par SIRET et identifiant-routage
+     * Récupérer les données du Code Routage correspondante à l’identifiant passé en paramètres.
+     *
+     * @param siret Correspond au numéro SIRET d’un établissement. (required)
+     * @param identifiantRoutage Correspond à l&#39;identifiant routage d&#39;un code routage. (required)
+     * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
+     * @param dateObservation Lorsque la date d&#39;observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu&#39;elle ne l&#39;est pas, ce sont les informations en vigueur à la date courante. (optional)
+     * @param inclure Relations à inclure dans la réponse. (optional)
+     * @param champs Champs de la ressource code-routage. (optional)
+     * @return Retourne un code routage. (status code 200)
+     *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
+     *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
+     *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
+     *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
+     *         or Délai de la requête dépassé. (status code 408)
+     *         or Erreur de validation des données. (status code 422)
+     *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
+     *         or Erreur interne du serveur. (status code 500)
+     *         or Non implémenté. (status code 501)
+     *         or Service indisponible. (status code 503)
+     *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
+     */
+    @Operation(
+        operationId = "codeRoutageSiretsiretCodeidentifiantRoutageGet",
+        summary = "Consulter un code-routage par SIRET et identifiant-routage",
+        description = "Récupérer les données du Code Routage correspondante à l’identifiant passé en paramètres.",
+        tags = { "code-routage" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "3")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "siret",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond au numéro SIRET d’un établissement.",
+                example = "70204275500240",
+                schema = @Schema(ref = "#/components/schemas/siret")
+            ),
+            @Parameter(
+                name = "identifiant-routage",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond à l'identifiant routage d'un code routage.",
+                example = "702042755",
+                schema = @Schema(type = "string", maxLength = 100)
+            ),
+            @Parameter(
+                name = "dateObservation",
+                in = ParameterIn.QUERY,
+                required = false,
+                description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante.",
+                example = "2024-01-01",
+                schema = @Schema(type = "string", format = "date")
+            ),
+            @Parameter(
+                name = "inclure",
+                in = ParameterIn.QUERY,
+                required = false,
+                explode = Explode.FALSE,
+                description = "Relations à inclure dans la réponse.",
+                array = @ArraySchema(schema = @Schema(type = "string", allowableValues = { "siren", "siret" })),
+                examples = @ExampleObject(value = "[\"siren\",\"siret\"]")
+            ),
+            @Parameter(
+                name = "champs",
+                in = ParameterIn.QUERY,
+                required = false,
+                explode = Explode.FALSE,
+                description = """
+                Champs de la ressource code-routage.
 
-  }
+                Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar
 
-  /**
-   * POST /code-routage : Créer un code routage
-   * Création d&#39;un code routage.
-   *
-   * @param createCodeRoutageBody Données de création du code routage. (required)
-   * @param requestId Header parameter used to correlate logs from several components (optional)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param ppFRattachements Indique les rattachements actifs de l&#39;utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire. (optional)
-   * @return Une nouvelle ressource a été créée. (status code 201)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "codeRoutagePost",
-      summary = "Créer un code routage",
-      description = "Création d'un code routage.",
-      tags = { "code-routage" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "1")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
-          ),
-          @Parameter(
-              name = "PPF-Rattachements",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique les rattachements actifs de l'utilisateur au format SIREN/SIRET/Service. Seul le SIREN est obligatoire.",
-              schema = @Schema(type = "string", example = "130019771" )
-          ),
-          @Parameter(
-              name = "Request-Id",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Header parameter used to correlate logs from several components",
-              schema = @Schema(type = "string", format = "uuid")
-          )
-      },
-      responses = {
-          @ApiResponse(responseCode = "201", description = "Ressource créée.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(schema = @Schema(implementation = CodeRoutagePost201Response.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = {
-                  @Header(name = "Content-Language",
-                      description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                      schema = @Schema(type = "string"))
-              },
-              content = @Content(mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = {
-                      @ExampleObject(
-                          value = "{\n" +
-                              "  \"type\": \"/chemin/url-de-reference\",\n" +
-                              "  \"titre\": \"Le titre de l’erreur\",\n" +
-                              "  \"statut\": 599,\n" +
-                              "  \"detail\": \"La description de l’erreur\",\n" +
-                              "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                              "}"
-                      )
-                  })
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @PostMapping(produces = "application/json", consumes = "application/json")
-  default ResponseEntity<CodeRoutagePost201Response> codeRoutagePost(
-      @Valid @RequestBody CreateCodeRoutageBody createCodeRoutageBody,
-      @RequestHeader(value = "Request-Id", required = false) UUID requestId,
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @RequestHeader(value = "PPF-Rattachements", required = false) List<String> ppFRattachements
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"idInstance\" : 120, \"siret\" : \"70204275500240\" }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-
-  }
-
-  /**
-   * POST /code-routage/recherche : Rechercher un code-routage
-   * Rechercher les codes routage satisfaisant à l&#39;ensemble des critères passés en paramètre et retourne les codes routage au format souhaité.
-   *
-   * @param searchCodeRoutage  (required)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @return Retourne la ou les code(s) routage correspondant(s) aux critère de recherche. (status code 200)
-   *         or Requête traitée avec succès mais pas d&#39;information à renvoyer. (status code 204)
-   *         or Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit. (status code 206)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "codeRoutageRecherchePost",
-      summary = "Rechercher un code-routage",
-      description = "Rechercher les codes routage satisfaisant à l'ensemble des critères passés en paramètre et retourne les codes routage au format souhaité.",
-      tags = { "code-routage" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "2")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
-          )
-      },
-      responses = {
-          @ApiResponse(responseCode = "200",
-              description = "Retourne la ou les code(s) routage correspondant(s) aux critère de recherche.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(schema = @Schema(implementation = CodeRoutageRecherchePost200Response.class))),
-          @ApiResponse(responseCode = "204", description = "Requête traitée avec succès mais pas d'information à renvoyer.", content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "206", description = "Requête traitée sans erreur, mais dont le volume d’information renvoyée a été réduit.",
-              headers = @Header(name = "Content-Language", description = "Langue de la ressource"),
-              content = @Content(schema = @Schema(implementation = CodeRoutageRecherchePost200Response.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = {
-                  @Header(name = "Content-Language",
-                      description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                      schema = @Schema(type = "string"))
-              },
-              content = @Content(mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = {
-                      @ExampleObject(
-                          value = "{\n" +
-                              "  \"type\": \"/chemin/url-de-reference\",\n" +
-                              "  \"titre\": \"Le titre de l’erreur\",\n" +
-                              "  \"statut\": 599,\n" +
-                              "  \"detail\": \"La description de l’erreur\",\n" +
-                              "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                              "}"
-                      )
-                  })
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @PostMapping(value = "/recherche", produces = "application/json", consumes = "application/json")
-  default ResponseEntity<CodeRoutageRecherchePost200Response> codeRoutageRecherchePost(
-      @Valid @io.swagger.v3.oas.annotations.parameters.RequestBody(required = true) @RequestBody(required = false) SearchCodeRoutage searchCodeRoutage,
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"nombre_total_resultats\" : 1500, \"resultats\" : [ { \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etablissement\" : { \"siren\" : \"702042755\", \"diffusible\" : \"O\", \"donneesB2gComplementaires\" : { \"gestionStatutMiseEnPaiement\" : true, \"gestionEngagementJuridique\" : true, \"gestionCodeService\" : true, \"moaUniquement\" : true, \"moa\" : true, \"gestionEngagementJuridiqueOuService\" : true }, \"typeEtablissement\" : \"P\", \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"denomination\" : \"Boulangerie Pascale\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"uniteLegale\" : { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } }, { \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etablissement\" : { \"siren\" : \"702042755\", \"diffusible\" : \"O\", \"donneesB2gComplementaires\" : { \"gestionStatutMiseEnPaiement\" : true, \"gestionEngagementJuridique\" : true, \"gestionCodeService\" : true, \"moaUniquement\" : true, \"moa\" : true, \"gestionEngagementJuridiqueOuService\" : true }, \"typeEtablissement\" : \"P\", \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"denomination\" : \"Boulangerie Pascale\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"uniteLegale\" : { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } } ], \"recherche\" : { \"champs\" : [ \"siret\", \"typeIdentifiantRoutage\", \"libelleCodeRoutage\", \"identifiantRoutage\", \"gestionEngagementJuridique\", \"etatAdministratif\", \"adresse\", \"creePar\", \"masque\", \"idInstance\" ], \"inclure\" : [ \"siren\", \"siret\" ], \"ignorer\" : 20, \"filtres\" : { \"lignesAdresse\" : { \"op\" : \"contient\", \"valeur\" : \"16 BIS RUE HENRI BARBUSSE - CEDEX 1 - Bâtiment le Callipso\" }, \"identifiantRoutage\" : { \"op\" : \"contient\", \"valeur\" : \"dcsc456sdcsdcs556\" }, \"libelleCodeRoutage\" : { \"op\" : \"contient\", \"valeur\" : \"Libelle Code routage\" }, \"historisation\" : { \"modeAudit\" : { \"op\" : \"strict\", \"valeur\" : true }, \"dateObservation\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"dateFinRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-02-01T00:00:00.000+00:00\" }, \"dateDebutRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"creePar\" : { \"op\" : \"contient\", \"valeur\" : \"duponta\" } }, \"localite\" : { \"op\" : \"contient\", \"valeur\" : \"Grenoble\" }, \"etatAdministratif\" : { \"op\" : \"strict\", \"valeur\" : \"A\" }, \"codePostal\" : { \"op\" : \"contient\", \"valeur\" : \"38100\" }, \"siret\" : { \"op\" : \"contient\", \"valeur\" : \"70204275500000\" } }, \"limite\" : 50, \"tris\" : [ { \"champ\" : \"siret\", \"ordre\" : \"ascendant\" }, { \"champ\" : \"identifiantRoutage\", \"ordre\" : \"ascendant\" } ] } }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-
-  }
-
-  /**
-   * GET /code-routage/siret:{siret}/code:{identifiant-routage} : Consulter un code-routage par SIRET et identifiant-routage
-   * Récupérer les données du Code Routage correspondante à l’identifiant passé en paramètres.
-   *
-   * @param siret Correspond au numéro SIRET d’un établissement. (required)
-   * @param identifiantRoutage Correspond à l&#39;identifiant routage d&#39;un code routage. (required)
-   * @param acceptLanguage Indique la langue dans laquelle la ressource est demandée. (optional, default to fr)
-   * @param dateObservation Lorsque la date d&#39;observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu&#39;elle ne l&#39;est pas, ce sont les informations en vigueur à la date courante. (optional)
-   * @param inclure Relations à inclure dans la réponse. (optional)
-   * @param champs Champs de la ressource code-routage. (optional)
-   * @return Retourne un code routage. (status code 200)
-   *         or Mauvaise requête. La requête est invalide ou ne peut aboutir. (status code 400)
-   *         or Non autorisé. La requête nécessite l&#39;authentification de l&#39;utilisateur. (status code 401)
-   *         or Non autorisé. Le serveur a compris la requête mais la refuse ou l&#39;accès n&#39;est pas autorisé. (status code 403)
-   *         or Non trouvée. Il n&#39;y a pas de ressource à l&#39;URI donnée. (status code 404)
-   *         or Délai de la requête dépassé. (status code 408)
-   *         or Erreur de validation des données. (status code 422)
-   *         or Le client a émis trop d&#39;appels dans un délai donné. (status code 429)
-   *         or Erreur interne du serveur. (status code 500)
-   *         or Non implémenté. (status code 501)
-   *         or Service indisponible. (status code 503)
-   *         or Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information. (status code 200)
-   */
-  @Operation(
-      operationId = "codeRoutageSiretsiretCodeidentifiantRoutageGet",
-      summary = "Consulter un code-routage par SIRET et identifiant-routage",
-      description = "Récupérer les données du Code Routage correspondante à l’identifiant passé en paramètres.",
-      tags = { "code-routage" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "3")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = { "fr", "en" }
-              )
-          ),
-          @Parameter(
-              name = "siret",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond au numéro SIRET d’un établissement.",
-              example = "70204275500240",
-              schema = @Schema(ref = "#/components/schemas/siret")
-          ),
-          @Parameter(
-              name = "identifiant-routage",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond à l'identifiant routage d'un code routage.",
-              example = "702042755",
-              schema = @Schema(type = "string", maxLength = 100)
-          ),
-          @Parameter(
-              name = "dateObservation",
-              in = ParameterIn.QUERY,
-              required = false,
-              description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante.",
-              example = "2024-01-01",
-              schema = @Schema(type = "string", format = "date")
-          ),
-          @Parameter(
-              name = "inclure",
-              in = ParameterIn.QUERY,
-              required = false,
-              explode = Explode.FALSE,
-              description = "Relations à inclure dans la réponse.",
-              array = @ArraySchema(schema = @Schema(type = "string", allowableValues = { "siren", "siret" })),
-              examples = @ExampleObject(value = "[\"siren\",\"siret\"]")
-          ),
-          @Parameter(
-              name = "champs",
-              in = ParameterIn.QUERY,
-              required = false,
-              explode = Explode.FALSE,
-              description = """
-                  Champs de la ressource code-routage.
-
-                  Available values : siret, typeIdentifiantRoutage, libelleCodeRoutage, identifiantRoutage, gestionEngagementJuridique, etatAdministratif, adresse, dateDefinition, dateDebutEffet, masque, idInstance, creePar
-
-                  Example : List [ "siret", "typeIdentifiantRoutage", "libelleCodeRoutage", "identifiantRoutage", "gestionEngagementJuridique", "etatAdministratif", "adresse", "idInstance" ]
-                  """,
-              array = @ArraySchema(schema = @Schema(implementation = ChampCodeRoutage.class))
-          )
-      },
-      responses = {
-          @ApiResponse(responseCode = "200", description = "Retourne un code routage.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(schema = @Schema(implementation = CodeRoutagePayloadHistoUleEta.class))),
-          @ApiResponse(responseCode = "400", description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "401", description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "403", description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "404", description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "408", description = "Délai de la requête dépassé.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "422", description = "Erreur de validation des données.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "429", description = "Le client a émis trop d'appels dans un délai donné.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "500", description = "Erreur interne du serveur.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "501", description = "Non implémenté.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(responseCode = "503", description = "Service indisponible.",
-              content = @Content(schema = @Schema(implementation = Void.class))),
-          @ApiResponse(
-              responseCode = "default",
-              description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
-              headers = {
-                  @Header(name = "Content-Language",
-                      description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                      schema = @Schema(type = "string"))
-              },
-              content = @Content(mediaType = "application/problem+json",
-                  schema = @Schema(implementation = Erreur.class),
-                  examples = {
-                      @ExampleObject(
-                          value = "{\n" +
-                              "  \"type\": \"/chemin/url-de-reference\",\n" +
-                              "  \"titre\": \"Le titre de l’erreur\",\n" +
-                              "  \"statut\": 599,\n" +
-                              "  \"detail\": \"La description de l’erreur\",\n" +
-                              "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
-                              "}"
-                      )
-                  })
-          )
-      },
-      security = @SecurityRequirement(name = "bearer_auth")
-  )
-  @GetMapping(value = "/siret:{siret}/code:{identifiant-routage}", produces = "application/json")
-  default ResponseEntity<CodeRoutagePayloadHistoUleEta> codeRoutageSiretsiretCodeidentifiantRoutageGet(
-      @PathVariable("siret") @Pattern(regexp = "^\\d{14}$") @Size(max = 14) String siret,
-      @PathVariable("identifiant-routage") @Size(max = 100) String identifiantRoutage,
-      @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
-      @RequestParam(value = "dateObservation", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateObservation,
-      @RequestParam(value = "inclure", required = false) List<String> inclure,
-      @RequestParam(value = "champs", required = false) List<ChampCodeRoutage> champs
-  ) {
-    getRequest().ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
-          String exampleString = "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etablissement\" : { \"siren\" : \"702042755\", \"diffusible\" : \"O\", \"donneesB2gComplementaires\" : { \"gestionStatutMiseEnPaiement\" : true, \"gestionEngagementJuridique\" : true, \"gestionCodeService\" : true, \"moaUniquement\" : true, \"moa\" : true, \"gestionEngagementJuridiqueOuService\" : true }, \"typeEtablissement\" : \"P\", \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"denomination\" : \"Boulangerie Pascale\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"uniteLegale\" : { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } }";
-          ApiUtil.setExampleResponse(request, "application/json", exampleString);
-          break;
-        }
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
-          String exampleString = "Custom MIME type example not yet supported: application/problem+json";
-          ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
-          break;
-        }
-      }
-    });
-    return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
-
-  }
+                Example : List [ "siret", "typeIdentifiantRoutage", "libelleCodeRoutage", "identifiantRoutage", "gestionEngagementJuridique", "etatAdministratif", "adresse", "idInstance" ]
+                """,
+                array = @ArraySchema(schema = @Schema(implementation = ChampCodeRoutage.class))
+            ),
+        },
+        responses = {
+            @ApiResponse(
+                responseCode = "200",
+                description = "Retourne un code routage.",
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(schema = @Schema(implementation = CodeRoutagePayloadHistoUleEta.class))
+            ),
+            @ApiResponse(
+                responseCode = "400",
+                description = "Mauvaise requête. La requête est invalide ou ne peut aboutir.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "401",
+                description = "Non autorisé. La requête nécessite l'authentification de l'utilisateur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "403",
+                description = "Non autorisé. Le serveur a compris la requête mais la refuse ou l'accès n'est pas autorisé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "404",
+                description = "Non trouvée. Il n'y a pas de ressource à l'URI donnée.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "408",
+                description = "Délai de la requête dépassé.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "422",
+                description = "Erreur de validation des données.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "429",
+                description = "Le client a émis trop d'appels dans un délai donné.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "500",
+                description = "Erreur interne du serveur.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "501",
+                description = "Non implémenté.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "503",
+                description = "Service indisponible.",
+                content = @Content(schema = @Schema(implementation = Void.class))
+            ),
+            @ApiResponse(
+                responseCode = "default",
+                description = "Une erreur est survenue - Voir le code de statut et la réponse json pour plus d’information.",
+                headers = {
+                    @Header(
+                        name = "Content-Language",
+                        description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                        schema = @Schema(type = "string")
+                    ),
+                },
+                content = @Content(
+                    mediaType = "application/problem+json",
+                    schema = @Schema(implementation = Erreur.class),
+                    examples = {
+                        @ExampleObject(
+                            value = "{\n" +
+                            "  \"type\": \"/chemin/url-de-reference\",\n" +
+                            "  \"titre\": \"Le titre de l’erreur\",\n" +
+                            "  \"statut\": 599,\n" +
+                            "  \"detail\": \"La description de l’erreur\",\n" +
+                            "  \"instance\": \"/chemin/url-de-reference#instance-du-contexte\"\n" +
+                            "}"
+                        ),
+                    }
+                )
+            ),
+        },
+        security = @SecurityRequirement(name = "bearer_auth")
+    )
+    @GetMapping(value = "/siret:{siret}/code:{identifiant-routage}", produces = "application/json")
+    default ResponseEntity<CodeRoutagePayloadHistoUleEta> codeRoutageSiretsiretCodeidentifiantRoutageGet(
+        @PathVariable("siret") @Pattern(regexp = "^\\d{14}$") @Size(max = 14) String siret,
+        @PathVariable("identifiant-routage") @Size(max = 100) String identifiantRoutage,
+        @RequestHeader(value = "Accept-Language", required = false, defaultValue = "fr") String acceptLanguage,
+        @RequestParam(value = "dateObservation", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) Date dateObservation,
+        @RequestParam(value = "inclure", required = false) List<String> inclure,
+        @RequestParam(value = "champs", required = false) List<ChampCodeRoutage> champs
+    ) {
+        getRequest()
+            .ifPresent(request -> {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                        String exampleString =
+                            "{ \"identifiantRoutage\" : \"dcsc456sdcsdcs556\", \"libelleCodeRoutage\" : \"Libelle Code routage\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"gestionEngagementJuridique\" : true, \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etablissement\" : { \"siren\" : \"702042755\", \"diffusible\" : \"O\", \"donneesB2gComplementaires\" : { \"gestionStatutMiseEnPaiement\" : true, \"gestionEngagementJuridique\" : true, \"gestionCodeService\" : true, \"moaUniquement\" : true, \"moa\" : true, \"gestionEngagementJuridiqueOuService\" : true }, \"typeEtablissement\" : \"P\", \"adresse\" : { \"localite\" : \"Grenoble\", \"libellePays\" : \"France\", \"codePays\" : \"FR\", \"ligneAdresse3\" : \"Bâtiment le Callipso\", \"subDivisionPays\" : \"Bretagne\", \"ligneAdresse2\" : \"CEDEX 1\", \"codePostal\" : \"38100\", \"ligneAdresse1\" : \"16 BIS RUE HENRI BARBUSSE\" }, \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"denomination\" : \"Boulangerie Pascale\" }, \"typeIdentifiantRoutage\" : \"0224\", \"etatAdministratif\" : \"A\", \"siret\" : \"70204275500240\", \"uniteLegale\" : { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } }";
+                        ApiUtil.setExampleResponse(request, "application/json", exampleString);
+                        break;
+                    }
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/problem+json"))) {
+                        String exampleString = "Custom MIME type example not yet supported: application/problem+json";
+                        ApiUtil.setExampleResponse(request, "application/problem+json", exampleString);
+                        break;
+                    }
+                }
+            });
+        return new ResponseEntity<>(HttpStatus.NOT_IMPLEMENTED);
+    }
 }

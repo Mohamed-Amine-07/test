@@ -117,8 +117,6 @@ public class OpenApiConfiguration {
             .build();
     }
 
-
-
     /**
      * Customizes the OpenAPI specification to include server information for a given group.
      *
@@ -171,7 +169,6 @@ public class OpenApiConfiguration {
     @JsonPropertyOrder({ "delete", "get", "post", "patch", "put", "options", "head", "trace" })
     private abstract static class PathItemOrderMixin {}
 
-
     /**
      * Retrieves the current HTTP request from the request context.
      *
@@ -207,7 +204,8 @@ public class OpenApiConfiguration {
 
         Map<String, PathItem> updated = new LinkedHashMap<>();
         paths.forEach((path, item) -> {
-            String p = basePaths.stream()
+            String p = basePaths
+                .stream()
                 .filter(path::startsWith)
                 .findFirst()
                 .map(bp -> path.replaceFirst(Pattern.quote(bp), ""))
@@ -224,9 +222,7 @@ public class OpenApiConfiguration {
     private OpenApiCustomizer sortTagsOnly() {
         return openApi -> {
             if (openApi.getTags() != null) {
-                openApi.setTags(openApi.getTags().stream()
-                    .sorted(Comparator.comparingInt(this::getTagOrder))
-                    .collect(Collectors.toList()));
+                openApi.setTags(openApi.getTags().stream().sorted(Comparator.comparingInt(this::getTagOrder)).collect(Collectors.toList()));
             }
         };
     }
@@ -243,6 +239,7 @@ public class OpenApiConfiguration {
         }
         return Integer.MAX_VALUE;
     }
+
     @Bean
     public OpenApiCustomizer orderAllV2Paths() {
         final List<Pattern> rules = buildV2OrderingRules();
@@ -250,22 +247,22 @@ public class OpenApiConfiguration {
         return openApi -> {
             if (openApi.getPaths() == null) return;
 
-            Comparator<Map.Entry<String, PathItem>> cmp =
-                Comparator
-                    .comparingInt((Map.Entry<String, PathItem> e) -> getPathItemOrder(e.getValue()))
-                    .thenComparingInt((Map.Entry<String, PathItem> e) -> rankByRules(e.getKey(), rules))
-                    .thenComparing(e -> e.getKey());
+            Comparator<Map.Entry<String, PathItem>> cmp = Comparator.comparingInt((Map.Entry<String, PathItem> e) ->
+                getPathItemOrder(e.getValue())
+            )
+                .thenComparingInt((Map.Entry<String, PathItem> e) -> rankByRules(e.getKey(), rules))
+                .thenComparing(e -> e.getKey());
 
-            Map<String, PathItem> sorted = openApi.getPaths().entrySet().stream()
+            Map<String, PathItem> sorted = openApi
+                .getPaths()
+                .entrySet()
+                .stream()
                 .sorted(cmp)
-                .collect(LinkedHashMap::new,
-                    (m, e) -> m.put(e.getKey(), e.getValue()),
-                    Map::putAll);
+                .collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll);
 
             Paths newPaths = new Paths();
             sorted.forEach(newPaths::addPathItem);
             openApi.setPaths(newPaths);
-
         };
     }
 
@@ -274,11 +271,18 @@ public class OpenApiConfiguration {
         if (fromPath != null) return fromPath;
 
         List<io.swagger.v3.oas.models.Operation> ops = Arrays.asList(
-            item.getDelete(), item.getGet(), item.getPost(), item.getPatch(),
-            item.getPut(), item.getOptions(), item.getHead(), item.getTrace()
+            item.getDelete(),
+            item.getGet(),
+            item.getPost(),
+            item.getPatch(),
+            item.getPut(),
+            item.getOptions(),
+            item.getHead(),
+            item.getTrace()
         );
 
-        return ops.stream()
+        return ops
+            .stream()
             .filter(Objects::nonNull)
             .map(op -> getXOrder(op.getExtensions()))
             .filter(Objects::nonNull)
@@ -295,13 +299,18 @@ public class OpenApiConfiguration {
         if (raw instanceof Map<?, ?> m) {
             Object pos = m.get(Constants.OPENAPI_ORDER_PROPERTY);
             if (pos != null) {
-                try { return Integer.parseInt(String.valueOf(pos)); }
-                catch (Exception e) { log.warn("x-order invalide: {}", pos); }
+                try {
+                    return Integer.parseInt(String.valueOf(pos));
+                } catch (Exception e) {
+                    log.warn("x-order invalide: {}", pos);
+                }
             }
         } else if (raw instanceof Number n) {
             return n.intValue();
         } else if (raw instanceof String s) {
-            try { return Integer.parseInt(s); } catch (Exception ignored) {}
+            try {
+                return Integer.parseInt(s);
+            } catch (Exception ignored) {}
         }
         return null;
     }
@@ -342,7 +351,6 @@ public class OpenApiConfiguration {
 
         // 4) /ligne-annuaire/id-instance:{id-instance} (puis DELETE → GET → PATCH → PUT via le mixin)
         r.add(Pattern.compile("^/ligne-annuaire/id-instance:.*$"));
-
 
         // Flux13
         r.add(Pattern.compile("^/lignes-annuaire-et-codes-routage$"));
