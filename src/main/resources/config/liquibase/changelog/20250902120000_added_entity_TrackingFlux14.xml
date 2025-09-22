@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity TrackingFlux14 for tracking Flux 14 integration operations.
+    -->
+    <changeSet id="20250127120000-1" author="system">
+        <createTable tableName="tracking_flux14">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="horodate_production" type="date">
+                <constraints nullable="false" />
+            </column>
+            <column name="date_debut_integration" type="timestamp">
+                <constraints nullable="false" />
+            </column>
+            <column name="date_fin_integration" type="timestamp">
+                <constraints nullable="false" />
+            </column>
+            <column name="type_flux" type="varchar(50)">
+                <constraints nullable="false" />
+            </column>
+            <column name="statut" type="varchar(50)">
+                <constraints nullable="false" />
+            </column>
+            <column name="siren_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <column name="siret_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <column name="code_routage_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <column name="ligne_adressage_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <column name="pdp_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <column name="total_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <column name="errors_count" type="integer" >
+                <constraints nullable="false" />
+            </column>
+            <!-- Auditing fields -->
+            <column name="issuer" type="varchar(250)">
+                <constraints nullable="false" />
+            </column>
+            <column name="client_id" type="varchar(200)">
+                <constraints nullable="false" />
+            </column>
+            <column name="owner" type="varchar(200)">
+                <constraints nullable="true" />
+            </column>
+            <column name="created_date" type="timestamp">
+                <constraints nullable="false" />
+            </column>
+            <column name="last_modified_date" type="timestamp">
+                <constraints nullable="false" />
+            </column>
+            <column name="origin_insert" type="varchar(200)">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!--
+        Create sequence for trackingFlux14 table
+    -->
+    <changeSet id="20250127120000-2" author="system">
+        <createSequence sequenceName="tracking_flux14_seq" startValue="1" incrementBy="1"/>
+    </changeSet>
+
+    <!--
+        Add indexes for better performance
+    -->
+    <changeSet id="20250127120000-3" author="system">
+        <createIndex tableName="tracking_flux14" indexName="idx_tracking_flux14_horodate_production">
+            <column name="horodate_production"/>
+        </createIndex>
+        <createIndex tableName="tracking_flux14" indexName="idx_tracking_flux14_type_flux">
+            <column name="type_flux"/>
+        </createIndex>
+        <createIndex tableName="tracking_flux14" indexName="idx_tracking_flux14_statut">
+            <column name="statut"/>
+        </createIndex>
+        <createIndex tableName="tracking_flux14" indexName="idx_tracking_flux14_created_date">
+            <column name="created_date"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
