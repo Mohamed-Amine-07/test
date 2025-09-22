@@ -84,6 +84,7 @@ public class SirenApiController implements SirenApi {
      * (status code 503) or Une erreur est survenue - Voir le code de statut et la réponse json pour
      * plus d’information. (status code 200)
      */
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<UniteLegalePayloadHisto> sirenCodeInseesirenGet(
         String siren,
@@ -124,6 +125,7 @@ public class SirenApiController implements SirenApi {
      * (status code 503) or Une erreur est survenue - Voir le code de statut et la réponse json pour
      * plus d’information. (status code 200)
      */
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<UniteLegalePayloadHisto> sirenIdInstanceidInstanceGet(
         Integer idInstance,
