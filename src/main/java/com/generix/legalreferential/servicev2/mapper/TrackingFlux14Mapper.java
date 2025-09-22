@@ -76,4 +76,24 @@ public class TrackingFlux14Mapper {
                 throw InvalidEnumValueException.forEnum("TrackingFlux14Status", dtoStatus.getValue(), "Partiel , Total");
         }
     }
+    public TrackingFlux14DTO toDto(TrackingFlux14 e) {
+        if (e == null) return null;
+
+        return new TrackingFlux14DTO()
+            .withId(e.getId())
+            .withHorodateProduction(e.getHorodateProduction())
+            .withDateDebutIntegration(e.getDateDebutIntegration())
+            .withDateFinIntegration(e.getDateFinIntegration())
+            .withTypeFlux(e.getTypeFlux())     // mêmes enums côté entité/DTO
+            .withStatut(e.getStatut())
+            .withSirenCount(nullToZero(e.getSirenCount()))
+            .withSiretCount(nullToZero(e.getSiretCount()))
+            .withCodeRoutageCount(nullToZero(e.getCodeRoutageCount()))
+            .withLigneAdressageCount(nullToZero(e.getLigneAdressageCount()))
+            .withPdpCount(nullToZero(e.getPdpCount()))
+            .withTotalCount(nullToZero(e.getTotalCount()))
+            .withErrorsCount(nullToZero(e.getErrorsCount()));
+    }
+
+    private Integer nullToZero(Integer v) { return v == null ? 0 : v; }
 }
