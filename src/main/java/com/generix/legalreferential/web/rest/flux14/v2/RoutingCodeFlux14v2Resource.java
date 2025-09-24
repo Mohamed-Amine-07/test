@@ -20,7 +20,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/ppf/service-synchro/v2")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN')")
 public class RoutingCodeFlux14v2Resource implements RoutingCodeApi {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingCodeFlux14v2Resource.class);
