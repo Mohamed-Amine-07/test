@@ -106,15 +106,15 @@ class SiretServiceImplTest {
     siret.setSiret("12345678900011");
     siretDTO.setSiret("12345678900011");
 
-    when(siretRepository.findLatestActiveSiret(eq("12345678900011")))
-        .thenReturn(List.of(siret));
+    when(siretRepository.findBySiret(eq("12345678900011")))
+        .thenReturn(Optional.of(siret));
     when(siretMapper.toDto(eq(siret))).thenReturn(siretDTO);
 
     SiretDTO result = siretService.findBySiret("12345678900011").orElse(null);
 
     assertNotNull(result);
     assertEquals("12345678900011", result.getSiret());
-    verify(siretRepository).findLatestActiveSiret(eq("12345678900011"));
+    verify(siretRepository).findBySiret(eq("12345678900011"));
     verify(siretMapper).toDto(eq(siret));
   }
 

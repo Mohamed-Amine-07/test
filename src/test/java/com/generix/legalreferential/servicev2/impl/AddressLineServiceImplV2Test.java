@@ -138,7 +138,7 @@ class AddressLineServiceImplV2Test {
     void patchAnnuaireAdresseLine_shouldUpdateSuccessfully() {
         UpdatePatchLigneAnnuaireBody body = new UpdatePatchLigneAnnuaireBody();
         body.setDateFinEffet(JsonNullable.of(LocalDate.now().plusDays(5)));
-        when(addressLineRepository.findByInstanceID(eq(1L))).thenReturn(Optional.of(addressLine));
+        when(addressLineRepository.findByInstanceIDWithRelations(eq(1L))).thenReturn(Optional.of(addressLine));
         when(addressLineMapper.toDto(eq(addressLine))).thenReturn(addressLineDTO);
         when(addressLineMapper.toEntity(eq(addressLineDTO))).thenReturn(addressLine);
         when(addressLineRepository.save(any(AddressLine.class))).thenReturn(addressLine);
@@ -179,7 +179,7 @@ class AddressLineServiceImplV2Test {
         body.setDateFinEffet(JsonNullable.of(LocalDate.now().plusDays(10)));
         PlatformDTO platformDTO = new PlatformDTO();
         platformDTO.setPlatformMatricule("PLT123");
-        when(addressLineRepository.findByInstanceID(eq(1L))).thenReturn(Optional.of(addressLine));
+        when(addressLineRepository.findByInstanceIDWithRelations(eq(1L))).thenReturn(Optional.of(addressLine));
         when(platformService.findByMatricule(eq("PLT123"))).thenReturn(Optional.of(platformDTO));
         when(addressLineMapper.toDto(eq(addressLine))).thenReturn(addressLineDTO);
         when(addressLineMapper.toEntity(eq(addressLineDTO))).thenReturn(addressLine);
