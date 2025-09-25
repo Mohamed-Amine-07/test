@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven3.6.3'  
+        maven 'Maven3.6.3'
         jdk 'AdoptOpenJDK 17.0.13'
     }
 
@@ -118,6 +118,27 @@ pipeline {
             }
         }
 
+        stage('Build After Version Update') {
+            when {
+                expression { params.DEPLOY_TYPE == 'qualif' }
+            }
+            steps {
+                script {
+                    withCredentials([usernamePassword(credentialsId: 'nexus-password', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                        sh '''
+                            rm -f ../settings.xml
+                            cp settings.xml ../settings.xml
+                            sed -i s/%USER%/$USERNAME/g ../settings.xml
+                            sed -i s/%PASSWORD%/$PASSWORD/g ../settings.xml
+                        '''
+                        sh '''
+                            mvn clean package -s ../settings.xml -U -Dmaven.wagon.http.ssl.insecure=true -Dmaven.wagon.http.ssl.allowall=true -DskipTests=true -Denforcer.skip=true
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Deploy to Nexus') {
             steps {
                 script {
@@ -145,13 +166,22 @@ pipeline {
                                 deployVersion = pomVersion
                             }
 
-                            def jarFile = "target/${artifactId}-${pomVersion}.${packaging}"
+                            // Find the actual JAR file dynamically
+                            def jarFiles = sh(script: "ls target/${artifactId}-*.jar 2>/dev/null || echo ''", returnStdout: true).trim()
+                            def jarFile
+                            if (jarFiles) {
+                                jarFile = jarFiles.split('\n')[0] // Take the first JAR file found
+                                echo "Found JAR file: ${jarFile}"
+                            } else {
+                                jarFile = "target/${artifactId}-${pomVersion}.${packaging}"
+                                echo "No JAR files found, using fallback: ${jarFile}"
+                            }
 
                             echo "Deploying ${jarFile} to ${repositoryUrl} as ${deployVersion}"
                             sh 'echo "📦 Contenu du dossier target/:" && ls -lh target/'
 
                             sh """
-                                test -f ${jarFile} || { echo "JAR not found"; exit 1; }
+                                test -f ${jarFile} || { echo "JAR not found: ${jarFile}"; exit 1; }
                                 cp settings.xml ../settings.xml
                                 sed -i s/%USER%/\$USERNAME/g ../settings.xml
                                 sed -i s/%PASSWORD%/\$PASSWORD/g ../settings.xml
@@ -163,7 +193,7 @@ pipeline {
                                 -Dpackaging="${packaging}" \
                                 -Dfile="${jarFile}" \
                                 -DrepositoryId="snapshotsForLegalref" \
-                                -Durl="${repositoryUrl}" 
+                                -Durl="${repositoryUrl}"
 
                             """
                         }
@@ -210,7 +240,7 @@ pipeline {
                             }
 
                                 withCredentials([usernamePassword(credentialsId: '1ff6869d-4818-45ff-bbab-1c94a304cf3a',
-                                                    usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_PASSWORD')]){                              
+                                                    usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_PASSWORD')]){
                                 sh """
                                     git remote set-url origin 'http://${GIT_USERNAME}:${GIT_PASSWORD}@git.chassagne-scm.generixgroup.com/generix/legal-referential'
                                     git tag -a ${artId}-${ver} -m 'Release Version ${ver}'
