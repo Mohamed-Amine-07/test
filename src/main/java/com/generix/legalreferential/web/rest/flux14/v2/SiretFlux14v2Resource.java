@@ -115,7 +115,7 @@ public class SiretFlux14v2Resource {
                 e.getMessage(),
                 e
             );
-            throw new AnnuaireException("Erreur inattendue lors du traitement du siret", "Siret", "PROCESSING_ERROR", Status.INTERNAL_SERVER_ERROR);
+            throw e;
         }
     }
 }

@@ -40,7 +40,12 @@ public class AddressLineFlux14v2Resource implements AddressLineApi {
         log.info("REST request to update Address Line v1 with requestId {} : {}", requestId, addressLinePutRequest);
 
         if (addressLinePutRequest.getIdInstance() == null) {
-            throw new AnnuaireException("L'identifiant d'instance ne peut pas être nul", "AddressLine", "ID_INSTANCE_NULL", Status.BAD_REQUEST);
+            throw new AnnuaireException(
+                "L'identifiant d'instance ne peut pas être nul",
+                "AddressLine",
+                "ID_INSTANCE_NULL",
+                Status.BAD_REQUEST
+            );
         }
 
         try {
@@ -63,7 +68,7 @@ public class AddressLineFlux14v2Resource implements AddressLineApi {
                 e.getMessage(),
                 e
             );
-            throw new AnnuaireException("Erreur inattendue lors du traitement de la ligne d'adressage", "AddressLine", "PROCESSING_ERROR", Status.INTERNAL_SERVER_ERROR);
+            throw e;
         }
     }
 }

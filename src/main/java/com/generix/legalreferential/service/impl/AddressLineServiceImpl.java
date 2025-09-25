@@ -7,6 +7,7 @@ import com.generix.legalreferential.domain.AddressLine;
 import com.generix.legalreferential.domain.enumeration.MotifEtendu;
 import com.generix.legalreferential.domain.validation.SirenNumberConstraint;
 import com.generix.legalreferential.repository.AddressLineRepository;
+import com.generix.legalreferential.service.cache.SimpleLookupCache;
 import com.generix.legalreferential.service.common.UtilsService;
 import com.generix.legalreferential.service.dto.*;
 import com.generix.legalreferential.service.dto.custom.annuaire.common.AnnuaireDTO;
@@ -19,7 +20,6 @@ import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.feignclient.PPFInterfaceLigneAnnuaire;
 import com.generix.legalreferential.service.mapper.AddressLineMapper;
 import com.generix.legalreferential.service.mapper.annuaire.AnnuaireAddressLineMapper;
-import com.generix.legalreferential.service.cache.SimpleLookupCache;
 import com.generix.legalreferential.service.version.*;
 import feign.FeignException;
 import jakarta.annotation.*;
@@ -357,18 +357,18 @@ public class AddressLineServiceImpl implements AddressLineService {
         }
 
         // Requête directe sans cache pour performance maximale
-        SirenDTO siren = sirenService
-            .findLatestActiveSiren(sirenValue)
-            .orElseThrow(() -> new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.BAD_REQUEST));
+        Optional<SirenDTO> sirenOpt = flux14Request ? sirenService.findBySiren(sirenValue) : sirenService.findLatestActiveSiren(sirenValue);
 
-        platformService
-            .findByMatricule(matriculePlateforme)
-            .orElseThrow(() -> createPlatformNotFoundException(matriculePlateforme));
+        SirenDTO siren = sirenOpt.orElseThrow(() ->
+            new AnnuaireException("Siren avec l'id '" + sirenValue + "' non trouvé.", "siren", "SIREN_NOT_FOUND", Status.NOT_FOUND)
+        );
+        platformService.findByMatricule(matriculePlateforme).orElseThrow(() -> createPlatformNotFoundException(matriculePlateforme));
 
         if (siretValue != null && !siretValue.isEmpty()) {
-            SiretDTO siretDTO = siretService
-                .findLatestActiveSiret(siretValue)
-                .orElseThrow(() -> createSiretNotFoundException(siretValue));
+            // Direct query without cache for flux14Request, otherwise latest active
+            SiretDTO siretDTO = flux14Request
+                ? siretService.findBySiret(siretValue).orElseThrow(() -> createSiretNotFoundException(siretValue))
+                : siretService.findLatestActiveSiret(siretValue).orElseThrow(() -> createSiretNotFoundException(siretValue));
 
             if (!siren.getInstanceID().equals(siretDTO.getFkSiretSiren().getInstanceID())) {
                 throw new AnnuaireException(
@@ -380,11 +380,18 @@ public class AddressLineServiceImpl implements AddressLineService {
             }
 
             if (routingCodeValue != null && !routingCodeValue.isEmpty()) {
-                Long fkRoutingCodeSiret = routingCodeService
-                    .findByRoutingCodeIDAndSiret(routingCodeValue, siretValue)
-                    .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
-                    .getFkRoutingCodeSiret()
-                    .getInstanceID();
+                // Direct query without cache for flux14Request, otherwise latest active
+                Long fkRoutingCodeSiret = flux14Request
+                    ? routingCodeService
+                        .findByRoutingCodeAndSiret(routingCodeValue, siretValue)
+                        .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
+                        .getFkRoutingCodeSiret()
+                        .getInstanceID()
+                    : routingCodeService
+                        .findLatestActiveRoutingCodeAndSiret(routingCodeValue, siretValue)
+                        .orElseThrow(() -> createRoutingCodeNotFoundException(routingCodeValue, siretValue))
+                        .getFkRoutingCodeSiret()
+                        .getInstanceID();
 
                 if (!siretDTO.getInstanceID().equals(fkRoutingCodeSiret)) {
                     throw new AnnuaireException(
@@ -738,10 +745,13 @@ public class AddressLineServiceImpl implements AddressLineService {
     /**
      * Handle Address Line deletion by idInstance AND identifiantAdressage (both deletions are always attempted)
      */
-    private void handleAddressLineDeletion(RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO, AddressLineDTO existingAddressLineDTO) {
-        final boolean[] deletedByExisting = {false};
-        final boolean[] deletedById = {false};
-        final boolean[] deletedByIdentifiant = {false};
+    private void handleAddressLineDeletion(
+        RequestFlux14AdresseLigneDTO requestFlux14AdresseLigneDTO,
+        AddressLineDTO existingAddressLineDTO
+    ) {
+        final boolean[] deletedByExisting = { false };
+        final boolean[] deletedById = { false };
+        final boolean[] deletedByIdentifiant = { false };
 
         // Always try deletion by existing found entity first
         if (existingAddressLineDTO != null) {
@@ -753,42 +763,51 @@ public class AddressLineServiceImpl implements AddressLineService {
         // Always try deletion by idInstance (independent of existing entity result)
         if (requestFlux14AdresseLigneDTO.getIdInstance() != null) {
             this.addressLineRepository.findById(requestFlux14AdresseLigneDTO.getIdInstance()).ifPresentOrElse(
-                existing -> {
-                    delete(existing.getInstanceID());
-                    log.debug("Deleted Address Line with instance ID: {}", requestFlux14AdresseLigneDTO.getIdInstance());
-                    deletedById[0] = true;
-                },
-                () -> log.debug("Address Line with ID {} not found", requestFlux14AdresseLigneDTO.getIdInstance())
-            );
+                    existing -> {
+                        delete(existing.getInstanceID());
+                        log.debug("Deleted Address Line with instance ID: {}", requestFlux14AdresseLigneDTO.getIdInstance());
+                        deletedById[0] = true;
+                    },
+                    () -> log.debug("Address Line with ID {} not found", requestFlux14AdresseLigneDTO.getIdInstance())
+                );
         }
 
         // Always try deletion by identifiantAdressage (independent of previous results)
-        if (requestFlux14AdresseLigneDTO.getInformationsAdressage() != null &&
-            requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage() != null) {
-
+        if (
+            requestFlux14AdresseLigneDTO.getInformationsAdressage() != null &&
+            requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage() != null
+        ) {
             String identifiantAdressage = requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage();
             LocalDate dateDebutEffet = LocalDate.parse(requestFlux14AdresseLigneDTO.getPeriodeEffet().getDateDebutEffet(), formatter);
 
             this.addressLineRepository.findByAddressLineIDAndEffectBeginDate(identifiantAdressage, dateDebutEffet).ifPresentOrElse(
-                existing -> {
-                    delete(existing.getInstanceID());
-                    log.debug("Deleted Address Line with identifiant adressage: {}", identifiantAdressage);
-                    deletedByIdentifiant[0] = true;
-                },
-                () -> log.debug("Address Line with identifiant adressage {} not found", identifiantAdressage)
-            );
+                    existing -> {
+                        delete(existing.getInstanceID());
+                        log.debug("Deleted Address Line with identifiant adressage: {}", identifiantAdressage);
+                        deletedByIdentifiant[0] = true;
+                    },
+                    () -> log.debug("Address Line with identifiant adressage {} not found", identifiantAdressage)
+                );
         }
 
         if (!deletedByExisting[0] && !deletedById[0] && !deletedByIdentifiant[0]) {
-            log.warn("No Address Line found to delete with ID: {} and identifiant adressage: {}",
+            log.warn(
+                "No Address Line found to delete with ID: {} and identifiant adressage: {}",
                 requestFlux14AdresseLigneDTO.getIdInstance(),
-                requestFlux14AdresseLigneDTO.getInformationsAdressage() != null ?
-                    requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage() : null);
+                requestFlux14AdresseLigneDTO.getInformationsAdressage() != null
+                    ? requestFlux14AdresseLigneDTO.getInformationsAdressage().getIdentifiantAdressage()
+                    : null
+            );
         } else {
-            log.info("Address Line deletion completed - By existing: {}, By ID: {}, By identifiant: {}",
-                deletedByExisting[0], deletedById[0], deletedByIdentifiant[0]);
+            log.info(
+                "Address Line deletion completed - By existing: {}, By ID: {}, By identifiant: {}",
+                deletedByExisting[0],
+                deletedById[0],
+                deletedByIdentifiant[0]
+            );
         }
     }
+
     // Méthodes utilitaires pour les exceptions (conformité modernizer)
     private AnnuaireException createAddressLineNotFoundException(Long idInstance) {
         return new AnnuaireException(
@@ -804,17 +823,12 @@ public class AddressLineServiceImpl implements AddressLineService {
             "Plateforme avec le matricule '" + matricule + "' non trouvée.",
             "platform",
             "PLATFORM_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
+            Status.NOT_FOUND
         );
     }
 
     private AnnuaireException createSiretNotFoundException(String siret) {
-        return new AnnuaireException(
-            "Siret avec l'id '" + siret + "' non trouvé.",
-            "siret",
-            "SIRET_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
-        );
+        return new AnnuaireException("Siret avec l'id '" + siret + "' non trouvé.", "siret", "SIRET_NOT_FOUND", Status.NOT_FOUND);
     }
 
     private AnnuaireException createRoutingCodeNotFoundException(String routingCode, String siret) {
@@ -822,7 +836,7 @@ public class AddressLineServiceImpl implements AddressLineService {
             "Code de routage avec l'id '" + routingCode + "' et le siret '" + siret + "' non trouvé.",
             "routingCode",
             "ROUTING_CODE_NOT_FOUND",
-            Status.UNPROCESSABLE_ENTITY
+            Status.NOT_FOUND
         );
     }
 
@@ -834,5 +848,4 @@ public class AddressLineServiceImpl implements AddressLineService {
             Status.NOT_FOUND
         );
     }
-
 }

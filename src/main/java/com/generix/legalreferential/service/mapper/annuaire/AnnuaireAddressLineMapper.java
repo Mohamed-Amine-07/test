@@ -6,6 +6,7 @@ import static com.generix.legalreferential.shared.Constants.SIRET;
 import com.generix.legalreferential.domain.*;
 import com.generix.legalreferential.domain.enumeration.Nature;
 import com.generix.legalreferential.security.SecurityUtils;
+import com.generix.legalreferential.service.cache.CachedLookupService;
 import com.generix.legalreferential.service.dto.AddressLineDTO;
 import com.generix.legalreferential.service.dto.custom.annuaire.v1.*;
 import com.generix.legalreferential.service.dto.custom.enumeration.*;
@@ -13,7 +14,6 @@ import com.generix.legalreferential.service.dto.custom.flux14.v1.*;
 import com.generix.legalreferential.service.dto.custom.request.v1.AnnuaireAdressLineRequestBody;
 import com.generix.legalreferential.service.dto.custom.response.*;
 import com.generix.legalreferential.service.version.*;
-import com.generix.legalreferential.service.cache.CachedLookupService;
 import java.lang.reflect.Field;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -221,7 +221,7 @@ public class AnnuaireAddressLineMapper {
         if (informationAnnuaire.getIdentifiantRoutage() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
+                    .findLatestActiveRoutingCodeAndSiret(informationAnnuaire.getIdentifiantRoutage(), informationAnnuaire.getSiret())
                     .orElse(null)
             );
         } else if (informationAnnuaire.getSiret() != null) {
@@ -270,7 +270,7 @@ public class AnnuaireAddressLineMapper {
         if (informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire() != null) {
             addressLineDTO.setFkAddressLineRoutingCode(
                 routingCodeService
-                    .findByRoutingCodeIDAndSiret(
+                    .findByRoutingCodeAndSiret(
                         informationAdressageFlux14DTO.getIdentifiantRoutageDestinataire(),
                         informationAdressageFlux14DTO.getSiretDestinataire()
                     )
@@ -278,11 +278,11 @@ public class AnnuaireAddressLineMapper {
             );
         } else if (informationAdressageFlux14DTO.getSiretDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiret(
-                siretService.findLatestActiveSiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
+                siretService.findBySiret(informationAdressageFlux14DTO.getSiretDestinataire()).orElse(null)
             );
         } else if (informationAdressageFlux14DTO.getSirenDestinataire() != null) {
             addressLineDTO.setFkAddressLineSiren(
-                sirenService.findLatestActiveSiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
+                sirenService.findBySiren(informationAdressageFlux14DTO.getSirenDestinataire()).orElse(null)
             );
         }
         addressLineDTO.setLastModificationDate(Instant.now());

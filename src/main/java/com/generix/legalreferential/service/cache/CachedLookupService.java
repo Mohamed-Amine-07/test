@@ -1,17 +1,16 @@
 package com.generix.legalreferential.service.cache;
 
+import com.generix.legalreferential.service.dto.PlatformDTO;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import com.generix.legalreferential.service.dto.SiretDTO;
-import com.generix.legalreferential.service.dto.PlatformDTO;
+import com.generix.legalreferential.service.version.PlatformService;
 import com.generix.legalreferential.service.version.RoutingCodeService;
 import com.generix.legalreferential.service.version.SiretService;
-import com.generix.legalreferential.service.version.PlatformService;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 /**
  * Service for cached lookups to improve performance
@@ -25,11 +24,7 @@ public class CachedLookupService {
     private final SiretService siretService;
     private final PlatformService platformService;
 
-    public CachedLookupService(
-        RoutingCodeService routingCodeService,
-        SiretService siretService,
-        PlatformService platformService
-    ) {
+    public CachedLookupService(RoutingCodeService routingCodeService, SiretService siretService, PlatformService platformService) {
         this.routingCodeService = routingCodeService;
         this.siretService = siretService;
         this.platformService = platformService;
@@ -38,7 +33,7 @@ public class CachedLookupService {
     @Cacheable(value = "routingCodeLookup", key = "#routingCodeID + '_' + #siret")
     public Optional<RoutingCodeDTO> findRoutingCodeByIdAndSiret(String routingCodeID, String siret) {
         log.debug("Cache miss for routing code lookup: {} - {}", routingCodeID, siret);
-        return routingCodeService.findByRoutingCodeIDAndSiret(routingCodeID, siret);
+        return routingCodeService.findLatestActiveRoutingCodeAndSiret(routingCodeID, siret);
     }
 
     @Cacheable(value = "siretLookup", key = "#siret")
