@@ -80,7 +80,7 @@ public interface SiretApi {
                 in = ParameterIn.PATH,
                 description = "Correspond au numéro SIRET d’un établissement.",
                 required = true,
-              schema = @Schema(type = "string", maxLength = 14, pattern = "^\\d{14}$",  example = "70204275500240")
+                schema = @Schema(type = "string", maxLength = 14, pattern = "^\\d{14}$", example = "70204275500240")
             ),
             @Parameter(
                 name = "dateObservation",
@@ -119,28 +119,29 @@ public interface SiretApi {
                 responseCode = "200",
                 description = "Retourne un établissement.",
                 headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string") ),
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
                 content = @Content(
                     mediaType = "application/json",
-                  schema = @Schema(implementation = EtablissementPayloadHistoUle.class),
-                  examples = @ExampleObject(
-                      value = "{\n"
-                          + "  \"siren\": \"702042755\",\n"
-                          + "  \"raisonSociale\": \"Boulangerie Pascale\",\n"
-                          + "  \"typeEntite\": \"Publique\",\n"
-                          + "  \"etatAdministratif\": \"A\",\n"
-                          + "  \"diffusible\": \"O\",\n"
-                          + "  \"historisation\": {\n"
-                          + "    \"dateDefinition\": \"2025-08-21T10:20:36.763Z\",\n"
-                          + "    \"dateDebutEffet\": \"2023-01-01\",\n"
-                          + "    \"creePar\": \"duponta\",\n"
-                          + "    \"masque\": true,\n"
-                          + "    \"idInstance\": 120\n"
-                          + "  }\n"
-                          + "}"
-                  )
+                    schema = @Schema(implementation = EtablissementPayloadHistoUle.class),
+                    examples = @ExampleObject(
+                        value = "{\n" +
+                        "  \"siren\": \"702042755\",\n" +
+                        "  \"raisonSociale\": \"Boulangerie Pascale\",\n" +
+                        "  \"typeEntite\": \"Publique\",\n" +
+                        "  \"etatAdministratif\": \"A\",\n" +
+                        "  \"diffusible\": \"O\",\n" +
+                        "  \"historisation\": {\n" +
+                        "    \"dateDefinition\": \"2025-08-21T10:20:36.763Z\",\n" +
+                        "    \"dateDebutEffet\": \"2023-01-01\",\n" +
+                        "    \"creePar\": \"duponta\",\n" +
+                        "    \"masque\": true,\n" +
+                        "    \"idInstance\": 120\n" +
+                        "  }\n" +
+                        "}"
+                    )
                 )
             ),
             @ApiResponse(
@@ -269,17 +270,17 @@ public interface SiretApi {
     @Operation(
         operationId = "siretIdInstanceidInstanceGet",
         summary = "Consulter un siret (établissement) par id-instance",
-      description = "Retourne le détail d’une entreprise selon un id-instance.",
+        description = "Retourne le détail d’une entreprise selon un id-instance.",
         tags = { "Siret" },
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(type = "string", defaultValue = "fr", allowableValues = {"fr", "en"})
-          )
-      },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
         responses = {
             @ApiResponse(
                 responseCode = "200",
@@ -454,21 +455,17 @@ public interface SiretApi {
     @Operation(
         operationId = "siretRecherchePost",
         summary = "Rechercher un siret (établissement)",
-      description = "Recherche multi-critères d’établissements.",
+        description = "Recherche multi-critères d’établissements.",
         tags = { "Siret" },
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = { "fr", "en" }
-              )
-          )
-      },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+        },
         responses = {
             @ApiResponse(
                 responseCode = "200",

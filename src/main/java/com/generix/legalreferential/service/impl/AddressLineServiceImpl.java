@@ -708,16 +708,6 @@ public class AddressLineServiceImpl implements AddressLineService {
             .map(this.addressLineMapper::toDto);
     }
 
-    @Override
-    public List<String> getUserRoles() {
-        return SecurityContextHolder.getContext()
-            .getAuthentication()
-            .getAuthorities()
-            .stream()
-            .map(GrantedAuthority::getAuthority)
-            .collect(Collectors.toList());
-    }
-
     public AnnuaireException extractDetailsFromFeignException(FeignException e) {
         try {
             String responseBody = e.contentUTF8();

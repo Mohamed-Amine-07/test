@@ -76,7 +76,7 @@ public class ExtentionFlux13Ressource {
         requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AnnuaireActualisationRequestDTO.class), examples = @ExampleObject(value = ANNUAIRE_ACTUALISATION_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER', 'LEGALREF_BUSINESS')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> actualisationAnnuaireRest(
         @RequestHeader(name = "Siren-Demandeur", value = "Siren-Demandeur") @Valid @SirenNumberConstraint String sirenDemandeur,
         @RequestHeader(
@@ -135,7 +135,7 @@ public class ExtentionFlux13Ressource {
         requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = UpdateStatusRequestDTO.class), examples = @ExampleObject(value = ANNUAIRE_ACTUALISATION_UPDATE_STATUS_REQUEST_DTO_EXAMPLE)))
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_SYNCHRONIZER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireActualisationResponseDTO> updateStatusRest(
         @PathVariable(name = "id-requete", value = "id-requete") @Valid UUID trackingRequestId,
         @RequestHeader(
@@ -191,7 +191,7 @@ public class ExtentionFlux13Ressource {
         }
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<List<DemandeResponseDTO>> getBySirenAndDatesRangeRest(
         @RequestParam(name = "siren", value = "siren") @Valid @SirenNumberConstraint String siren,
         @RequestParam(name = "date-debut", value = "date-debut", required = false) @Valid @DateFormatConstraint String dateDebut,
@@ -240,7 +240,7 @@ public class ExtentionFlux13Ressource {
         }
     )
     //@formatter:on
-    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_CUSTOMER')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<DemandeResponseDTO> getBySirenAndDatesRangeRest(
         @PathVariable(name = "id-requete", value = "id-requete") @Valid UUID ediRequestId,
         @RequestHeader(

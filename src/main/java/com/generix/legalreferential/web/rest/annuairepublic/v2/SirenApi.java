@@ -62,18 +62,15 @@ public interface SirenApi {
     @Operation(
         operationId = "sirenRecherchePost",
         summary = "Rechercher un siren (unité légale)",
-      description = "Recherche multi-critères d’entreprises.",
-      tags = { "Siren" },
-      extensions = @Extension(
-          name = "x-order",
-          properties = @ExtensionProperty(name = "position", value = "1")
-      ),
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+        description = "Recherche multi-critères d’entreprises.",
+        tags = { "Siren" },
+        extensions = @Extension(name = "x-order", properties = @ExtensionProperty(name = "position", value = "1")),
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
                 schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
             ),
         },
@@ -82,11 +79,11 @@ public interface SirenApi {
                 responseCode = "200",
                 description = "Retourne une entreprise ou plusieurs.",
                 headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenRecherchePost200Response.class))
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = SirenRecherchePost200Response.class))
             ),
             @ApiResponse(
                 responseCode = "204",
@@ -178,8 +175,8 @@ public interface SirenApi {
     ) {
         getRequest()
             .ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
                         String exampleString =
                             "{ \"nombre_total_resultats\" : 1500, \"resultats\" : [ { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }, { \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" } ], \"recherche\" : { \"champs\" : [ \"siren\", \"raisonSociale\", \"typeEntite\", \"etatAdministratif\", \"creePar\", \"masque\", \"idInstance\" ], \"ignorer\" : 20, \"filtres\" : { \"typeEntite\" : { \"op\" : \"strict\", \"valeur\" : \"Publique\" }, \"siren\" : { \"op\" : \"contient\", \"valeur\" : \"702042755\" }, \"historisation\" : { \"modeAudit\" : { \"op\" : \"strict\", \"valeur\" : true }, \"dateObservation\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"dateFinRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-02-01T00:00:00.000+00:00\" }, \"dateDebutRecherche\" : { \"op\" : \"strict\", \"valeur\" : \"2024-01-01T00:00:00.000+00:00\" }, \"creePar\" : { \"op\" : \"contient\", \"valeur\" : \"duponta\" } }, \"raisonSociale\" : { \"op\" : \"contient\", \"valeur\" : \"Boulangerie Pascale\" }, \"etatAdministratif\" : { \"op\" : \"strict\", \"valeur\" : \"A\" } }, \"limite\" : 50, \"tris\" : [ { \"champ\" : \"siren\", \"ordre\" : \"ascendant\" }, { \"champ\" : \"etatAdministratif\", \"ordre\" : \"descendant\" } ] } }";
                         ApiUtil.setExampleResponse(request, "application/json", exampleString);
@@ -219,66 +216,54 @@ public interface SirenApi {
     @Operation(
         operationId = "sirenCodeInseesirenGet",
         summary = "Consulter un siren (unité légale) par SIREN",
-      description = "Retourne le détail d’une entreprise (unité légale) identifiée par le SIREN passé en paramètre.",
-      tags = { "Siren" },
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(
-                  type = "string",
-                  defaultValue = "fr",
-                  allowableValues = { "fr", "en" }
-              )
-          ),
-          @Parameter(
-              name = "siren",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond au numéro SIREN d’une unité légale.",
-              schema = @Schema(
-                  type = "string",
-                  minLength = 9,
-                  maxLength = 9,
-                  pattern = "^\\d{9}$",
-                  example = "702042755"
-              )
-          ),
-          @Parameter(
-              name = "dateObservation",
-              in = ParameterIn.QUERY,
-              required = false,
-              description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante.\n\nExample : 2024-01-01",
-              schema = @Schema(type = "string", format = "date", example = "2024-01-01")
-          ),
-          @Parameter(
-              name = "champs",
-              in = ParameterIn.QUERY,
-              required = false,
-              description = """
-                  Champs de la ressource Siren.
+        description = "Retourne le détail d’une entreprise (unité légale) identifiée par le SIREN passé en paramètre.",
+        tags = { "Siren" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "siren",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond au numéro SIREN d’une unité légale.",
+                schema = @Schema(type = "string", minLength = 9, maxLength = 9, pattern = "^\\d{9}$", example = "702042755")
+            ),
+            @Parameter(
+                name = "dateObservation",
+                in = ParameterIn.QUERY,
+                required = false,
+                description = "Lorsque la date d'observation est indiquée, ce sont les informations en vigueur à cette date qui sont retournées. Lorsque qu'elle ne l'est pas, ce sont les informations en vigueur à la date courante.\n\nExample : 2024-01-01",
+                schema = @Schema(type = "string", format = "date", example = "2024-01-01")
+            ),
+            @Parameter(
+                name = "champs",
+                in = ParameterIn.QUERY,
+                required = false,
+                description = """
+                Champs de la ressource Siren.
 
-                  Available values : siren, raisonSociale, typeEntite, diffusible,
-                  etatAdministratif, dateDefinition, dateDebutEffet, masque, idInstance, creePar
+                Available values : siren, raisonSociale, typeEntite, diffusible,
+                etatAdministratif, dateDefinition, dateDebutEffet, masque, idInstance, creePar
 
-                  Example : List [ "siren", "raisonSociale", "typeEntite", "etatAdministratif", "idInstance" ]
-                  """,
-              array = @ArraySchema(
-                  schema = @Schema(implementation = ChampSiren.class)
-              )
-          )
+                Example : List [ "siren", "raisonSociale", "typeEntite", "etatAdministratif", "idInstance" ]
+                """,
+                array = @ArraySchema(schema = @Schema(implementation = ChampSiren.class))
+            ),
         },
         responses = {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne une entreprise.",
-              headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
+                headers = @Header(
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
                 content = @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = UniteLegalePayloadHisto.class),
@@ -378,8 +363,8 @@ public interface SirenApi {
     ) {
         getRequest()
             .ifPresent(request -> {
-      for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
-        if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
+                for (MediaType mediaType : MediaType.parseMediaTypes(request.getHeader("Accept"))) {
+                    if (mediaType.isCompatibleWith(MediaType.valueOf("application/json"))) {
                         String exampleString =
                             "{ \"typeEntite\" : \"Publique\", \"siren\" : \"702042755\", \"historisation\" : { \"idInstance\" : 120, \"dateDebutEffet\" : \"2023-01-01T00:00:00.000+00:00\", \"dateDefinition\" : \"2000-01-23T04:56:07.000+00:00\", \"creePar\" : \"duponta\", \"masque\" : true }, \"raisonSociale\" : \"Boulangerie Pascale\", \"diffusible\" : \"O\", \"etatAdministratif\" : \"A\" }";
                         ApiUtil.setExampleResponse(request, "application/json", exampleString);
@@ -418,28 +403,28 @@ public interface SirenApi {
     @Operation(
         operationId = "sirenIdInstanceidInstanceGet",
         summary = "Consulter un siren (unité légale) par id-instance",
-      description = "Retourne le détail d’une entreprise (unité légale) identifiée par l'id-instance passé en paramètre.",
-      tags = { "Siren" },
-      parameters = {
-          @Parameter(
-              name = "Accept-Language",
-              in = ParameterIn.HEADER,
-              required = false,
-              description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
-              schema = @Schema(type = "string", defaultValue = "fr", allowableValues = {"fr", "en"})
-          ),
-          @Parameter(
-              name = "id-instance",
-              in = ParameterIn.PATH,
-              required = true,
-              description = "Correspond à l'id instance d’une unité légale.",
-              schema = @Schema(type = "string", example = "13123155")
-          ),
-          @Parameter(
-              name = "champs",
-              in = ParameterIn.QUERY,
-              required = false,
-              description = """
+        description = "Retourne le détail d’une entreprise (unité légale) identifiée par l'id-instance passé en paramètre.",
+        tags = { "Siren" },
+        parameters = {
+            @Parameter(
+                name = "Accept-Language",
+                in = ParameterIn.HEADER,
+                required = false,
+                description = "Indique la langue dans laquelle la ressource est demandée.\n\nAvailable values : fr, en\n\nDefault value : fr",
+                schema = @Schema(type = "string", defaultValue = "fr", allowableValues = { "fr", "en" })
+            ),
+            @Parameter(
+                name = "id-instance",
+                in = ParameterIn.PATH,
+                required = true,
+                description = "Correspond à l'id instance d’une unité légale.",
+                schema = @Schema(type = "string", example = "13123155")
+            ),
+            @Parameter(
+                name = "champs",
+                in = ParameterIn.QUERY,
+                required = false,
+                description = """
                 Champs de la ressource Siren.
 
                 Available values : siren, raisonSociale, typeEntite, diffusible,
@@ -447,20 +432,19 @@ public interface SirenApi {
 
                 Example : List [ "siren", "raisonSociale", "typeEntite", "etatAdministratif", "idInstance" ]
                 """,
-              array = @ArraySchema(schema = @Schema(implementation = ChampSiren.class))
-          )
+                array = @ArraySchema(schema = @Schema(implementation = ChampSiren.class))
+            ),
         },
         responses = {
             @ApiResponse(
                 responseCode = "200",
                 description = "Retourne une entreprise.",
                 headers = @Header(
-                  name = "Content-Language",
-                  description = "Indique la langue dans laquelle la ressource est renvoyée.",
-                  schema = @Schema(type = "string")
-              ),
-              content = @Content(
-                  mediaType = "application/json",schema = @Schema(implementation = UniteLegalePayloadHisto.class))
+                    name = "Content-Language",
+                    description = "Indique la langue dans laquelle la ressource est renvoyée.",
+                    schema = @Schema(type = "string")
+                ),
+                content = @Content(mediaType = "application/json", schema = @Schema(implementation = UniteLegalePayloadHisto.class))
             ),
             @ApiResponse(
                 responseCode = "400",

@@ -35,7 +35,7 @@ springdoc:
     show-extensions: true
     show-common-extensions: true
     try-it-out-enabled: true
-    doc-expansion: list   # none | list | full
+    doc-expansion: list # none | list | full
     deep-linking: true
 ---
 feign:
