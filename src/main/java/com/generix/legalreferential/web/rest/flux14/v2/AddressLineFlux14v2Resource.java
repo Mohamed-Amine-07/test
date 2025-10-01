@@ -68,7 +68,12 @@ public class AddressLineFlux14v2Resource implements AddressLineApi {
                 e.getMessage(),
                 e
             );
-            throw e;
+            throw new AnnuaireException(
+                "Erreur inattendue lors du traitement de la ligne d'adressage",
+                "AddressLine",
+                "UNEXPECTED_ERROR",
+                Status.INTERNAL_SERVER_ERROR
+            );
         }
     }
 }

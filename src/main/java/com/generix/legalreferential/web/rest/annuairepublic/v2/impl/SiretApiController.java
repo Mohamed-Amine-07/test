@@ -140,6 +140,7 @@ public class SiretApiController implements SiretApi {
      * (status code 503) or Une erreur est survenue - Voir le code de statut et la réponse json pour
      * plus d’information. (status code 200)
      */
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<SiretRecherchePost200Response> siretRecherchePost(String acceptLanguage, SearchSiret searchSiret) {
         log.debug("REST request to search SIRET with acceptLanguage {}: search criteria {}", acceptLanguage, searchSiret);

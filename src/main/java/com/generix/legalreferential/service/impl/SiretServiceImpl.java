@@ -285,7 +285,8 @@ public class SiretServiceImpl implements SiretService {
     @Override
     public Optional<SiretDTO> findBySiret(String siret) {
         this.log.debug("Request to get Siret : {}", siret);
-        return this.siretRepository.findBySiret(siret).map(this.siretMapper::toDto);
+        List<Siret> latestSiret = this.siretRepository.findLatestActiveSiret(siret);
+        return latestSiret.isEmpty() ? Optional.empty() : Optional.of(this.siretMapper.toDto(latestSiret.get(0)));
     }
 
     private void updateRelatedAddressLinesAndRoutingCode(Long idInstance, SiretDTO siretDTO) {
