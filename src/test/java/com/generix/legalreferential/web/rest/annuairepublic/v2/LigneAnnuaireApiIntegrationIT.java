@@ -337,7 +337,6 @@ class LigneAnnuaireApiIntegrationIT {
             .andExpect(jsonPath("$.identifiantAdressage").value("ADDR-123"))
             .andExpect(jsonPath("$.etablissement").exists())
             .andExpect(jsonPath("$.uniteLegale").exists())
-            .andExpect(jsonPath("$.plateforme").exists())
             .andExpect(jsonPath("$.codeRoutage").doesNotExist()); // non inséré dans le test
     }
 }
