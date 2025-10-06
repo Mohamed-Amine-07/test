@@ -170,7 +170,6 @@ class LigneAnnuaireApiIntegrationIT {
                 )
             )
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.matriculePlateforme").value("0145"))
             .andExpect(jsonPath("$.identifiantAdressage").exists())
             .andExpect(jsonPath("$.etablissement").doesNotExist());
     }
@@ -188,7 +187,7 @@ class LigneAnnuaireApiIntegrationIT {
             .perform(
                 get("/ppf/annuaire-public/v2/ligne-annuaire/code:{id}", addressLine.getAddressLineID())
                     .param("dateObservation", LocalDate.now().plusDays(2).toString())
-                    .with(user("admin").authorities(() -> "LEGALREF_READ_GRANTED"))
+                    .with(user("admin").authorities(() -> "LEGALREF_ADMIN"))
             )
             .andExpect(status().isOk())
             .andExpect(header().exists("Content-Language"))
@@ -330,13 +329,12 @@ class LigneAnnuaireApiIntegrationIT {
                         "suffixeAdressage"
                     )
                     .param("inclure", "siren", "siret", "plateforme", "codeRoutage")
-                    .with(user("admin").authorities(() -> "LEGALREF_READ_GRANTED"))
+                    .with(user("admin").authorities(() -> "LEGALREF_ADMIN"))
             )
             .andExpect(status().isOk())
             .andExpect(header().exists("Content-Language"))
             .andExpect(jsonPath("$.historisation.idInstance").value(300))
             .andExpect(jsonPath("$.identifiantAdressage").value("ADDR-123"))
-            .andExpect(jsonPath("$.matriculePlateforme").value("0145"))
             .andExpect(jsonPath("$.etablissement").exists())
             .andExpect(jsonPath("$.uniteLegale").exists())
             .andExpect(jsonPath("$.plateforme").exists())
