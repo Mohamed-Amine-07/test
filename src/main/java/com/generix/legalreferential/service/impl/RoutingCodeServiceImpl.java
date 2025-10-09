@@ -207,8 +207,10 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
                 }
                 annuaireCodeRoutageResponse = ppfResponse.getBody();
             } else {
+                // Generate a random positive instance ID
+                long randomInstanceID = ThreadLocalRandom.current().nextLong(1_000_0L, 10_000_000_000L);
                 annuaireCodeRoutageResponse = new AnnuaireCodeRoutageResponse(
-                    routingCodeRepository.findMaxInstanceID() + 1,
+                    randomInstanceID,
                     annuaireCodeRoutageRequest.getSiret(),
                     annuaireCodeRoutageRequest.getIdentifiantRoutage()
                 );

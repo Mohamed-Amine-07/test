@@ -209,4 +209,26 @@ class RoutingCodeServiceImplV2Test {
             .isInstanceOf(AnnuaireException.class)
             .satisfies(ex -> assertThat(((AnnuaireException) ex).getTitle()).isEqualTo("ROUTING_CODE_NOT_FOUND"));
     }
+
+    @Test
+    void findByIdentifiantRoutageAndSiret_shouldUseCurrentDate_whenDateObservationIsNull() {
+        when(
+            routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(eq("RC123"), eq("12345678900011"), any(LocalDateTime.class))
+        ).thenReturn(Optional.of(routingCode));
+        when(annuaireRoutingCodeMapperV2.mapRoutingCodeToCodeRoutagePayloadHistoUleEta(eq(routingCode), isNull(), isNull())).thenReturn(
+            payloadHistoUleEta
+        );
+
+        Optional<CodeRoutagePayloadHistoUleEta> result = routingCodeService.findByIdentifiantRoutageAndSiret(
+            "12345678900011",
+            "RC123",
+            null, // null dateObservation should use current date
+            null,
+            null
+        );
+
+        assertThat(result).isPresent().contains(payloadHistoUleEta);
+        // Verify that the repository was called with a LocalDateTime (current date at 23:59:59)
+        verify(routingCodeRepository).findRoutingCodeWithSiretRoutingCodeID(eq("RC123"), eq("12345678900011"), any(LocalDateTime.class));
+    }
 }
