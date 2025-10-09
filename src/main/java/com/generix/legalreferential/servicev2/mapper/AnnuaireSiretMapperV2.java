@@ -24,7 +24,7 @@ public class AnnuaireSiretMapperV2 {
         }
 
         if (siretEntity.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifEtablissement.fromValue(siretEntity.getStatus().name()));
+            dto.setEtatAdministratif(mapStatusToEtatAdministratifEtablissement(siretEntity.getStatus().name()));
         }
 
         if (siretEntity.getDiffusible() != null) {
@@ -72,7 +72,7 @@ public class AnnuaireSiretMapperV2 {
         }
 
         if (siret.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifEtablissement.fromValue(siret.getStatus().name()));
+            dto.setEtatAdministratif(mapStatusToEtatAdministratifEtablissement(siret.getStatus().name()));
         }
 
         AdresseRead adresse = new AdresseRead()
@@ -214,7 +214,7 @@ public class AnnuaireSiretMapperV2 {
         }
 
         if (siret.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifEtablissement.fromValue(siret.getStatus().name()));
+            dto.setEtatAdministratif(mapStatusToEtatAdministratifEtablissement(siret.getStatus().name()));
         }
 
         AdresseRead adresse = new AdresseRead()
@@ -393,16 +393,7 @@ public class AnnuaireSiretMapperV2 {
         etablissement.setDiffusible(fkRoutingCodeSiret.getDiffusible());
 
         if (fkRoutingCodeSiret.getStatus() != null) {
-            switch (fkRoutingCodeSiret.getStatus()) {
-                case A:
-                    etablissement.setEtatAdministratif(EtatAdministratifEtablissement.A);
-                    break;
-                case F:
-                    etablissement.setEtatAdministratif(EtatAdministratifEtablissement.F);
-                    break;
-                default:
-                    break;
-            }
+            etablissement.setEtatAdministratif(mapStatusToEtatAdministratifEtablissement(fkRoutingCodeSiret.getStatus().name()));
         }
 
         AdresseRead adresse = new AdresseRead();
@@ -444,5 +435,23 @@ public class AnnuaireSiretMapperV2 {
         etablissement.setDonneesB2gComplementaires(b2g);
 
         return etablissement;
+    }
+
+    /**
+     * Maps a status string to EtatAdministratifEtablissement enum.
+     * Maps "I" (Inactif) to "F" (Fermé) for consistency.
+     *
+     * @param statusValue the status value to map
+     * @return the corresponding EtatAdministratifEtablissement enum value, or null if statusValue is null
+     */
+    private static EtatAdministratifEtablissement mapStatusToEtatAdministratifEtablissement(String statusValue) {
+        if (statusValue == null) {
+            return null;
+        }
+        // Map I (Inactif) to F (Fermé) for EtatAdministratifEtablissement
+        if ("I".equals(statusValue)) {
+            statusValue = "F";
+        }
+        return EtatAdministratifEtablissement.fromValue(statusValue);
     }
 }
