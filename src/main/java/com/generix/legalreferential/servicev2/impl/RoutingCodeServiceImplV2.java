@@ -273,7 +273,11 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
         List<ChampCodeRoutage> champs,
         List<String> inclure
     ) {
-        LocalDate localDate = dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        // Use current date if dateObservation is null
+        LocalDate localDate = dateObservation != null
+            ? dateObservation.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+            : LocalDate.now();
+
         return Optional.ofNullable(
             this.routingCodeRepository.findRoutingCodeWithSiretRoutingCodeID(identifiantRoutage, siret, localDate.atTime(23, 59, 59))
                 .map(routingCode ->
@@ -286,7 +290,7 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
                         "' et l'identifiantRoutage '" +
                         identifiantRoutage +
                         "' non trouvé pour la date d'observation '" +
-                        dateObservation +
+                        (dateObservation != null ? dateObservation : "date courante") +
                         "'.",
                         ENTITY_NAME,
                         "ROUTING_CODE_NOT_FOUND",
@@ -317,7 +321,9 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
                 codeRoutagePost201Response = ppfResponse.getBody();
             } else {
                 codeRoutagePost201Response = new CodeRoutagePost201Response();
-                codeRoutagePost201Response.setIdInstance(routingCodeRepository.findMaxInstanceID().intValue() + 1);
+                // Generate a random positive instance ID
+                int randomInstanceID = ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE);
+                codeRoutagePost201Response.setIdInstance(randomInstanceID);
                 codeRoutagePost201Response.setSiret(createCodeRoutageBody.getSiret());
                 codeRoutagePost201Response.setIdentifiantRoutage(createCodeRoutageBody.getIdentifiantRoutage());
             }

@@ -46,9 +46,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         dto.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
 
         try {
-            if (routingCode.getAdministrativeStatus() != null) {
-                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus()));
-            }
+            dto.setEtatAdministratif(mapStatusToEtatAdministratif(routingCode.getStatus().name()));
         } catch (IllegalArgumentException e) {
             dto.setEtatAdministratif(null);
         }
@@ -83,7 +81,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         dto.setGestionEngagementJuridique(rc.getLegalEngagementManagement());
 
         if (rc.getStatus() != null) {
-            dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(rc.getStatus().name()));
+            dto.setEtatAdministratif(mapStatusToEtatAdministratif(rc.getStatus().name()));
         }
 
         dto.setAdresse(
@@ -133,7 +131,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         }
 
         if (all || (champs.contains(ChampCodeRoutage.ETATADMINISTRATIF) && rc.getStatus() != null)) {
-            dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(rc.getStatus().name()));
+            dto.setEtatAdministratif(mapStatusToEtatAdministratif(rc.getStatus().name()));
         }
 
         if (all || champs.contains(ChampCodeRoutage.ADRESSE)) {
@@ -389,11 +387,7 @@ public class AnnuaireRoutingCodeMapperV2 {
             dto.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
         }
         if (returnAllFields || fieldsToReturn.contains(ChampCodeRoutage.ETATADMINISTRATIF)) {
-            if (routingCode.getAdministrativeStatus() != null) {
-                dto.setEtatAdministratif(EtatAdministratifCodeRoutage.fromValue(routingCode.getAdministrativeStatus()));
-            } else {
-                dto.setEtatAdministratif(null);
-            }
+            dto.setEtatAdministratif(mapStatusToEtatAdministratif(routingCode.getStatus().name()));
         }
 
         if (returnAllFields || fieldsToReturn.contains(ChampCodeRoutage.ADRESSE)) {
@@ -462,9 +456,7 @@ public class AnnuaireRoutingCodeMapperV2 {
         dto.setTypeIdentifiantRoutage(routingCode.getRoutingCodeType());
         dto.setLibelleCodeRoutage(routingCode.getRoutingCodeLabel());
         dto.setGestionEngagementJuridique(routingCode.getLegalEngagementManagement());
-        dto.setEtatAdministratif(
-            routingCode.getAdministrativeStatus() != null ? EtatAdministratifCodeRoutage.fromValue(routingCode.getStatus().name()) : null
-        );
+        dto.setEtatAdministratif(mapStatusToEtatAdministratif(routingCode.getStatus() != null ? routingCode.getStatus().name() : null));
         dto.setAdresse(toAdresseRead(routingCode));
         dto.setHistorisation(toHistorisationRead(routingCode));
 
@@ -534,7 +526,7 @@ public class AnnuaireRoutingCodeMapperV2 {
                 siret.getEstablishmentType() != null ? TypeEtablissement.fromValue(siret.getEstablishmentType().name()) : null
             )
             .diffusible(siret.getDiffusible())
-            .etatAdministratif(siret.getStatus() != null ? EtatAdministratifEtablissement.fromValue(siret.getStatus().name()) : null)
+            .etatAdministratif(mapStatusToEtatAdministratifEtablissement(siret.getStatus() != null ? siret.getStatus().name() : null))
             .adresse(
                 new AdresseRead()
                     .ligneAdresse1(siret.getAddressLine1())
@@ -622,5 +614,41 @@ public class AnnuaireRoutingCodeMapperV2 {
             default:
                 return null;
         }
+    }
+
+    /**
+     * Maps a status string to EtatAdministratifCodeRoutage enum.
+     * Maps "I" (Inactif) to "F" (Fermé) for consistency.
+     *
+     * @param statusValue the status value to map
+     * @return the corresponding EtatAdministratifCodeRoutage enum value, or null if statusValue is null
+     */
+    private static EtatAdministratifCodeRoutage mapStatusToEtatAdministratif(String statusValue) {
+        if (statusValue == null) {
+            return null;
+        }
+        // Map I (Inactif) to F (Fermé) for EtatAdministratifCodeRoutage
+        if (Statut.I.getValue().equals(statusValue)) {
+            statusValue = EtatAdministratifCodeRoutage.F.getValue();
+        }
+        return EtatAdministratifCodeRoutage.fromValue(statusValue);
+    }
+
+    /**
+     * Maps a status string to EtatAdministratifEtablissement enum.
+     * Maps "I" (Inactif) to "F" (Fermé) for consistency.
+     *
+     * @param statusValue the status value to map
+     * @return the corresponding EtatAdministratifEtablissement enum value, or null if statusValue is null
+     */
+    private static EtatAdministratifEtablissement mapStatusToEtatAdministratifEtablissement(String statusValue) {
+        if (statusValue == null) {
+            return null;
+        }
+        // Map I (Inactif) to F (Fermé) for EtatAdministratifEtablissement
+        if (Statut.I.getValue().equals(statusValue)) {
+            statusValue = EtatAdministratifEtablissement.F.getValue();
+        }
+        return EtatAdministratifEtablissement.fromValue(statusValue);
     }
 }
