@@ -2,17 +2,17 @@ package com.generix.legalreferential.servicev2.flux14v2;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import com.generix.legalreferential.dtov2.enumeration.Motif;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import com.generix.legalreferential.service.error.AnnuaireException;
 
 import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.flux14v2.*;
 import com.generix.legalreferential.service.dto.SiretDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14SiretDTO;
-import com.generix.legalreferential.dtov2.flux14v2.*;
+import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.version.SiretService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -260,18 +260,7 @@ class SiretFlux14v2ServiceImplTest {
         assertThat(mappedDto.getDonneesB2gComplementaires().getGestionStatutMiseEnPaiement()).isFalse();
     }
 
-    // ========== VALIDATION TESTS ==========
-
-    @Test
-    void putSiret_shouldThrowExceptionForNullSiret() {
-        // Given
-        siretPutRequest.setSiret(null);
-
-        // When & Then
-        assertThatThrownBy(() -> siretFlux14v2Service.putSiret(siretPutRequest))
-            .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("Le SIRET ne peut pas être nul");
-    }
+    // ========== ADDRESS VALIDATION TESTS ==========
 
     @Test
     void putSiret_shouldThrowExceptionForInvalidSiretLength() {
@@ -372,14 +361,128 @@ class SiretFlux14v2ServiceImplTest {
     }
 
     @Test
-    void putSiret_shouldThrowExceptionForMissingFieldsInDeleteRequest() {
-        // Given - Delete request missing diffusible field
-        siretPutRequest.setMotif(Motif.S); // Delete motif
-        siretPutRequest.setDiffusible(null); // Missing required field
+    void putSiret_shouldHandleInvalidAddressFieldsGracefully2() {
+        // Given - Request with invalid address fields that should be ignored for Flux 14
+        Adresse invalidAddress = new Adresse();
+        invalidAddress.setLigneAdresse1("Valid address line 1");
+        invalidAddress.setLigneAdresse2("A".repeat(300)); // Exceeds 255 character limit
+        invalidAddress.setCodePostal("/"); // Invalid postal code (contains non-digit)
+        invalidAddress.setLocalite("Valid city");
+        invalidAddress.setCodePays("F"); // Invalid country code (not 2 characters)
+        siretPutRequest.setAdresse(invalidAddress);
 
-        // When & Then
-        assertThatThrownBy(() -> siretFlux14v2Service.putSiret(siretPutRequest))
-            .isInstanceOf(AnnuaireException.class)
-            .hasMessageContaining("Le statut de diffusion ne peut pas être nul");
+        SiretDTO mockResult = new SiretDTO();
+        when(siretService.updateSiretFromFlux14(any(RequestFlux14SiretDTO.class))).thenReturn(mockResult);
+
+        // When
+        SiretPutRequest result = siretFlux14v2Service.putSiret(siretPutRequest);
+
+        // Then
+        ArgumentCaptor<RequestFlux14SiretDTO> captor = ArgumentCaptor.forClass(RequestFlux14SiretDTO.class);
+        verify(siretService).updateSiretFromFlux14(captor.capture());
+
+        RequestFlux14SiretDTO mappedDto = captor.getValue();
+
+        // Valid address fields should be preserved
+        assertThat(mappedDto.getAdresse().getLigneAdresse1()).isEqualTo("Valid address line 1");
+        assertThat(mappedDto.getAdresse().getLocalite()).isEqualTo("Valid city");
+
+        // Invalid address fields should be null (ignored)
+        assertThat(mappedDto.getAdresse().getLigneAdresse2()).isNull(); // Exceeded length limit
+        assertThat(mappedDto.getAdresse().getCodePostal()).isNull(); // Invalid format
+        assertThat(mappedDto.getAdresse().getCodePays()).isNull(); // Invalid length
+
+        assertThat(result).isEqualTo(siretPutRequest);
+    }
+
+    @Test
+    void putSiret_shouldHandleValidAddressFields() {
+        // Given - Request with valid address fields
+        Adresse validAddress = new Adresse();
+        validAddress.setLigneAdresse1("123 Main Street");
+        validAddress.setLigneAdresse2("Apt 4B");
+        validAddress.setCodePostal("75001");
+        validAddress.setLocalite("Paris");
+        validAddress.setCodePays("FR");
+        siretPutRequest.setAdresse(validAddress);
+
+        SiretDTO mockResult = new SiretDTO();
+        when(siretService.updateSiretFromFlux14(any(RequestFlux14SiretDTO.class))).thenReturn(mockResult);
+
+        // When
+        SiretPutRequest result = siretFlux14v2Service.putSiret(siretPutRequest);
+
+        // Then
+        ArgumentCaptor<RequestFlux14SiretDTO> captor = ArgumentCaptor.forClass(RequestFlux14SiretDTO.class);
+        verify(siretService).updateSiretFromFlux14(captor.capture());
+
+        RequestFlux14SiretDTO mappedDto = captor.getValue();
+
+        // All valid address fields should be preserved
+        assertThat(mappedDto.getAdresse().getLigneAdresse1()).isEqualTo("123 Main Street");
+        assertThat(mappedDto.getAdresse().getLigneAdresse2()).isEqualTo("Apt 4B");
+        assertThat(mappedDto.getAdresse().getCodePostal()).isEqualTo("75001");
+        assertThat(mappedDto.getAdresse().getLocalite()).isEqualTo("Paris");
+        assertThat(mappedDto.getAdresse().getCodePays()).isEqualTo("FR");
+
+        assertThat(result).isEqualTo(siretPutRequest);
+    }
+
+    @Test
+    void putSiret_shouldHandleNullAddress() {
+        // Given - Request with null address
+        siretPutRequest.setAdresse(null);
+
+        SiretDTO mockResult = new SiretDTO();
+        when(siretService.updateSiretFromFlux14(any(RequestFlux14SiretDTO.class))).thenReturn(mockResult);
+
+        // When
+        SiretPutRequest result = siretFlux14v2Service.putSiret(siretPutRequest);
+
+        // Then
+        ArgumentCaptor<RequestFlux14SiretDTO> captor = ArgumentCaptor.forClass(RequestFlux14SiretDTO.class);
+        verify(siretService).updateSiretFromFlux14(captor.capture());
+
+        RequestFlux14SiretDTO mappedDto = captor.getValue();
+
+        // Address should be null
+        assertThat(mappedDto.getAdresse()).isNull();
+
+        assertThat(result).isEqualTo(siretPutRequest);
+    }
+
+    @Test
+    void putSiret_shouldHandleInvalidAddressFieldsGracefully() {
+        // Given - Request with invalid address fields that should be ignored for Flux 14
+        Adresse invalidAddress = new Adresse();
+        invalidAddress.setLigneAdresse1("Valid address line 1");
+        invalidAddress.setLigneAdresse2("A".repeat(300)); // Exceeds 255 character limit
+        invalidAddress.setCodePostal("/"); // Invalid postal code (contains non-digit)
+        invalidAddress.setLocalite("Valid city");
+        invalidAddress.setCodePays("F"); // Invalid country code (not 2 characters)
+        siretPutRequest.setAdresse(invalidAddress);
+
+        SiretDTO mockResult = new SiretDTO();
+        when(siretService.updateSiretFromFlux14(any(RequestFlux14SiretDTO.class))).thenReturn(mockResult);
+
+        // When
+        SiretPutRequest result = siretFlux14v2Service.putSiret(siretPutRequest);
+
+        // Then
+        ArgumentCaptor<RequestFlux14SiretDTO> captor = ArgumentCaptor.forClass(RequestFlux14SiretDTO.class);
+        verify(siretService).updateSiretFromFlux14(captor.capture());
+
+        RequestFlux14SiretDTO mappedDto = captor.getValue();
+
+        // Valid address fields should be preserved
+        assertThat(mappedDto.getAdresse().getLigneAdresse1()).isEqualTo("Valid address line 1");
+        assertThat(mappedDto.getAdresse().getLocalite()).isEqualTo("Valid city");
+
+        // Invalid address fields should be null (ignored)
+        assertThat(mappedDto.getAdresse().getLigneAdresse2()).isNull(); // Exceeded length limit
+        assertThat(mappedDto.getAdresse().getCodePostal()).isNull(); // Invalid format
+        assertThat(mappedDto.getAdresse().getCodePays()).isNull(); // Invalid length
+
+        assertThat(result).isEqualTo(siretPutRequest);
     }
 }

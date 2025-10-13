@@ -5,7 +5,6 @@ import com.generix.legalreferential.dtov2.flux14v2.RoutingCodePutRequest;
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.servicev2.flux14v2.RoutingCodeFlux14v2Service;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -36,7 +35,7 @@ public class RoutingCodeFlux14v2Resource implements RoutingCodeApi {
     }
 
     @Override
-    public ResponseEntity<Void> putCodeRoutage(String requestId, @Valid RoutingCodePutRequest routingCodePutRequest) {
+    public ResponseEntity<Void> putCodeRoutage(String requestId, @RequestBody RoutingCodePutRequest routingCodePutRequest) {
         requestId = RequestIdAspect.getRequestId();
         log.info("REST request to update Routing Code v2 with requestId {} : {}", requestId, routingCodePutRequest);
 
