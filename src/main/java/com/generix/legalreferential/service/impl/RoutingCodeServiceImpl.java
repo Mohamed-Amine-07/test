@@ -742,6 +742,7 @@ public class RoutingCodeServiceImpl implements RoutingCodeService {
         updateRelatedAddressLines(existing.getInstanceID(), savedNew);
         delete(existing.getInstanceID());
         savedNew.setFkRoutingCodeSiret(siretDTO);
+        save(savedNew);
         return savedNew;
     }
 
