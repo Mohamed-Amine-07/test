@@ -281,7 +281,7 @@ jhipster:
     # Use allowedOrigins to specify a list of allowed origins explicitly
     #allowed-origins: 'http://legal-referential-back-aiofront.chassagne-qa.generixgroup.com,https://legal-referential-back-aiofront.chassagne-qa.generixgroup.com'
     #allowed-origins: '*'
-    allowed-origin-patterns: 'http://localhost:*,http://*.host.com*,https://*.generixgroup.com,http://*.generixgroup.com,https://*.generix.biz,http://*.generix.biz,http://legal-ref-front.germanywestcentral.cloudapp.azure.com,https://legal-ref-front.germanywestcentral.cloudapp.azure.com'
+    allowed-origin-patterns: 'http://localhost:*,https://localhost:*,http://*.host.com*,https://*.host.com*,https://*.generixgroup.com,http://*.generixgroup.com,https://*.generix.biz,http://*.generix.biz,http://legal-ref-front.germanywestcentral.cloudapp.azure.com,https://legal-ref-front.germanywestcentral.cloudapp.azure.com'
     allowed-methods: '*'
     allowed-headers: '*'
   mail:

@@ -7,6 +7,7 @@ import com.generix.legalreferential.dtov2.response.*;
 import com.generix.legalreferential.dtov2.search.SearchCodeRoutage;
 import com.generix.legalreferential.service.dto.RoutingCodeDTO;
 import java.util.*;
+import com.generix.legalreferential.dtov2.annuaire.CodeRoutageExistingInfo;
 
 public interface IRoutingCodeServiceV2 {
 
@@ -24,4 +25,11 @@ public interface IRoutingCodeServiceV2 {
   CodeRoutageRecherchePost200Response searchByCriteria(SearchCodeRoutage searchCodeRoutage);
 
   Optional<CodeRoutagePayloadHistoUleEta> findByIdentifiantRoutageAndSiret(String siret, String identifiantRoutage, Date dateObservation, List<ChampCodeRoutage> champs, List<String> inclure);
+
+  /**
+   * Find existing routing code by identifiantRoutage and siret (any status),
+   * returns Optional of minimal info (idInstance, administrativeStatus) when found.
+   */
+  Optional<CodeRoutageExistingInfo> findExistingInfoByIdentifiantRoutageAndSiret(String identifiantRoutage, String siret);
+
 }

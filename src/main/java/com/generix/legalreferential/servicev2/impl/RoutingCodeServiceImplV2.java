@@ -80,7 +80,6 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
         this.siretService = siretService;
     }
 
-    @Override
     public RoutingCodeDTO save(RoutingCodeDTO routingCodeDTO) {
         log.debug("Request to save RoutingCode : {}", routingCodeDTO);
         if (routingCodeDTO.getLegalEngagementManagement() == null) {
@@ -91,7 +90,6 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
         return routingCodeMapper.toDto(routingCode);
     }
 
-    @Override
     public void delete(Long id) {
         log.debug("Request to delete RoutingCode : {}", id);
         routingCodeRepository.deleteById(id);
@@ -299,6 +297,14 @@ public class RoutingCodeServiceImplV2 implements IRoutingCodeServiceV2 {
                 )
         );
     }
+
+    @Override
+    public Optional<CodeRoutageExistingInfo> findExistingInfoByIdentifiantRoutageAndSiret(String identifiantRoutage, String siret) {
+        return routingCodeRepository
+            .findByRoutingCodeAndSiret(identifiantRoutage, siret)
+            .map(rc -> new CodeRoutageExistingInfo(rc.getInstanceID().intValue(), rc.getAdministrativeStatus()));
+    }
+
 
     public CodeRoutagePost201Response handleRoutingCodeCreationV2(String language, CreateCodeRoutageBody createCodeRoutageBody) {
         try {

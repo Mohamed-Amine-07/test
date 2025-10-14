@@ -20,7 +20,7 @@ import org.zalando.problem.Status;
 
 @RestController
 public class CodeRoutageApiController implements CodeRoutageApi {
-
+    private static final String ENTITY_NAME = "routingCode";
   private final Logger log = LoggerFactory.getLogger(CodeRoutageApiController.class);
   private final IRoutingCodeServiceV2 routingCodeService;
 
@@ -177,17 +177,55 @@ public class CodeRoutageApiController implements CodeRoutageApi {
 
     log.debug("REST request to create Routing Code With createCodeRoutageBody {}: {}", requestId, createCodeRoutageBody);
 
-    routingCodeService.validateRequestRoutingcode(
-        createCodeRoutageBody.getSiret(),
-        createCodeRoutageBody.getTypeIdentifiantRoutage(),
-        createCodeRoutageBody.getIdentifiantRoutage(),
-        false,
-        null);
+        // Upsert policy for v2:
+        // - If an existing entry is ACTIVE (A): return 422 "already exists" (do not update)
+        // - If existing is INACTIVE (I) and request asks for A: update existing to A
+        // - Otherwise: return 422 "already exists" (keep old behavior)
+        Optional<CodeRoutageExistingInfo> existingInfo = routingCodeService
+            .findExistingInfoByIdentifiantRoutageAndSiret(createCodeRoutageBody.getIdentifiantRoutage(), createCodeRoutageBody.getSiret());
 
-    CodeRoutagePost201Response response = routingCodeService.createAnnuaireCodeRoutage(acceptLanguage, createCodeRoutageBody);
+        return existingInfo
+            .map(info -> {
+                boolean existsIsActive = "A".equalsIgnoreCase(info.getAdministrativeStatus());
+                boolean requestedIsActive = createCodeRoutageBody.getEtatAdministratif() != null
+                    && com.generix.legalreferential.dtov2.enumeration.EtatAdministratifCodeRoutage.A.equals(createCodeRoutageBody.getEtatAdministratif());
 
-    return responseWithLanguage(acceptLanguage, HttpStatus.CREATED).body(response);
-  }
+                if (existsIsActive || !requestedIsActive) {
+                    throw new AnnuaireException(
+                        "Code de routage déjà existant pour cet identifiant et ce SIRET.",
+                        ENTITY_NAME,
+                        "ROUTING_CODE_ALREADY_EXISTS",
+                        Status.UNPROCESSABLE_ENTITY
+                    );
+                }
+
+                // existing is I and requested A -> update allowed
+                Integer idInstance = info.getIdInstance();
+                UpdatePutCodeRoutageBody updateBody = new UpdatePutCodeRoutageBody()
+                    .libelleCodeRoutage(createCodeRoutageBody.getLibelleCodeRoutage())
+                    .etatAdministratif(createCodeRoutageBody.getEtatAdministratif())
+                    .adresse(createCodeRoutageBody.getAdresse())
+                    .typeIdentifiantRoutage(
+                        createCodeRoutageBody.getTypeIdentifiantRoutage() != null
+                            ? createCodeRoutageBody.getTypeIdentifiantRoutage()
+                            : TYPE_IDENTIFIANT_ROUTAGE_CODE
+                    );
+                log.debug("Existing Routing Code found for identifiantRoutage='{}' and siret='{}'. Updating instance {} to A.", createCodeRoutageBody.getIdentifiantRoutage(), createCodeRoutageBody.getSiret(), idInstance);
+                CodeRoutagePost201Response updated = routingCodeService.updateCodeRoutage(acceptLanguage, idInstance, updateBody, ppFRattachements);
+                return responseWithLanguage(acceptLanguage, HttpStatus.OK).body(updated);
+            })
+            .orElseGet(() -> {
+                routingCodeService.validateRequestRoutingcode(
+                    createCodeRoutageBody.getSiret(),
+                    createCodeRoutageBody.getTypeIdentifiantRoutage(),
+                    createCodeRoutageBody.getIdentifiantRoutage(),
+                    false,
+                    null
+                );
+                CodeRoutagePost201Response response = routingCodeService.createAnnuaireCodeRoutage(acceptLanguage, createCodeRoutageBody);
+                return responseWithLanguage(acceptLanguage, HttpStatus.CREATED).body(response);
+            });
+    }
 
   /**
    * POST /code-routage/recherche : Rechercher un code-routage Rechercher les codes routage
