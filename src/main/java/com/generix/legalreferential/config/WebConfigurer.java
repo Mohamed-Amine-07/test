@@ -47,6 +47,7 @@ public class WebConfigurer implements ServletContextInitializer {
             config.setExposedHeaders(Arrays.asList(
                 "X-Total-Count", "Link", "Content-Disposition", "Content-Language", "Request-Id"
             ));
+            source.registerCorsConfiguration("/public/api/**", config);
             source.registerCorsConfiguration("/api/**", config);
             source.registerCorsConfiguration("/management/**", config);
             source.registerCorsConfiguration("/swagger-ui/**", config);
@@ -58,21 +59,8 @@ public class WebConfigurer implements ServletContextInitializer {
             //configuration.setAllowedOrigins(Arrays.asList("*")); // Add your front-end URL
             configuration.setAllowedOriginPatterns(Arrays.asList("http://*", "https://*")); // Add your front-end URL
             configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-            configuration.setAllowedHeaders(
-                Arrays.asList(
-                    "Authorization",
-                    "Content-Type",
-                    "X-Requested-With",
-                    "accept",
-                    "Origin",
-                    "Access-Control-Request-Method",
-                    "Access-Control-Request-Headers",
-                    "Access-control-allow-origin",
-                    "tenant",
-                    "request-id",
-                    "siren-demandeur"
-                )
-            );
+            // Allow any header to avoid preflight rejections (e.g., Accept-Language, Request-Id)
+            configuration.setAllowedHeaders(Arrays.asList("*"));
             configuration.setExposedHeaders(Arrays.asList(
                 "X-Total-Count", "Link", "Content-Disposition", "Content-Language", "Request-Id",
                 "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"
