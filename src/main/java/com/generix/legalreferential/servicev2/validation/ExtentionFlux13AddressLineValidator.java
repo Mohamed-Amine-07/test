@@ -71,6 +71,8 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private void validateSiretAndSuffixeCoexist(CreateLigneAnnuaireBodyInformationAdressage info, int index) {
+        if(info == null) return;
+
         if (validatorService.isSiretAndSuffixeCoexist(info.getSiret(), info.getSuffixeAdressage())) {
             Flux13AlertException.addAlert(
                 "ADDRESS_SUFFIX_NOT_ALLOWED_WITH_SIRET",
@@ -81,6 +83,8 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private void validateSiretStartsWithSiren(CreateLigneAnnuaireBodyInformationAdressage info, int index) {
+        if(info == null) return;
+
         if (StringUtils.isNotBlank(info.getSiret()) && !validatorService.isSiretStartsWithSiren(info.getSiren(), info.getSiret())) {
             Flux13AlertException.addAlert(
                 "SIRET_DOES_NOT_START_WITH_SIREN",
@@ -91,6 +95,8 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private void validateSiretRoutingCodeCoexist(CreateLigneAnnuaireBodyInformationAdressage info, int index) {
+        if(info == null) return;
+
         if (validatorService.isRoutingCodeExistWithoutSiret(info.getSiret(), info.getIdentifiantRoutage())) {
             Flux13AlertException.addAlert(
                 "ROUTING_CODE_NOT_ALLOWED_WITHOUT_SIRET",
@@ -101,6 +107,8 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private void validateGivenDatesRange(LigneAnnuaireEtendueBody obj, int index) {
+        if (obj == null || obj.getPeriodeEffet() == null) return;
+
         switch (obj.getOperation()) {
             case CREATION -> {
                 // 4.1.1 On Creation Aujourd'hui <= dateDebutEffet < dateFinEffet
@@ -128,20 +136,22 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private void validateAddressLineDuplicatedInList(LigneAnnuaireEtendueBody obj, BatchImportContent dto, int index) {
-        if (!CollectionUtils.isEmpty(dto.getLignesAdressage())) {
-            boolean isDuplicate = dto.getLignesAdressage().stream().filter(add -> compareTwoLigneAnnuaireRequestDTO(obj, add)).count() > 1;
+        if (obj == null || dto == null || CollectionUtils.isEmpty(dto.getLignesAdressage())) return;
 
-            if (isDuplicate) {
-                Flux13AlertException.addAlert(
-                    "ADDRESS_LINE_DUPLICATE_IN_LIST",
-                    field(index, ""),
-                    "Il existe déjà un autre adresse line dans la liste fournie pour la période et la combinaison de celle-ci."
-                );
-            }
+        boolean isDuplicate = dto.getLignesAdressage().stream().filter(add -> compareTwoLigneAnnuaireRequestDTO(obj, add)).count() > 1;
+
+        if (isDuplicate) {
+            Flux13AlertException.addAlert(
+                "ADDRESS_LINE_DUPLICATE_IN_LIST",
+                field(index, ""),
+                "Il existe déjà un autre adresse line dans la liste fournie pour la période et la combinaison de celle-ci."
+            );
         }
     }
 
     private void validatePlatformPresent(int index, CreateLigneAnnuaireBodyInformationAdressage info) {
+        if(info == null) return;
+
         if (!validatorService.isPlatformPresent(info.getMatriculePlateforme())) {
             Flux13AlertException.addAlert(
                 "PLATFORM_NOT_FOUND",
@@ -152,6 +162,8 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private SirenDTO validateSirenPresentAndActif(int index, CreateLigneAnnuaireBodyInformationAdressage info) {
+        if (info == null || StringUtils.isBlank(info.getSiren())) return null;
+
         Optional<SirenDTO> sirenDTOOptional = sirenService.findLatestActiveSiren(info.getSiren());
         if (sirenDTOOptional.isEmpty()) {
             Flux13AlertException.addAlert(
@@ -164,6 +176,8 @@ public class ExtentionFlux13AddressLineValidator {
     }
 
     private void validateSiretPresentAndActif(int index, CreateLigneAnnuaireBodyInformationAdressage info, SirenDTO sirenDTO) {
+        if (info == null || StringUtils.isBlank(info.getSiret()) || sirenDTO == null) return;
+
         if (StringUtils.isNotBlank(info.getSiret())) {
             siretService
                 .findLatestActiveSiret(info.getSiret())
@@ -197,6 +211,8 @@ public class ExtentionFlux13AddressLineValidator {
      * @param dto   The batch import content containing a supplementary list of routing codes.
      */
     private void validateRoutingCodePresentAndActif(LigneAnnuaireEtendueBody obj, int index, BatchImportContent dto) {
+        if (obj == null || obj.getInformationAdressage() == null) return;
+
         String siret = obj.getInformationAdressage().getSiret();
         String code = obj.getInformationAdressage().getIdentifiantRoutage();
 
@@ -206,8 +222,7 @@ public class ExtentionFlux13AddressLineValidator {
             .findLatestActiveRoutingCodeAndSiret(code, siret)
             .ifPresentOrElse(
                 inDb -> {
-                    boolean match = inDb.getFkRoutingCodeSiret().getSiret().equals(siret);
-                    if (!match) {
+                    if (!Objects.equals(inDb.getFkRoutingCodeSiret().getSiret(), siret)) {
                         Flux13AlertException.addAlert(
                             "ROUTING_CODE_NOT_MATCHING_SIRET",
                             field(index, "informationAdressage.identifiantRoutage"),
@@ -219,11 +234,10 @@ public class ExtentionFlux13AddressLineValidator {
                     boolean foundInDto = Optional.ofNullable(dto.getCodesRoutage())
                         .orElse(List.of())
                         .stream()
-                        .anyMatch(
-                            r ->
-                                code.equals(r.getIdentifiantRoutage()) &&
-                                siret.equals(r.getSiret()) &&
-                                r.getEtatAdministratif() == EtatAdministratifCodeRoutage.A
+                        .anyMatch(r -> r != null &&
+                            code.equals(r.getIdentifiantRoutage()) &&
+                            siret.equals(r.getSiret()) &&
+                            r.getEtatAdministratif() == EtatAdministratifCodeRoutage.A
                         );
                     if (!foundInDto) {
                         Flux13AlertException.addAlert(
