@@ -261,6 +261,9 @@ server:
     max-http-form-post-size: 2MB
     max-swallow-size: 2MB
 
+springdoc:
+  show-actuator: true
+
 # Properties to be exposed on the /info management endpoint
 info:
   # Comma separated list of profiles that will trigger the ribbon to show
