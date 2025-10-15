@@ -23,7 +23,11 @@ public class ExtentionFlux13CreationValidator implements ExtentionFlux13Operatio
     }
 
     private void validateAddressLineExistsForCreation(LigneAnnuaireEtendueBody obj, int index) {
+        if (obj == null || obj.getInformationAdressage() == null || obj.getPeriodeEffet() == null) return;
+
         CreateLigneAnnuaireBodyInformationAdressage info = obj.getInformationAdressage();
+
+        if (info.getSiren() == null && info.getSiret() == null && info.getIdentifiantRoutage() == null) return;
 
         boolean existsInDb = validatorService.isAddressLineExists(
             info.getSiren(),
@@ -48,10 +52,14 @@ public class ExtentionFlux13CreationValidator implements ExtentionFlux13Operatio
     }
 
     private static String getStartDateFormatted(LigneAnnuaireEtendueBody obj) {
+        if (obj == null || obj.getPeriodeEffet() == null || obj.getPeriodeEffet().getDateDebutEffet() == null) return null;
+
         return obj.getPeriodeEffet().getDateDebutEffet().toString();
     }
 
     private static String getEndDateIfPresentFormatted(LigneAnnuaireEtendueBody obj) {
+        if (obj == null || obj.getPeriodeEffet() == null || obj.getPeriodeEffet().getDateFinEffet() == null) return null;
+
         return obj.getPeriodeEffet().getDateFinEffet().isPresent() ? obj.getPeriodeEffet().getDateFinEffet().get().toString() : null;
     }
 }
