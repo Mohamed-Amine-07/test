@@ -29,6 +29,8 @@ public class ExtentionFlux13AnnulationValidator implements ExtentionFlux13Operat
 
     @Override
     public void validate(LigneAnnuaireEtendueBody obj, int index, BatchImportContent dto) {
+        if (obj == null || obj.getInformationAdressage() == null || obj.getPeriodeEffet() == null) return;
+
         var info = obj.getInformationAdressage();
 
         AddressLineDTO addressLineDTO =
@@ -43,7 +45,10 @@ public class ExtentionFlux13AnnulationValidator implements ExtentionFlux13Operat
         validateAddressLineExistsForAnnulation(index, addressLineDTO);
 
         // 9.3.2. Checks whether an address line is able to be deleted based on the `dateDebutEffet`.
-        validateCanDeleteAdressLine(index, obj.getPeriodeEffet().getDateDebutEffet());
+        LocalDate effectBeginDate = obj.getPeriodeEffet().getDateDebutEffet();
+        if (effectBeginDate != null) {
+            validateCanDeleteAdressLine(index, obj.getPeriodeEffet().getDateDebutEffet());
+        }
     }
 
     private void validateAddressLineExistsForAnnulation(int index, AddressLineDTO addressLineDTO) {
@@ -57,6 +62,9 @@ public class ExtentionFlux13AnnulationValidator implements ExtentionFlux13Operat
     }
 
     private void validateCanDeleteAdressLine(int index, LocalDate effectBeginDate) {
+        // Null check for effectBeginDate before calling service
+        if (effectBeginDate == null) return;
+
         if (!validatorService.isAbleToDeleteAddressLine(effectBeginDate)) {
             Flux13AlertException.addAlert(
                 "CANNOT_DELETE_ADDRESS_LINE_WITH_PAST_START_DATE",
@@ -71,6 +79,9 @@ public class ExtentionFlux13AnnulationValidator implements ExtentionFlux13Operat
     }
 
     private static String getStartDateFormatted(LigneAnnuaireEtendueBody obj) {
+        // Null checks for obj, periodeEffet, and dateDebutEffet
+        if (obj == null || obj.getPeriodeEffet() == null || obj.getPeriodeEffet().getDateDebutEffet() == null) return null;
+
         return obj.getPeriodeEffet().getDateDebutEffet().toString();
     }
 }

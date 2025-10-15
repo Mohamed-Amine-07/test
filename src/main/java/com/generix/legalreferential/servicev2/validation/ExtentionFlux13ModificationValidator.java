@@ -28,6 +28,8 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
 
     @Override
     public void validate(LigneAnnuaireEtendueBody obj, int index, BatchImportContent dto) {
+        if (obj == null || obj.getInformationAdressage() == null || obj.getPeriodeEffet() == null) return;
+
         var info = obj.getInformationAdressage();
 
         AddressLineDTO addressLineDTO =
@@ -41,13 +43,19 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
         // 9.2.1 check if addressLine to update with given info exists
         validateAddressLineExistsForModification(index, addressLineDTO);
 
-        validateHasExistingEndDate(obj, index, addressLineDTO);
+        if (addressLineDTO != null) {
+            validateHasExistingEndDate(obj, index, addressLineDTO);
+            // 9.2.3. Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
+            validateAddressLineNewDateFin(obj, index, addressLineDTO);
+        }
 
-        // 9.2.3. Checks whether the `dateFin` is valid when updating an address line. It's after dateDebutEffet and today.
-        validateAddressLineNewDateFin(obj, index, addressLineDTO);
+
 
         // 9.2.4. Checks whether the platform can be updated based on the `dateDebutEffet`.
-        validateCanUpdatePlatform(info, index, obj.getPeriodeEffet().getDateDebutEffet());
+        LocalDate effectBeginDate = obj.getPeriodeEffet().getDateDebutEffet();
+        if (effectBeginDate != null) {
+            validateCanUpdatePlatform(info, index, effectBeginDate);
+        }
     }
 
     private void validateAddressLineExistsForModification(int index, AddressLineDTO addressLineDTO) {
@@ -61,7 +69,11 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
     }
 
     private void validateHasExistingEndDate(LigneAnnuaireEtendueBody obj, int index, AddressLineDTO annuaireAddressLineDTO) {
-        if (validatorService.hasOldDateFinWhenUpdatingDateFin(annuaireAddressLineDTO, getEndDateIfPresentFormatted(obj))) {
+        // Null checks for DTO and obj
+        if (annuaireAddressLineDTO == null || obj == null || obj.getPeriodeEffet() == null) return;
+
+        String endDate = getEndDateIfPresentFormatted(obj);
+        if (validatorService.hasOldDateFinWhenUpdatingDateFin(annuaireAddressLineDTO, endDate)) {
             Flux13AlertException.addAlert(
                 "END_DATE_ALREADY_EXISTS",
                 field(index, "periodeEffet.dateFinEffet"),
@@ -71,7 +83,10 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
     }
 
     private void validateAddressLineNewDateFin(LigneAnnuaireEtendueBody obj, int index, AddressLineDTO annuaireAddressLineDTO) {
-        if (!validatorService.isNewDateFinValidWhenUpdating(annuaireAddressLineDTO, getEndDateIfPresentFormatted(obj))) {
+        if (annuaireAddressLineDTO == null || obj == null || obj.getPeriodeEffet() == null) return;
+
+        String endDate = getEndDateIfPresentFormatted(obj);
+        if (!validatorService.isNewDateFinValidWhenUpdating(annuaireAddressLineDTO, endDate)) {
             Flux13AlertException.addAlert(
                 "INVALID_NEW_END_DATE",
                 field(index, "periodeEffet.dateFinEffet"),
@@ -81,6 +96,9 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
     }
 
     private void validateCanUpdatePlatform(CreateLigneAnnuaireBodyInformationAdressage info, int index, LocalDate effectBeginDate) {
+        // Null checks for info and effectBeginDate
+        if (info == null || effectBeginDate == null) return;
+
         if (!validatorService.isAbleToUpdatePlatform(effectBeginDate, info.getMatriculePlateforme())) {
             Flux13AlertException.addAlert(
                 "CANNOT_UPDATE_PLATFORM_AFTER_EFFECT_BEGIN_DATE",
@@ -95,10 +113,14 @@ public class ExtentionFlux13ModificationValidator implements ExtentionFlux13Oper
     }
 
     private static String getStartDateFormatted(LigneAnnuaireEtendueBody obj) {
+        if (obj == null || obj.getPeriodeEffet() == null || obj.getPeriodeEffet().getDateDebutEffet() == null) return null;
+
         return obj.getPeriodeEffet().getDateDebutEffet().toString();
     }
 
     private static String getEndDateIfPresentFormatted(LigneAnnuaireEtendueBody obj) {
+        if (obj == null || obj.getPeriodeEffet() == null || obj.getPeriodeEffet().getDateFinEffet() == null) return null;
+
         return obj.getPeriodeEffet().getDateFinEffet().isPresent() ? obj.getPeriodeEffet().getDateFinEffet().get().toString() : null;
     }
 }
