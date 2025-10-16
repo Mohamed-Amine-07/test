@@ -37,7 +37,7 @@ class RoutingCodeFlux14v2ServiceImplTest {
     @BeforeEach
     void setUp() {
         routingCodePutRequest = new RoutingCodePutRequest();
-        
+
         // Set up valid request with all mandatory fields
         IdInstance idInstance = new IdInstance();
         idInstance.setValue(120);
@@ -65,7 +65,7 @@ class RoutingCodeFlux14v2ServiceImplTest {
         // Given
         RoutingCodeDTO mockResult = new RoutingCodeDTO();
         RequestFlux14RoutingCodeDTO mappedRequest = new RequestFlux14RoutingCodeDTO();
-        
+
         when(routingCodeFlux14v2Mapper.toV1DTO(routingCodePutRequest)).thenReturn(mappedRequest);
         when(routingCodeService.updateRoutingCodeFromFlux14(mappedRequest)).thenReturn(mockResult);
 
@@ -165,7 +165,7 @@ class RoutingCodeFlux14v2ServiceImplTest {
         // Given - Delete request with all mandatory fields
         routingCodePutRequest.setMotif(Motif.S); // Delete motif
         RequestFlux14RoutingCodeDTO mappedRequest = new RequestFlux14RoutingCodeDTO();
-        
+
         when(routingCodeFlux14v2Mapper.toV1DTO(routingCodePutRequest)).thenReturn(mappedRequest);
         when(routingCodeService.updateRoutingCodeFromFlux14(mappedRequest)).thenReturn(null); // Delete returns null
 
@@ -187,5 +187,75 @@ class RoutingCodeFlux14v2ServiceImplTest {
         assertThatThrownBy(() -> routingCodeFlux14v2Service.updateRoutingCode(routingCodePutRequest))
             .isInstanceOf(AnnuaireException.class)
             .hasMessageContaining("Le statut ne peut pas être nul");
+    }
+
+    @Test
+    void updateRoutingCode_shouldHandleInvalidAddressFieldsGracefully() {
+        // Given - Request with invalid address fields that should be ignored for Flux 14
+        Adresse invalidAddress = new Adresse();
+        invalidAddress.setLigneAdresse1("Valid address line 1");
+        invalidAddress.setLigneAdresse2("A".repeat(300)); // Exceeds 255 character limit
+        invalidAddress.setCodePostal("/"); // Invalid postal code (contains non-digit)
+        invalidAddress.setLocalite("Valid city");
+        invalidAddress.setCodePays("F"); // Invalid country code (not 2 characters)
+        routingCodePutRequest.setAdresse(invalidAddress);
+
+        RoutingCodeDTO mockResult = new RoutingCodeDTO();
+        RequestFlux14RoutingCodeDTO mappedRequest = new RequestFlux14RoutingCodeDTO();
+
+        when(routingCodeFlux14v2Mapper.toV1DTO(routingCodePutRequest)).thenReturn(mappedRequest);
+        when(routingCodeService.updateRoutingCodeFromFlux14(mappedRequest)).thenReturn(mockResult);
+
+        // When
+        routingCodeFlux14v2Service.updateRoutingCode(routingCodePutRequest);
+
+        // Then
+        verify(routingCodeFlux14v2Mapper).toV1DTO(routingCodePutRequest);
+        verify(routingCodeService).updateRoutingCodeFromFlux14(mappedRequest);
+        // The request should succeed even with invalid address fields
+    }
+
+    @Test
+    void updateRoutingCode_shouldHandleValidAddressFields() {
+        // Given - Request with valid address fields
+        Adresse validAddress = new Adresse();
+        validAddress.setLigneAdresse1("123 Main Street");
+        validAddress.setLigneAdresse2("Apt 4B");
+        validAddress.setCodePostal("75001");
+        validAddress.setLocalite("Paris");
+        validAddress.setCodePays("FR");
+        routingCodePutRequest.setAdresse(validAddress);
+
+        RoutingCodeDTO mockResult = new RoutingCodeDTO();
+        RequestFlux14RoutingCodeDTO mappedRequest = new RequestFlux14RoutingCodeDTO();
+
+        when(routingCodeFlux14v2Mapper.toV1DTO(routingCodePutRequest)).thenReturn(mappedRequest);
+        when(routingCodeService.updateRoutingCodeFromFlux14(mappedRequest)).thenReturn(mockResult);
+
+        // When
+        routingCodeFlux14v2Service.updateRoutingCode(routingCodePutRequest);
+
+        // Then
+        verify(routingCodeFlux14v2Mapper).toV1DTO(routingCodePutRequest);
+        verify(routingCodeService).updateRoutingCodeFromFlux14(mappedRequest);
+    }
+
+    @Test
+    void updateRoutingCode_shouldHandleNullAddress() {
+        // Given - Request with null address
+        routingCodePutRequest.setAdresse(null);
+
+        RoutingCodeDTO mockResult = new RoutingCodeDTO();
+        RequestFlux14RoutingCodeDTO mappedRequest = new RequestFlux14RoutingCodeDTO();
+
+        when(routingCodeFlux14v2Mapper.toV1DTO(routingCodePutRequest)).thenReturn(mappedRequest);
+        when(routingCodeService.updateRoutingCodeFromFlux14(mappedRequest)).thenReturn(mockResult);
+
+        // When
+        routingCodeFlux14v2Service.updateRoutingCode(routingCodePutRequest);
+
+        // Then
+        verify(routingCodeFlux14v2Mapper).toV1DTO(routingCodePutRequest);
+        verify(routingCodeService).updateRoutingCodeFromFlux14(mappedRequest);
     }
 }
