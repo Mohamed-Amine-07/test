@@ -146,9 +146,6 @@ public final class UtilsService {
 
             switch (field.getName()) {
                 case "filtres":
-                    if (isObjectEmpty(value)) {
-                        throw new AnnuaireException("Vous devez renseigner au moins un filtre", "SEARCH_FILTERS_NULL", Status.BAD_REQUEST);
-                    }
                     field.set(newRequest, value);
                     break;
                 case "limite":
