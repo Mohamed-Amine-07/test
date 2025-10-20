@@ -11,22 +11,24 @@
         </sql>
     </changeSet>
 
-    <changeSet id="20250225141420" author="system">
-        <sql splitStatements="false">
-            DO $$
-            BEGIN
+  <changeSet id="20250225141420" author="system">
+    <validCheckSum>9:88a26cf5ddb9afd9e271db56d38f9c37</validCheckSum>
+    <validCheckSum>9:e8a57051f726cb2502b7a6a3942ff8eb</validCheckSum>
+    <sql splitStatements="false">
+      DO $$
+      BEGIN
                 IF NOT EXISTS (
                     SELECT 1
                     FROM pg_indexes
                     WHERE tablename = 'address_line'
                     AND indexname = 'idx_address_line_id_trgm'
                 ) THEN
-            CREATE INDEX idx_address_line_id_trgm
-                ON public.address_line
-                USING GIN (address_line_id gin_trgm_ops);
-            END IF;
-            END $$;
-        </sql>
-    </changeSet>
+      CREATE INDEX idx_address_line_id_trgm
+        ON address_line
+        USING GIN (address_line_id gin_trgm_ops);
+      END IF;
+      END $$;
+    </sql>
+  </changeSet>
 
 </databaseChangeLog>
