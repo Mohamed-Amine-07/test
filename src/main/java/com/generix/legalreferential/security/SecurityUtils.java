@@ -110,10 +110,62 @@ public final class SecurityUtils {
 
     @SuppressWarnings("unchecked")
     private static Collection<String> getRolesFromClaims(Map<String, Object> claims) {
-        return (Collection<String>) claims.getOrDefault(
-            "groups",
-            claims.getOrDefault("roles", claims.getOrDefault(CLAIMS_NAMESPACE + "roles", new ArrayList<>()))
-        );
+        String azpClient = (String) claims.get("azp");
+        if (azpClient == null) {
+            // No azp client specified, fallback to legacy patterns
+            Collection<String> fallbackRoles = (Collection<String>) claims.getOrDefault(
+                "groups",
+                claims.getOrDefault("roles", claims.getOrDefault(CLAIMS_NAMESPACE + "roles", new ArrayList<>()))
+            );
+            return fallbackRoles != null ? new LinkedHashSet<>(fallbackRoles) : new ArrayList<>();
+        }
+
+        // Accumulate all roles for the specific client from different possible locations
+        Set<String> allClientRoles = new LinkedHashSet<>();
+
+        // 1. Check resource_access.{azp_client}.roles (client-specific roles in resource_access)
+        Map<String, Object> resourceAccess = (Map<String, Object>) claims.get("resource_access");
+        if (resourceAccess != null && resourceAccess.containsKey(azpClient)) {
+            Object clientAccess = resourceAccess.get(azpClient);
+            if (clientAccess instanceof Map) {
+                Map<String, Object> clientAccessMap = (Map<String, Object>) clientAccess;
+                if (clientAccessMap.containsKey("roles")) {
+                    Collection<String> clientRoles = (Collection<String>) clientAccessMap.get("roles");
+                    if (clientRoles != null) {
+                        allClientRoles.addAll(clientRoles);
+                    }
+                }
+            }
+        }
+
+        // 2. Check realm_access.roles (realm-wide roles that might include client roles)
+        Map<String, Object> realmAccess = (Map<String, Object>) claims.get("realm_access");
+        if (realmAccess != null && realmAccess.containsKey("roles")) {
+            Collection<String> realmRoles = (Collection<String>) realmAccess.get("roles");
+            if (realmRoles != null) {
+                allClientRoles.addAll(realmRoles);
+            }
+        }
+
+        // 3. Check top-level roles claim (some realms might put client roles here)
+        Collection<String> topLevelRoles = (Collection<String>) claims.get("roles");
+        if (topLevelRoles != null) {
+            allClientRoles.addAll(topLevelRoles);
+        }
+
+        // 4. Check groups claim (alternative location for roles)
+        Collection<String> groupRoles = (Collection<String>) claims.get("groups");
+        if (groupRoles != null) {
+            allClientRoles.addAll(groupRoles);
+        }
+
+        // 5. Check namespaced roles (legacy JHipster pattern)
+        Collection<String> namespacedRoles = (Collection<String>) claims.get(CLAIMS_NAMESPACE + "roles");
+        if (namespacedRoles != null) {
+            allClientRoles.addAll(namespacedRoles);
+        }
+
+        return allClientRoles;
     }
 
     private static List<GrantedAuthority> mapRolesToGrantedAuthorities(Collection<String> roles) {
