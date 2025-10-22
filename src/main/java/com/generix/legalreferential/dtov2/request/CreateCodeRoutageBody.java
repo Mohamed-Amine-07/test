@@ -139,15 +139,16 @@ public class CreateCodeRoutageBody {
     }
 
     /**
-     * Correspond au libellé du code routage de la ligne d’annuaire. Cet attribut n’est retourné que si la ligne d'annuaire est définie à la maille SIREN / SIRET / Code routage.
+     * Correspond au libellé du code routage de la ligne d'annuaire. Cet attribut n'est retourné que si la ligne d'annuaire est définie à la maille SIREN / SIRET / Code routage.
      * @return libelleCodeRoutage
      */
     @NotNull
+    @Pattern(regexp = "^(?!\\s*$).+", message = "Le libellé du code de routage ne peut pas être vide ou contenir uniquement des espaces.")
     @Size(max = 100)
     @Schema(
         name = "libelleCodeRoutage",
         example = "Libelle Code routage",
-        description = "Correspond au libellé du code routage de la ligne d’annuaire. Cet attribut n’est retourné que si la ligne d'annuaire est définie à la maille SIREN / SIRET / Code routage.",
+        description = "Correspond au libellé du code routage de la ligne d'annuaire. Cet attribut n'est retourné que si la ligne d'annuaire est définie à la maille SIREN / SIRET / Code routage.",
         required = true
     )
     public String getLibelleCodeRoutage() {
