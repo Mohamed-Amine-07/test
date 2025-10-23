@@ -138,9 +138,6 @@ public interface AddressLineService {
         @Nullable String identifiantRoutage,
         @Nullable String suffix
     );
-
-    List<String> getUserRoles();
-
     IAnnuaireResponse searchLigneAnnuaire(SearchLigneAnnuaireRequest request);
 
     AnnuaireException extractDetailsFromFeignException(FeignException e);

@@ -46,7 +46,7 @@ public class SiretApiController implements SiretApi {
      * plus d’information. (status code 200)
      */
     @Override
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<EtablissementPayloadHisto> siretIdInstanceidInstanceGet(
         Integer idInstance,
         String acceptLanguage,
@@ -87,7 +87,7 @@ public class SiretApiController implements SiretApi {
      * (status code 503) or Une erreur est survenue - Voir le code de statut et la réponse json pour
      * plus d’information. (status code 200)
      */
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     @Override
     public ResponseEntity<EtablissementPayloadHistoUle> siretCodeInseesiretGet(
         String siret,

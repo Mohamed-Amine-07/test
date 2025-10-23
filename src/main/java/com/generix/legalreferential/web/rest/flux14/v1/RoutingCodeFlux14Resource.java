@@ -24,7 +24,7 @@ import tech.jhipster.web.util.HeaderUtil;
 @RestController
 @RequestMapping("/ppf/service-synchro/v1/code-routage")
 @Tag(name = "Actualisation annuaire", description = "Actualisation annuaire")
-@PreAuthorize("hasAuthority('LEGALREF_SYNCHRONIZER')")
+@PreAuthorize("hasAnyAuthority('LEGALREF_SYNCHRONIZER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
 public class RoutingCodeFlux14Resource {
 
     private static final Logger log = LoggerFactory.getLogger(RoutingCodeFlux14Resource.class);

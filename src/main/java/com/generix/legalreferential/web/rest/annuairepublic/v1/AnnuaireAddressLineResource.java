@@ -1,5 +1,6 @@
 package com.generix.legalreferential.web.rest.annuairepublic.v1;
 
+import static com.generix.legalreferential.security.SecurityUtils.hasCurrentUserAnyOfAuthorities;
 import static com.generix.legalreferential.shared.Constants.LEGALREF_CUSTOMER;
 
 import com.generix.legalreferential.aop.logging.RequestIdAspect;
@@ -216,6 +217,11 @@ public class AnnuaireAddressLineResource {
         log.debug("REST request to search Address Line with requestId {}", requestId);
         validationRequest(addressLineRequest);
         IAnnuaireResponse results = addressLineService.searchLigneAnnuaire(addressLineRequest);
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
+            if (Objects.nonNull(results)) {
+                ((AnnuaireAddressLineDTO) results).setPlateforme(null);
+            }
+        }
         return ResponseEntity.ok(results);
     }
 
@@ -339,7 +345,7 @@ public class AnnuaireAddressLineResource {
             )
         )
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_CREATE_GRANTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<AnnuaireAddressLineRequestResponse> createLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
@@ -468,7 +474,7 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity getAddressLineByIdent(
         @Parameter(
             name = "identifiant-adressage",
@@ -514,9 +520,7 @@ public class AnnuaireAddressLineResource {
 
         AnnuaireDTO addressLineDTO =
             this.addressLineService.findByIdentifiantAdressage(identifiantAdressage, dateObservation, champs, inclure).orElse(null);
-        List<String> roles = addressLineService.getUserRoles();
-
-        if (roles.contains(LEGALREF_CUSTOMER)) {
+        if (hasCurrentUserAnyOfAuthorities(LEGALREF_CUSTOMER)) {
             if (Objects.nonNull(addressLineDTO)) {
                 ((AnnuaireAddressLineDTO) addressLineDTO).setPlateforme(null);
             }
@@ -602,7 +606,7 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_DELETE_GRANTED', 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity<Void> deleteAnnuaireAddresseLine(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
@@ -696,7 +700,7 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_READ_GRANTED' , 'LEGALREF_READ_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity getLigneAnnuaireByInstance(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
@@ -815,7 +819,7 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED' ,'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity updatePatchLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
@@ -931,7 +935,7 @@ public class AnnuaireAddressLineResource {
             ),
         }
     )
-    @PreAuthorize("hasAnyAuthority('LEGALREF_UPDATE_GRANTED'  ,'LEGALREF_UPDATE_RESTRICTED')")
+    @PreAuthorize("hasAnyAuthority('LEGALREF_CUSTOMER', 'LEGALREF_ADMIN', 'LEGALREF_BUSINESS')")
     public ResponseEntity updatePutLigneAnnuaire(
         @RequestHeader(value = "Accept-Language", defaultValue = "fr", required = false) @Parameter(
             description = "Indique la langue dans laquelle la ressource est demandée.\n" + "\n" + "Available values : fr, en\n",
