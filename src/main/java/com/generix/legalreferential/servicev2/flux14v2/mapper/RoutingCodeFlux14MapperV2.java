@@ -1,5 +1,6 @@
 package com.generix.legalreferential.servicev2.flux14v2.mapper;
 
+import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.dtov2.flux14v2.RoutingCodePutRequest;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.Flux14AdresseDTO;
 import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14RoutingCodeDTO;
@@ -35,9 +36,14 @@ public class RoutingCodeFlux14MapperV2 {
             v1DTO.setMotif(v2Request.getMotif());
         }
 
-        // Map statut enum
+        // Map statut enum (map I -> F for Flux14 consistency)
         if (v2Request.getStatut() != null) {
-            v1DTO.setStatut(v2Request.getStatut());
+            Statut inStatut = v2Request.getStatut();
+            if (inStatut == Statut.I) {
+                v1DTO.setStatut(Statut.F);
+            } else {
+                v1DTO.setStatut(inStatut);
+            }
         }
 
         // Map siret
