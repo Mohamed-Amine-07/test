@@ -1,20 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <databaseChangeLog
-    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="20251027120000-update-routing-code-status-i-to-f" author="system">
-        <comment>Map historical routing_code.status values from 'I' (Inactif) to 'F' (Fermé)</comment>
-		<update tableName="routing_code">
-			<column name="status" value="F"/>
-			<where>status = 'I'</where>
-		</update>
-      <update tableName="routing_code">
-        <column name="administrative_status" value="F"/>
-        <where>administrative_status = 'I'</where>
-      </update>
-    </changeSet>
+  <changeSet id="20251027120000-update-routing-code-status-i-to-f" author="system">
+    <comment>Map historical routing_code.status values from 'I' (Inactif) to 'F' (Fermé)</comment>
+
+    <!-- Normalize existing values -->
+    <update tableName="routing_code">
+      <column name="status" value="F"/>
+      <where>status = 'I'</where>
+    </update>
+
+    <update tableName="routing_code">
+      <column name="administrative_status" value="F"/>
+      <where>administrative_status = 'I'</where>
+    </update>
+
+    <sql>
+      ALTER TABLE routing_code
+        ADD CONSTRAINT chk_routing_code_status_allowed_values
+          CHECK (status IN ('A', 'F'));
+    </sql>
+
+    <sql>
+      ALTER TABLE routing_code
+        ADD CONSTRAINT chk_routing_code_admin_status_allowed_values
+          CHECK (administrative_status IN ('A', 'F'));
+    </sql>
+  </changeSet>
 </databaseChangeLog>
-
-
