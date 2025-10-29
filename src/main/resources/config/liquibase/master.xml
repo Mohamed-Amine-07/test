@@ -91,5 +91,5 @@
   <include file="/config/liquibase/changelog/20250708093615_update_diffusible_column_type.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250710151701_siren_add_diffusible_column.xml" relativeToChangelogFile="false"/>
   <include file="/config/liquibase/changelog/20250825133000_add_siren_performance_index.xml" relativeToChangelogFile="false"/>
-  <include file="config/liquibase/changelog/20251027120000_update_routing_code_status_i_to_f.xml" relativeToChangelogFile="false"/>
+  <include file="/config/liquibase/changelog/20251027120000_update_routing_code_status_i_to_f.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
