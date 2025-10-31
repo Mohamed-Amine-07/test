@@ -18,17 +18,5 @@
       <column name="administrative_status" value="F"/>
       <where>administrative_status = 'I'</where>
     </update>
-
-    <sql>
-      ALTER TABLE routing_code
-        ADD CONSTRAINT chk_routing_code_status_allowed_values
-          CHECK (status IN ('A', 'F'));
-    </sql>
-
-    <sql>
-      ALTER TABLE routing_code
-        ADD CONSTRAINT chk_routing_code_admin_status_allowed_values
-          CHECK (administrative_status IN ('A', 'F'));
-    </sql>
   </changeSet>
 </databaseChangeLog>
