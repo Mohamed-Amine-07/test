@@ -19,6 +19,7 @@ import com.generix.legalreferential.servicev2.mapper.ExtentionFlux13MapperV2;
 import com.generix.legalreferential.servicev2.validation.IExtentionFlux13Validator;
 import com.generix.legalreferential.servicev2.validation.IGenericValidator;
 import com.generix.legalreferential.web.rest.errors.Flux13AlertException;
+import jakarta.validation.Valid;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -119,7 +120,7 @@ public class ExtentionFlux13ServiceImplV2 implements IExtentionFlux13ServiceV2 {
      * @param updateStatusRequestDTO A DTO containing the new status and an optional reason for the update.
      */
     @Override
-    public void updateStatus(UUID idRequete, LignesAnnuaireEtCodesRoutageIdRequeteGetRequest updateStatusRequestDTO) {
+    public void updateStatus(UUID idRequete, @Valid LignesAnnuaireEtCodesRoutageIdRequeteGetRequest updateStatusRequestDTO) {
         TrackingDTO trackingDTO = getTrackingByRequestId(idRequete);
         updateTrackingFields(trackingDTO, updateStatusRequestDTO);
         saveTracking(idRequete, trackingDTO);
