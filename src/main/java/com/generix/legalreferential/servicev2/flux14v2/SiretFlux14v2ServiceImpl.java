@@ -16,6 +16,7 @@ import com.generix.legalreferential.service.dto.custom.flux14.v1.RequestFlux14Si
 import com.generix.legalreferential.service.error.AnnuaireException;
 import com.generix.legalreferential.service.version.SiretService;
 import java.util.regex.Pattern;
+import org.mapstruct.ap.shaded.freemarker.core.ReturnInstruction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -151,8 +152,11 @@ public class SiretFlux14v2ServiceImpl implements SiretFlux14v2Service {
      * Maps Statut (direct mapping since both are the same enum now)
      */
     private Statut mapStatut(Statut statut) {
-        // Direct mapping since both are the same enum now
-        return statut;
+        if (statut == Statut.I) {
+            return Statut.F;
+        } else {
+            return statut;
+        }
     }
 
     /**

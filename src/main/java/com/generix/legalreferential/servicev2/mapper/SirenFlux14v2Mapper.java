@@ -1,10 +1,11 @@
 package com.generix.legalreferential.servicev2.mapper;
 
-import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
-import com.generix.legalreferential.dtov2.flux14v2.SirenFlux14v2DTO;
-import com.generix.legalreferential.dtov2.flux14v2.TypeEntite;
 import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.enumeration.TypeEntiteDestinataire;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.flux14v2.SirenFlux14v2DTO;
+import com.generix.legalreferential.dtov2.flux14v2.SirenPutRequest;
+import com.generix.legalreferential.dtov2.flux14v2.TypeEntite;
 import org.springframework.stereotype.Component;
 
 /**
@@ -38,7 +39,15 @@ public class SirenFlux14v2Mapper {
 
         // Direct enum mapping
         dto.setMotif(request.getMotif());
-        dto.setStatut(request.getStatut());
+
+        if (request.getStatut() != null) {
+            Statut inStatut = request.getStatut();
+            if (inStatut == Statut.I) {
+                dto.setStatut(Statut.C);
+            } else {
+                dto.setStatut(inStatut);
+            }
+        }
         dto.setTypeEntite(request.getTypeEntite());
         dto.setDiffusible(request.getDiffusible());
 

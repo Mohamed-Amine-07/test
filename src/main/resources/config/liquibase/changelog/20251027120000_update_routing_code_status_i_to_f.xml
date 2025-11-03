@@ -18,5 +18,15 @@
       <column name="administrative_status" value="F"/>
       <where>administrative_status = 'I'</where>
     </update>
+
+    <update tableName="siren">
+      <column name="status" value="C"/>
+      <where>status = 'I'</where>
+    </update>
+
+    <update tableName="siret">
+      <column name="status" value="F"/>
+      <where>status = 'I'</where>
+    </update>
   </changeSet>
 </databaseChangeLog>
