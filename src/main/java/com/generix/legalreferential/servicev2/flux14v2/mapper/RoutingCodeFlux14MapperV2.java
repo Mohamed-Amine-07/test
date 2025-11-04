@@ -106,8 +106,8 @@ public class RoutingCodeFlux14MapperV2 {
         }
 
         // For codePostal, check if it contains only digits (if not empty)
-        if ("codePostal".equals(fieldName) && !value.matches("^[0-9]*$")) {
-            log.warn("Address field '{}' contains non-digit characters, ignoring field for Flux 14", fieldName);
+        if ("codePostal".equals(fieldName) && !value.matches("^[0-9]{2,10}$")) {
+            log.warn("Address field '{}' must contain only digits (2–10 characters), ignoring field for Flux 14", fieldName);
             return null;
         }
 
