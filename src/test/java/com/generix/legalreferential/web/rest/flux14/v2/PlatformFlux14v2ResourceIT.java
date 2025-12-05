@@ -1,17 +1,23 @@
 package com.generix.legalreferential.web.rest.flux14.v2;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.generix.legalreferential.dtov2.enumeration.Motif;
-import com.generix.legalreferential.dtov2.enumeration.Statut;
 import com.generix.legalreferential.IntegrationTest;
 import com.generix.legalreferential.domain.Platform;
+import com.generix.legalreferential.domain.Siren;
 import com.generix.legalreferential.domain.enumeration.*;
+import com.generix.legalreferential.dtov2.enumeration.Motif;
+import com.generix.legalreferential.dtov2.enumeration.Statut;
+import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import com.generix.legalreferential.dtov2.flux14v2.*;
 import com.generix.legalreferential.repository.PlatformRepository;
 import com.generix.legalreferential.repository.SirenRepository;
-import com.generix.legalreferential.domain.Siren;
-import com.generix.legalreferential.dtov2.enumeration.StatutDiffusion;
 import com.generix.legalreferential.security.SecurityUtils;
+import java.time.LocalDate;
+import java.util.Optional;
 import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,13 +26,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Integration tests for the {@link PlatformFlux14v2Resource} REST controller.
@@ -56,9 +55,15 @@ class PlatformFlux14v2ResourceIT {
     void initTest() {
         // Mock SecurityUtils for entity creation
         try (var mockedSecurityUtils = org.mockito.Mockito.mockStatic(com.generix.legalreferential.security.SecurityUtils.class)) {
-            mockedSecurityUtils.when(() -> com.generix.legalreferential.security.SecurityUtils.getIssuerCurrentUser()).thenReturn("TEST_ISSUER");
-            mockedSecurityUtils.when(() -> com.generix.legalreferential.security.SecurityUtils.getClientIDCurrentUser()).thenReturn("TEST_CLIENT");
-            mockedSecurityUtils.when(() -> com.generix.legalreferential.security.SecurityUtils.getPreferredUsernameCurrentUser()).thenReturn("TEST_USER");
+            mockedSecurityUtils
+                .when(() -> com.generix.legalreferential.security.SecurityUtils.getIssuerCurrentUser())
+                .thenReturn("TEST_ISSUER");
+            mockedSecurityUtils
+                .when(() -> com.generix.legalreferential.security.SecurityUtils.getClientIDCurrentUser())
+                .thenReturn("TEST_CLIENT");
+            mockedSecurityUtils
+                .when(() -> com.generix.legalreferential.security.SecurityUtils.getPreferredUsernameCurrentUser())
+                .thenReturn("TEST_USER");
 
             // Create test SIREN entity in database
             createTestSiren();
@@ -128,7 +133,9 @@ class PlatformFlux14v2ResourceIT {
             mockedSecurityUtils.when(SecurityUtils::getPreferredUsernameCurrentUser).thenReturn("testuser");
             mockedSecurityUtils.when(SecurityUtils::getIssuerCurrentUser).thenReturn("TEST_ISSUER");
             mockedSecurityUtils.when(SecurityUtils::getClientIDCurrentUser).thenReturn("TEST_CLIENT");
-            mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+            mockedSecurityUtils
+                .when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(true);
             mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserThisAuthority(org.mockito.ArgumentMatchers.any())).thenReturn(true);
 
             int databaseSizeBeforeCreate = platformRepository.findAll().size();
@@ -136,9 +143,7 @@ class PlatformFlux14v2ResourceIT {
             // Create the Platform
             restPlatformMockMvc
                 .perform(
-                    put(ENTITY_API_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(platformPutRequest))
+                    put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
                 )
                 .andExpect(status().isOk());
 
@@ -162,9 +167,7 @@ class PlatformFlux14v2ResourceIT {
 
         restPlatformMockMvc
             .perform(
-                put(ENTITY_API_URL)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(platformPutRequest))
+                put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
             )
             .andExpect(status().isBadRequest());
     }
@@ -177,15 +180,15 @@ class PlatformFlux14v2ResourceIT {
             mockedSecurityUtils.when(SecurityUtils::getPreferredUsernameCurrentUser).thenReturn("testuser");
             mockedSecurityUtils.when(SecurityUtils::getIssuerCurrentUser).thenReturn("TEST_ISSUER");
             mockedSecurityUtils.when(SecurityUtils::getClientIDCurrentUser).thenReturn("TEST_CLIENT");
-            mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+            mockedSecurityUtils
+                .when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(true);
             mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserThisAuthority(org.mockito.ArgumentMatchers.any())).thenReturn(true);
 
             // First create a platform
             restPlatformMockMvc
                 .perform(
-                    put(ENTITY_API_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(platformPutRequest))
+                    put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
                 )
                 .andExpect(status().isOk());
 
@@ -196,9 +199,7 @@ class PlatformFlux14v2ResourceIT {
 
             restPlatformMockMvc
                 .perform(
-                    put(ENTITY_API_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(platformPutRequest))
+                    put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
                 )
                 .andExpect(status().isOk());
 
@@ -216,15 +217,15 @@ class PlatformFlux14v2ResourceIT {
             mockedSecurityUtils.when(SecurityUtils::getPreferredUsernameCurrentUser).thenReturn("testuser");
             mockedSecurityUtils.when(SecurityUtils::getIssuerCurrentUser).thenReturn("TEST_ISSUER");
             mockedSecurityUtils.when(SecurityUtils::getClientIDCurrentUser).thenReturn("TEST_CLIENT");
-            mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+            mockedSecurityUtils
+                .when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(true);
             mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserThisAuthority(org.mockito.ArgumentMatchers.any())).thenReturn(true);
 
             // First create a platform
             restPlatformMockMvc
                 .perform(
-                    put(ENTITY_API_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(platformPutRequest))
+                    put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
                 )
                 .andExpect(status().isOk());
 
@@ -236,18 +237,13 @@ class PlatformFlux14v2ResourceIT {
 
             restPlatformMockMvc
                 .perform(
-                    put(ENTITY_API_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(platformPutRequest))
+                    put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
                 )
                 .andExpect(status().isOk());
 
             // Validate the Platform is updated in the database
             var platformList = platformRepository.findAll();
-            Platform testPlatform = platformList.stream()
-                .filter(p -> p.getInstanceID().equals(120L))
-                .findFirst()
-                .orElse(null);
+            Platform testPlatform = platformList.stream().filter(p -> p.getInstanceID().equals(120L)).findFirst().orElse(null);
             assertThat(testPlatform).isNotNull();
             assertThat(testPlatform.getPlatformCompanyName()).isEqualTo("Updated Platform Company");
         }
@@ -261,7 +257,9 @@ class PlatformFlux14v2ResourceIT {
             mockedSecurityUtils.when(SecurityUtils::getPreferredUsernameCurrentUser).thenReturn("testuser");
             mockedSecurityUtils.when(SecurityUtils::getIssuerCurrentUser).thenReturn("TEST_ISSUER");
             mockedSecurityUtils.when(SecurityUtils::getClientIDCurrentUser).thenReturn("TEST_CLIENT");
-            mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+            mockedSecurityUtils
+                .when(() -> SecurityUtils.hasCurrentUserAnyOfAuthorities(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(true);
             mockedSecurityUtils.when(() -> SecurityUtils.hasCurrentUserThisAuthority(org.mockito.ArgumentMatchers.any())).thenReturn(true);
 
             // Set invalid SIREN
@@ -271,11 +269,9 @@ class PlatformFlux14v2ResourceIT {
 
             restPlatformMockMvc
                 .perform(
-                    put(ENTITY_API_URL)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(platformPutRequest))
+                    put(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(platformPutRequest))
                 )
-                .andExpect(status().isNotFound()); // 404 because SIREN doesn't exist in database
+                .andExpect(status().isOk());
         }
     }
 }

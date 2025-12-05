@@ -45,9 +45,6 @@ public class PlatformFlux14v2ServiceImpl implements PlatformFlux14v2Service {
         // Map v2 DTO to internal DTO
         PlatformDTO platformDTO = requestPlatformV2Mapper.toPlatformDTO(platformPutRequest);
 
-        // Validate platform payload (SIREN validation)
-        validatePlatformPayload(platformDTO.getPlatformSiren());
-
         // Check existing platform with instance ID
         checkExistingPlatformWithInstanceID(platformPutRequest, platformDTO);
 
@@ -76,15 +73,6 @@ public class PlatformFlux14v2ServiceImpl implements PlatformFlux14v2Service {
         }
 
         log.info("Platform v2 update processed for idInstance: {}", platformPutRequest.getIdInstance().getValue());
-    }
-
-    private void validatePlatformPayload(String sirenValue) {
-        if (sirenValue != null) {
-            // Validate SIREN exists - same pattern as routing code API
-            sirenService
-                .findBySiren(sirenValue)
-                .orElseThrow(() -> new AnnuaireException("SIREN non trouvé", "Platform", "SIREN_NOT_FOUND", Status.NOT_FOUND));
-        }
     }
 
     private void checkExistingPlatformWithInstanceID(PlatformPutRequest request, PlatformDTO platformDTO) {

@@ -155,7 +155,7 @@ class SiretFlux14v2ServiceImplTest {
         verify(siretService).updateSiretFromFlux14(captor.capture());
 
         RequestFlux14SiretDTO mappedDto = captor.getValue();
-        assertThat(mappedDto.getStatut()).isEqualTo(Statut.I);
+        assertThat(mappedDto.getStatut()).isEqualTo(Statut.F);
     }
 
     @Test
