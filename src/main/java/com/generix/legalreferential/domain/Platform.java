@@ -2,15 +2,15 @@ package com.generix.legalreferential.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.generix.legalreferential.dtov2.enumeration.Statut;
+import jakarta.persistence.*;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
-import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.*;
-import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.*;
+import org.hibernate.annotations.Cache;
 
 /**
  * A Platform.
@@ -53,12 +53,10 @@ public class Platform extends AbstractAuditingEntity implements Serializable {
     @Column(name = "platform_company_name", length = 100, nullable = false)
     private String platformCompanyName;
 
-    @NotNull
     @Size(max = 100)
     @Column(name = "platform_commercial_name", length = 100, nullable = false)
     private String platformCommercialName;
 
-    @NotNull
     @Size(max = 255)
     @Column(name = "platform_contact_or_url", length = 255, nullable = false)
     private String platformContactOrUrl;

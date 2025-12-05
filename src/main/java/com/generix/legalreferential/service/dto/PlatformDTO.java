@@ -36,18 +36,14 @@ public class PlatformDTO implements Serializable {
     @Size(max = 100)
     private String platformCompanyName;
 
-    @NotNull
     @Size(max = 100)
     private String platformCommercialName;
 
-    @NotNull
     @Size(max = 255)
     private String platformContactOrUrl;
 
-    @NotNull
     private LocalDate registrationBeginDate;
 
-    @NotNull
     private LocalDate registrationEndDate;
 
     public Long getInstanceID() {
